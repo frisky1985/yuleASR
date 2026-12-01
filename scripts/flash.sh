@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 #=============================================================================
-# flash.sh — Flash yuleASR firmware to S32K312
+# flash.sh — Flash yuleASR firmware to an S32K3 target
 #
 # Usage:
 #   ./scripts/flash.sh [file.elf]
 #   ./scripts/flash.sh [file.hex]
 #   ./scripts/flash.sh              # default: build/yuleasr.hex
+#
+# Target chip selection (default: S32K312):
+#   YULE_TARGET_CHIP=S32K344 ./scripts/flash.sh build/yuleasr.elf
 #
 # Supported debuggers: OpenOCD or JLink
 #=============================================================================
@@ -18,6 +21,10 @@ PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 # Default firmware path
 DEFAULT_FW="$PROJECT_DIR/build/yuleasr.hex"
 FW="${1:-$DEFAULT_FW}"
+
+# Target chip (same variable name as the CMake option)
+CHIP="${YULE_TARGET_CHIP:-S32K312}"
+CHIP_LOWER="$(printf '%s' "$CHIP" | tr '[:upper:]' '[:lower:]')"
 
 # Color codes
 RED='\033[0;31m'
@@ -55,7 +62,12 @@ fi
 flash_with_openocd() {
     echo -e "${GREEN}Flashing with OpenOCD...${NC}"
     
-    local openocd_cfg="$SCRIPT_DIR/../scripts/openocd_s32k312.cfg"
+    local openocd_cfg="$PROJECT_DIR/scripts/openocd_${CHIP_LOWER}.cfg"
+    if [ ! -f "$openocd_cfg" ]; then
+        # Family fallback: S32K3 derivatives share the same probe/flash setup
+        openocd_cfg="$PROJECT_DIR/scripts/openocd_s32k312.cfg"
+        echo -e "${YELLOW}No chip-specific OpenOCD config for $CHIP, using openocd_s32k312.cfg${NC}"
+    fi
     if [ ! -f "$openocd_cfg" ]; then
         echo -e "${RED}Error: OpenOCD config not found: $openocd_cfg${NC}"
         return 1
@@ -99,7 +111,7 @@ g
 exit
 EOF
     
-    JLinkExe -device S32K312 -if SWD -speed 4000 -autoconnect 1 \
+    JLinkExe -device "$CHIP" -if SWD -speed 4000 -autoconnect 1 \
         -CommanderScript "$jlink_script"
     
     local ret=$?
@@ -115,7 +127,7 @@ EOF
 
 # Try OpenOCD first, fallback to JLink
 echo -e "${GREEN}========================================${NC}"
-echo -e "${GREEN} yuleASR Firmware Flasher for S32K312${NC}"
+echo -e "${GREEN} yuleASR Firmware Flasher for ${CHIP}${NC}"
 echo -e "${GREEN}========================================${NC}"
 echo "Firmware: $FW"
 echo ""
