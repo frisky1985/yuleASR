@@ -18,8 +18,11 @@ include_directories(
 
 option(PLATFORM_S32K312 "Enable S32K312 platform support" ON)
 option(YULE_USE_NXP_RTD "Use NXP RTD official register definitions (target build)" OFF)
-set(YULE_TARGET_CHIP "S32K312" CACHE STRING "Target chip within S32K3 family (S32K312/S32K314/S32K322/S32K324/S32K328/S32K344/S32K348)")
-set(YULE_LINKER_SCRIPT "" CACHE FILEPATH "Linker script override; empty = <chip>/linker/<chip>.ld with s32k312.ld fallback")
+# YULE_TARGET_CHIP cache entry is owned by cmake/modules/PlatformConfig.cmake.
+if(NOT DEFINED YULE_TARGET_CHIP)
+    set(YULE_TARGET_CHIP "S32K312" CACHE STRING "Target chip within S32K3 family")
+endif()
+set(YULE_LINKER_SCRIPT "" CACHE FILEPATH "Linker script override; empty = <chip>/linker/<chip>.ld, chip template, generated map, then s32k312 fallback")
 
 if(NOT PLATFORM_S32K312)
     message(STATUS "Platform support disabled")
@@ -98,9 +101,17 @@ set_target_properties(Platform PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib/platform
 )
 
-# Linker script selection: per-chip template > explicit override > per-chip
-# script > s32k312 fallback (identical layout only; warning emitted otherwise).
-if(EXISTS ${PLATFORM_SRC_DIR}/linker/${_chip_lower}.ld.in)
+# Linker script selection (highest priority first):
+#   1. explicit -DYULE_LINKER_SCRIPT=<file>
+#   2. <chip>.ld committed for the derivative
+#   3. <chip>.ld.in template
+#   4. shared s32k3xx.ld.in generated from YULE_FLASH_SIZE / YULE_SRAM_SIZE
+#   5. s32k312.ld fallback (warning: layout may not match the derivative)
+if(YULE_LINKER_SCRIPT)
+    message(STATUS "Linker script (override): ${YULE_LINKER_SCRIPT}")
+elseif(EXISTS ${PLATFORM_SRC_DIR}/linker/${_chip_lower}.ld)
+    set(YULE_LINKER_SCRIPT ${PLATFORM_SRC_DIR}/linker/${_chip_lower}.ld)
+elseif(EXISTS ${PLATFORM_SRC_DIR}/linker/${_chip_lower}.ld.in)
     configure_file(
         ${PLATFORM_SRC_DIR}/linker/${_chip_lower}.ld.in
         ${CMAKE_BINARY_DIR}/${_chip_lower}.ld
@@ -108,15 +119,51 @@ if(EXISTS ${PLATFORM_SRC_DIR}/linker/${_chip_lower}.ld.in)
     )
     set(YULE_LINKER_SCRIPT ${CMAKE_BINARY_DIR}/${_chip_lower}.ld)
     message(STATUS "Generated linker script: ${YULE_LINKER_SCRIPT}")
-elseif(NOT YULE_LINKER_SCRIPT)
-    if(EXISTS ${PLATFORM_SRC_DIR}/linker/${_chip_lower}.ld)
-        set(YULE_LINKER_SCRIPT ${PLATFORM_SRC_DIR}/linker/${_chip_lower}.ld)
-    elseif(EXISTS ${PLATFORM_SRC_DIR}/linker/s32k312.ld)
-        set(YULE_LINKER_SCRIPT ${PLATFORM_SRC_DIR}/linker/s32k312.ld)
-        if(NOT "${YULE_TARGET_CHIP}" STREQUAL "S32K312")
-            message(WARNING "${YULE_TARGET_CHIP}: no dedicated linker script, using s32k312.ld - verify FLASH/SRAM layout before target build")
-        endif()
+elseif(EXISTS ${PLATFORM_SRC_DIR}/linker/s32k3xx.ld.in)
+    # Memory map comes from PlatformConfig.cmake; the partition scheme mirrors
+    # the validated S32K312 layout (1KB boot reserve + 256B vectors + 32KB NVM
+    # at the top; 64KB safe RAM + 32B handshake + 64KB shared RAM).
+    if(NOT DEFINED YULE_FLASH_SIZE OR NOT DEFINED YULE_SRAM_SIZE)
+        message(FATAL_ERROR "YULE_FLASH_SIZE/YULE_SRAM_SIZE undefined - PlatformConfig.cmake was not included")
     endif()
+    if(YULE_FLASH_SIZE LESS 0x8500)
+        message(FATAL_ERROR "${YULE_TARGET_CHIP}: flash size ${YULE_FLASH_SIZE} too small for the partition scheme")
+    endif()
+
+    math(EXPR _flash_mb "${YULE_FLASH_SIZE} / 1048576")
+    math(EXPR _sram_kb "${YULE_SRAM_SIZE} / 1024")
+    set(FLASH_SIZE_HUMAN "${_flash_mb}MB")
+    if(_sram_kb GREATER_EQUAL 1024)
+        math(EXPR _sram_mb "${_sram_kb} / 1024")
+        set(SRAM_SIZE_HUMAN "${_sram_mb}MB")
+    else()
+        set(SRAM_SIZE_HUMAN "${_sram_kb}KB")
+    endif()
+    math(EXPR FLASH_TEXT_LENGTH "${YULE_FLASH_SIZE} - 0x500 - 0x8000" OUTPUT_FORMAT HEXADECIMAL)
+    math(EXPR FLASH_NVM_ORIGIN "${YULE_FLASH_SIZE} - 0x8000" OUTPUT_FORMAT HEXADECIMAL)
+    set(RAM_BASE 0x20000000)
+    math(EXPR RAM_HANDSHAKE_ORIGIN "0x20000000 + 0xFFE0" OUTPUT_FORMAT HEXADECIMAL)
+    math(EXPR RAM_GENERAL_ORIGIN "0x20000000 + 0x10000" OUTPUT_FORMAT HEXADECIMAL)
+    math(EXPR RAM_GENERAL_LENGTH "${YULE_SRAM_SIZE} - 0x20000" OUTPUT_FORMAT HEXADECIMAL)
+    math(EXPR RAM_SHARED_ORIGIN "0x20000000 + ${YULE_SRAM_SIZE} - 0x10000" OUTPUT_FORMAT HEXADECIMAL)
+    math(EXPR STACK_TOP "0x20000000 + ${YULE_SRAM_SIZE}" OUTPUT_FORMAT HEXADECIMAL)
+    if(YULE_SRAM_SIZE GREATER_EQUAL 0x80000)
+        set(STACK_SIZE 0x20000)
+    else()
+        set(STACK_SIZE 0x10000)
+    endif()
+    set(HEAP_SIZE 0x1000)
+
+    configure_file(
+        ${PLATFORM_SRC_DIR}/linker/s32k3xx.ld.in
+        ${CMAKE_BINARY_DIR}/${_chip_lower}.ld
+        @ONLY
+    )
+    set(YULE_LINKER_SCRIPT ${CMAKE_BINARY_DIR}/${_chip_lower}.ld)
+    message(STATUS "Generated linker script: ${YULE_LINKER_SCRIPT} (derived layout - verify against board)")
+elseif(EXISTS ${PLATFORM_SRC_DIR}/linker/s32k312.ld)
+    set(YULE_LINKER_SCRIPT ${PLATFORM_SRC_DIR}/linker/s32k312.ld)
+    message(WARNING "${YULE_TARGET_CHIP}: no dedicated linker script, using s32k312.ld - verify FLASH/SRAM layout before target build")
 endif()
 message(STATUS "Linker script: ${YULE_LINKER_SCRIPT}")
 

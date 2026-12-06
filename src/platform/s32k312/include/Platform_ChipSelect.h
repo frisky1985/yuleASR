@@ -5,7 +5,7 @@
  * has its own set of NXP RTD register definition headers.
  *
  * Supported chips (via YULE_TARGET_CHIP CMake option):
- *   S32K312  (default) - S32K31x: Cortex-M7, 4MB Flash, 512KB SRAM
+ *   S32K312  (default) - S32K31x: Cortex-M7, 2MB Flash, 512KB SRAM
  *   S32K314            - S32K31x: Cortex-M7, 4MB Flash, 512KB SRAM
  *   S32K322            - S32K32x: Cortex-M7, 2MB Flash, 256KB SRAM
  *   S32K324            - S32K32x: Cortex-M7, 4MB Flash, 512KB SRAM
@@ -61,7 +61,7 @@
 /* Chip-specific memory sizes and identification */
 #if defined(YULE_TARGET_CHIP_S32K312)
 #define PLATFORM_CHIP_NAME    "S32K312"
-#define PLATFORM_FLASH_SIZE   (4U * 1024U * 1024U)
+#define PLATFORM_FLASH_SIZE   (2U * 1024U * 1024U)
 #define PLATFORM_SRAM_SIZE    (512U * 1024U)
 #elif defined(YULE_TARGET_CHIP_S32K314)
 #define PLATFORM_CHIP_NAME    "S32K314"

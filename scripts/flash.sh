@@ -63,28 +63,42 @@ flash_with_openocd() {
     echo -e "${GREEN}Flashing with OpenOCD...${NC}"
     
     local openocd_cfg="$PROJECT_DIR/scripts/openocd_${CHIP_LOWER}.cfg"
+    local chip_pre=""
     if [ ! -f "$openocd_cfg" ]; then
-        # Family fallback: S32K3 derivatives share the same probe/flash setup
+        # Family config: S32K3 derivatives share the same probe/flash setup;
+        # pass the selected chip name so the target is not mislabelled.
+        openocd_cfg="$PROJECT_DIR/scripts/openocd_s32k3xx.cfg"
+        chip_pre=1
+        echo -e "${YELLOW}No chip-specific OpenOCD config for $CHIP, using openocd_s32k3xx.cfg${NC}"
+    fi
+    if [ ! -f "$openocd_cfg" ]; then
         openocd_cfg="$PROJECT_DIR/scripts/openocd_s32k312.cfg"
-        echo -e "${YELLOW}No chip-specific OpenOCD config for $CHIP, using openocd_s32k312.cfg${NC}"
+        chip_pre=""
+        echo -e "${YELLOW}Generic OpenOCD config missing, falling back to openocd_s32k312.cfg${NC}"
     fi
     if [ ! -f "$openocd_cfg" ]; then
         echo -e "${RED}Error: OpenOCD config not found: $openocd_cfg${NC}"
         return 1
     fi
-    
+
+    # Build the argument list without arrays (macOS bash 3.2 + set -u safe).
+    set -- -f "$openocd_cfg"
+    if [ -n "$chip_pre" ]; then
+        set -- -c "set CHIPNAME $CHIP_LOWER" "$@"
+    fi
+
     if [ "$FW_EXT" = "hex" ]; then
-        openocd -f "$openocd_cfg" \
+        openocd "$@" \
             -c "program \"$FW\"" \
             -c "reset" \
             -c "exit"
     elif [ "$FW_EXT" = "elf" ]; then
-        openocd -f "$openocd_cfg" \
+        openocd "$@" \
             -c "program \"$FW\" $FLASH_ADDR" \
             -c "reset" \
             -c "exit"
     else
-        openocd -f "$openocd_cfg" \
+        openocd "$@" \
             -c "program \"$FW\" $FLASH_ADDR" \
             -c "reset" \
             -c "exit"

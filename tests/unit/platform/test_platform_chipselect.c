@@ -37,7 +37,7 @@
 #else
 /* No chip macro passed on the command line: the header must default to 312. */
 #define EXPECT_CHIP_NAME  "S32K312"
-#define EXPECT_FLASH      (4U * 1024U * 1024U)
+#define EXPECT_FLASH      (2U * 1024U * 1024U)
 #define EXPECT_SRAM       (512U * 1024U)
 #define EXPECT_CAN        6U
 #endif

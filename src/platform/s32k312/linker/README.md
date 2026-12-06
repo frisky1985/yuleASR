@@ -1,15 +1,25 @@
-# S32K312 Linker Scripts
+# S32K3 Family Linker Scripts
 
 ## Overview
 
-This directory contains linker scripts and configuration files for the NXP S32K312 platform (ARM Cortex-M7).
+This directory contains the linker scripts for the NXP S32K3 platform
+(project build model: ARM Cortex-M33, see `cmake/toolchain-arm-none-eabi.cmake`).
+
+`s32k312.ld` is the validated baseline. Other derivatives (S32K314/S32K322/
+S32K324/S32K328/S32K344/S32K348) get a script generated from `s32k3xx.ld.in`
+using the chip memory map in `cmake/modules/PlatformConfig.cmake`.
 
 ## Features
 
-- **Standard Linker Script**: `s32k312.ld`
+- **Baseline Linker Script**: `s32k312.ld`
   - Complete memory map for 2MB Flash and 512KB SRAM
   - Interrupt vector table placement
   - Code, data, and BSS sections
+
+- **Template**: `s32k3xx.ld.in`
+  - Same partition scheme parameterised by flash/SRAM size
+  - Selected automatically when no `<chip>.ld` exists
+  - Generated output: `${CMAKE_BINARY_DIR}/<chip>.ld`
 
 - **AUTOSAR Memory Partitions**:
   - OS Partition (privileged)
@@ -22,7 +32,7 @@ This directory contains linker scripts and configuration files for the NXP S32K3
   - Lockstep monitor integration
   - MPU region definitions
 
-## Memory Map
+## Memory Map (S32K312 baseline)
 
 ```
 Flash Memory (2MB):
@@ -48,12 +58,27 @@ SRAM (512KB):
 
 | File | Description |
 |------|-------------|
-| `s32k312.ld` | Main linker script |
+| `s32k312.ld` | Validated baseline linker script |
+| `s32k3xx.ld.in` | Parameterised template used for other derivatives |
 | `Linker_Cfg.h` | C header with memory layout definitions |
 | `Mpu_Cfg.ld` | MPU region configuration |
 | `README.md` | This file |
 
 ## Usage
+
+### CMake (recommended)
+
+Selection is automatic, highest priority first:
+
+1. `-DYULE_LINKER_SCRIPT=<file>`
+2. `<chip>.ld` committed in this directory
+3. `<chip>.ld.in`
+4. `s32k3xx.ld.in` generated from the chip memory map
+5. `s32k312.ld` fallback (warning)
+
+```bash
+cmake -S . -B build/s32k344 -DYULE_TARGET_CHIP=S32K344
+```
 
 ### GCC Toolchain
 

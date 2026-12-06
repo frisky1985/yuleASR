@@ -1,5 +1,12 @@
 # PlatformConfig.cmake
-# Platform-specific configuration for S32K312
+# Platform-specific configuration.
+#
+# The target chip is selected once with -DYULE_TARGET_CHIP=<Chip> (default
+# S32K312) and drives everything else:
+#   * <CHIP>                           concrete chip define used by MCAL
+#                                      register access (#ifdef S32K312)
+#   * YULE_TARGET_CHIP_<CHIP>          variant macro used by Platform_ChipSelect.h
+#   * YULE_FLASH_SIZE / YULE_SRAM_SIZE memory map used by the linker generator
 
 # Include guard
 if(__YULETECH_PLATFORM_CONFIG__)
@@ -8,20 +15,55 @@ endif()
 set(__YULETECH_PLATFORM_CONFIG__ TRUE)
 
 # Platform options
-option(YULE_PLATFORM_S32K312 "Enable S32K312 platform support" ON)
+option(YULE_PLATFORM_S32K312 "Enable S32K3 platform support" ON)
 option(YULE_ENABLE_MCAL "Enable MCAL driver compilation" ON)
 option(YULE_ENABLE_SAFETY "Enable safety features" ON)
 
-# Memory regions for S32K312 (to be customized based on actual hardware)
-set(S32K312_FLASH_SIZE "0x800000" CACHE STRING "Flash size in bytes (8MB)")
-set(S32K312_SRAM_SIZE "0x100000" CACHE STRING "SRAM size in bytes (1MB)")
-set(S32K312_DTCM_SIZE "0x20000" CACHE STRING "DTCM size in bytes (128KB)")
-set(S32K312_ITCM_SIZE "0x10000" CACHE STRING "ITCM size in bytes (64KB)")
+set(YULE_TARGET_CHIP "S32K312" CACHE STRING
+    "Target chip within S32K3 family (S32K312/S32K314/S32K322/S32K324/S32K328/S32K344/S32K348)")
+
+# Per-chip memory map. Keep in sync with Platform_ChipSelect.h (guarded by
+# ChipSelect_* unit tests) and with the derivative datasheet.
+function(yule_chip_memory_map chip out_flash out_sram)
+    if(chip STREQUAL "S32K312")
+        set(f 0x200000)
+        set(s 0x80000)
+    elseif(chip STREQUAL "S32K314")
+        set(f 0x400000)
+        set(s 0x80000)
+    elseif(chip STREQUAL "S32K322")
+        set(f 0x200000)
+        set(s 0x40000)
+    elseif(chip STREQUAL "S32K324")
+        set(f 0x400000)
+        set(s 0x80000)
+    elseif(chip STREQUAL "S32K328")
+        set(f 0x800000)
+        set(s 0x100000)
+    elseif(chip STREQUAL "S32K344")
+        set(f 0x400000)
+        set(s 0x80000)
+    elseif(chip STREQUAL "S32K348")
+        set(f 0x800000)
+        set(s 0x100000)
+    else()
+        message(FATAL_ERROR
+            "Unsupported YULE_TARGET_CHIP '${chip}'. "
+            "Supported: S32K312 S32K314 S32K322 S32K324 S32K328 S32K344 S32K348")
+    endif()
+    set(${out_flash} ${f} PARENT_SCOPE)
+    set(${out_sram} ${s} PARENT_SCOPE)
+endfunction()
+
+yule_chip_memory_map(${YULE_TARGET_CHIP} YULE_FLASH_SIZE YULE_SRAM_SIZE)
 
 # Platform definitions
 if(YULE_PLATFORM_S32K312)
+    # The concrete chip define selects the MCAL register path (#ifdef S32K312).
+    # YULE_TARGET_CHIP_<CHIP> is exported by the Platform target (PUBLIC) so
+    # that variant tests can compile Platform_ChipSelect.h with their own chip.
     add_compile_definitions(
-        S32K312
+        ${YULE_TARGET_CHIP}
         S32K3XX
         CORE_CM33
         ARMV8M_MAIN
