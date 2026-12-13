@@ -553,10 +553,13 @@ extern "C" {
 #define WDOG_CS_ULK                    (0x00000800U)
 #define WDOG_CS_RCS                    (0x00001000U)
 
-#define WDOG_UNLOCK_SEQ1                (0xA602U)
-#define WDOG_UNLOCK_SEQ2                (0xB480U)
+/* S32K3 WDOG: unlock writes 0xD928 then 0xC520; refresh writes 0xA602 then 0xB480. */
+#define WDOG_UNLOCK_SEQ1                (0xD928U)
+#define WDOG_UNLOCK_SEQ2                (0xC520U)
 #define WDOG_REFRESH_SEQ1               (0xA602U)
 #define WDOG_REFRESH_SEQ2               (0xB480U)
+/* CS[CLK] = 10 selects the 32 kHz LPO (S32K312 RM Rev.4). */
+#define WDOG_CS_CLK_LPO                 (0x00000200U)
 
 /*-----------------------------------------------------------------------------
  * ADC (0x400C_0000 base, 0x1000 stride)

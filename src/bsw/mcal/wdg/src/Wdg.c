@@ -23,50 +23,8 @@
 #include "Det.h"
 #include <stdint.h>
 
-#ifdef S32K312
-#include "S32K312.h"
-#define WDG_WDOG1_BASE_ADDR             (S32K312_WDOG_BASE)
-#define WDG_WDOG2_BASE_ADDR             (S32K312_WDOG_BASE)
-#define WDG_WDOG3_BASE_ADDR             (S32K312_WDOG_BASE)
-#define WDG_WCR                         WDOG_CS_OFF
-#define WDG_WSR                         (0x02U)
-#define WDG_WRSR                        (0x04)
-#define WDG_WICR                        (0x06U)
-#define WDG_WMCR                        (0x08)
-#else
-#define WDG_WDOG1_BASE_ADDR             (0x30280000UL)
-#define WDG_WDOG2_BASE_ADDR             (0x30290000UL)
-#define WDG_WDOG3_BASE_ADDR             (0x302A0000UL)
-#define WDG_WCR                         (0x00)
-#define WDG_WSR                         (0x02)
-#define WDG_WRSR                        (0x04)
-#define WDG_WICR                        (0x06)
-#define WDG_WMCR                        (0x08)
-#endif
-
-#define WDG_WCR_WDE                     (0x0004U)
-#define WDG_WCR_WDZST                   (0x0008U)
-#define WDG_WCR_WDBG                    (0x0010U)
-#define WDG_WCR_WDT                     (0x0020U)
-#define WDG_WCR_SRS                     (0x0040U)
-#define WDG_WCR_WDA                     (0x0080U)
-#define WDG_WCR_WT_MASK                 (0xFF00U)
-
-#define WDG_WSR_SEQ1                    (0x5555U)
-#define WDG_WSR_SEQ2                    (0xAAAAU)
-
-#define WDG_WRSR_SFTW                   (0x0001U)
-#define WDG_WRSR_TOUT                   (0x0002U)
-#define WDG_WRSR_POR                    (0x0010U)
-
-#define WDG_WICR_WIE                    (0x0001U)
-#define WDG_WICR_WTIS                   (0x0002U)
-#define WDG_WICR_WICT_MASK              (0xFF00U)
-
-#define WDG_WMCR_PDE                    (0x0001U)
-
-#define WDG_TIMEOUT_VALUE_MS            (1000U)
-#define WDG_CLOCK_FREQ_HZ               (32000U)
+/* Hardware access is provided by the selected hw/<chip> backend. */
+#include "Wdg_Hw.h"
 
 #define WDG_START_SEC_VAR_CLEARED_UNSPECIFIED
 #include "MemMap.h"
@@ -85,7 +43,8 @@ static uint32 Wdg_LastTriggerTime = 0U;  /* 上次触发时间戳 */
 /** @req SWS_Wdg_00101 */
 uint32 Wdg_GetBaseAddr(void)
 {
-    return WDG_WDOG1_BASE_ADDR;
+    /* Deprecated: base addresses belong to the provider. */
+    return 0U;
 }
 
 /** @req SWS_Wdg_00102 */
@@ -101,30 +60,12 @@ void Wdg_DisableClock(void)
 /** @req SWS_Wdg_00104 */
 uint16 Wdg_CalculateTimeoutValue(Wdg_TimeoutType timeoutMs)
 {
-    /* WDOG timeout = (WCR[WT] + 1) * 2 / WDOG clock frequency */
-    /* WCR[WT] = (timeoutMs * clockFreq / 2000) - 1 */
-    
-    /* 防止溢出 */
-    if (timeoutMs == 0U) {
+    uint16 ticks = 0U;
+
+    if (Wdg_Hw_ConvertTimeout(timeoutMs, &ticks) != E_OK) {
         return 0U;
     }
-    
-    uint64 intermediate = (uint64)timeoutMs * WDG_CLOCK_FREQ_HZ;
-    
-    /* 检查中间值是否溢出 */
-    if (intermediate > UINT32_MAX) {
-        /* 使用最大值 */
-        return 0xFFU;
-    }
-    
-    uint32 wtValue = (uint32)(intermediate / 2000U) - 1U;
-    
-    /* 边界检查 */
-    if (wtValue > 0xFFU) {
-        wtValue = 0xFFU;
-    }
-    
-    return (uint16)wtValue;
+    return ticks;
 }
 
 /**
@@ -211,19 +152,11 @@ void Wdg_Init(const Wdg_ConfigType* ConfigPtr)
 
     Wdg_ConfigPtr = ConfigPtr;
 
-    uint32 baseAddr = Wdg_GetBaseAddr();
+    Wdg_Hw_Init();
 
-    Wdg_EnableClock();
-
-    /* Disable watchdog during configuration */
-    uint16 wcrValue = REG_READ16(baseAddr + WDG_WCR);
-    wcrValue &= ~WDG_WCR_WDE;
-    REG_WRITE16(baseAddr + WDG_WCR, wcrValue);
-
-    /* Configure timeout */
-    Wdg_TimeoutType timeout;
     const Wdg_ModeSettingsType* modeSettings;
-    
+    Wdg_TimeoutType timeout;
+
     if (ConfigPtr->InitialMode == WDGIF_FAST_MODE) {
         modeSettings = &ConfigPtr->FastModeSettings;
     } else if (ConfigPtr->InitialMode == WDGIF_SLOW_MODE) {
@@ -231,34 +164,21 @@ void Wdg_Init(const Wdg_ConfigType* ConfigPtr)
     } else {
         modeSettings = NULL_PTR;  /* OFF mode */
     }
-    
+
     if (modeSettings != NULL_PTR) {
         timeout = modeSettings->TimeoutPeriod;
-        uint16 wtValue = Wdg_CalculateTimeoutValue(timeout);
-        wcrValue = REG_READ16(baseAddr + WDG_WCR);
-        wcrValue &= ~WDG_WCR_WT_MASK;
-        wcrValue |= ((uint16)wtValue << 8) & WDG_WCR_WT_MASK;
-        REG_WRITE16(baseAddr + WDG_WCR, wcrValue);
-
-        /* Configure interrupt and window mode if enabled */
-        if ((modeSettings->InterruptMode) != 0U) {
-            uint16 wicrValue = WDG_WICR_WIE;
-            wicrValue |= ((uint16)wtValue << 8) & WDG_WICR_WICT_MASK;
-            REG_WRITE16(baseAddr + WDG_WICR, wicrValue);
+        if (Wdg_Hw_Configure(modeSettings) != E_OK) {
+            #if (WDG_DEV_ERROR_DETECT == STD_ON)
+            (void)Det_ReportError(WDG_MODULE_ID, 0U, WDG_SID_INIT, WDG_E_PARAM_TIMEOUT);
+            #endif
+            Wdg_ModuleState = WDG_STATE_ERROR;
+            return;
         }
-    } else {
-        timeout = 0U;
-    }
-
-    /* Enable watchdog if not OFF mode */
-    if (ConfigPtr->InitialMode != WDGIF_OFF_MODE) {
-        wcrValue = REG_READ16(baseAddr + WDG_WCR);
-        wcrValue |= WDG_WCR_WDE;
-        wcrValue |= WDG_WCR_WDT; /* Enable time-out assertion */
-        REG_WRITE16(baseAddr + WDG_WCR, wcrValue);
-        
+        (void)Wdg_Hw_SetEnabled(TRUE);
         Wdg_ModuleState = WDG_STATE_RUNNING;
     } else {
+        timeout = 0U;
+        (void)Wdg_Hw_SetEnabled(FALSE);
         Wdg_ModuleState = WDG_STATE_IDLE;
     }
 
@@ -293,15 +213,12 @@ Std_ReturnType Wdg_SetMode(WdgIf_ModeType Mode)
     }
     #endif
 
-    uint32 baseAddr = Wdg_GetBaseAddr();
-    uint16 wcrValue = REG_READ16(baseAddr + WDG_WCR);
     const Wdg_ModeSettingsType* modeSettings;
 
     switch (Mode) {
         case WDGIF_OFF_MODE:
             /* Disable watchdog */
-            wcrValue &= ~WDG_WCR_WDE;
-            REG_WRITE16(baseAddr + WDG_WCR, wcrValue);
+            (void)Wdg_Hw_SetEnabled(FALSE);
             Wdg_ModuleState = WDG_STATE_IDLE;
             modeSettings = NULL_PTR;
             break;
@@ -323,16 +240,14 @@ Std_ReturnType Wdg_SetMode(WdgIf_ModeType Mode)
     
     /* 配置新的模式 */
     if (modeSettings != NULL_PTR) {
-        /* Enable watchdog */
-        wcrValue |= WDG_WCR_WDE;
-        REG_WRITE16(baseAddr + WDG_WCR, wcrValue);
-
-        /* Update timeout */
-        uint16 wtValue = Wdg_CalculateTimeoutValue(modeSettings->TimeoutPeriod);
-        wcrValue = REG_READ16(baseAddr + WDG_WCR);
-        wcrValue &= ~WDG_WCR_WT_MASK;
-        wcrValue |= ((uint16)wtValue << 8) & WDG_WCR_WT_MASK;
-        REG_WRITE16(baseAddr + WDG_WCR, wcrValue);
+        if (Wdg_Hw_Configure(modeSettings) != E_OK) {
+            #if (WDG_DEV_ERROR_DETECT == STD_ON)
+            (void)Det_ReportError(WDG_MODULE_ID, 0U, WDG_SID_SETMODE, WDG_E_PARAM_TIMEOUT);
+            #endif
+            Wdg_ModuleState = WDG_STATE_ERROR;
+            return E_NOT_OK;
+        }
+        (void)Wdg_Hw_SetEnabled(TRUE);
 
         Wdg_CurrentTimeout = modeSettings->TimeoutPeriod;
         Wdg_ModuleState = WDG_STATE_RUNNING;
@@ -364,7 +279,6 @@ void Wdg_Trigger(void)
         return;  /* 不在运行状态，忽略触发 */
     }
 
-    uint32 baseAddr = Wdg_GetBaseAddr();
     uint32 currentTime = Wdg_GetCurrentTimeMs();
     
     /* 窗口模式验证 */
@@ -414,9 +328,8 @@ void Wdg_Trigger(void)
     }
     #endif
 
-    /* Service sequence: write 0x5555 then 0xAAAA */
-    REG_WRITE16(baseAddr + WDG_WSR, WDG_WSR_SEQ1);
-    REG_WRITE16(baseAddr + WDG_WSR, WDG_WSR_SEQ2);
+    /* Service sequence handled by the hardware backend. */
+    (void)Wdg_Hw_Trigger();
     
     /* 更新触发记录 */
     Wdg_TriggerCounter++;
@@ -467,14 +380,7 @@ Std_ReturnType Wdg_SetTriggerCondition(uint16 timeout)
         return E_NOT_OK;
     }
 
-    uint32 baseAddr = Wdg_GetBaseAddr();
-
-    /* Update timeout value */
-    uint16 wtValue = Wdg_CalculateTimeoutValue(timeout);
-    uint16 wcrValue = REG_READ16(baseAddr + WDG_WCR);
-    wcrValue &= ~WDG_WCR_WT_MASK;
-    wcrValue |= ((uint16)wtValue << 8) & WDG_WCR_WT_MASK;
-    REG_WRITE16(baseAddr + WDG_WCR, wcrValue);
+    (void)Wdg_Hw_SetTimeout(timeout);
 
     /* Trigger watchdog */
 /** @req SWS_Wdg_00003 */
@@ -515,8 +421,10 @@ uint32 Wdg_GetLastTriggerTime(void)
     return Wdg_LastTriggerTime;
 }
 
-#ifdef WDG_ENABLE_TEST_HOOKS
-static void Wdg_TestReset(void) {    Wdg_DriverInitialized = FALSE;
+#if defined(WDG_ENABLE_TEST_HOOKS) || defined(WDG_UNIT_TEST)
+void Wdg_TestReset(void)
+{
+    Wdg_DriverInitialized = FALSE;
     Wdg_CurrentMode = WDGIF_OFF_MODE;
     Wdg_CurrentTimeout = 0U;
     Wdg_ConfigPtr = NULL_PTR;

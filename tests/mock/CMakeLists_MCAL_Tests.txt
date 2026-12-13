@@ -373,51 +373,44 @@ endif()
 # Port.c now delegates register access to a hw backend; see the DIO note above.
 
 #----------------------------------------------------------------------
-# WDG test
+# WDG tests
 #----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/wdg/test_wdg.c)
-    add_bsw_mcal_test(
-        NAME        mcal_wdg_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/wdg/test_wdg.c
-        MCAL_SRCS
-            ${SRC_MCAL}/wdg/src/Wdg.c
-        DEFINES
-            WDG_ENABLE_TEST_HOOKS
-    )
-endif()
-
+# Migrated to tests/bsw/mcal/wdg/CMakeLists.txt (target Wdg_HwContract_UnitTest).
+# Wdg.c now delegates all register access to hw/<chip>; the legacy tests below
+# compiled Wdg.c without a backend (link failure) and the old Wdg_Hw abstraction
+# has been replaced by the hw/Wdg_Hw.h contract.
 #----------------------------------------------------------------------
-# WDG hardware-abstraction (Wdg_Hw.c) test
-# MCAL_SRCS is the expose wrapper: wdg_hw_expose.c defines `static` away and
-# #includes Wdg_Hw.c so the test can drive the mock IWDG/WWDG status registers
-# (to reach the busy-wait timeout paths) and call the internal helpers.
-#----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/wdg/wdg_hw_expose.c)
-    add_bsw_mcal_test(
-        NAME        mcal_wdg_hw_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/wdg/test_wdg_hw.c
-        MCAL_SRCS
-            ${MCAL_TEST_SRC_DIR}/wdg/wdg_hw_expose.c
-    )
-endif()
-
-#----------------------------------------------------------------------
-# WDG OFF mode test (compiled with patched Wdg_offmode.c)
-# Wdg_offmode.c is a copy of Wdg.c with the compile-time guard
-#   #if (WDG_DISABLE_ALLOWED == STD_OFF)
-# replaced by  #if 0  so that OFF-mode runtime branches are reachable.
-#----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/wdg/test_wdg_offmode.c)
-    add_bsw_mcal_test(
-        NAME        mcal_wdg_offmode_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/wdg/test_wdg_offmode.c
-        MCAL_SRCS
-            ${SRC_MCAL}/wdg/src/Wdg.c
-        DEFINES
-            WDG_DISABLE_ALLOWED=STD_ON
-            WDG_ENABLE_TEST_HOOKS
-    )
-endif()
+# if(EXISTS ${MCAL_TEST_SRC_DIR}/wdg/test_wdg.c)
+#     add_bsw_mcal_test(
+#         NAME        mcal_wdg_test
+#         TEST_FILE   ${MCAL_TEST_SRC_DIR}/wdg/test_wdg.c
+#         MCAL_SRCS
+#             ${SRC_MCAL}/wdg/src/Wdg.c
+#         DEFINES
+#             WDG_ENABLE_TEST_HOOKS
+#     )
+# endif()
+#
+# if(EXISTS ${MCAL_TEST_SRC_DIR}/wdg/wdg_hw_expose.c)
+#     add_bsw_mcal_test(
+#         NAME        mcal_wdg_hw_test
+#         TEST_FILE   ${MCAL_TEST_SRC_DIR}/wdg/test_wdg_hw.c
+#         MCAL_SRCS
+#             ${MCAL_TEST_SRC_DIR}/wdg/wdg_hw_expose.c
+#     )
+# endif()
+#
+# if(EXISTS ${MCAL_TEST_SRC_DIR}/wdg/test_wdg_offmode.c)
+#     add_bsw_mcal_test(
+#         NAME        mcal_wdg_offmode_test
+#         TEST_FILE   ${MCAL_TEST_SRC_DIR}/wdg/test_wdg_offmode.c
+#         MCAL_SRCS
+#             ${SRC_MCAL}/wdg/src/Wdg.c
+#         DEFINES
+#             WDG_DISABLE_ALLOWED=STD_ON
+#             WDG_ENABLE_TEST_HOOKS
+#     )
+# endif()
 
 #----------------------------------------------------------------------
 # SPI test

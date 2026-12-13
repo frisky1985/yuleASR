@@ -435,3 +435,10 @@ endif()
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/uart/CMakeLists.txt)
     add_subdirectory(bsw/mcal/uart)
 endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Wdg hardware-backend contract test (real Wdg.c + hw/mock backend).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/wdg/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/wdg)
+endif()
