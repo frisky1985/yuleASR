@@ -91,12 +91,13 @@ extern "C" {
 #define S32K312_FCCU_BASE               0x402C0000UL   /* Fault Collection Unit */
 
 /* Serial Communication */
-#define S32K312_LPUART0_BASE            0x40180000UL   /* LPUART 0 */
-#define S32K312_LPUART1_BASE            0x40182000UL   /* LPUART 1 */
-#define S32K312_LPUART2_BASE            0x40184000UL   /* LPUART 2 */
-#define S32K312_LPUART3_BASE            0x40186000UL   /* LPUART 3 */
-#define S32K312_LPUART4_BASE            0x40188000UL   /* LPUART 4 */
-#define S32K312_LPUART5_BASE            0x4018A000UL   /* LPUART 5 */
+/* Base addresses per S32K312 RM Rev.4 (matches third_party/nxp S32K312_LPUART.h) */
+#define S32K312_LPUART0_BASE            0x40328000UL   /* LPUART 0 */
+#define S32K312_LPUART1_BASE            0x4032C000UL   /* LPUART 1 */
+#define S32K312_LPUART2_BASE            0x40330000UL   /* LPUART 2 */
+#define S32K312_LPUART3_BASE            0x40334000UL   /* LPUART 3 */
+#define S32K312_LPUART4_BASE            0x40338000UL   /* LPUART 4 */
+#define S32K312_LPUART5_BASE            0x4033C000UL   /* LPUART 5 */
 
 #define S32K312_LPSPI0_BASE             0x40038000UL   /* LPSPI 0 */
 #define S32K312_LPSPI1_BASE             0x4003A000UL   /* LPSPI 1 */
@@ -248,87 +249,119 @@ extern "C" {
 #define LPUART_FIFO_OFF                 0x28U
 #define LPUART_WATER_OFF                0x2CU
 
-/* LPUART STAT register bits */
-#define LPUART_STAT_MSB_MASK            (0x0001U)   /* MSB first */
-#define LPUART_STAT_RXEDGIF             (0x0002U)   /* RX edge */
-#define LPUART_STAT_IDLE                (0x0010U)   /* Idle line */
-#define LPUART_STAT_OR                  (0x0020U)   /* Overrun */
-#define LPUART_STAT_NF                  (0x0040U)   /* Noise */
-#define LPUART_STAT_FE                  (0x0080U)   /* Framing error */
-#define LPUART_STAT_PF                  (0x0100U)   /* Parity error */
-#define LPUART_STAT_MA1F                (0x0200U)   /* Match 1 flag */
-#define LPUART_STAT_MA2F                (0x0400U)   /* Match 2 flag */
-#define LPUART_STAT_RXINV               (0x1000U)   /* RX invert */
-#define LPUART_STAT_RXINV_SHIFT         (12U)
-#define LPUART_STAT_RXINV_WIDTH         (1U)
+/* LPUART STAT register bits (S32K312 RM Rev.4) */
+#define LPUART_STAT_LBKFE               (0x00000001UL)  /* LIN break function enable */
+#define LPUART_STAT_AME                 (0x00000002UL)  /* Address mark enable */
+#define LPUART_STAT_MA2F                (0x00004000UL)  /* Match 2 flag */
+#define LPUART_STAT_MA1F                (0x00008000UL)  /* Match 1 flag */
+#define LPUART_STAT_PF                  (0x00010000UL)  /* Parity error */
+#define LPUART_STAT_FE                  (0x00020000UL)  /* Framing error */
+#define LPUART_STAT_NF                  (0x00040000UL)  /* Noise */
+#define LPUART_STAT_OR                  (0x00080000UL)  /* Overrun */
+#define LPUART_STAT_IDLE                (0x00100000UL)  /* Idle line */
+#define LPUART_STAT_RDRF                (0x00200000UL)  /* RX data register full */
+#define LPUART_STAT_TC                  (0x00400000UL)  /* TX complete */
 #define LPUART_STAT_TDRE                (0x00800000UL)  /* TX data register empty */
-#define LPUART_STAT_TC                  (0x01000000UL)  /* TX complete */
-#define LPUART_STAT_RDRF                (0x02000000UL)  /* RX data register full */
-#define LPUART_STAT_RAF                 (0x04000000UL)  /* Receiver active flag */
+#define LPUART_STAT_RAF                 (0x01000000UL)  /* Receiver active flag */
+#define LPUART_STAT_LBKDE               (0x02000000UL)  /* LIN break detect enable */
+#define LPUART_STAT_BRK13               (0x04000000UL)  /* Break 13 */
+#define LPUART_STAT_RWUID               (0x08000000UL)  /* RWU idle */
+#define LPUART_STAT_RXINV               (0x10000000UL)  /* RX invert */
+#define LPUART_STAT_MSBF                (0x20000000UL)  /* MSB first */
+#define LPUART_STAT_RXEDGIF             (0x40000000UL)  /* RX edge */
+#define LPUART_STAT_LBKDIF              (0x80000000UL)  /* LIN break detect flag */
 
-/* LPUART CTRL register bits */
-#define LPUART_CTRL_SBK                 (0x0001U)   /* Send break */
-#define LPUART_CTRL_RWU                 (0x0002U)   /* Receiver wakeup */
-#define LPUART_CTRL_RE                  (0x0004U)   /* Receiver enable */
-#define LPUART_CTRL_TE                  (0x0008U)   /* Transmitter enable */
-#define LPUART_CTRL_ILIE                (0x0010U)   /* Idle line interrupt */
-#define LPUART_CTRL_RIE                 (0x0020U)   /* RX interrupt */
-#define LPUART_CTRL_TCIE                (0x0040U)   /* TX complete interrupt */
-#define LPUART_CTRL_TIE                 (0x0080U)   /* TX interrupt */
-#define LPUART_CTRL_PE                  (0x0100U)   /* Parity enable */
-#define LPUART_CTRL_PM                  (0x0200U)   /* Parity mode */
-#define LPUART_CTRL_ESCF                (0x0400U)   /* Escape character */
-#define LPUART_CTRL_M                   (0x0800U)   /* 9-bit mode */
-#define LPUART_CTRL_WAKE                (0x1000U)   /* Wakeup method */
-#define LPUART_CTRL_SRC                 (0x2000U)   /* 16-bit baud vs 13-bit */
-#define LPUART_CTRL_MA1IE               (0x4000U)   /* Match 1 IE */
-#define LPUART_CTRL_MA2IE               (0x8000U)   /* Match 2 IE */
-#define LPUART_CTRL_FRZ                 (0x00010000UL)  /* Freeze */
-#define LPUART_CTRL_ORIE                (0x04000000UL)  /* Overrun IE */
-#define LPUART_CTRL_NEIE                (0x08000000UL)  /* Noise error IE */
-#define LPUART_CTRL_FEIE                (0x10000000UL)  /* Framing error IE */
-#define LPUART_CTRL_PEIE                (0x20000000UL)  /* Parity error IE */
-#define LPUART_CTRL_R8T9                (0x40000000UL)  /* 9th data bit */
+/* LPUART CTRL register bits (S32K312 RM Rev.4) */
+#define LPUART_CTRL_PT                  (0x00000001UL)  /* Parity type */
+#define LPUART_CTRL_PE                  (0x00000002UL)  /* Parity enable */
+#define LPUART_CTRL_ILT                 (0x00000004UL)  /* Idle line type */
+#define LPUART_CTRL_WAKE                (0x00000008UL)  /* Wakeup method */
+#define LPUART_CTRL_M                   (0x00000010UL)  /* 9-bit mode */
+#define LPUART_CTRL_RSRC                (0x00000020UL)  /* Receiver source */
+#define LPUART_CTRL_DOZEEN              (0x00000040UL)  /* Doze enable */
+#define LPUART_CTRL_LOOPS               (0x00000080UL)  /* Loop mode */
+#define LPUART_CTRL_IDLECFG_MASK        (0x00000700UL)
+#define LPUART_CTRL_M7                  (0x00000800UL)  /* 7-bit mode */
+#define LPUART_CTRL_MA2IE               (0x00004000UL)  /* Match 2 IE */
+#define LPUART_CTRL_MA1IE               (0x00008000UL)  /* Match 1 IE */
+#define LPUART_CTRL_SBK                 (0x00010000UL)  /* Send break */
+#define LPUART_CTRL_RWU                 (0x00020000UL)  /* Receiver wakeup */
+#define LPUART_CTRL_RE                  (0x00040000UL)  /* Receiver enable */
+#define LPUART_CTRL_TE                  (0x00080000UL)  /* Transmitter enable */
+#define LPUART_CTRL_ILIE                (0x00100000UL)  /* Idle line interrupt */
+#define LPUART_CTRL_RIE                 (0x00200000UL)  /* RX interrupt */
+#define LPUART_CTRL_TCIE                (0x00400000UL)  /* TX complete interrupt */
+#define LPUART_CTRL_TIE                 (0x00800000UL)  /* TX interrupt */
+#define LPUART_CTRL_PEIE                (0x01000000UL)  /* Parity error IE */
+#define LPUART_CTRL_FEIE                (0x02000000UL)  /* Framing error IE */
+#define LPUART_CTRL_NEIE                (0x04000000UL)  /* Noise error IE */
+#define LPUART_CTRL_ORIE                (0x08000000UL)  /* Overrun IE */
+#define LPUART_CTRL_TXINV               (0x10000000UL)  /* TX invert */
+#define LPUART_CTRL_TXDIR               (0x20000000UL)  /* TX direction */
+#define LPUART_CTRL_R9T8                (0x40000000UL)  /* 9th data bit (read) */
+#define LPUART_CTRL_R8T9                (0x80000000UL)  /* 9th data bit (write) */
 
-/* LPUART BAUD register */
+/* LPUART BAUD register (S32K312 RM Rev.4) */
 #define LPUART_BAUD_SBR_MASK            (0x00001FFFU)   /* Baud rate divisor */
-#define LPUART_BAUD_SBNS                (0x00002000U)   /* Stop bit number select */
-#define LPUART_BAUD_RXEDGIE             (0x00004000U)   /* RX edge IE */
-#define LPUART_BAUD_LBKDIE              (0x00008000U)   /* LIN break detect IE */
-#define LPUART_BAUD_RESYNCDIS           (0x00010000U)   /* Resync disable */
-#define LPUART_BAUD_BOTHEDGE            (0x00020000U)   /* Both edge sampling */
+#define LPUART_BAUD_SBNS                (0x00002000UL)   /* Stop bit number select */
+#define LPUART_BAUD_RXEDGIE             (0x00004000UL)   /* RX edge IE */
+#define LPUART_BAUD_LBKDIE              (0x00008000UL)   /* LIN break detect IE */
+#define LPUART_BAUD_RESYNCDIS           (0x00010000UL)   /* Resync disable */
+#define LPUART_BAUD_BOTHEDGE            (0x00020000UL)   /* Both edge sampling */
 #define LPUART_BAUD_MATCFG_SHIFT        (18U)
-#define LPUART_BAUD_MATCFG_MASK         (0x000C0000U)
-#define LPUART_BAUD_TDMAE               (0x00800000UL)  /* TX DMA enable */
-#define LPUART_BAUD_RDMAE               (0x01000000UL)  /* RX DMA enable */
+#define LPUART_BAUD_MATCFG_MASK         (0x000C0000UL)
+#define LPUART_BAUD_RDMAE               (0x00200000UL)   /* RX DMA enable */
+#define LPUART_BAUD_TDMAE               (0x00800000UL)   /* TX DMA enable */
 #define LPUART_BAUD_OSR_SHIFT           (24U)
-#define LPUART_BAUD_OSR_MASK            (0x1F000000UL)  /* Oversampling ratio */
-#define LPUART_BAUD_BOTHEDGE_OSR16      (0x02020000U)   /* Both edge + OSR=16 */
+#define LPUART_BAUD_OSR_MASK            (0x1F000000UL)   /* Oversampling ratio */
+#define LPUART_BAUD_M10                 (0x20000000UL)   /* 10-bit mode */
+#define LPUART_BAUD_MAEN2               (0x40000000UL)
+#define LPUART_BAUD_MAEN1               (0x80000000UL)
 #define LPUART_BAUD_DEFAULT_OSR         (16U)
 
-/* LPUART DATA register */
-#define LPUART_DATA_MASK                (0x000001FFU)   /* Data bits (0-8) */
-#define LPUART_DATA_NOISY               (0x00000400U)   /* Noisy bit */
-#define LPUART_DATA_PARITYE             (0x00000800U)   /* Parity error */
-#define LPUART_DATA_FRETSC              (0x00001000U)   /* Frame error / TX complete */
-#define LPUART_DATA_RXEMPT              (0x00002000U)   /* RX buffer empty */
+/* LPUART DATA register (S32K312 RM Rev.4) */
+#define LPUART_DATA_MASK                (0x000003FFU)   /* Data bits (0-9) */
+#define LPUART_DATA_LINBRK              (0x00000400UL)  /* LIN break */
+#define LPUART_DATA_IDLINE              (0x00000800UL)  /* Idle line */
+#define LPUART_DATA_RXEMPT              (0x00001000UL)  /* RX buffer empty */
+#define LPUART_DATA_FRETSC              (0x00002000UL)  /* Frame error / TX complete */
+#define LPUART_DATA_PARITYE             (0x00004000UL)  /* Parity error */
+#define LPUART_DATA_NOISY               (0x00008000UL)  /* Noisy bit */
 
-/* LPUART GLOBAL register */
-#define LPUART_GLOBAL_RST               (0x00000001U)   /* Software reset */
+/* LPUART GLOBAL register (S32K312 RM Rev.4) */
+#define LPUART_GLOBAL_RST               (0x00000002UL)  /* Software reset */
 
-/* LPUART FIFO register */
-#define LPUART_FIFO_TXEMPT              (0x00000001U)   /* TX FIFO empty */
-#define LPUART_FIFO_TXOF                (0x00000002U)   /* TX FIFO overflow */
-#define LPUART_FIFO_RXUF                (0x00000004U)   /* RX FIFO underflow */
-#define LPUART_FIFO_TXFLUSH             (0x00000040U)   /* TX FIFO flush */
-#define LPUART_FIFO_RXFLUSH             (0x00000080U)   /* RX FIFO flush */
+/* LPUART FIFO register (S32K312 RM Rev.4) */
+#define LPUART_FIFO_RXFIFOSIZE_MASK     (0x00000007UL)
+#define LPUART_FIFO_RXFE                (0x00000008UL)  /* RX FIFO enable */
+#define LPUART_FIFO_TXFIFOSIZE_MASK     (0x00000070UL)
 #define LPUART_FIFO_TXFIFOSIZE_SHIFT    (4U)
-#define LPUART_FIFO_TXFIFOSIZE_MASK     (0x000000F0U)
-#define LPUART_FIFO_RXFIFOSIZE_SHIFT    (8U)
-#define LPUART_FIFO_RXFIFOSIZE_MASK     (0x00000F00U)
-#define LPUART_FIFO_TXFE_SHIFT          (12U)
-#define LPUART_FIFO_TXFE_MASK           (0x00001000U)
-#define LPUART_FIFO_DMAEN               (0x00010000UL)  /* DMA Enable */
+#define LPUART_FIFO_TXFE                (0x00000080UL)  /* TX FIFO enable */
+#define LPUART_FIFO_RXUFE               (0x00000100UL)
+#define LPUART_FIFO_TXOFE               (0x00000200UL)
+#define LPUART_FIFO_RXIDEN_MASK         (0x00001C00UL)
+#define LPUART_FIFO_RXFLUSH             (0x00004000UL)  /* RX FIFO flush */
+#define LPUART_FIFO_TXFLUSH             (0x00008000UL)  /* TX FIFO flush */
+#define LPUART_FIFO_RXUF                (0x00010000UL)  /* RX FIFO underflow */
+#define LPUART_FIFO_TXOF                (0x00020000UL)  /* TX FIFO overflow */
+#define LPUART_FIFO_RXEMPT              (0x00400000UL)
+#define LPUART_FIFO_TXEMPT              (0x00800000UL)
+
+/* LPUART WATER register (S32K312 RM Rev.4) */
+#define LPUART_WATER_TXWATER_MASK       (0x00000003UL)
+#define LPUART_WATER_TXCOUNT_MASK       (0x00000700UL)
+#define LPUART_WATER_RXWATER_MASK       (0x00030000UL)
+#define LPUART_WATER_RXWATER_SHIFT      (16U)
+#define LPUART_WATER_RXCOUNT_MASK       (0x07000000UL)
+
+/* LPUART MODIR register (S32K312 RM Rev.4) */
+#define LPUART_MODIR_TXCTSE             (0x00000001UL)  /* TX CTS enable */
+#define LPUART_MODIR_TXRTSE             (0x00000002UL)  /* TX RTS enable */
+#define LPUART_MODIR_TXRTSPOL           (0x00000004UL)  /* TX RTS polarity */
+#define LPUART_MODIR_RXRTSE             (0x00000008UL)  /* RX RTS enable */
+#define LPUART_MODIR_TXCTSC             (0x00000010UL)  /* TX CTS config */
+#define LPUART_MODIR_TXCTSSRC           (0x00000020UL)  /* TX CTS source */
+#define LPUART_MODIR_RTSWATER_MASK      (0x00000300UL)
 
 /*-----------------------------------------------------------------------------
  * SIUL2 (Port / Pad Control) -- 0x4029_0000

@@ -28,116 +28,10 @@
 #endif
 
 /*============================================================================
- * i.MX8M Mini UART寄存器定义
+ * Hardware access is provided by the selected hw/<chip> backend.
+ * This file must not know register offsets, bit fields or base addresses.
  *===========================================================================*/
-#ifdef S32K312
-#include "S32K312.h"
-/* S32K312 uses LPUART (register layout differs from i.MX RT UART) */
-#define UART1_BASE_ADDR             S32K312_LPUART0_BASE
-#define UART2_BASE_ADDR             S32K312_LPUART1_BASE
-#define UART3_BASE_ADDR             S32K312_LPUART2_BASE
-#define UART4_BASE_ADDR             S32K312_LPUART3_BASE
-#else
-#define UART1_BASE_ADDR             0x30860000u
-#define UART2_BASE_ADDR             0x30890000u
-#define UART3_BASE_ADDR             0x30880000u
-#define UART4_BASE_ADDR             0x30A60000u
-#endif
-
-/* UART寄存器偏移 */
-#define UART_URXD_OFFSET            0x00u   /* 接收数据寄存器 */
-#define UART_UTXD_OFFSET            0x40u   /* 发送数据寄存器 */
-#define UART_UCR1_OFFSET            0x80u   /* 控制寄存器1 */
-#define UART_UCR2_OFFSET            0x84u   /* 控制寄存器2 */
-#define UART_UCR3_OFFSET            0x88u   /* 控制寄存器3 */
-#define UART_UCR4_OFFSET            0x8Cu   /* 控制寄存器4 */
-#define UART_UFCR_OFFSET            0x90u   /* FIFO控制寄存器 */
-#define UART_USR1_OFFSET            0x94u   /* 状态寄存器1 */
-#define UART_USR2_OFFSET            0x98u   /* 状态寄存器2 */
-#define UART_UESC_OFFSET            0x9Cu   /* 逃逸字符寄存器 */
-#define UART_UTIM_OFFSET            0xA0u   /* 超时寄存器 */
-#define UART_UBIR_OFFSET            0xA4u   /* 波特率增量寄存器 */
-#define UART_UBMR_OFFSET            0xA8u   /* 波特率模数寄存器 */
-#define UART_UBRC_OFFSET            0xACu   /* 波特率检测寄存器 */
-#define UART_ONEMS_OFFSET           0xB0u   /* 1ms计数器寄存器 */
-#define UART_UTS_OFFSET             0xB4u   /* 测试寄存器 */
-
-/* UCR1寄存器位 */
-#define UCR1_UARTEN                 (1u << 0)   /* UART使能 */
-#define UCR1_DOZE                   (1u << 1)   /* DOZE模式 */
-#define UCR1_TXDMAEN                (1u << 3)   /* TX DMA使能 */
-#define UCR1_RXDMAEN                (1u << 2)   /* RX DMA使能 */
-#define UCR1_TXMPTYEN               (1u << 6)   /* TX FIFO空中断使能 */
-#define UCR1_RRDYEN                 (1u << 9)   /* RX FIFO就绪中断使能 */
-#define UCR1_RDMAEN                 (1u << 8)   /* RX DMA请求使能 */
-#define UCR1_TRDYEN                 (1u << 7)   /* TX DMA请求使能 */
-
-/* UCR2寄存器位 */
-#define UCR2_SRST                   (1u << 0)   /* 软件复位 */
-#define UCR2_RXEN                   (1u << 1)   /* 接收使能 */
-#define UCR2_TXEN                   (1u << 2)   /* 发送使能 */
-#define UCR2_PREN                   (1u << 3)   /* 奇偶校验使能 */
-#define UCR2_PROE                   (1u << 4)   /* 偶校验模式 */
-#define UCR2_STPB                   (1u << 5)   /* 2位停止位 */
-#define UCR2_WS                     (1u << 6)   /* 字符长度 (0=8位) */
-#define UCR2_RTSEN                  (1u << 7)   /* RTS使能 */
-#define UCR2_ATENEN                 (1u << 8)   /* 老化使能 */
-#define UCR2_CTS                    (1u << 9)   /* CTS使能 */
-#define UCR2_IRTS                   (1u << 10)  /* 忽略RTS */
-#define UCR2_ESCI                   (1u << 11)  /* 逃逸序列中断 */
-
-/* UCR3寄存器位 */
-#define UCR3_ACIEN                  (1u << 0)   /* 自动波特率中断 */
-#define UCR3_AIRINTEN               (1u << 1)   /* 空闲中断使能 */
-#define UCR3_RXDMUXSEL              (1u << 2)   /* RXD多路复用 */
-#define UCR3_DTRDEN                 (1u << 3)   /* DTR/DSR使能 */
-#define UCR3_ADNIMP                 (1u << 7)   /* 自动检测禁用 */
-
-/* UCR4寄存器位 */
-#define UCR4_DREN                   (1u << 0)   /* 数据就绪中断 */
-#define UCR4_OREN                   (1u << 1)   /* 溢出中断 */
-#define UCR4_BKEN                   (1u << 2)   /* 中断条件中断 */
-#define UCR4_TCEN                   (1u << 3)   /* 传输完成中断 */
-#define UCR4_LPBYP                  (1u << 4)   /* 循环旁路 */
-#define UCR4_CTSTL_SHIFT            10u         /* CTS触发水平位移 */
-
-/* UFCR寄存器位 */
-#define UFCR_RXTL_SHIFT             0u          /* RX FIFO阈值位移 */
-#define UFCR_RFDIV_SHIFT            7u          /* 参考时钟分额位移 */
-#define UFCR_TXTL_SHIFT             10u         /* TX FIFO阈值位移 */
-
-/* USR1寄存器位 */
-#define USR1_SAD                    (1u << 3)   /* 多点模式地址检测 */
-#define USR1_AWAKE                  (1u << 4)   /* 唤醒 */
-#define USR1_AIRINT                 (1u << 5)   /* 空闲中断 */
-#define USR1_RXDS                   (1u << 6)   /* RX FIFO满 */
-#define USR1_RRDY                   (1u << 9)   /* RX FIFO就绪 */
-#define USR1_FRAMERR                (1u << 10)  /* 帧错误 */
-#define USR1_ESCF                   (1u << 11)  /* 逃逸序列标志 */
-#define USR1_RTSD                   (1u << 12)  /* RTS状态 */
-#define USR1_AGTIM                  (1u << 13)  /* 自动波特率中断 */
-#define USR1_DTRD                   (1u << 15)  /* DTR/DSR检测 */
-
-/* USR2寄存器位 */
-#define USR2_RDR                    (1u << 0)   /* 数据就绪 */
-#define USR2_ORE                    (1u << 1)   /* 溢出错误 */
-#define USR2_BRCD                   (1u << 2)   /* 中断条件检测 */
-#define USR2_TXDC                   (1u << 3)   /* 传输完成 */
-#define USR1_TRDY                   (1u << 13)  /* 发送FIFO就绪 */
-#define USR2_RTSF                   (1u << 4)   /* RTS边沿触发 */
-#define USR2_DCDDELT                (1u << 6)   /* DCD变化 */
-#define USR2_DCDIN                  (1u << 7)   /* DCD输入 */
-#define USR2_TXFE                   (1u << 14)  /* TX FIFO空 */
-#define USR2_RXFE                   (1u << 15)  /* RX FIFO空 */
-
-/* 参考时钟分额 */
-#define UART_RFDIV_1                0x5u
-#define UART_RFDIV_2                0x0u
-#define UART_RFDIV_3                0x1u
-#define UART_RFDIV_4                0x2u
-#define UART_RFDIV_5                0x3u
-#define UART_RFDIV_6                0x4u
-#define UART_RFDIV_7                0x6u
+#include "Uart_Hw.h"
 
 /*============================================================================
  * 全局变量
@@ -148,13 +42,7 @@ static boolean Uart_Initialized = FALSE;
 /* 驱动配置指针 */
 static const Uart_ConfigType* Uart_ConfigPtr = NULL_PTR;
 
-/* 通道基地地址表 */
-static volatile uint32* const Uart_BaseAddr[UART_CHANNEL_COUNT] = {
-    (volatile uint32*)UART1_BASE_ADDR,
-    (volatile uint32*)UART2_BASE_ADDR,
-    (volatile uint32*)UART3_BASE_ADDR,
-    (volatile uint32*)UART4_BASE_ADDR
-};
+/* 通道硬件访问由 hw/<chip> 后端提供 */
 
 /* 通道状态跟踪 */
 typedef struct {
@@ -196,11 +84,6 @@ static Uart_ErrorNotificationType Uart_ErrorNotification[UART_CHANNEL_COUNT];
 /*============================================================================
  * 内部函数声明
  *===========================================================================*/
-/** @req SWS_Uart_00101 */
-/** @req SWS_Uart_00101 */
-static void Uart_HwInit(Uart_ChannelType Channel);
-/** @req SWS_Uart_00102 */
-/** @req SWS_Uart_00102 */
 static uint32 Uart_GetCurrentTime(void);
 /** @req SWS_Uart_00103 */
 /** @req SWS_Uart_00103 */
@@ -208,9 +91,6 @@ static uint32 Uart_GetElapsedTime(uint32 StartTime);
 /** @req SWS_Uart_00104 */
 /** @req SWS_Uart_00104 */
 static void Uart_HwDeInit(Uart_ChannelType Channel);
-/** @req SWS_Uart_00105 */
-/** @req SWS_Uart_00105 */
-static void Uart_SetBaudRateInternal(Uart_ChannelType Channel, uint32 BaudRate);
 /** @req SWS_Uart_00106 */
 /** @req SWS_Uart_00106 */
 static void Uart_ProcessTxInterrupt(Uart_ChannelType Channel);
@@ -220,10 +100,6 @@ static void Uart_ProcessRxInterrupt(Uart_ChannelType Channel);
 /** @req SWS_Uart_00108 */
 /** @req SWS_Uart_00108 */
 static void Uart_ProcessError(Uart_ChannelType Channel);
-/** @req SWS_Uart_00109 */
-static inline void Uart_WriteReg(Uart_ChannelType Channel, uint32 Offset, uint32 Value);
-/** @req SWS_Uart_00110 */
-static inline uint32 Uart_ReadReg(Uart_ChannelType Channel, uint32 Offset);
 
 /*============================================================================
  * API实现
@@ -238,6 +114,8 @@ static inline uint32 Uart_ReadReg(Uart_ChannelType Channel, uint32 Offset);
 void Uart_Init(const Uart_ConfigType* Config)
 {
     uint8 channel;
+    uint8 channelCount;
+    const Uart_Hw_CapabilitiesType* caps;
     
     #if (UART_DEV_ERROR_DETECT == STD_ON)
     if (Config == NULL_PTR) {
@@ -254,18 +132,68 @@ void Uart_Init(const Uart_ConfigType* Config)
     
     /* 保存配置指针 */
     Uart_ConfigPtr = Config;
-    
+    Uart_Hw_Init();
+    caps = Uart_Hw_GetCapabilities();
+
+    /* Never walk past the platform array or the provider's routed channels. */
+    channelCount = Config->ChannelCount;
+    if (channelCount > UART_CHANNEL_COUNT) {
+        #if (UART_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(UART_MODULE_ID, UART_INSTANCE_ID,
+                        UART_SERVICE_ID_INIT, UART_E_PARAM_CONFIG);
+        #endif
+        channelCount = UART_CHANNEL_COUNT;
+    }
+    if (channelCount > caps->ChannelCount) {
+        channelCount = caps->ChannelCount;
+    }
+
     /* 初始化所有通道 */
-    for (channel = 0; channel < Config->ChannelCount; channel++) {
+    for (channel = 0; channel < channelCount; channel++) {
+        const Uart_ChannelConfigType* channelConfig = &Config->ChannelConfig[channel];
+
         /* 清零状态 */
         Uart_ChannelState[channel].Status = UART_STATE_READY;
         Uart_ChannelState[channel].TxStatus = UART_TX_IDLE;
         Uart_ChannelState[channel].RxStatus = UART_RX_IDLE;
         Uart_ChannelState[channel].ErrorCode = UART_E_NO_ERROR;
         Uart_ChannelState[channel].DmaActive = FALSE;
-        
+
+        if (Uart_Hw_IsChannelAvailable(channel) == FALSE) {
+            /* Channel is not routed on this chip: skip silently. */
+            Uart_ChannelState[channel].Status = UART_STATE_UNINIT;
+            continue;
+        }
+
+        /* Reject configurations the provider cannot honour instead of
+         * silently programming a different frame. */
+        if ((channelConfig->HwHandshake != UART_HW_HANDSHAKE_NONE) &&
+            (caps->SupportsHwFlowControl == FALSE)) {
+            #if (UART_DEV_ERROR_DETECT == STD_ON)
+            (void)Det_ReportError(UART_MODULE_ID, UART_INSTANCE_ID,
+                            UART_SERVICE_ID_INIT, UART_E_PARAM_CONFIG);
+            #endif
+            Uart_ChannelState[channel].Status = UART_STATE_UNINIT;
+            continue;
+        }
+        if ((channelConfig->DataBits != UART_DATA_BITS_8) &&
+            (caps->Supports5To7DataBits == FALSE)) {
+            #if (UART_DEV_ERROR_DETECT == STD_ON)
+            (void)Det_ReportError(UART_MODULE_ID, UART_INSTANCE_ID,
+                            UART_SERVICE_ID_INIT, UART_E_PARAM_DATABITS);
+            #endif
+            Uart_ChannelState[channel].Status = UART_STATE_UNINIT;
+            continue;
+        }
+
         /* 硬件初始化 */
-        Uart_HwInit(channel);
+        if (Uart_Hw_InitChannel(channel, channelConfig) != E_OK) {
+            #if (UART_DEV_ERROR_DETECT == STD_ON)
+            (void)Det_ReportError(UART_MODULE_ID, UART_INSTANCE_ID,
+                            UART_SERVICE_ID_INIT, UART_E_PARAM_BAUDRATE);
+            #endif
+            Uart_ChannelState[channel].Status = UART_STATE_UNINIT;
+        }
     }
     
     Uart_Initialized = TRUE;
@@ -296,121 +224,13 @@ void Uart_DeInit(void)
 }
 
 /**
- * @brief 硬件初始化
- */
-/** @req SWS_Uart_00109 */
-/** @req SWS_Uart_00101 */
-static void Uart_HwInit(Uart_ChannelType Channel)
-{
-    const Uart_ChannelConfigType* ChannelConfig = &Uart_ConfigPtr->ChannelConfig[Channel];
-    uint32 regVal;
-    
-    /* 软件复位 */
-    Uart_WriteReg(Channel, UART_UCR2_OFFSET, 0x0);
-    while ((Uart_ReadReg(Channel, UART_UCR2_OFFSET) & UCR2_SRST) != 0U){ ; }
-    
-    /* 配置UCR1 */
-    regVal = UCR1_UARTEN;
-    if ((ChannelConfig->DmaEnabled) != 0U) {
-        regVal |= (UCR1_TXDMAEN | UCR1_RXDMAEN | UCR1_RDMAEN | UCR1_TRDYEN);
-    }
-    if (ChannelConfig->OpMode == UART_MODE_INTERRUPT) {
-        regVal |= (UCR1_TXMPTYEN | UCR1_RRDYEN);
-    }
-    Uart_WriteReg(Channel, UART_UCR1_OFFSET, regVal);
-    
-    /* 配置UCR2 */
-    regVal = UCR2_SRST | UCR2_RXEN | UCR2_TXEN;
-    
-    /* 校验配置 */
-    if (ChannelConfig->Parity != UART_PARITY_NONE) {
-        regVal |= UCR2_PREN;
-        if (ChannelConfig->Parity == UART_PARITY_EVEN) {
-            regVal |= UCR2_PROE;
-        }
-    }
-    
-    /* 停止位 */
-    if (ChannelConfig->StopBits == UART_STOP_BITS_2) {
-        regVal |= UCR2_STPB;
-    }
-    
-    /* 数据位 */
-    if (ChannelConfig->DataBits != UART_DATA_BITS_8) {
-        regVal |= UCR2_WS;
-    }
-    
-    /* 流控制 */
-    if (ChannelConfig->HwHandshake != UART_HW_HANDSHAKE_NONE) {
-        regVal |= UCR2_CTS;
-        if (ChannelConfig->HwHandshake == UART_HW_HANDSHAKE_RTS_CTS) {
-            regVal |= UCR2_RTSEN;
-        }
-    }
-    
-    Uart_WriteReg(Channel, UART_UCR2_OFFSET, regVal);
-    
-    /* 配置UCR3 */
-    regVal = UCR3_RXDMUXSEL | UCR3_ADNIMP;
-    Uart_WriteReg(Channel, UART_UCR3_OFFSET, regVal);
-    
-    /* 配置UCR4 */
-    regVal = 0;
-    if (ChannelConfig->OpMode == UART_MODE_INTERRUPT) {
-        regVal |= (UCR4_DREN | UCR4_OREN);
-    }
-    Uart_WriteReg(Channel, UART_UCR4_OFFSET, regVal);
-    
-    /* 配置FIFO */
-    if (ChannelConfig->FifoMode == UART_FIFO_ENABLED) {
-        regVal = ((ChannelConfig->RxFifoThreshold << UFCR_RXTL_SHIFT) |
-                  (UART_RFDIV_1 << UFCR_RFDIV_SHIFT) |
-                  (ChannelConfig->TxFifoThreshold << UFCR_TXTL_SHIFT));
-        Uart_WriteReg(Channel, UART_UFCR_OFFSET, regVal);
-    } else {
-        Uart_WriteReg(Channel, UART_UFCR_OFFSET, (UART_RFDIV_1 << UFCR_RFDIV_SHIFT));
-    }
-    
-    /* 设置波特率 */
-    Uart_SetBaudRateInternal(Channel, ChannelConfig->BaudRate);
-}
-
-/**
  * @brief 硬件反初始化
  */
 /** @req SWS_Uart_00110 */
 /** @req SWS_Uart_00104 */
 static void Uart_HwDeInit(Uart_ChannelType Channel)
 {
-    
-    /* 禁用UART */
-    Uart_WriteReg(Channel, UART_UCR1_OFFSET, 0);
-    Uart_WriteReg(Channel, UART_UCR2_OFFSET, 0);
-}
-
-/**
- * @brief 内部波特率设置
- */
-/** @req SWS_Uart_00111 */
-/** @req SWS_Uart_00105 */
-static void Uart_SetBaudRateInternal(Uart_ChannelType Channel, uint32 BaudRate)
-{
-    uint32 refClock = UART_REF_CLOCK_HZ;
-    uint32 div;
-    uint32 bfDiv;
-    uint32 bmDiv;
-    
-    /* 计算分额 */
-    div = refClock / (BaudRate * 16U);
-    
-    /* UBIR = 波特率 - 1 */
-    bfDiv = BaudRate - 1U;
-    
-    /* UBMR = 参考时钟 / (16 * 分额) - 1 */
-    bmDiv = (refClock / div / 16U) - 1U;
-    
-    Uart_WriteReg(Channel, UART_UBIR_OFFSET, bfDiv);
-    Uart_WriteReg(Channel, UART_UBMR_OFFSET, bmDiv);
+    Uart_Hw_DeInitChannel(Channel);
 }
 
 
@@ -474,7 +294,7 @@ Std_ReturnType Uart_Send(
     
     for (i = 0; i < Length; i++) {
         /* 等待TX FIFO可用 */
-        while ((Uart_ReadReg(Channel, UART_USR1_OFFSET) & USR1_TRDY) == 0U ) {
+        while (Uart_Hw_IsTxReady(Channel) == FALSE) {
             if (Uart_GetElapsedTime(startTime) > ChannelConfig->TxTimeout) {
                 state->TxBuffer.Result = UART_RESULT_TIMEOUT;
                 state->TxStatus = UART_TX_ERROR;
@@ -485,12 +305,12 @@ Std_ReturnType Uart_Send(
         }
         
         /* 写入数据 */
-        Uart_WriteReg(Channel, UART_UTXD_OFFSET, Data[i]);
+        Uart_Hw_WriteByte(Channel, Data[i]);
         state->TxBuffer.Transferred++;
     }
     
     /* 等待传输完成 */
-    while ((Uart_ReadReg(Channel, UART_USR2_OFFSET) & USR2_TXDC) == 0U ) {
+    while (Uart_Hw_IsTxComplete(Channel) == FALSE) {
         if (Uart_GetElapsedTime(startTime) > ChannelConfig->TxTimeout) {
             state->TxBuffer.Result = UART_RESULT_TIMEOUT;
             state->TxStatus = UART_TX_ERROR;
@@ -559,7 +379,7 @@ Std_ReturnType Uart_SendDMA(
     Dma_ConfigType dmaConfig;
     dmaConfig.Channel = ChannelConfig->DmaTxChannel;
     dmaConfig.SourceAddr = (uint32)Data;
-    dmaConfig.DestAddr = UART1_BASE_ADDR + UART_UTXD_OFFSET + (Channel * 0x40000U);
+    dmaConfig.DestAddr = (uint32)Uart_Hw_GetDataAddress(Channel);
     dmaConfig.TransferSize = Length;
     dmaConfig.SourceInc = TRUE;
     dmaConfig.DestInc = FALSE;
@@ -567,6 +387,7 @@ Std_ReturnType Uart_SendDMA(
     dmaConfig.Mode = DMA_MODE_NORMAL;
     
     /* 启动DMA传输 */
+    Uart_Hw_SetDmaRequest(Channel, TRUE, FALSE);
     Dma_InitChannel(&dmaConfig);
     Dma_EnableChannel(ChannelConfig->DmaTxChannel);
     
@@ -614,11 +435,8 @@ Std_ReturnType Uart_SendInterrupt(
     state->TxBuffer.Result = UART_RESULT_PENDING;
     state->TxStartTime = Uart_GetCurrentTime();
     
-    /* 清除之前的中断标志 */
-    Uart_WriteReg(Channel, UART_USR1_OFFSET, Uart_ReadReg(Channel, UART_USR1_OFFSET) | USR1_TRDY);
-    
     /* 使能发送中断 */
-    Uart_WriteReg(Channel, UART_UCR1_OFFSET, Uart_ReadReg(Channel, UART_UCR1_OFFSET) | UCR1_TXMPTYEN);
+    Uart_Hw_SetTxInterrupt(Channel, TRUE);
     
     return E_OK;
 }
@@ -642,7 +460,6 @@ Std_ReturnType Uart_Receive(
     Uart_ChannelStateType* state = &Uart_ChannelState[Channel];
     uint32 i;
     uint32 startTime;
-    uint32 regVal;
     
     /* 检查通道状态 */
     if ((state->Status == UART_STATE_RX_BUSY) || (state->Status == UART_STATE_TX_RX_BUSY)) {
@@ -669,7 +486,7 @@ Std_ReturnType Uart_Receive(
     
     for (i = 0; i < Length; i++) {
         /* 等待RX FIFO就绪 */
-        while ((Uart_ReadReg(Channel, UART_USR2_OFFSET) & USR2_RDR) == 0U ) {
+        while (Uart_Hw_IsRxReady(Channel) == FALSE) {
             if (Uart_GetElapsedTime(startTime) > ChannelConfig->RxTimeout) {
                 state->RxBuffer.Result = UART_RESULT_TIMEOUT;
                 state->RxStatus = UART_RX_ERROR;
@@ -679,20 +496,19 @@ Std_ReturnType Uart_Receive(
             }
             
             /* 检查错误 */
-            regVal = Uart_ReadReg(Channel, UART_USR2_OFFSET);
-            if ((regVal & USR2_ORE) != 0U) {
+            if (Uart_Hw_HasOverrun(Channel) != FALSE) {
                 state->ErrorCode = UART_E_OVERRUN;
                 state->RxBuffer.Result = UART_RESULT_ERROR;
                 state->RxStatus = UART_RX_ERROR;
                 state->Status = (state->Status == UART_STATE_TX_RX_BUSY) ? 
                                 UART_STATE_TX_BUSY : UART_STATE_READY;
-                Uart_WriteReg(Channel, UART_USR2_OFFSET, Uart_ReadReg(Channel, UART_USR2_OFFSET) | USR2_ORE); /* 清除标志 */
+                Uart_Hw_ClearErrors(Channel); /* 清除标志 */
                 return E_NOT_OK;
             }
         }
         
         /* 读取数据 */
-        Buffer[i] = (uint8)(Uart_ReadReg(Channel, UART_URXD_OFFSET));
+        Buffer[i] = Uart_Hw_ReadByte(Channel);
         state->RxBuffer.Transferred++;
     }
     
@@ -754,7 +570,7 @@ Std_ReturnType Uart_ReceiveDMA(
     /* 配置DMA */
     Dma_ConfigType dmaConfig;
     dmaConfig.Channel = ChannelConfig->DmaRxChannel;
-    dmaConfig.SourceAddr = UART1_BASE_ADDR + UART_URXD_OFFSET + (Channel * 0x40000U);
+    dmaConfig.SourceAddr = (uint32)Uart_Hw_GetDataAddress(Channel);
     dmaConfig.DestAddr = (uint32)Buffer;
     dmaConfig.TransferSize = Length;
     dmaConfig.SourceInc = FALSE;
@@ -763,6 +579,7 @@ Std_ReturnType Uart_ReceiveDMA(
     dmaConfig.Mode = DMA_MODE_NORMAL;
     
     /* 启动DMA传输 */
+    Uart_Hw_SetDmaRequest(Channel, FALSE, TRUE);
     Dma_InitChannel(&dmaConfig);
     Dma_EnableChannel(ChannelConfig->DmaRxChannel);
     
@@ -810,11 +627,8 @@ Std_ReturnType Uart_ReceiveInterrupt(
     state->RxBuffer.Result = UART_RESULT_PENDING;
     state->RxStartTime = Uart_GetCurrentTime();
     
-    /* 清除之前的中断标志 */
-    Uart_WriteReg(Channel, UART_USR1_OFFSET, Uart_ReadReg(Channel, UART_USR1_OFFSET) | USR1_RRDY);
-    
     /* 使能接收中断 */
-    Uart_WriteReg(Channel, UART_UCR1_OFFSET, Uart_ReadReg(Channel, UART_UCR1_OFFSET) | UCR1_RRDYEN);
+    Uart_Hw_SetRxInterrupt(Channel, TRUE);
     
     return E_OK;
 }
@@ -885,7 +699,13 @@ Std_ReturnType Uart_SetBaudRate(Uart_ChannelType Channel, uint32 BaudRate)
         return E_NOT_OK;
     }
     
-    Uart_SetBaudRateInternal(Channel, BaudRate);
+    if (Uart_Hw_SetBaudRate(Channel, BaudRate) != E_OK) {
+        #if (UART_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(UART_MODULE_ID, UART_INSTANCE_ID, 
+                        UART_SERVICE_ID_SETBAUDRATE, UART_E_PARAM_BAUDRATE);
+        #endif
+        return E_NOT_OK;
+    }
     
     return E_OK;
 }
@@ -901,7 +721,7 @@ void Uart_EnableInterrupt(Uart_ChannelType Channel)
         return;
     }
     
-    Uart_WriteReg(Channel, UART_UCR1_OFFSET, Uart_ReadReg(Channel, UART_UCR1_OFFSET) | (UCR1_TXMPTYEN | UCR1_RRDYEN));
+    Uart_Hw_SetInterrupts(Channel, TRUE);
 }
 
 /**
@@ -915,7 +735,7 @@ void Uart_DisableInterrupt(Uart_ChannelType Channel)
         return;
     }
     
-    Uart_WriteReg(Channel, UART_UCR1_OFFSET, Uart_ReadReg(Channel, UART_UCR1_OFFSET) & ~((UCR1_TXMPTYEN | UCR1_RRDYEN)));
+    Uart_Hw_SetInterrupts(Channel, FALSE);
 }
 
 /**
@@ -930,9 +750,7 @@ void Uart_ClearFIFO(Uart_ChannelType Channel)
     }
     
     #if (UART_FIFO_SUPPORT == STD_ON)
-    uint32 ufcr = Uart_ReadReg(Channel, UART_UFCR_OFFSET);
-    ufcr |= (1u << 15) | (1u << 14);
-    Uart_WriteReg(Channel, UART_UFCR_OFFSET, ufcr);
+    Uart_Hw_ClearFifo(Channel);
     #endif
 }
 
@@ -947,23 +765,19 @@ void Uart_IsrHandler(Uart_ChannelType Channel)
         return;
     }
     
-    uint32 usr1 = Uart_ReadReg(Channel, UART_USR1_OFFSET);
-    uint32 usr2 = Uart_ReadReg(Channel, UART_USR2_OFFSET);
-    
-    if ((usr1 & USR1_RRDY) != 0U) {
+    if (Uart_Hw_IsRxReady(Channel) != FALSE) {
         Uart_ProcessRxInterrupt(Channel);
     }
     
-    if ((usr1 & USR1_TRDY) != 0U) {
+    if (Uart_Hw_IsTxReady(Channel) != FALSE) {
         Uart_ProcessTxInterrupt(Channel);
     }
     
-    if ((usr2 & (USR2_ORE | USR2_BRCD)) != 0U) {
+    if ((Uart_Hw_HasOverrun(Channel) != FALSE) || (Uart_Hw_HasBreak(Channel) != FALSE)) {
         Uart_ProcessError(Channel);
     }
     
-    Uart_WriteReg(Channel, UART_USR1_OFFSET, usr1);
-    Uart_WriteReg(Channel, UART_USR2_OFFSET, usr2);
+    Uart_Hw_ClearErrors(Channel);
 }
 
 /**
@@ -1022,7 +836,8 @@ void Uart_Abort(Uart_ChannelType Channel)
     
     Uart_ChannelStateType* state = &Uart_ChannelState[Channel];
     
-    Uart_WriteReg(Channel, UART_UCR1_OFFSET, Uart_ReadReg(Channel, UART_UCR1_OFFSET) & ~((UCR1_TXMPTYEN | UCR1_RRDYEN)));
+    Uart_Hw_SetInterrupts(Channel, FALSE);
+    Uart_Hw_SetDmaRequest(Channel, FALSE, FALSE);
     
     #if (UART_DMA_SUPPORT == STD_ON)
     if ((state->DmaActive) != 0U) {
@@ -1059,18 +874,6 @@ void Uart_GetVersionInfo(Std_VersionInfoType* VersionInfo)
 #endif
 
 /* 辅助函数 */
-/** @req SWS_Uart_00109 */
-static inline void Uart_WriteReg(Uart_ChannelType Channel, uint32 Offset, uint32 Value)
-{
-    REG_WRITE32((uintptr_t)Uart_BaseAddr[Channel] + (uintptr_t)Offset, Value);
-}
-
-/** @req SWS_Uart_00110 */
-static inline uint32 Uart_ReadReg(Uart_ChannelType Channel, uint32 Offset)
-{
-    return REG_READ32((uintptr_t)Uart_BaseAddr[Channel] + (uintptr_t)Offset);
-}
-
 /** @req SWS_Uart_00112 */
 /** @req SWS_Uart_00102 */
 static uint32 Uart_GetCurrentTime(void)
@@ -1096,14 +899,14 @@ static void Uart_ProcessTxInterrupt(Uart_ChannelType Channel)
         state->TxStatus = UART_TX_COMPLETE;
         state->TxBuffer.Result = UART_RESULT_OK;
         state->Status = (state->Status == UART_STATE_TX_RX_BUSY) ? UART_STATE_RX_BUSY : UART_STATE_READY;
-        Uart_WriteReg(Channel, UART_UCR1_OFFSET, Uart_ReadReg(Channel, UART_UCR1_OFFSET) & ~(UCR1_TXMPTYEN));
+        Uart_Hw_SetTxInterrupt(Channel, FALSE);
         if (Uart_TxNotification[Channel] != NULL_PTR) {
             Uart_TxNotification[Channel]();
         }
         return;
     }
     
-    Uart_WriteReg(Channel, UART_UTXD_OFFSET, state->TxBuffer.Buffer[state->TxBuffer.Transferred]);
+    Uart_Hw_WriteByte(Channel, state->TxBuffer.Buffer[state->TxBuffer.Transferred]);
     state->TxBuffer.Transferred++;
 }
 
@@ -1117,14 +920,14 @@ static void Uart_ProcessRxInterrupt(Uart_ChannelType Channel)
         state->RxStatus = UART_RX_COMPLETE;
         state->RxBuffer.Result = UART_RESULT_OK;
         state->Status = (state->Status == UART_STATE_TX_RX_BUSY) ? UART_STATE_TX_BUSY : UART_STATE_READY;
-        Uart_WriteReg(Channel, UART_UCR1_OFFSET, Uart_ReadReg(Channel, UART_UCR1_OFFSET) & ~(UCR1_RRDYEN));
+        Uart_Hw_SetRxInterrupt(Channel, FALSE);
         if (Uart_RxNotification[Channel] != NULL_PTR) {
             Uart_RxNotification[Channel]();
         }
         return;
     }
     
-    state->RxBuffer.Buffer[state->RxBuffer.Transferred] = (uint8)(Uart_ReadReg(Channel, UART_URXD_OFFSET));
+    state->RxBuffer.Buffer[state->RxBuffer.Transferred] = Uart_Hw_ReadByte(Channel);
     state->RxBuffer.Transferred++;
 }
 
@@ -1133,14 +936,50 @@ static void Uart_ProcessRxInterrupt(Uart_ChannelType Channel)
 static void Uart_ProcessError(Uart_ChannelType Channel)
 {
     Uart_ChannelStateType* state = &Uart_ChannelState[Channel];
-    uint32 usr2 = Uart_ReadReg(Channel, UART_USR2_OFFSET);
     
-    if ((usr2 & USR2_ORE) != 0U) { state->ErrorCode = UART_E_OVERRUN; }
-    else if ((usr2 & USR2_BRCD) != 0U) { state->ErrorCode = UART_E_BREAK; }
+    if (Uart_Hw_HasOverrun(Channel) != FALSE) { state->ErrorCode = UART_E_OVERRUN; }
+    else if (Uart_Hw_HasBreak(Channel) != FALSE) { state->ErrorCode = UART_E_BREAK; }
     
     state->Status = UART_STATE_ERROR;
     if (Uart_ErrorNotification[Channel] != NULL_PTR) {
         Uart_ErrorNotification[Channel](state->ErrorCode);
     }
-    Uart_WriteReg(Channel, UART_USR2_OFFSET, Uart_ReadReg(Channel, UART_USR2_OFFSET) | (USR2_ORE | USR2_BRCD));
+    Uart_Hw_ClearErrors(Channel);
 }
+
+#ifdef UART_UNIT_TEST
+/**
+ * @brief Reset all driver-internal state (unit-test seam only).
+ *
+ * The selected hardware backend owns its own reset; tests call
+ * Uart_Hw_MockReset() explicitly when they need a clean provider.
+ */
+void Uart_TestReset(void)
+{
+    uint8 channel;
+
+    Uart_Initialized = FALSE;
+    Uart_ConfigPtr = NULL_PTR;
+
+    for (channel = 0U; channel < UART_CHANNEL_COUNT; channel++) {
+        Uart_ChannelState[channel].Status = UART_STATE_UNINIT;
+        Uart_ChannelState[channel].TxStatus = UART_TX_IDLE;
+        Uart_ChannelState[channel].RxStatus = UART_RX_IDLE;
+        Uart_ChannelState[channel].TxBuffer.Buffer = NULL_PTR;
+        Uart_ChannelState[channel].TxBuffer.Length = 0U;
+        Uart_ChannelState[channel].TxBuffer.Transferred = 0U;
+        Uart_ChannelState[channel].TxBuffer.Result = UART_RESULT_OK;
+        Uart_ChannelState[channel].RxBuffer.Buffer = NULL_PTR;
+        Uart_ChannelState[channel].RxBuffer.Length = 0U;
+        Uart_ChannelState[channel].RxBuffer.Transferred = 0U;
+        Uart_ChannelState[channel].RxBuffer.Result = UART_RESULT_OK;
+        Uart_ChannelState[channel].TxStartTime = 0U;
+        Uart_ChannelState[channel].RxStartTime = 0U;
+        Uart_ChannelState[channel].ErrorCode = UART_E_NO_ERROR;
+        Uart_ChannelState[channel].DmaActive = FALSE;
+        Uart_TxNotification[channel] = NULL_PTR;
+        Uart_RxNotification[channel] = NULL_PTR;
+        Uart_ErrorNotification[channel] = NULL_PTR;
+    }
+}
+#endif

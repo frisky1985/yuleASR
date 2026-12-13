@@ -587,17 +587,21 @@ endif()
 
 #----------------------------------------------------------------------
 # UART test
+#
+# Migrated to tests/bsw/mcal/uart (Uart_HwContract_UnitTest) with the
+# hw/mock backend. The block below is kept for reference only so the old
+# register-mock test cannot create a second main() or link the wrong backend.
 #----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/uart/test_uart.c)
-    add_bsw_mcal_test(
-        NAME        mcal_uart_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/uart/test_uart.c
-        MCAL_SRCS
-            ${SRC_MCAL}/uart/src/Uart.c
-            ${SRC_MCAL}/gpt/src/Gpt.c
-            ${SRC_MCAL}/gpt/hw/mock/Gpt_Hw.c
-    )
-endif()
+# if(EXISTS ${MCAL_TEST_SRC_DIR}/uart/test_uart.c)
+#     add_bsw_mcal_test(
+#         NAME        mcal_uart_test
+#         TEST_FILE   ${MCAL_TEST_SRC_DIR}/uart/test_uart.c
+#         MCAL_SRCS
+#             ${SRC_MCAL}/uart/src/Uart.c
+#             ${SRC_MCAL}/gpt/src/Gpt.c
+#             ${SRC_MCAL}/gpt/hw/mock/Gpt_Hw.c
+#     )
+# endif()
 
 #----------------------------------------------------------------------
 # ETH real driver test (test_ETH.c — unique, no mock equivalent)

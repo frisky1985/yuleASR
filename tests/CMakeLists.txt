@@ -428,3 +428,10 @@ endif()
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/can/CMakeLists.txt)
     add_subdirectory(bsw/mcal/can)
 endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Uart hardware-backend contract test (real Uart.c + hw/mock backend).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/uart/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/uart)
+endif()

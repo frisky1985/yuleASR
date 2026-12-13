@@ -105,7 +105,7 @@ foreach(subdir ${MCAL_SUBDIRS})
     # YULE_TARGET_CHIP. Missing providers are a hard error: silently falling
     # back to another chip's register map produces a bootable-looking image
     # that drives the wrong hardware.
-    set(_hw_backed_modules adc can dio port gpt pwm spi)
+    set(_hw_backed_modules adc can dio port gpt pwm spi uart)
     list(FIND _hw_backed_modules "${module_name}" _hw_module_idx)
     if(NOT _hw_module_idx EQUAL -1)
         # dio -> Dio, port -> Port
@@ -151,10 +151,12 @@ foreach(subdir ${MCAL_SUBDIRS})
         endif()
 
         # Hardware backend contract (Dio_Hw.h). Chip-specific providers live
-        # in hw/<chip>/ and are added to the source list above.
+        # in hw/<chip>/ and are added to the source list above. The header is
+        # intentionally PRIVATE: backend contracts are an internal detail and
+        # must not leak into the AUTOSAR public include surface.
         if(IS_DIRECTORY ${subdir}/hw)
             target_include_directories(${target_name}
-                PUBLIC ${subdir}/hw
+                PRIVATE ${subdir}/hw
             )
         endif()
 
