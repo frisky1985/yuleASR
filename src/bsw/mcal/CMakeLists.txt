@@ -5,6 +5,18 @@
 
 cmake_minimum_required(VERSION 3.16)
 
+# Target chip. Owned by cmake/modules/PlatformConfig.cmake; defaulted here so
+# the directory can also be configured standalone. An exact platform dir wins,
+# otherwise the shared S32K3 sources are used (same rule as src/platform).
+if(NOT DEFINED YULE_TARGET_CHIP)
+    set(YULE_TARGET_CHIP "S32K312")
+endif()
+string(TOLOWER "${YULE_TARGET_CHIP}" _mcal_chip_lower)
+set(_mcal_platform_include "${CMAKE_SOURCE_DIR}/src/platform/${_mcal_chip_lower}/include")
+if(NOT IS_DIRECTORY "${_mcal_platform_include}")
+    set(_mcal_platform_include "${CMAKE_SOURCE_DIR}/src/platform/s32k312/include")
+endif()
+
 # Global include directories for all MCAL modules (Std_Types.h, Det.h, MemMap.h, etc.)
 include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/../os/include
@@ -15,7 +27,7 @@ include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/gpt/include
     ${CMAKE_CURRENT_SOURCE_DIR}/spi/include
     ${CMAKE_CURRENT_SOURCE_DIR}/dio/include
-    ${CMAKE_SOURCE_DIR}/src/platform/s32k312/include
+    ${_mcal_platform_include}
     ${CMAKE_SOURCE_DIR}/src/common/include
     ${CMAKE_SOURCE_DIR}/include/autosar
     ${CMAKE_SOURCE_DIR}/third_party/crypto/aes_modes/include
@@ -87,6 +99,25 @@ foreach(subdir ${MCAL_SUBDIRS})
         file(GLOB_RECURSE module_sources ${subdir}/src/*.c)
     endif()
 
+    # ── Per-chip hardware backend selection ─────────────────────────────────
+    # A module with a backend contract (hw/<Module>_Hw.h) ships one provider
+    # directory per supported chip. Exactly one is compiled, selected from
+    # YULE_TARGET_CHIP. Missing providers are a hard error: silently falling
+    # back to another chip's register map produces a bootable-looking image
+    # that drives the wrong hardware.
+    if(module_name STREQUAL "dio")
+        set(_dio_hw_dir "${subdir}/hw/${_mcal_chip_lower}")
+        if(NOT EXISTS "${_dio_hw_dir}/Dio_Hw.c")
+            message(FATAL_ERROR
+                "MCAL/Dio: no hardware backend for YULE_TARGET_CHIP='${YULE_TARGET_CHIP}'.\n"
+                "  Expected: ${_dio_hw_dir}/Dio_Hw.c\n"
+                "  Add a provider implementing ${subdir}/hw/Dio_Hw.h, then re-run CMake.\n"
+                "  Existing providers: s32k312, mock")
+        endif()
+        list(APPEND module_sources "${_dio_hw_dir}/Dio_Hw.c")
+        message(STATUS "  Dio hardware backend: ${_dio_hw_dir}")
+    endif()
+
     # Exclude *_impl.c files. 历史遗留实现已随 P0-5 删除（原 <module>/legacy/），
     # 此处 FILTER 作为防守保留, 防止误编译 unity-build 风格文件
     list(FILTER module_sources EXCLUDE REGEX ".*_impl\\.c$")
@@ -107,6 +138,14 @@ foreach(subdir ${MCAL_SUBDIRS})
         if(IS_DIRECTORY ${subdir}/include)
             target_include_directories(${target_name}
                 PUBLIC ${subdir}/include
+            )
+        endif()
+
+        # Hardware backend contract (Dio_Hw.h). Chip-specific providers live
+        # in hw/<chip>/ and are added to the source list above.
+        if(IS_DIRECTORY ${subdir}/hw)
+            target_include_directories(${target_name}
+                PUBLIC ${subdir}/hw
             )
         endif()
 

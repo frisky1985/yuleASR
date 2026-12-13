@@ -377,3 +377,12 @@ endif()
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/unit/ddstrans)
     add_subdirectory(unit/ddstrans)
 endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Dio hardware-backend contract test.
+# Links the real chip-independent src/Dio.c against hw/mock/Dio_Hw.c, so the
+# same test body can validate any new chip provider.
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/dio/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/dio)
+endif()

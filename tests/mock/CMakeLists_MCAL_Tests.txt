@@ -321,15 +321,10 @@ set(MCAL_TEST_SRC_DIR ${CMAKE_SOURCE_DIR}/tests/bsw/mcal)
 #----------------------------------------------------------------------
 # DIO test
 #----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/dio/test_dio.c)
-    add_bsw_mcal_test(
-        NAME        mcal_dio_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/dio/test_dio.c
-        MCAL_SRCS
-            ${SRC_MCAL}/dio/src/Dio.c
-            ${SRC_MCAL}/dio/src/Dio_Lcfg.c
-    )
-endif()
+# Migrated to tests/bsw/mcal/dio/CMakeLists.txt (target Dio_HwContract_UnitTest).
+# Dio.c now delegates all register access to a hw backend, so the legacy
+# aggregator's forced mock_registers.h/-US32K312 setup no longer applies; the
+# dedicated target links hw/mock/Dio_Hw.c and registers with CTest itself.
 
 #----------------------------------------------------------------------
 # PWM test
