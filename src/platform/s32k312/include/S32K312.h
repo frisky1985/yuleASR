@@ -106,6 +106,45 @@ extern "C" {
 #define S32K312_LPI2C0_BASE             0x40040000UL   /* LPI2C 0 */
 #define S32K312_LPI2C1_BASE             0x40042000UL   /* LPI2C 1 */
 
+/* LPI2C (S32K312 RM Rev.4) */
+#define LPI2C_MCR_OFF                   (0x10U)
+#define LPI2C_MSR_OFF                   (0x14U)
+#define LPI2C_MIER_OFF                  (0x18U)
+#define LPI2C_MDER_OFF                  (0x1CU)
+#define LPI2C_MCFGR1_OFF                (0x24U)
+#define LPI2C_MCFGR2_OFF                (0x28U)
+#define LPI2C_MCCR0_OFF                 (0x40U)
+#define LPI2C_MFCR_OFF                  (0x48U)
+#define LPI2C_MFSR_OFF                  (0x4CU)
+#define LPI2C_MTDR_OFF                  (0x50U)
+#define LPI2C_MRDR_OFF                  (0x54U)
+
+#define LPI2C_MCR_MEN                   (0x00000001U)
+#define LPI2C_MCR_RST                   (0x00000002U)
+
+#define LPI2C_MSR_TDF                   (0x00000001U)
+#define LPI2C_MSR_RDF                   (0x00000002U)
+#define LPI2C_MSR_EPF                   (0x00000100U)
+#define LPI2C_MSR_SDF                   (0x00000200U)
+#define LPI2C_MSR_NDF                   (0x00000400U)
+#define LPI2C_MSR_ALF                   (0x00000800U)
+#define LPI2C_MSR_FEF                   (0x00001000U)
+#define LPI2C_MSR_PLTF                  (0x00002000U)
+#define LPI2C_MSR_DMF                   (0x00004000U)
+#define LPI2C_MSR_BBF                   (0x00008000U)
+
+#define LPI2C_MTDR_CMD_MASK             (0x00000700U)
+#define LPI2C_MTDR_CMD_SHIFT            (8U)
+#define LPI2C_MTDR_DATA_MASK            (0x000000FFU)
+#define LPI2C_CMD_TX                    (0U)
+#define LPI2C_CMD_RX                    (1U)
+#define LPI2C_CMD_STOP                  (2U)
+#define LPI2C_CMD_RX_NACK               (3U)
+#define LPI2C_CMD_START                 (4U)
+#define LPI2C_CMD_START_ADDR            (5U)
+
+#define LPI2C_REG(n, off)               S32K312_REG(((n) == 0U) ? S32K312_LPI2C0_BASE : S32K312_LPI2C1_BASE, (off))
+
 /* CAN */
 #define S32K312_CAN0_BASE               0x40050000UL   /* FlexCAN 0 */
 #define S32K312_CAN1_BASE               0x40052000UL   /* FlexCAN 1 */

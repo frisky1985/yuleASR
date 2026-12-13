@@ -468,57 +468,24 @@ if(EXISTS ${MCAL_TEST_SRC_DIR}/flash/test_flash.c)
 endif()
 
 #----------------------------------------------------------------------
-# I2C test
+# I2C tests
 #----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/i2c/test_i2c.c)
-    add_bsw_mcal_test(
-        NAME        mcal_i2c_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/i2c/test_i2c.c
-        MCAL_SRCS
-            ${SRC_MCAL}/i2c/src/I2c.c
-    )
-endif()
-
+# Migrated to tests/bsw/mcal/i2c/CMakeLists.txt (target I2c_HwContract_UnitTest).
+# I2c.c now delegates all register access to hw/<chip>; the old register-model
+# tests forced individual i.MX I2CR/I2SR bits and no longer apply.
 #----------------------------------------------------------------------
-# I2C behavioural (register model) test
-# Drives the polling / interrupt / DMA / ISR paths through a stateful
-# register model instead of the static mock register table.
-#----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/i2c/test_i2c_full.c)
-    add_executable(mcal_i2c_full_test
-        ${MCAL_TEST_SRC_DIR}/i2c/test_i2c_full.c
-        ${MCAL_TEST_SRC_DIR}/i2c/i2c_reg_mock.c
-        ${MOCK_DIR}/stubs/Det_stub.c
-    )
-    target_compile_options(mcal_i2c_full_test PRIVATE
-        -include ${MCAL_TEST_SRC_DIR}/i2c/i2c_reg_mock.h
-        -US32K312
-        -US32K3XX
-        -Wall
-        -Wextra
-        -Wno-unused-parameter
-        -Wno-unused-variable
-        -Wno-unused-function
-        -Wno-int-conversion
-        -Wno-implicit-int
-        -Wno-implicit-function-declaration
-        -Wno-excess-initializers
-        -g
-        -O0
-    )
-    target_include_directories(mcal_i2c_full_test PRIVATE
-        ${MCAL_TEST_INCLUDES}
-        ${CMAKE_CURRENT_BINARY_DIR}
-    )
-    if(ENABLE_COVERAGE)
-        target_compile_options(mcal_i2c_full_test PRIVATE --coverage)
-        if(NOT APPLE)
-            target_link_libraries(mcal_i2c_full_test PRIVATE gcov)
-        endif()
-    endif()
-    add_test(NAME mcal_i2c_full_test COMMAND mcal_i2c_full_test)
-    message(STATUS "  BSW MCAL test: mcal_i2c_full_test")
-endif()
+# if(EXISTS ${MCAL_TEST_SRC_DIR}/i2c/test_i2c.c)
+#     add_bsw_mcal_test(
+#         NAME        mcal_i2c_test
+#         TEST_FILE   ${MCAL_TEST_SRC_DIR}/i2c/test_i2c.c
+#         MCAL_SRCS
+#             ${SRC_MCAL}/i2c/src/I2c.c
+#     )
+# endif()
+#
+# if(EXISTS ${MCAL_TEST_SRC_DIR}/i2c/test_i2c_full.c)
+#     ... legacy i2c_reg_mock based target ...
+# endif()
 
 #----------------------------------------------------------------------
 # LIN test

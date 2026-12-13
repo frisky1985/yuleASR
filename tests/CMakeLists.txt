@@ -442,3 +442,10 @@ endif()
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/wdg/CMakeLists.txt)
     add_subdirectory(bsw/mcal/wdg)
 endif()
+
+# -----------------------------------------------------------------------------
+# MCAL I2c hardware-backend contract test (real I2c.c + hw/mock backend).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/i2c/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/i2c)
+endif()
