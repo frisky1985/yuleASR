@@ -62,6 +62,8 @@ set(MCAL_TEST_INCLUDES
     ${SRC_MCAL}/can/include
     ${SRC_MCAL}/pwm/include
     ${SRC_MCAL}/gpt/include
+    ${SRC_MCAL}/gpt/hw
+    ${SRC_MCAL}/gpt/hw/mock
     ${SRC_MCAL}/icu/include
     ${SRC_MCAL}/adc/include
     ${SRC_MCAL}/spi/include
@@ -329,41 +331,22 @@ set(MCAL_TEST_SRC_DIR ${CMAKE_SOURCE_DIR}/tests/bsw/mcal)
 #----------------------------------------------------------------------
 # PWM test
 #----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/pwm/test_pwm.c)
-    add_bsw_mcal_test(
-        NAME        mcal_pwm_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/pwm/test_pwm.c
-        MCAL_SRCS
-            ${SRC_MCAL}/pwm/src/Pwm.c
-            ${SRC_MCAL}/pwm/src/Pwm_Lcfg.c
-    )
-endif()
+# Migrated to tests/bsw/mcal/pwm/CMakeLists.txt (target Pwm_HwContract_UnitTest).
+# Pwm.c now delegates register access to a hw backend; the legacy aggregator's
+# forced mock_registers.h/-US32K312 setup no longer applies.
 
 #----------------------------------------------------------------------
 # CAN test
 #----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/can/test_can.c)
-    add_bsw_mcal_test(
-        NAME        mcal_can_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/can/test_can.c
-        MCAL_SRCS
-            ${SRC_MCAL}/can/src/Can.c
-            ${SRC_MCAL}/can/src/Can_Lcfg.c
-    )
-endif()
+# Migrated to tests/bsw/mcal/can/CMakeLists.txt (target Can_HwContract_UnitTest).
+# Can.c now delegates register access to a hw backend; see the DIO note above.
 
 #----------------------------------------------------------------------
 # GPT test
 #----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/gpt/test_gpt.c)
-    add_bsw_mcal_test(
-        NAME        mcal_gpt_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/gpt/test_gpt.c
-        MCAL_SRCS
-            ${SRC_MCAL}/gpt/src/Gpt.c
-            ${SRC_MCAL}/gpt/src/Gpt_Lcfg.c
-    )
-endif()
+# Migrated to tests/bsw/mcal/gpt/CMakeLists.txt (target Gpt_HwContract_UnitTest).
+# Gpt.c now delegates register access to a hw backend; the legacy aggregator's
+# forced mock_registers.h/-US32K312 setup no longer applies.
 
 #----------------------------------------------------------------------
 # ICU test
@@ -380,14 +363,8 @@ endif()
 #----------------------------------------------------------------------
 # ADC test
 #----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/adc/test_adc.c)
-    add_bsw_mcal_test(
-        NAME        mcal_adc_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/adc/test_adc.c
-        MCAL_SRCS
-            ${SRC_MCAL}/adc/src/Adc.c
-    )
-endif()
+# Migrated to tests/bsw/mcal/adc/CMakeLists.txt (target Adc_HwContract_UnitTest).
+# Adc.c now delegates register access to a hw backend; see the DIO note above.
 
 #----------------------------------------------------------------------
 # PORT test
@@ -445,15 +422,9 @@ endif()
 #----------------------------------------------------------------------
 # SPI test
 #----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/spi/test_spi.c)
-    add_bsw_mcal_test(
-        NAME        mcal_spi_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/spi/test_spi.c
-        MCAL_SRCS
-            ${SRC_MCAL}/spi/src/Spi.c
-            ${SRC_MCAL}/spi/src/Spi_Lcfg.c
-    )
-endif()
+# Migrated to tests/bsw/mcal/spi/CMakeLists.txt (target Spi_HwContract_UnitTest).
+# Spi.c now delegates register/DMA access to a hw backend; the legacy
+# aggregator's forced mock_registers.h/-US32K312 setup no longer applies.
 
 #----------------------------------------------------------------------
 # MCU test
@@ -624,6 +595,7 @@ if(EXISTS ${MCAL_TEST_SRC_DIR}/uart/test_uart.c)
         MCAL_SRCS
             ${SRC_MCAL}/uart/src/Uart.c
             ${SRC_MCAL}/gpt/src/Gpt.c
+            ${SRC_MCAL}/gpt/hw/mock/Gpt_Hw.c
     )
 endif()
 

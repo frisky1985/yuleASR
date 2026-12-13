@@ -393,3 +393,38 @@ endif()
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/port/CMakeLists.txt)
     add_subdirectory(bsw/mcal/port)
 endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Gpt hardware-backend contract test (real Gpt.c + hw/mock backend).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/gpt/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/gpt)
+endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Pwm hardware-backend contract test (real Pwm.c + hw/mock backend).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/pwm/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/pwm)
+endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Spi hardware-backend contract test (real Spi.c + hw/mock backend).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/spi/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/spi)
+endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Adc hardware-backend contract test (real Adc.c + hw/mock backend).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/adc/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/adc)
+endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Can hardware-backend contract test (real Can.c + hw/mock backend).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/can/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/can)
+endif()

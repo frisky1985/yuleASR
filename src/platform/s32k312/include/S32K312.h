@@ -155,6 +155,64 @@ extern "C" {
 #define S32K312_SPI0_BASE               S32K312_LPSPI0_BASE
 #define S32K312_SPI1_BASE               S32K312_LPSPI1_BASE
 
+/*-----------------------------------------------------------------------------
+ * LPSPI (0x4003_8000 base, 0x2000 stride)
+ *
+ * Offset | Register | Description
+ * -------+----------+-------------------------------
+ * 0x00   | CR       | Control
+ * 0x04   | SR       | Status
+ * 0x08   | IER      | Interrupt Enable
+ * 0x0C   | DER      | DMA Enable
+ * 0x10   | CFGR0    | Configuration 0
+ * 0x14   | CFGR1    | Configuration 1
+ * 0x18   | CCR      | Clock Configuration
+ * 0x1C   | FCR      | FIFO Control
+ * 0x20   | FSR      | FIFO Status
+ * 0x24   | TCR      | Transmit Command
+ * 0x28   | TDR      | Transmit Data
+ * 0x2C   | RSR      | Receive Status
+ * 0x30   | RDR      | Receive Data
+ *----------------------------------------------------------------------------*/
+#define LPSPI_CR_OFF                    (0x00U)
+#define LPSPI_SR_OFF                    (0x04U)
+#define LPSPI_IER_OFF                   (0x08U)
+#define LPSPI_DER_OFF                   (0x0CU)
+#define LPSPI_CFGR0_OFF                 (0x10U)
+#define LPSPI_CFGR1_OFF                 (0x14U)
+#define LPSPI_CCR_OFF                   (0x18U)
+#define LPSPI_FCR_OFF                   (0x1CU)
+#define LPSPI_FSR_OFF                   (0x20U)
+#define LPSPI_TCR_OFF                   (0x24U)
+#define LPSPI_TDR_OFF                   (0x28U)
+#define LPSPI_RSR_OFF                   (0x2CU)
+#define LPSPI_RDR_OFF                   (0x30U)
+
+#define LPSPI_CR_MEN                    (0x00000001U)   /* Module enable */
+#define LPSPI_CR_RST                    (0x00000002U)   /* Software reset */
+#define LPSPI_SR_TDF                    (0x00000001U)   /* TX data flag */
+#define LPSPI_SR_RDF                    (0x00000002U)   /* RX data flag */
+#define LPSPI_SR_TCF                    (0x00000400U)   /* Transfer complete */
+#define LPSPI_IER_TDIE                  (0x00000001U)   /* TX interrupt enable */
+#define LPSPI_IER_RDIE                  (0x00000002U)   /* RX interrupt enable */
+#define LPSPI_CFGR1_MASTER              (0x00000001U)   /* Master mode */
+#define LPSPI_CCR_SCKDIV_MASK           (0x000000FFU)
+#define LPSPI_CCR_DBT_SHIFT             (16U)
+#define LPSPI_CCR_SCKPCS_SHIFT          (24U)
+#define LPSPI_TCR_FRAMESZ_MASK          (0x00000FFFU)   /* Frame size - 1 */
+#define LPSPI_TCR_PCS_SHIFT             (24U)
+#define LPSPI_TCR_PCS_MASK              (0x07000000U)
+#define LPSPI_TCR_PRESCALE_SHIFT        (27U)
+#define LPSPI_TCR_PRESCALE_MASK         (0x38000000U)
+#define LPSPI_TCR_CPOL                  (0x80000000U)
+#define LPSPI_TCR_CPHA                  (0x40000000U)
+#define LPSPI_TCR_LSBF                  (0x00800000U)
+#define LPSPI_TCR_CONT                  (0x00200000U)
+#define LPSPI_FCR_RXWATER_MASK          (0x00000003U)
+#define LPSPI_FCR_TXWATER_SHIFT         (16U)
+#define LPSPI_FSR_TXCOUNT_MASK          (0x0000001FU)
+#define LPSPI_FSR_RXCOUNT_SHIFT         (16U)
+
 /*=============================================================================
  * Peripheral Register Offsets
  *============================================================================*/
@@ -511,6 +569,32 @@ extern "C" {
 #define ADC_CAL_OFF                     (0x40U)
 #define ADC_DST_OFF                     (0x44U)
 #define ADC_DP_OFF                      (0x48U)
+
+/* ADC register bit fields (SAR ADC, S32K3 family) */
+#define ADC_SC1_COCO                    (0x80U)   /* Conversion Complete */
+#define ADC_SC1_AIEN                    (0x40U)   /* Interrupt Enable */
+#define ADC_SC1_DIFF                    (0x20U)   /* Differential Mode Enable */
+#define ADC_SC1_ADCH_MASK               (0x1FU)   /* Input Channel Select */
+
+#define ADC_CFG1_ADLPC                  (0x80U)   /* Low-Power Configuration */
+#define ADC_CFG1_ADIV_MASK              (0x60U)   /* Clock Divide Select */
+#define ADC_CFG1_ADLSMP                 (0x10U)   /* Long Sample Time */
+#define ADC_CFG1_MODE_MASK              (0x0CU)   /* Conversion Mode (resolution) */
+#define ADC_CFG1_ADICLK_MASK            (0x03U)   /* Input Clock Select */
+#define ADC_CFG1_ADICLK_BUSCLK          (0x00U)   /* Bus clock */
+#define ADC_CFG1_ADIV_DIV2              (0x20U)   /* Divide by 2 */
+
+#define ADC_SC2_ADACT                   (0x80U)   /* Conversion Active */
+#define ADC_SC2_ADTRG                   (0x40U)   /* Conversion Trigger Select */
+#define ADC_SC2_ACFE                    (0x20U)   /* Compare Function Enable */
+#define ADC_SC2_DMAEN                   (0x04U)   /* DMA Enable */
+
+#define ADC_SC3_CAL                     (0x80U)   /* Calibration Start */
+#define ADC_SC3_CALF                    (0x40U)   /* Calibration Failed Flag */
+#define ADC_SC3_ADCO                    (0x20U)   /* Continuous Conversion Enable */
+#define ADC_SC3_AVGS_MASK               (0x18U)   /* Hardware Averaging Select */
+
+#define ADC_R_D_MASK                    (0x0FFFU) /* Data Result (12-bit) */
 
 /*-----------------------------------------------------------------------------
  * PIT (0x400E_0000)

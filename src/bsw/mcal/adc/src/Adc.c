@@ -1,7 +1,7 @@
 /*==================================================================================================
 * Project              : YuleTech AutoSAR BSW
-* Platform             : NXP i.MX8M Mini
-* Dependencies         : ...
+* Platform             : chip-independent
+* Dependencies         : Adc.h, Adc_Hw.h
 *
 * Copyright (c) 2026 Shanghai Yule Electronics Technology Co., Ltd.
 * All rights reserved.
@@ -12,54 +12,20 @@
 
 /**
  * @file Adc.c
- * @brief ADC Driver implementation for i.MX8M Mini (ADC)
+ * @brief ADC driver - chip-independent logic.
  * @version 1.0.0
  * @date 2026-04-14
  * @author Shanghai Yule Electronics Technology Co., Ltd.
+ *
+ * All hardware access is delegated to the backend contract in Adc_Hw.h. The
+ * backend is selected at build time from hw/<chip>/, so this file contains no
+ * chip conditionals and no register addresses.
  */
 
 #include "Adc.h"
 #include "Adc_Cfg.h"
+#include "Adc_Hw.h"
 #include "Det.h"
-
-#ifdef S32K312
-#include "S32K312.h"
-#define ADC1_BASE_ADDR                  (S32K312_ADC0_BASE)
-#define ADC2_BASE_ADDR                  (S32K312_ADC1_BASE)
-#else
-#define ADC1_BASE_ADDR                  (0x30610000UL)
-#endif
-
-#define ADC_HC0                         (0x00U)
-#define ADC_HS                          (0x04U)
-#define ADC_R0                          (0x08U)
-#define ADC_CFG                         (0x0CU)
-#define ADC_GC                          (0x10U)
-#define ADC_GS                          (0x14U)
-#define ADC_CV                          (0x18)
-#define ADC_OFS                         (0x1C)
-#define ADC_CAL                         (0x20)
-
-#define ADC_HC_AIEN                     (0x00000080U)
-#define ADC_HC_ADCH_MASK                (0x0000001FU)
-
-#define ADC_HS_COCO0                    (0x00000001U)
-
-#define ADC_CFG_ADICLK_MASK             (0x00000003U)
-#define ADC_CFG_MODE_MASK               (0x0000000CU)
-#define ADC_CFG_ADLSMP                  (0x00000010U)
-#define ADC_CFG_ADIV_MASK               (0x00000060U)
-#define ADC_CFG_ADLPC                   (0x00000080U)
-
-#define ADC_GC_ADACKEN                  (0x00000001U)
-#define ADC_GC_ADCONV                   (0x00000004U)
-#define ADC_GC_ADTRG                    (0x00000008U)
-#define ADC_GC_AVGE                     (0x00000020U)
-#define ADC_GC_ADCO                     (0x00000080U)
-
-#define ADC_GS_ADACT                    (0x00000001U)
-#define ADC_GS_AWOD                     (0x00000002U)
-#define ADC_GS_CALF                     (0x00000004U)
 
 #define ADC_START_SEC_VAR_CLEARED_UNSPECIFIED
 #include "MemMap.h"
@@ -80,49 +46,42 @@ __attribute__((weak)) void Adc_ErrorNotification(Adc_GroupType Group, uint8 Erro
     (void)ErrorCode;
 }
 
-/** @req SWS_Adc_00101 */
-static uint32 Adc_GetBaseAddr(Adc_HWUnitType hwUnit)
-{
-    uint32 baseAddr;
-    switch (hwUnit) {
-        case ADC_HWUNIT_0: baseAddr = ADC1_BASE_ADDR; break;
-        default: baseAddr = 0U; break;
-    }
-    return baseAddr;
-}
-
-/** @req SWS_Adc_00102 */
-static void Adc_EnableClock(Adc_HWUnitType hwUnit)
-{
-    (void)hwUnit;
-}
-
-/** @req SWS_Adc_00103 */
-static void Adc_DisableClock(Adc_HWUnitType hwUnit)
-{
-    (void)hwUnit;
-}
-
-/** @req SWS_Adc_00104 */
-static uint32 Adc_GetResolutionBits(Adc_ResolutionType resolution)
-{
-    uint32 bits;
-    switch (resolution) {
-        case ADC_RESOLUTION_6BIT: bits = 6U; break;
-        case ADC_RESOLUTION_8BIT: bits = 8U; break;
-        case ADC_RESOLUTION_10BIT: bits = 10U; break;
-        case ADC_RESOLUTION_12BIT: bits = 12U; break;
-        default: bits = 12U; break;
-    }
-    return bits;
-}
-
 #define ADC_START_SEC_CODE
 #include "MemMap.h"
+
+#ifdef ADC_UNIT_TEST
+/** Test seam: restores the pre-init state so every test starts clean. */
+void Adc_TestReset(void)
+{
+    uint8 i;
+    uint8 j;
+
+    Adc_DriverInitialized = FALSE;
+    Adc_ConfigPtr = NULL_PTR;
+
+    for (i = 0U; i < (uint8)ADC_NUM_GROUPS; i++)
+    {
+        Adc_GroupStatus[i] = ADC_IDLE;
+        for (j = 0U; j < (uint8)ADC_NUM_CHANNELS; j++)
+        {
+            Adc_GroupResults[i][j] = 0U;
+        }
+    }
+
+    for (i = 0U; i < (uint8)ADC_NUM_HW_UNITS; i++)
+    {
+        Adc_CalibrationFailed[i] = FALSE;
+    }
+
+    Adc_DiagnosticStatus = 0U;
+}
+#endif
 
 /** @req SWS_Adc_00001 */
 void Adc_Init(const Adc_ConfigType* ConfigPtr)
 {
+    uint8 i;
+
     #if (ADC_DEV_ERROR_DETECT == STD_ON)
     if (ConfigPtr == NULL_PTR) {
         (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_INIT, ADC_E_PARAM_CONFIG);
@@ -136,41 +95,29 @@ void Adc_Init(const Adc_ConfigType* ConfigPtr)
 
     Adc_ConfigPtr = ConfigPtr;
 
-    for (uint8 i = 0U; i < ADC_NUM_HW_UNITS; i++) {
+    for (i = 0U; i < (uint8)ADC_NUM_HW_UNITS; i++) {
         Adc_CalibrationFailed[i] = FALSE;
     }
 
-    for (uint8 i = 0U; i < ADC_NUM_HW_UNITS; i++) {
-        uint32 baseAddr = Adc_GetBaseAddr(ConfigPtr->HwUnits[i].HwUnitId);
-        if (baseAddr == 0U) { continue; }
+    Adc_Hw_Init();
 
-        Adc_EnableClock(ConfigPtr->HwUnits[i].HwUnitId);
+    for (i = 0U; (i < ConfigPtr->NumHwUnits) && (i < (uint8)ADC_NUM_HW_UNITS); i++) {
+        Adc_HWUnitType hwUnit = ConfigPtr->HwUnits[i].HwUnitId;
 
-        /* Configure ADC */
-        uint32 cfgValue = 0U;
-        cfgValue |= (0x01U << 0); /* IPG clock */
-        cfgValue |= (0x02U << 2); /* 12-bit mode */
-        cfgValue |= (0x01U << 5); /* Clock divide by 2 */
-        REG_WRITE32(baseAddr + ADC_CFG, cfgValue);
+        /* Unmapped units stay untouched: a configuration that names more units
+         * than the chip provides must not program a wrong instance. */
+        if ((hwUnit >= ADC_NUM_HW_UNITS) ||
+            (Adc_Hw_IsHwUnitAvailable(hwUnit) == FALSE)) {
+            continue;
+        }
 
-        /* Enable ADC */
-        uint32 gcValue = ADC_GC_ADACKEN;
-        REG_WRITE32(baseAddr + ADC_GC, gcValue);
-
-        /* Calibration */
-        gcValue |= ADC_GC_ADCONV;
-        REG_WRITE32(baseAddr + ADC_GC, gcValue);
-        while ((REG_READ32(baseAddr + ADC_GS) & ADC_GS_ADACT) != 0U){ ; }
-
-        /* Check calibration failure flag */
-        if ((REG_READ32(baseAddr + ADC_GS) & ADC_GS_CALF) != 0U) {
-            Adc_CalibrationFailed[i] = TRUE;
+        if (Adc_Hw_InitHwUnit(hwUnit, &ConfigPtr->HwUnits[i]) != E_OK) {
+            Adc_CalibrationFailed[hwUnit] = TRUE;
             Adc_DiagnosticStatus |= 0x01U;
-            REG_WRITE32(baseAddr + ADC_GS, ADC_GS_CALF);
         }
     }
 
-    for (uint8 i = 0U; i < ADC_NUM_GROUPS; i++) {
+    for (i = 0U; i < (uint8)ADC_NUM_GROUPS; i++) {
         Adc_GroupStatus[i] = ADC_IDLE;
     }
 
@@ -181,6 +128,8 @@ void Adc_Init(const Adc_ConfigType* ConfigPtr)
 /** @req SWS_Adc_00002 */
 void Adc_DeInit(void)
 {
+    uint8 i;
+
     #if (ADC_DEV_ERROR_DETECT == STD_ON)
     if (Adc_DriverInitialized == FALSE) {
         (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_DEINIT, ADC_E_UNINIT);
@@ -188,20 +137,23 @@ void Adc_DeInit(void)
     }
     #endif
 
-    for (uint8 i = 0U; i < ADC_NUM_GROUPS; i++) {
+    if (Adc_DriverInitialized == FALSE) {
+        return;
+    }
+
+    for (i = 0U; i < (uint8)ADC_NUM_GROUPS; i++) {
         if (Adc_GroupStatus[i] == ADC_BUSY) {
             return;
         }
     }
 
-    for (uint8 i = 0U; i < ADC_NUM_HW_UNITS; i++) {
-        uint32 baseAddr = Adc_GetBaseAddr(Adc_ConfigPtr->HwUnits[i].HwUnitId);
-        if (baseAddr == 0U) { continue; }
+    for (i = 0U; (i < Adc_ConfigPtr->NumHwUnits) && (i < (uint8)ADC_NUM_HW_UNITS); i++) {
+        Adc_HWUnitType hwUnit = Adc_ConfigPtr->HwUnits[i].HwUnitId;
 
-        /* Disable ADC */
-        REG_WRITE32(baseAddr + ADC_GC, 0U);
-
-        Adc_DisableClock(Adc_ConfigPtr->HwUnits[i].HwUnitId);
+        if ((hwUnit < ADC_NUM_HW_UNITS) &&
+            (Adc_Hw_IsHwUnitAvailable(hwUnit) != FALSE)) {
+            Adc_Hw_DeInitHwUnit(hwUnit);
+        }
     }
 
     Adc_DriverInitialized = FALSE;
@@ -211,6 +163,10 @@ void Adc_DeInit(void)
 /** @req SWS_Adc_00003 */
 void Adc_StartGroupConversion(Adc_GroupType Group)
 {
+    const Adc_GroupConfigType* groupConfig;
+    Adc_HWUnitType hwUnit;
+    uint8 i;
+
     #if (ADC_DEV_ERROR_DETECT == STD_ON)
     if (Adc_DriverInitialized == FALSE) {
         (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_STARTGROUPCONVERSION, ADC_E_UNINIT);
@@ -226,10 +182,11 @@ void Adc_StartGroupConversion(Adc_GroupType Group)
         return;
     }
 
-    const Adc_GroupConfigType* groupConfig = &Adc_ConfigPtr->Groups[Group];
-    uint32 baseAddr = Adc_GetBaseAddr(groupConfig->HwUnit);
+    groupConfig = &Adc_ConfigPtr->Groups[Group];
+    hwUnit = groupConfig->HwUnit;
 
-    if (baseAddr == 0U) {
+    if ((hwUnit >= ADC_NUM_HW_UNITS) ||
+        (Adc_Hw_IsHwUnitAvailable(hwUnit) == FALSE)) {
         #if (ADC_DEV_ERROR_DETECT == STD_ON)
         (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_STARTGROUPCONVERSION, ADC_E_PARAM_CONFIG);
         #endif
@@ -238,27 +195,24 @@ void Adc_StartGroupConversion(Adc_GroupType Group)
 
     Adc_GroupStatus[Group] = ADC_BUSY;
 
-    /* Configure for software trigger */
-    uint32 gcValue = REG_READ32(baseAddr + ADC_GC);
-    gcValue &= ~ADC_GC_ADTRG; /* Software trigger */
-    REG_WRITE32(baseAddr + ADC_GC, gcValue);
-
-    /* Start conversion for each channel */
-    for (uint8 i = 0U; i < groupConfig->NumChannels; i++) {
+    for (i = 0U; i < groupConfig->NumChannels; i++) {
         Adc_ChannelType channel = groupConfig->Channels[i];
+        Adc_ValueGroupType rawValue;
+        uint32 timeout;
 
-        /* Select channel */
-        uint32 hcValue = channel & ADC_HC_ADCH_MASK;
-        REG_WRITE32(baseAddr + ADC_HC0, hcValue);
+        if (Adc_Hw_IsChannelAvailable(hwUnit, channel) == FALSE) {
+            Adc_GroupStatus[Group] = ADC_IDLE;
+            #if (ADC_DEV_ERROR_DETECT == STD_ON)
+            (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_STARTGROUPCONVERSION, ADC_E_PARAM_CHANNEL);
+            #endif
+            return;
+        }
 
-        /* Start conversion */
-        gcValue = REG_READ32(baseAddr + ADC_GC);
-        gcValue |= ADC_GC_ADCONV;
-        REG_WRITE32(baseAddr + ADC_GC, gcValue);
+        Adc_Hw_StartConversion(hwUnit, channel);
 
-        /* Wait for conversion complete with timeout watchdog */
-        uint32 timeout = ADC_CONVERSION_TIMEOUT_CYCLES;
-        while (((REG_READ32(baseAddr + ADC_HS) & ADC_HS_COCO0) == 0U) && (timeout > 0U)) {
+        /* Wait for conversion complete with the generic timeout. */
+        timeout = ADC_CONVERSION_TIMEOUT_CYCLES;
+        while ((Adc_Hw_IsConversionComplete(hwUnit) == FALSE) && (timeout > 0U)) {
             timeout--;
         }
 
@@ -269,8 +223,7 @@ void Adc_StartGroupConversion(Adc_GroupType Group)
             return;
         }
 
-        /* Read result */
-        Adc_ValueGroupType rawValue = (Adc_ValueGroupType)(REG_READ32(baseAddr + ADC_R0) & 0xFFFU);
+        rawValue = Adc_Hw_ReadResult(hwUnit);
 
         /* Range plausibility check: 12-bit result must not be all-zeros or all-ones */
         if ((rawValue == 0x000U) || (rawValue == 0xFFFU)) {
@@ -284,7 +237,7 @@ void Adc_StartGroupConversion(Adc_GroupType Group)
     Adc_GroupStatus[Group] = ADC_STREAM_COMPLETED;
 
     /* Call notification if enabled */
-    if ((groupConfig->GroupNotification) != 0U) {
+    if ((groupConfig->GroupNotification) != FALSE) {
         if (groupConfig->NotificationFn != NULL_PTR) {
             groupConfig->NotificationFn();
         }
@@ -294,6 +247,9 @@ void Adc_StartGroupConversion(Adc_GroupType Group)
 /** @req SWS_Adc_00004 */
 void Adc_StopGroupConversion(Adc_GroupType Group)
 {
+    const Adc_GroupConfigType* groupConfig;
+    Adc_HWUnitType hwUnit;
+
     #if (ADC_DEV_ERROR_DETECT == STD_ON)
     if (Adc_DriverInitialized == FALSE) {
         (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_STOPGROUPCONVERSION, ADC_E_UNINIT);
@@ -309,14 +265,10 @@ void Adc_StopGroupConversion(Adc_GroupType Group)
         return;
     }
 
-    const Adc_GroupConfigType* groupConfig = &Adc_ConfigPtr->Groups[Group];
-    uint32 baseAddr = Adc_GetBaseAddr(groupConfig->HwUnit);
+    groupConfig = &Adc_ConfigPtr->Groups[Group];
+    hwUnit = groupConfig->HwUnit;
 
-    /* Stop conversion */
-    uint32 gcValue = REG_READ32(baseAddr + ADC_GC);
-    gcValue &= ~ADC_GC_ADCONV;
-    gcValue &= ~ADC_GC_ADCO;
-    REG_WRITE32(baseAddr + ADC_GC, gcValue);
+    Adc_Hw_StopConversion(hwUnit);
 
     Adc_GroupStatus[Group] = ADC_IDLE;
 }
@@ -324,6 +276,9 @@ void Adc_StopGroupConversion(Adc_GroupType Group)
 /** @req SWS_Adc_00005 */
 Std_ReturnType Adc_ReadGroup(Adc_GroupType Group, Adc_ValueGroupType* DataBufferPtr)
 {
+    const Adc_GroupConfigType* groupConfig;
+    uint8 i;
+
     #if (ADC_DEV_ERROR_DETECT == STD_ON)
     if (Adc_DriverInitialized == FALSE) {
         (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_READGROUP, ADC_E_UNINIT);
@@ -339,9 +294,9 @@ Std_ReturnType Adc_ReadGroup(Adc_GroupType Group, Adc_ValueGroupType* DataBuffer
     }
     #endif
 
-    const Adc_GroupConfigType* groupConfig = &Adc_ConfigPtr->Groups[Group];
+    groupConfig = &Adc_ConfigPtr->Groups[Group];
 
-    for (uint8 i = 0U; i < groupConfig->NumChannels; i++) {
+    for (i = 0U; i < groupConfig->NumChannels; i++) {
         DataBufferPtr[i] = Adc_GroupResults[Group][i];
     }
 
@@ -352,6 +307,8 @@ Std_ReturnType Adc_ReadGroup(Adc_GroupType Group, Adc_ValueGroupType* DataBuffer
 /** @req SWS_Adc_00006 */
 void Adc_EnableHardwareTrigger(Adc_GroupType Group)
 {
+    const Adc_GroupConfigType* groupConfig;
+
     #if (ADC_DEV_ERROR_DETECT == STD_ON)
     if (Adc_DriverInitialized == FALSE) {
         (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_ENABLEHARDWARETRIGGER, ADC_E_UNINIT);
@@ -363,22 +320,19 @@ void Adc_EnableHardwareTrigger(Adc_GroupType Group)
     }
     #endif
 
-    const Adc_GroupConfigType* groupConfig = &Adc_ConfigPtr->Groups[Group];
+    groupConfig = &Adc_ConfigPtr->Groups[Group];
     if (groupConfig->TriggerSource != ADC_TRIGG_SRC_HW) {
         return;
     }
 
-    uint32 baseAddr = Adc_GetBaseAddr(groupConfig->HwUnit);
-
-    /* Enable hardware trigger */
-    uint32 gcValue = REG_READ32(baseAddr + ADC_GC);
-    gcValue |= ADC_GC_ADTRG;
-    REG_WRITE32(baseAddr + ADC_GC, gcValue);
+    Adc_Hw_SetHardwareTrigger(groupConfig->HwUnit, TRUE);
 }
 
 /** @req SWS_Adc_00007 */
 void Adc_DisableHardwareTrigger(Adc_GroupType Group)
 {
+    const Adc_GroupConfigType* groupConfig;
+
     #if (ADC_DEV_ERROR_DETECT == STD_ON)
     if (Adc_DriverInitialized == FALSE) {
         (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_DISABLEHARDWARETRIGGER, ADC_E_UNINIT);
@@ -390,13 +344,8 @@ void Adc_DisableHardwareTrigger(Adc_GroupType Group)
     }
     #endif
 
-    const Adc_GroupConfigType* groupConfig = &Adc_ConfigPtr->Groups[Group];
-    uint32 baseAddr = Adc_GetBaseAddr(groupConfig->HwUnit);
-
-    /* Disable hardware trigger */
-    uint32 gcValue = REG_READ32(baseAddr + ADC_GC);
-    gcValue &= ~ADC_GC_ADTRG;
-    REG_WRITE32(baseAddr + ADC_GC, gcValue);
+    groupConfig = &Adc_ConfigPtr->Groups[Group];
+    Adc_Hw_SetHardwareTrigger(groupConfig->HwUnit, FALSE);
 }
 #endif
 
@@ -414,7 +363,8 @@ void Adc_EnableGroupNotification(Adc_GroupType Group)
         return;
     }
     #endif
-    (void)Group;
+
+    Adc_Hw_EnableNotification(Adc_ConfigPtr->Groups[Group].HwUnit, TRUE);
 }
 
 /** @req SWS_Adc_00009 */
@@ -430,7 +380,8 @@ void Adc_DisableGroupNotification(Adc_GroupType Group)
         return;
     }
     #endif
-    (void)Group;
+
+    Adc_Hw_EnableNotification(Adc_ConfigPtr->Groups[Group].HwUnit, FALSE);
 }
 #endif
 
@@ -454,6 +405,8 @@ Adc_StatusType Adc_GetGroupStatus(Adc_GroupType Group)
 Std_ReturnType Adc_SelfGroupCheck(Adc_GroupType Group)
 {
     Std_ReturnType result = E_NOT_OK;
+    const Adc_GroupConfigType* groupConfig;
+    Adc_HWUnitType hwUnit;
 
     #if (ADC_DEV_ERROR_DETECT == STD_ON)
     if (Adc_DriverInitialized == FALSE) {
@@ -466,16 +419,16 @@ Std_ReturnType Adc_SelfGroupCheck(Adc_GroupType Group)
     }
     #endif
 
-    const Adc_GroupConfigType* groupConfig = &Adc_ConfigPtr->Groups[Group];
-    uint32 baseAddr = Adc_GetBaseAddr(groupConfig->HwUnit);
+    groupConfig = &Adc_ConfigPtr->Groups[Group];
+    hwUnit = groupConfig->HwUnit;
 
-    if (baseAddr == 0U) {
+    if ((hwUnit >= ADC_NUM_HW_UNITS) ||
+        (Adc_Hw_IsHwUnitAvailable(hwUnit) == FALSE)) {
         return E_NOT_OK;
     }
 
     /* Check calibration status for this HW unit */
-    uint8 hwIdx = groupConfig->HwUnit;
-    if ((hwIdx < ADC_NUM_HW_UNITS) && Adc_CalibrationFailed[hwIdx]) {
+    if (Adc_CalibrationFailed[hwUnit] != FALSE) {
         Adc_ErrorNotification(Group, 0x01U);
         return E_NOT_OK;
     }
@@ -483,22 +436,20 @@ Std_ReturnType Adc_SelfGroupCheck(Adc_GroupType Group)
     /* Trigger a single conversion on channel 0 as BIST */
     if (groupConfig->NumChannels > 0U) {
         Adc_StatusType prevStatus = Adc_GroupStatus[Group];
+        Adc_ValueGroupType bistValue;
+        uint32 timeout;
+
         Adc_GroupStatus[Group] = ADC_BUSY;
 
-        uint32 hcValue = groupConfig->Channels[0] & ADC_HC_ADCH_MASK;
-        REG_WRITE32(baseAddr + ADC_HC0, hcValue);
+        Adc_Hw_StartConversion(hwUnit, groupConfig->Channels[0]);
 
-        uint32 gcValue = REG_READ32(baseAddr + ADC_GC);
-        gcValue |= ADC_GC_ADCONV;
-        REG_WRITE32(baseAddr + ADC_GC, gcValue);
-
-        uint32 timeout = ADC_CONVERSION_TIMEOUT_CYCLES;
-        while (((REG_READ32(baseAddr + ADC_HS) & ADC_HS_COCO0) == 0U) && (timeout > 0U)) {
+        timeout = ADC_CONVERSION_TIMEOUT_CYCLES;
+        while ((Adc_Hw_IsConversionComplete(hwUnit) == FALSE) && (timeout > 0U)) {
             timeout--;
         }
 
         if (timeout > 0U) {
-            Adc_ValueGroupType bistValue = (Adc_ValueGroupType)(REG_READ32(baseAddr + ADC_R0) & 0xFFFU);
+            bistValue = Adc_Hw_ReadResult(hwUnit);
             if ((bistValue != 0x000U) && (bistValue != 0xFFFU)) {
                 result = E_OK;
             } else {
@@ -586,11 +537,11 @@ void Adc_SetPowerState(Adc_PowerStateType PowerState, Adc_PowerStateRequestResul
 {
     #if (ADC_DEV_ERROR_DETECT == STD_ON)
     if (Adc_DriverInitialized == FALSE) {
-        Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_SETPOWERSTATE, ADC_E_UNINIT);
+        (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_SETPOWERSTATE, ADC_E_UNINIT);
         return;
     }
     if (Result == NULL_PTR) {
-        Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_SETPOWERSTATE, ADC_E_PARAM_POINTER);
+        (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_SETPOWERSTATE, ADC_E_PARAM_POINTER);
         return;
     }
     #endif
@@ -603,11 +554,11 @@ void Adc_GetTargetPowerState(Adc_PowerStateType* TargetPowerState, Adc_PowerStat
 {
     #if (ADC_DEV_ERROR_DETECT == STD_ON)
     if (Adc_DriverInitialized == FALSE) {
-        Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_GETTARGETPOWERSTATE, ADC_E_UNINIT);
+        (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_GETTARGETPOWERSTATE, ADC_E_UNINIT);
         return;
     }
     if (TargetPowerState == NULL_PTR || Result == NULL_PTR) {
-        Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_GETTARGETPOWERSTATE, ADC_E_PARAM_POINTER);
+        (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_GETTARGETPOWERSTATE, ADC_E_PARAM_POINTER);
         return;
     }
     #endif
@@ -620,11 +571,11 @@ void Adc_GetCurrentPowerState(Adc_PowerStateType* CurrentPowerState, Adc_PowerSt
 {
     #if (ADC_DEV_ERROR_DETECT == STD_ON)
     if (Adc_DriverInitialized == FALSE) {
-        Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_GETCURRENTPOWERSTATE, ADC_E_UNINIT);
+        (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_GETCURRENTPOWERSTATE, ADC_E_UNINIT);
         return;
     }
     if (CurrentPowerState == NULL_PTR || Result == NULL_PTR) {
-        Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_GETCURRENTPOWERSTATE, ADC_E_PARAM_POINTER);
+        (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_GETCURRENTPOWERSTATE, ADC_E_PARAM_POINTER);
         return;
     }
     #endif
@@ -637,11 +588,11 @@ void Adc_PreparePowerState(Adc_PowerStateType PowerState, Adc_PowerStateRequestR
 {
     #if (ADC_DEV_ERROR_DETECT == STD_ON)
     if (Adc_DriverInitialized == FALSE) {
-        Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_PREPAREPOWERSTATE, ADC_E_UNINIT);
+        (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_PREPAREPOWERSTATE, ADC_E_UNINIT);
         return;
     }
     if (Result == NULL_PTR) {
-        Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_PREPAREPOWERSTATE, ADC_E_PARAM_POINTER);
+        (void)Det_ReportError(ADC_MODULE_ID, 0U, ADC_SID_PREPAREPOWERSTATE, ADC_E_PARAM_POINTER);
         return;
     }
     #endif
