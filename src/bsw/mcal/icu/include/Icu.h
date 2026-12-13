@@ -191,7 +191,7 @@ typedef struct {
 ==================================================================================================*/
 typedef struct {
     Icu_ChannelType ChannelId;
-    uint32 BaseAddress;
+    uint32 BaseAddress;             /**< Legacy config field; the chip mapping is a backend detail */
     Icu_MeasurementModeType MeasurementMode;
     Icu_ActivationType DefaultActivation;
     Icu_SignalMeasurementPropertyType SignalMeasurementProperty;
@@ -403,9 +403,14 @@ uint8 Icu_GetInputLevel(Icu_ChannelType Channel);
  */
 uint32 Icu_GetSysTimestamp(void);
 
-
-uint32 Icu_GetEmiosBaseAddr(Icu_ChannelType channel);
-uint8 Icu_GetEmiosChannelNum(Icu_ChannelType channel);
+/**
+ * @brief Dispatches a channel capture event (called from the platform ISR).
+ *
+ * The mapping from an interrupt source onto a logical channel is a backend
+ * detail; the platform interrupt wrapper only needs this entry point.
+ *
+ * @param Channel Logical channel that triggered the interrupt
+ */
 void Icu_ProcessInterrupt(Icu_ChannelType Channel);
 #define ICU_STOP_SEC_CODE
 #include "MemMap.h"

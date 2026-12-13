@@ -351,14 +351,8 @@ set(MCAL_TEST_SRC_DIR ${CMAKE_SOURCE_DIR}/tests/bsw/mcal)
 #----------------------------------------------------------------------
 # ICU test
 #----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/icu/test_icu.c)
-    add_bsw_mcal_test(
-        NAME        mcal_icu_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/icu/test_icu.c
-        MCAL_SRCS
-            ${SRC_MCAL}/icu/src/Icu.c
-    )
-endif()
+# Migrated to tests/bsw/mcal/icu/CMakeLists.txt (target Icu_HwContract_UnitTest).
+# Icu.c now delegates register access to a hw backend; see the DIO note above.
 
 #----------------------------------------------------------------------
 # ADC test
@@ -504,15 +498,8 @@ endif()
 #----------------------------------------------------------------------
 # OCU test
 #----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/ocu/test_ocu.c)
-    add_bsw_mcal_test(
-        NAME        mcal_ocu_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/ocu/test_ocu.c
-        MCAL_SRCS
-            ${SRC_MCAL}/ocu/src/Ocu.c
-            ${SRC_MCAL}/ocu/src/Ocu_Irq.c
-    )
-endif()
+# Migrated to tests/bsw/mcal/ocu/CMakeLists.txt (target Ocu_HwContract_UnitTest).
+# Ocu hardware access now lives in hw/<chip>/Ocu_Hw.c; see the DIO note above.
 
 #----------------------------------------------------------------------
 # RamTst test

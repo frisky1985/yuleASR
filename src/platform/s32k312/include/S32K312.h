@@ -165,6 +165,72 @@ extern "C" {
 
 #define S32K312_PIT_BASE                0x400E0000UL   /* Periodic Interrupt Timer */
 
+/* eMIOS (input capture / output compare), S32K3xx RM Rev.4 */
+#define S32K312_EMIOS0_BASE             0x40088000UL   /* eMIOS instance 0 */
+#define S32K312_EMIOS1_BASE             0x4008C000UL   /* eMIOS instance 1 */
+
+#define EMIOS_MCR_OFF                   (0x00U)
+#define EMIOS_GFLAG_OFF                 (0x04U)
+#define EMIOS_OUDIS_OFF                 (0x08U)
+#define EMIOS_UCDIS_OFF                 (0x0CU)
+#define EMIOS_CHANNEL_BASE_OFF          (0x20U)  /* first unified channel */
+#define EMIOS_CHANNEL_STRIDE            (0x20U)  /* bytes per unified channel */
+#define EMIOS_HW_CHANNELS               (24U)    /* UCs per instance */
+
+/* Unified channel register offsets (relative to the channel block) */
+#define EMIOS_UC_A_OFF                  (0x00U)
+#define EMIOS_UC_B_OFF                  (0x04U)
+#define EMIOS_UC_CNT_OFF                (0x08U)
+#define EMIOS_UC_C_OFF                  (0x0CU)
+#define EMIOS_UC_S_OFF                  (0x10U)
+#define EMIOS_UC_ALTA_OFF               (0x14U)
+#define EMIOS_UC_C2_OFF                 (0x18U)
+
+/* MCR bits */
+#define EMIOS_MCR_MDIS                  (0x40000000U)
+#define EMIOS_MCR_FRZ                   (0x20000000U)
+#define EMIOS_MCR_GTBE                  (0x10000000U)
+#define EMIOS_MCR_GPREN                 (0x04000000U)
+
+/* Unified channel control register (C) bits */
+#define EMIOS_C_MODE_MASK               (0x0000007FU)
+#define EMIOS_C_EDPOL                   (0x00000080U)
+#define EMIOS_C_EDSEL                   (0x00000100U)
+#define EMIOS_C_BSL_MASK                (0x00000600U)
+#define EMIOS_C_BSL_SHIFT               (9U)
+#define EMIOS_C_FEN                     (0x00020000U)
+#define EMIOS_C_FCK                     (0x00040000U)
+#define EMIOS_C_IF_MASK                 (0x00780000U)
+#define EMIOS_C_IF_SHIFT                (19U)
+#define EMIOS_C_DMA                     (0x01000000U)
+#define EMIOS_C_UCPREN                  (0x02000000U)
+#define EMIOS_C_UCPRE_MASK              (0x0C000000U)
+#define EMIOS_C_UCPRE_SHIFT             (26U)
+
+/* Unified channel status register (S) bits */
+#define EMIOS_S_FLAG                    (0x00000001U)
+#define EMIOS_S_UCOUT                   (0x00000002U)
+#define EMIOS_S_UCIN                    (0x00000004U)
+
+/* Unified channel modes (S32K3xx RM, eMIOS channel modes table) */
+#define EMIOS_UC_MODE_GPIO              (0x00U)
+#define EMIOS_UC_MODE_SAIC              (0x02U)  /* single action input capture */
+#define EMIOS_UC_MODE_SAOC              (0x03U)  /* single action output compare */
+#define EMIOS_UC_MODE_IPWM              (0x04U)  /* input pulse width measurement */
+#define EMIOS_UC_MODE_IPM               (0x05U)  /* input period measurement */
+#define EMIOS_UC_MODE_DAOC              (0x06U)  /* double action output compare */
+#define EMIOS_UC_MODE_MCB_UP            (0x07U)  /* modulus counter, up */
+#define EMIOS_UC_MODE_EMCB              (0x10U)  /* event counting, buffered */
+
+/* Counter bus select (C[BSL]) */
+#define EMIOS_BSL_INTERNAL              (0x00U)
+#define EMIOS_BSL_BUS_A                 (0x01U)
+#define EMIOS_BSL_BUS_B                 (0x02U)
+#define EMIOS_BSL_BUS_C                 (0x03U)
+
+#define EMIOS_CH_REG(base, ch, off) \
+    S32K312_REG(((base) + EMIOS_CHANNEL_BASE_OFF + ((ch) * EMIOS_CHANNEL_STRIDE)), (off))
+
 /* I2S / SAI */
 #define S32K312_SAI0_BASE               0x400F0000UL   /* SAI 0 */
 #define S32K312_SAI1_BASE               0x400F2000UL   /* SAI 1 */

@@ -125,18 +125,6 @@ typedef struct {
     boolean NotificationEnabled;              /**< Notification enable flag */
 } Ocu_ChannelStateType;
 
-/**
- * @brief OCU Hardware Register Structure
- */
-typedef struct {
-    volatile uint32 Control;                  /**< Control register */
-    volatile uint32 Status;                   /**< Status register */
-    volatile uint32 Counter;                  /**< Counter register */
-    volatile uint32 Compare;                  /**< Compare value register */
-    volatile uint32 Action;                   /**< Pin action register */
-    volatile uint32 PinCtrl;                  /**< Pin control register */
-} Ocu_HwRegisterType;
-
 /*==================================================================================================
 *                                    INTERNAL VARIABLES
 ==================================================================================================*/
@@ -174,67 +162,8 @@ extern const Ocu_ConfigType* Ocu_CurrentConfig;
 #include "MemMap.h"
 
 /**
- * @brief Initialize hardware for a channel
- * @param Channel Channel to initialize
- * @param Config Channel configuration
- */
-void Ocu_HwInitChannel(Ocu_ChannelType Channel, const Ocu_ChannelConfigType* Config);
-
-/**
- * @brief Deinitialize hardware for a channel
- * @param Channel Channel to deinitialize
- */
-void Ocu_HwDeInitChannel(Ocu_ChannelType Channel);
-
-/**
- * @brief Start hardware channel
- * @param Channel Channel to start
- */
-void Ocu_HwStartChannel(Ocu_ChannelType Channel);
-
-/**
- * @brief Stop hardware channel
- * @param Channel Channel to stop
- */
-void Ocu_HwStopChannel(Ocu_ChannelType Channel);
-
-/**
- * @brief Set hardware pin state
- * @param Channel Channel to set
- * @param PinState Pin state to set
- */
-void Ocu_HwSetPinState(Ocu_ChannelType Channel, Ocu_OutputPinStateType PinState);
-
-/**
- * @brief Set hardware pin action
- * @param Channel Channel to set
- * @param PinAction Pin action to set
- */
-void Ocu_HwSetPinAction(Ocu_ChannelType Channel, Ocu_PinActionType PinAction);
-
-/**
- * @brief Set hardware compare value
- * @param Channel Channel to set
- * @param Value Compare value
- */
-void Ocu_HwSetCompareValue(Ocu_ChannelType Channel, Ocu_ValueType Value);
-
-/**
- * @brief Get hardware counter value
- * @param Channel Channel to read
- * @return Counter value
- */
-Ocu_ValueType Ocu_HwGetCounter(Ocu_ChannelType Channel);
-
-/**
- * @brief Get hardware register base address
- * @param Channel Channel
- * @return Register base address
- */
-Ocu_HwRegisterType* Ocu_HwGetRegisterBase(Ocu_ChannelType Channel);
-
-/**
- * @brief Process compare match interrupt
+ * @brief Synchronises the software state with the level hardware drove on the
+ *        last compare match and dispatches the notification.
  * @param Channel Channel that triggered interrupt
  */
 void Ocu_ProcessCompareMatch(Ocu_ChannelType Channel);

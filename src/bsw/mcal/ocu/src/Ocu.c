@@ -17,6 +17,8 @@
 ==================================================================================================*/
 #include "Ocu.h"
 #include "Ocu_Private.h"
+/* Hardware access is provided by the selected hw/<chip> backend. */
+#include "Ocu_Hw.h"
 
 #if (OCU_DEV_ERROR_DETECT == STD_ON)
 #include "Det.h"
@@ -40,8 +42,7 @@
 *                                    LOCAL FUNCTION PROTOTYPES
 ==================================================================================================*/
 /** @req SWS_Ocu_00101 */
-/** @req SWS_Ocu_00101 */
-static void Ocu_ValidateInitConfig(const Ocu_ConfigType* ConfigPtr);
+static boolean Ocu_ValidateInitConfig(const Ocu_ConfigType* ConfigPtr);
 /** @req SWS_Ocu_00102 */
 /** @req SWS_Ocu_00102 */
 static void Ocu_ChannelInit(const Ocu_ChannelConfigType* ChannelConfig);
@@ -151,23 +152,45 @@ const Ocu_ConfigType Ocu_Config = {
 *                                    LOCAL FUNCTIONS
 ==================================================================================================*/
 /**
- * @brief Validates initialization configuration
+ * @brief Validates the initialization configuration against the chip capabilities
  * @param ConfigPtr Pointer to configuration structure
+ * @return TRUE when the whole configuration can be honored by this chip
  */
 /** @req SWS_Ocu_00103 */
 /** @req SWS_Ocu_00101 */
-static void Ocu_ValidateInitConfig(const Ocu_ConfigType* ConfigPtr)
+static boolean Ocu_ValidateInitConfig(const Ocu_ConfigType* ConfigPtr)
 {
-    /* MISRA C:2012 Rule 15.5 - Single exit point not required for simple validation */
-    /* Check if NULL_PTR, but pre-compile config uses &Ocu_Config directly */
-    #if (OCU_CONFIGURATION_VARIANT == OCU_VARIANT_PRE_COMPILE)
-    (void)ConfigPtr; /* Suppress unused parameter warning */
-    #else
-    if (NULL_PTR == ConfigPtr)
+    boolean valid = TRUE;
+
+    if ((ConfigPtr == NULL_PTR) || (ConfigPtr->NumChannels > OCU_NUM_CHANNELS))
     {
-        OCU_REPORT_ERROR(OCU_SID_INIT, OCU_E_PARAM_POINTER);
+        #if (OCU_DEV_ERROR_DETECT == STD_ON)
+        OCU_REPORT_ERROR(OCU_SID_INIT, OCU_E_PARAM_CONFIG);
+        #endif
+        valid = FALSE;
     }
-    #endif
+    else
+    {
+        uint8 chIdx;
+
+        for (chIdx = 0U; chIdx < ConfigPtr->NumChannels; chIdx++)
+        {
+            Ocu_ChannelType channel = ConfigPtr->Channels[chIdx].ChannelId;
+
+            /* An unmapped channel or an out-of-range id means the configuration
+             * does not match the chip / the state arrays: reject it instead of
+             * programming the wrong compare unit. */
+            if ((channel >= OCU_NUM_CHANNELS) || (Ocu_Hw_IsChannelAvailable(channel) == FALSE))
+            {
+                #if (OCU_DEV_ERROR_DETECT == STD_ON)
+                OCU_REPORT_ERROR(OCU_SID_INIT, OCU_E_PARAM_CONFIG);
+                #endif
+                valid = FALSE;
+            }
+        }
+    }
+
+    return valid;
 }
 
 /**
@@ -193,11 +216,11 @@ static void Ocu_ChannelInit(const Ocu_ChannelConfigType* ChannelConfig)
     statePtr->NotificationEnabled = FALSE;
 
     /* Initialize hardware */
-    Ocu_HwInitChannel(channel, ChannelConfig);
+    Ocu_Hw_ConfigureChannel(channel, ChannelConfig);
 
     /* Set initial pin state */
-    Ocu_HwSetPinState(channel, ChannelConfig->DefaultPinState);
-    Ocu_HwSetCompareValue(channel, ChannelConfig->DefaultThreshold);
+    Ocu_Hw_SetPinState(channel, ChannelConfig->DefaultPinState);
+    Ocu_Hw_SetCompareValue(channel, ChannelConfig->DefaultThreshold);
 }
 
 /*==================================================================================================
@@ -225,27 +248,19 @@ void Ocu_Init(const Ocu_ConfigType* ConfigPtr)
         OCU_REPORT_ERROR(OCU_SID_INIT, OCU_E_ALREADY_INITIALIZED);
         return;
     }
-
-    /* Validate configuration pointer */
-    #if (OCU_CONFIGURATION_VARIANT != OCU_VARIANT_PRE_COMPILE)
-    if (NULL_PTR == ConfigPtr)
-    {
-        OCU_REPORT_ERROR(OCU_SID_INIT, OCU_E_PARAM_POINTER);
-        return;
-    }
-    #endif
     #endif /* OCU_DEV_ERROR_DETECT */
 
-    /* Use pre-compile configuration if not provided */
-    #if (OCU_CONFIGURATION_VARIANT == OCU_VARIANT_PRE_COMPILE)
-    (void)ConfigPtr;
-    Ocu_CurrentConfig = &Ocu_Config;
-    #else
-    Ocu_CurrentConfig = ConfigPtr;
-    #endif
+    /* A NULL pointer selects the built-in pre-compile configuration. */
+    Ocu_CurrentConfig = (ConfigPtr != NULL_PTR) ? ConfigPtr : &Ocu_Config;
 
-    /* Validate configuration */
-    Ocu_ValidateInitConfig(Ocu_CurrentConfig);
+    /* Validate configuration against this chip's capabilities */
+    if (Ocu_ValidateInitConfig(Ocu_CurrentConfig) == FALSE)
+    {
+        Ocu_CurrentConfig = NULL_PTR;
+        return;
+    }
+
+    Ocu_Hw_Init();
 
     /* Initialize all channels */
     for (chIdx = 0U; chIdx < Ocu_CurrentConfig->NumChannels; chIdx++)
@@ -280,20 +295,24 @@ void Ocu_DeInit(void)
     /* Deinitialize all channels */
     for (chIdx = 0U; chIdx < Ocu_CurrentConfig->NumChannels; chIdx++)
     {
+        Ocu_ChannelType channel = Ocu_CurrentConfig->Channels[chIdx].ChannelId;
+
         /* Stop channel if running */
-        if ((Ocu_ChannelState[chIdx].IsRunning) != 0U)
+        if ((Ocu_ChannelState[channel].IsRunning) != 0U)
         {
-            Ocu_HwStopChannel(chIdx);
+            Ocu_Hw_StopChannel(channel);
         }
 
         /* Deinitialize hardware */
-        Ocu_HwDeInitChannel(chIdx);
+        Ocu_Hw_DeInitChannel(channel);
 
         /* Reset channel state */
-        Ocu_ChannelState[chIdx].State = OCU_STOPPED;
-        Ocu_ChannelState[chIdx].IsRunning = FALSE;
-        Ocu_ChannelState[chIdx].NotificationEnabled = FALSE;
+        Ocu_ChannelState[channel].State = OCU_STOPPED;
+        Ocu_ChannelState[channel].IsRunning = FALSE;
+        Ocu_ChannelState[channel].NotificationEnabled = FALSE;
     }
+
+    Ocu_Hw_DeInit();
 
     /* Clear configuration pointer */
     Ocu_CurrentConfig = NULL_PTR;
@@ -331,7 +350,7 @@ void Ocu_StartChannel(Ocu_ChannelType Channel)
     if (!Ocu_ChannelState[Channel].IsRunning)
     {
         /* Start hardware */
-        Ocu_HwStartChannel(Channel);
+        Ocu_Hw_StartChannel(Channel);
 
         /* Update state */
         Ocu_ChannelState[Channel].State = OCU_RUNNING;
@@ -374,7 +393,7 @@ void Ocu_StopChannel(Ocu_ChannelType Channel)
     if ((Ocu_ChannelState[Channel].IsRunning) != 0U)
     {
         /* Stop hardware */
-        Ocu_HwStopChannel(Channel);
+        Ocu_Hw_StopChannel(Channel);
 
         /* Update state */
         Ocu_ChannelState[Channel].State = OCU_STOPPED;
@@ -423,7 +442,7 @@ void Ocu_SetPinState(Ocu_ChannelType Channel, Ocu_OutputPinStateType PinState)
     #endif /* OCU_DEV_ERROR_DETECT */
 
     /* Set hardware pin state */
-    Ocu_HwSetPinState(Channel, PinState);
+    Ocu_Hw_SetPinState(Channel, PinState);
 
     /* Update state */
     Ocu_ChannelState[Channel].CurrentPinState = PinState;
@@ -460,10 +479,18 @@ void Ocu_SetPinAction(Ocu_ChannelType Channel, Ocu_PinActionType PinAction)
         OCU_REPORT_ERROR(OCU_SID_SETPINACTION, OCU_E_PARAM_ACTION);
         return;
     }
+
+    /* Reject an action this chip cannot perform instead of degrading it */
+    if ((PinAction == OCU_TOGGLE) &&
+        (Ocu_Hw_GetCapabilities()->SupportsToggle == FALSE))
+    {
+        OCU_REPORT_ERROR(OCU_SID_SETPINACTION, OCU_E_PARAM_ACTION);
+        return;
+    }
     #endif /* OCU_DEV_ERROR_DETECT */
 
     /* Set hardware pin action */
-    Ocu_HwSetPinAction(Channel, PinAction);
+    Ocu_Hw_SetPinAction(Channel, PinAction);
 
     /* Update state */
     Ocu_ChannelState[Channel].PinAction = PinAction;
@@ -511,12 +538,20 @@ Std_ReturnType Ocu_SetAbsoluteThreshold(Ocu_ChannelType Channel,
         OCU_REPORT_ERROR(OCU_SID_SETABSOLUTETHRESHOLD, OCU_E_PARAM_THRESHOLD_VALUE);
         return E_NOT_OK;
     }
+
+    /* The compare register is narrower than the logical counter on most chips:
+     * refuse a value it cannot represent instead of truncating it. */
+    if (AbsoluteValue > Ocu_Hw_GetCapabilities()->MaxCounterValue)
+    {
+        OCU_REPORT_ERROR(OCU_SID_SETABSOLUTETHRESHOLD, OCU_E_PARAM_THRESHOLD_VALUE);
+        return E_NOT_OK;
+    }
     #else
     (void)ReferenceValue;
     #endif /* OCU_DEV_ERROR_DETECT */
 
     /* Set hardware compare value */
-    Ocu_HwSetCompareValue(Channel, AbsoluteValue);
+    Ocu_Hw_SetCompareValue(Channel, AbsoluteValue);
 
     /* Update state */
     Ocu_ChannelState[Channel].CompareValue = AbsoluteValue;
@@ -563,17 +598,17 @@ Std_ReturnType Ocu_SetRelativeThreshold(Ocu_ChannelType Channel,
     #endif /* OCU_DEV_ERROR_DETECT */
 
     /* Get current counter value */
-    currentValue = Ocu_HwGetCounter(Channel);
+    currentValue = Ocu_Hw_GetCounter(Channel);
 
-    /* Calculate new value with overflow handling */
+    /* Calculate new value with overflow handling on the hardware counter width */
     newValue = currentValue + RelativeValue;
-    if (newValue > Ocu_CurrentConfig->MaxCounterValue)
+    if (newValue > Ocu_Hw_GetCapabilities()->MaxCounterValue)
     {
-        newValue = newValue - Ocu_CurrentConfig->MaxCounterValue - 1U;
+        newValue = newValue - Ocu_Hw_GetCapabilities()->MaxCounterValue - 1U;
     }
 
     /* Set hardware compare value */
-    Ocu_HwSetCompareValue(Channel, newValue);
+    Ocu_Hw_SetCompareValue(Channel, newValue);
 
     /* Update state */
     Ocu_ChannelState[Channel].CompareValue = newValue;
@@ -607,7 +642,7 @@ Ocu_ValueType Ocu_GetCounter(Ocu_ChannelType Channel)
     }
     #endif /* OCU_DEV_ERROR_DETECT */
 
-    return Ocu_HwGetCounter(Channel);
+    return Ocu_Hw_GetCounter(Channel);
 }
 
 /**
@@ -643,8 +678,9 @@ void Ocu_DisableNotification(Ocu_ChannelType Channel)
     }
     #endif /* OCU_DEV_ERROR_DETECT */
 
-    /* Disable notification in state */
+    /* Disable notification in state and hardware */
     Ocu_ChannelState[Channel].NotificationEnabled = FALSE;
+    Ocu_Hw_EnableNotification(Channel, FALSE);
     #else
     (void)Channel;
     #endif /* OCU_NOTIFICATION_SUPPORTED */
@@ -683,8 +719,9 @@ void Ocu_EnableNotification(Ocu_ChannelType Channel)
     }
     #endif /* OCU_DEV_ERROR_DETECT */
 
-    /* Enable notification in state */
+    /* Enable notification in state and hardware */
     Ocu_ChannelState[Channel].NotificationEnabled = TRUE;
+    Ocu_Hw_EnableNotification(Channel, TRUE);
     #else
     (void)Channel;
     #endif /* OCU_NOTIFICATION_SUPPORTED */
@@ -717,6 +754,32 @@ void Ocu_GetVersionInfo(Std_VersionInfoType* versioninfo)
     (void)versioninfo;
     #endif /* OCU_VERSION_INFO_API */
 }
+
+#ifdef OCU_UNIT_TEST
+/**
+ * @brief Clears all driver state (host unit tests only).
+ *
+ * The driver keeps its initialization state in file-static variables that
+ * persist between test cases on the host.
+ */
+void Ocu_TestReset(void)
+{
+    uint8 chIdx;
+
+    Ocu_ModuleState = OCU_UNINIT;
+    Ocu_CurrentConfig = NULL_PTR;
+
+    for (chIdx = 0U; chIdx < OCU_NUM_CHANNELS; chIdx++)
+    {
+        Ocu_ChannelState[chIdx].State = OCU_STOPPED;
+        Ocu_ChannelState[chIdx].CurrentPinState = OCU_LOW;
+        Ocu_ChannelState[chIdx].CompareValue = 0U;
+        Ocu_ChannelState[chIdx].PinAction = OCU_TOGGLE;
+        Ocu_ChannelState[chIdx].IsRunning = FALSE;
+        Ocu_ChannelState[chIdx].NotificationEnabled = FALSE;
+    }
+}
+#endif
 
 #define OCU_STOP_SEC_CODE
 #include "MemMap.h"

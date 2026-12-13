@@ -449,3 +449,17 @@ endif()
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/i2c/CMakeLists.txt)
     add_subdirectory(bsw/mcal/i2c)
 endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Icu hardware-backend contract test (real Icu.c + hw/mock backend).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/icu/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/icu)
+endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Ocu hardware-backend contract test (real Ocu.c + hw/mock backend).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/ocu/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/ocu)
+endif()

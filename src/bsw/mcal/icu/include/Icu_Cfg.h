@@ -65,10 +65,8 @@
 /*==================================================================================================
 *                                    CONDITIONAL INCLUDES
 *================================================================================================*/
-#ifdef S32K312
-#include "S32K312.h"
-#endif
-
+/* The chip-independent driver no longer includes a platform header: register
+ * programming lives in hw/<chip>/Icu_Hw.c. */
 
 #endif /* ICU_CFG_H */
 
