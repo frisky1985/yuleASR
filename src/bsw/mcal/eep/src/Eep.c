@@ -211,10 +211,10 @@ static boolean Eep_ValidateAddress(Eep_AddressType Address, Eep_LengthType Lengt
  * EEP_USE_FLS_BACKEND == STD_ON it delegates to the Fls driver; otherwise the
  * legacy memory-mapped access is kept (host tests point BaseAddress at RAM).
  */
-static void Eep_BackendRead(uint32 Address, uint8* DataPtr, uint32 Length)
+static Std_ReturnType Eep_BackendRead(uint32 Address, uint8* DataPtr, uint32 Length)
 {
 #if (EEP_USE_FLS_BACKEND == STD_ON)
-    (void)Fls_ReadSync(Eep_State.BaseAddress + Address, DataPtr, Length);
+    return Fls_ReadSync(Eep_State.BaseAddress + Address, DataPtr, Length);
 #else
     uint32 i;
     const uint8* srcPtr = (const uint8*)(uintptr)(Eep_State.BaseAddress + Address);
@@ -223,6 +223,7 @@ static void Eep_BackendRead(uint32 Address, uint8* DataPtr, uint32 Length)
     {
         DataPtr[i] = srcPtr[i];
     }
+    return E_OK;
 #endif
 }
 
@@ -232,13 +233,23 @@ static void Eep_BackendRead(uint32 Address, uint8* DataPtr, uint32 Length)
  * @param DataPtr Source buffer
  * @param Length Number of bytes to write
  */
-static void Eep_BackendWrite(uint32 Address, const uint8* DataPtr, uint32 Length)
+static Std_ReturnType Eep_BackendWrite(uint32 Address, const uint8* DataPtr, uint32 Length)
 {
 #if (EEP_USE_FLS_BACKEND == STD_ON)
-    if (Fls_Write(Eep_State.BaseAddress + Address, DataPtr, Length) == E_OK)
+    Std_ReturnType result = Fls_Write(Eep_State.BaseAddress + Address, DataPtr, Length);
+    uint32 remainingCycles = FLS_TIMEOUT_VALUE + 1U;
+
+    if (result != E_OK)
+    {
+        return result;
+    }
+    while ((Fls_GetStatus() == FLS_BUSY) && (remainingCycles > 0U))
     {
         Fls_MainFunction();
+        remainingCycles--;
     }
+    return ((Fls_GetStatus() == FLS_IDLE) &&
+            (Fls_GetJobResult() == MEMIF_JOB_OK)) ? E_OK : E_NOT_OK;
 #else
     uint32 i;
     uint8* dstPtr = (uint8*)(uintptr)(Eep_State.BaseAddress + Address);
@@ -247,6 +258,7 @@ static void Eep_BackendWrite(uint32 Address, const uint8* DataPtr, uint32 Length
     {
         dstPtr[i] = DataPtr[i];
     }
+    return E_OK;
 #endif
 }
 
@@ -255,13 +267,23 @@ static void Eep_BackendWrite(uint32 Address, const uint8* DataPtr, uint32 Length
  * @param Address Offset within the EEPROM area
  * @param Length Number of bytes to erase
  */
-static void Eep_BackendErase(uint32 Address, uint32 Length)
+static Std_ReturnType Eep_BackendErase(uint32 Address, uint32 Length)
 {
 #if (EEP_USE_FLS_BACKEND == STD_ON)
-    if (Fls_Erase(Eep_State.BaseAddress + Address, Length) == E_OK)
+    Std_ReturnType result = Fls_Erase(Eep_State.BaseAddress + Address, Length);
+    uint32 remainingCycles = FLS_TIMEOUT_VALUE + 1U;
+
+    if (result != E_OK)
+    {
+        return result;
+    }
+    while ((Fls_GetStatus() == FLS_BUSY) && (remainingCycles > 0U))
     {
         Fls_MainFunction();
+        remainingCycles--;
     }
+    return ((Fls_GetStatus() == FLS_IDLE) &&
+            (Fls_GetJobResult() == MEMIF_JOB_OK)) ? E_OK : E_NOT_OK;
 #else
     uint32 i;
     uint8* dstPtr = (uint8*)(uintptr)(Eep_State.BaseAddress + Address);
@@ -270,6 +292,7 @@ static void Eep_BackendErase(uint32 Address, uint32 Length)
     {
         dstPtr[i] = 0xFFU;
     }
+    return E_OK;
 #endif
 }
 
@@ -281,11 +304,19 @@ static void Eep_BackendErase(uint32 Address, uint32 Length)
 /** @req SWS_Eep_00103 */
 static void Eep_ProcessRead(void)
 {
-    /* Read from backing memory */
-    Eep_BackendRead((uint32)Eep_State.CurrentAddress, Eep_State.CurrentDataPtr, (uint32)Eep_State.CurrentLength);
+    Std_ReturnType result = Eep_BackendRead((uint32)Eep_State.CurrentAddress,
+                                            Eep_State.CurrentDataPtr,
+                                            (uint32)Eep_State.CurrentLength);
 
-    Eep_State.ProcessedLength = Eep_State.CurrentLength;
-    Eep_State.JobResult = EEP_JOB_OK;
+    if (result == E_OK)
+    {
+        Eep_State.ProcessedLength = Eep_State.CurrentLength;
+        Eep_State.JobResult = EEP_JOB_OK;
+    }
+    else
+    {
+        Eep_State.JobResult = EEP_JOB_FAILED;
+    }
     Eep_State.Status = EEP_IDLE;
     Eep_State.CurrentOp = EEP_OP_NONE;
 }
@@ -298,11 +329,19 @@ static void Eep_ProcessRead(void)
 /** @req SWS_Eep_00104 */
 static void Eep_ProcessWrite(void)
 {
-    /* Write to backing memory */
-    Eep_BackendWrite((uint32)Eep_State.CurrentAddress, Eep_State.CurrentDataPtr, (uint32)Eep_State.CurrentLength);
+    Std_ReturnType result = Eep_BackendWrite((uint32)Eep_State.CurrentAddress,
+                                             Eep_State.CurrentDataPtr,
+                                             (uint32)Eep_State.CurrentLength);
 
-    Eep_State.ProcessedLength = Eep_State.CurrentLength;
-    Eep_State.JobResult = EEP_JOB_OK;
+    if (result == E_OK)
+    {
+        Eep_State.ProcessedLength = Eep_State.CurrentLength;
+        Eep_State.JobResult = EEP_JOB_OK;
+    }
+    else
+    {
+        Eep_State.JobResult = EEP_JOB_FAILED;
+    }
     Eep_State.Status = EEP_IDLE;
     Eep_State.CurrentOp = EEP_OP_NONE;
 }
@@ -315,10 +354,18 @@ static void Eep_ProcessWrite(void)
 /** @req SWS_Eep_00105 */
 static void Eep_ProcessErase(void)
 {
-    Eep_BackendErase((uint32)Eep_State.CurrentAddress, (uint32)Eep_State.CurrentLength);
+    Std_ReturnType result = Eep_BackendErase((uint32)Eep_State.CurrentAddress,
+                                             (uint32)Eep_State.CurrentLength);
 
-    Eep_State.ProcessedLength = Eep_State.CurrentLength;
-    Eep_State.JobResult = EEP_JOB_OK;
+    if (result == E_OK)
+    {
+        Eep_State.ProcessedLength = Eep_State.CurrentLength;
+        Eep_State.JobResult = EEP_JOB_OK;
+    }
+    else
+    {
+        Eep_State.JobResult = EEP_JOB_FAILED;
+    }
     Eep_State.Status = EEP_IDLE;
     Eep_State.CurrentOp = EEP_OP_NONE;
 }
@@ -435,6 +482,9 @@ Std_ReturnType Eep_Read(Eep_AddressType Address, uint8* DataPtr, Eep_LengthType 
     /* In polling mode, execute immediately */
     if (Eep_State.ConfigPtr != NULL_PTR && Eep_State.ConfigPtr->PollingMode) {
         Eep_ProcessRead();
+        if (Eep_State.JobResult != EEP_JOB_OK) {
+            return E_NOT_OK;
+        }
     }
 
     return E_OK;
@@ -490,6 +540,9 @@ Std_ReturnType Eep_Write(Eep_AddressType Address, const uint8* DataPtr, Eep_Leng
     /* In polling mode, execute immediately */
     if (Eep_State.ConfigPtr != NULL_PTR && Eep_State.ConfigPtr->PollingMode) {
         Eep_ProcessWrite();
+        if (Eep_State.JobResult != EEP_JOB_OK) {
+            return E_NOT_OK;
+        }
     }
 
     return E_OK;
@@ -535,6 +588,9 @@ Std_ReturnType Eep_Erase(Eep_AddressType Address, Eep_LengthType Length)
     /* In polling mode, execute immediately */
     if (Eep_State.ConfigPtr != NULL_PTR && Eep_State.ConfigPtr->PollingMode) {
         Eep_ProcessErase();
+        if (Eep_State.JobResult != EEP_JOB_OK) {
+            return E_NOT_OK;
+        }
     }
 
     return E_OK;

@@ -105,7 +105,7 @@ foreach(subdir ${MCAL_SUBDIRS})
     # YULE_TARGET_CHIP. Missing providers are a hard error: silently falling
     # back to another chip's register map produces a bootable-looking image
     # that drives the wrong hardware.
-    set(_hw_backed_modules adc can dio port gpt pwm spi uart wdg i2c icu ocu)
+    set(_hw_backed_modules adc can dio port gpt pwm spi uart wdg i2c icu ocu fls)
     list(FIND _hw_backed_modules "${module_name}" _hw_module_idx)
     if(NOT _hw_module_idx EQUAL -1)
         # dio -> Dio, port -> Port
@@ -167,6 +167,13 @@ foreach(subdir ${MCAL_SUBDIRS})
                 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/fls/include
             )
         endif()
+
+        # The target S32K312 has no native EEPROM at the configured flash
+        # address. Production Eep therefore uses Fls; standalone host tests can
+        # still select the RAM-mapped implementation with EEP_USE_FLS_BACKEND=STD_OFF.
+        if(module_name STREQUAL "eep")
+            target_compile_definitions(${target_name} PRIVATE EEP_USE_FLS_BACKEND=STD_ON)
+        endif()
         
         set_target_properties(${target_name} PROPERTIES
             C_STANDARD 99
@@ -187,6 +194,9 @@ endforeach()
 # ── Flash -> Fls link (legacy shim delegates to the Fls driver) ─────────────
 if(TARGET mcal_flash AND TARGET mcal_fls)
     target_link_libraries(mcal_flash PUBLIC mcal_fls)
+endif()
+if(TARGET mcal_eep AND TARGET mcal_fls)
+    target_link_libraries(mcal_eep PUBLIC mcal_fls)
 endif()
 
 # ── Configurator ECUC generated sources ──────────────────────────────────────

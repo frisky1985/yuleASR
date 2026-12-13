@@ -26,6 +26,7 @@
  *                                         INCLUDE FILES
  *==================================================================================================*/
 #include "Fls.h"
+#include "Fls_Hw.h"
 #include "Det.h"
 
 /* Version checks */
@@ -40,12 +41,7 @@
 /*==================================================================================================
  *                                    LOCAL DEFINES
  *==================================================================================================*/
-/* Job types */
-#define FLS_JOB_NONE                    (0u)
-#define FLS_JOB_ERASE                   (1u)
-#define FLS_JOB_WRITE                   (2u)
-#define FLS_JOB_READ                    (3u)
-#define FLS_JOB_COMPARE                 (4u)
+/* Job types use the public FLS_JOB_* identifiers from Fls.h. */
 
 /* Internal state machine states */
 #define FLS_STATE_IDLE                  (0u)
@@ -53,19 +49,6 @@
 #define FLS_STATE_WRITING               (2u)
 #define FLS_STATE_READING               (3u)
 #define FLS_STATE_COMPARING             (4u)
-
-/* Flash control register bits (example for ARM Cortex-M) */
-#define FLS_CR_PG                       (0x00000001u)  /* Programming */
-#define FLS_CR_PER                      (0x00000002u)  /* Page erase */
-#define FLS_CR_MER                      (0x00000004u)  /* Mass erase */
-#define FLS_CR_STRT                     (0x00010000u)  /* Start */
-#define FLS_CR_LOCK                     (0x80000000u)  /* Lock */
-
-/* Flash status register bits */
-#define FLS_SR_EOP                      (0x00000001u)  /* End of operation */
-#define FLS_SR_WRPRTERR                 (0x00000010u)  /* Write protection error */
-#define FLS_SR_PGERR                    (0x00000004u)  /* Programming error */
-#define FLS_SR_BSY                      (0x00000001u)  /* Busy */
 
 /*==================================================================================================
  *                                    LOCAL MACROS
@@ -134,13 +117,6 @@ static void Fls_SetJobResult(Fls_JobResultType result);
 static Std_ReturnType Fls_ValidateAddress(Fls_AddressType address, Fls_LengthType length);
 /** @req SWS_Fls_00103 */
 static const Fls_SectorType* Fls_GetSector(Fls_AddressType address);
-/** @req SWS_Fls_00103 */
-/** @req SWS_Fls_00104 */
-static void Fls_UnlockFlash(void);
-/** @req SWS_Fls_00104 */
-/** @req SWS_Fls_00105 */
-static void Fls_LockFlash(void);
-/** @req SWS_Fls_00105 */
 /** @req SWS_Fls_00106 */
 static Std_ReturnType Fls_EraseSector(Fls_AddressType address);
 /** @req SWS_Fls_00106 */
@@ -148,7 +124,7 @@ static Std_ReturnType Fls_EraseSector(Fls_AddressType address);
 static Std_ReturnType Fls_WritePage(Fls_AddressType address, const uint8* data, Fls_LengthType length);
 /** @req SWS_Fls_00107 */
 /** @req SWS_Fls_00108 */
-static void Fls_ReadData(Fls_AddressType address, uint8* data, Fls_LengthType length);
+static Std_ReturnType Fls_ReadData(Fls_AddressType address, uint8* data, Fls_LengthType length);
 /** @req SWS_Fls_00108 */
 /** @req SWS_Fls_00109 */
 static void Fls_ProcessErase(void);
@@ -193,7 +169,20 @@ void Fls_Init(const Fls_ConfigType* ConfigPtr)
         return;
     }
 #endif
-    
+
+    if ((Fls_Hw_Init(ConfigPtr) != E_OK) ||
+        (Fls_Hw_GetCapabilities()->SupportsRead == FALSE) ||
+        (Fls_Hw_GetCapabilities()->SupportsWrite == FALSE) ||
+        (Fls_Hw_GetCapabilities()->SupportsErase == FALSE))
+    {
+#if (FLS_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(FLS_MODULE_ID, FLS_INSTANCE_ID, FLS_SID_INIT, FLS_E_PARAM_CONFIG);
+#endif
+        Fls_ConfigPtr = NULL_PTR;
+        Fls_Status = FLS_UNINIT;
+        return;
+    }
+
     FLS_ENTER_CRITICAL_SECTION();
     
     /* Store configuration */
@@ -486,7 +475,13 @@ Std_ReturnType Fls_ReadSync(Fls_AddressType SourceAddress, uint8* TargetAddressP
             chunkSize = remaining;
         }
 
-        Fls_ReadData(currentAddr, currentPtr, chunkSize);
+        if (Fls_ReadData(currentAddr, currentPtr, chunkSize) != E_OK)
+        {
+#if (FLS_RUNTIME_ERROR_DETECT == STD_ON)
+            (void)Det_ReportRuntimeError(FLS_MODULE_ID, FLS_INSTANCE_ID, FLS_SID_READ, FLS_E_READ_FAILED);
+#endif
+            return E_NOT_OK;
+        }
 
         currentAddr += chunkSize;
         currentPtr += chunkSize;
@@ -803,106 +798,55 @@ static const Fls_SectorType* Fls_GetSector(Fls_AddressType address)
 }
 
 /**
- * @brief Unlocks flash for programming/erasing
- */
-/** @req SWS_Fls_00115 */
-/** @req SWS_Fls_00104 */
-static void Fls_UnlockFlash(void)
-{
-    /* Hardware-specific unlock sequence */
-    /* Example: Write KEY1 and KEY2 to FLASH_KEYR register */
-}
-
-/**
- * @brief Locks flash after programming/erasing
- */
-/** @req SWS_Fls_00116 */
-/** @req SWS_Fls_00105 */
-static void Fls_LockFlash(void)
-{
-    /* Hardware-specific lock sequence */
-    /* Example: Set LOCK bit in FLASH_CR register */
-}
-
-/**
- * @brief Erases a single flash sector
+ * @brief Erases a single flash sector through the selected provider
  */
 /** @req SWS_Fls_00117 */
 /** @req SWS_Fls_00106 */
 static Std_ReturnType Fls_EraseSector(Fls_AddressType address)
 {
-    /* Hardware-specific sector erase */
-    /* This is a simplified implementation */
-    
-    /* 1. Unlock flash */
-    Fls_UnlockFlash();
-    
-    /* 2. Select sector erase */
-    /* FLASH->CR |= FLS_CR_PER; */
-    
-    /* 3. Set sector address */
-    /* FLASH->AR = address; */
-    
-    /* 4. Start erase */
-    /* FLASH->CR |= FLS_CR_STRT; */
-    
-    /* 5. Wait for completion (in real implementation) */
-    /* while (FLASH->SR & FLS_SR_BSY); */
-    
-    /* 6. Lock flash */
-    Fls_LockFlash();
-    
-    return E_OK;
+    const Fls_SectorType* sector = Fls_GetSector(address);
+    Std_ReturnType result = E_NOT_OK;
+
+    if (sector != NULL_PTR)
+    {
+        result = Fls_Hw_Erase(address, sector->sectorSize);
+    }
+
+    if (result != E_OK)
+    {
+#if (FLS_RUNTIME_ERROR_DETECT == STD_ON)
+        (void)Det_ReportRuntimeError(FLS_MODULE_ID, FLS_INSTANCE_ID, FLS_SID_ERASE, FLS_E_ERASE_FAILED);
+#endif
+    }
+    return result;
 }
 
 /**
- * @brief Writes a single page to flash
+ * @brief Writes a single page through the selected provider
  */
 /** @req SWS_Fls_00118 */
 /** @req SWS_Fls_00107 */
 static Std_ReturnType Fls_WritePage(Fls_AddressType address, const uint8* data, Fls_LengthType length)
 {
-    Fls_LengthType i;
+    Std_ReturnType result = Fls_Hw_Write(address, data, length);
 
-    /* Hardware-specific page write — simplified implementation using
-     * REG_WRITE8 so host tests can redirect to MockHAL memory-backed table
-     * (same pattern as Dio/Gpt/Adc; fixes previous no-op write stub). */
-
-    /* 1. Unlock flash */
-    Fls_UnlockFlash();
-
-    /* 2. Enable programming */
-    /* FLASH->CR |= FLS_CR_PG; */
-
-    /* 3. Write data bytes */
-    for (i = 0u; i < length; i++)
+    if (result != E_OK)
     {
-        REG_WRITE8(address + i, data[i]);
+#if (FLS_RUNTIME_ERROR_DETECT == STD_ON)
+        (void)Det_ReportRuntimeError(FLS_MODULE_ID, FLS_INSTANCE_ID, FLS_SID_WRITE, FLS_E_WRITE_FAILED);
+#endif
     }
-
-    /* 4. Wait for completion */
-    /* while (FLASH->SR & FLS_SR_BSY); */
-
-    /* 5. Lock flash */
-    Fls_LockFlash();
-
-    return E_OK;
+    return result;
 }
 
 /**
- * @brief Reads data from flash
+ * @brief Reads data through the selected provider
  */
 /** @req SWS_Fls_00119 */
 /** @req SWS_Fls_00108 */
-static void Fls_ReadData(Fls_AddressType address, uint8* data, Fls_LengthType length)
+static Std_ReturnType Fls_ReadData(Fls_AddressType address, uint8* data, Fls_LengthType length)
 {
-    /* Flash can be read directly like RAM — via REG_READ8 so host tests can
-     * redirect to MockHAL memory-backed table (same pattern as Dio/Gpt/Adc). */
-    Fls_LengthType i;
-    for (i = 0u; i < length; i++)
-    {
-        data[i] = REG_READ8(address + i);
-    }
+    return Fls_Hw_Read(address, data, length);
 }
 
 /**
@@ -1039,8 +983,16 @@ static void Fls_ProcessRead(void)
     }
     
     /* Read chunk */
-    Fls_ReadData(currentAddr, &Fls_JobControl.readPtr[Fls_JobControl.processed], chunkSize);
-    
+    if (Fls_ReadData(currentAddr, &Fls_JobControl.readPtr[Fls_JobControl.processed], chunkSize) != E_OK)
+    {
+#if (FLS_RUNTIME_ERROR_DETECT == STD_ON)
+        (void)Det_ReportRuntimeError(FLS_MODULE_ID, FLS_INSTANCE_ID, FLS_SID_READ, FLS_E_READ_FAILED);
+#endif
+        Fls_SetJobResult(MEMIF_JOB_FAILED);
+        Fls_FinishJob();
+        return;
+    }
+
     Fls_JobControl.processed += chunkSize;
     
     /* Check if done */
@@ -1075,8 +1027,16 @@ static void Fls_ProcessCompare(void)
     }
     
     /* Read chunk from flash */
-    Fls_ReadData(currentAddr, readBuffer, chunkSize);
-    
+    if (Fls_ReadData(currentAddr, readBuffer, chunkSize) != E_OK)
+    {
+#if (FLS_RUNTIME_ERROR_DETECT == STD_ON)
+        (void)Det_ReportRuntimeError(FLS_MODULE_ID, FLS_INSTANCE_ID, FLS_SID_COMPARE, FLS_E_READ_FAILED);
+#endif
+        Fls_SetJobResult(MEMIF_JOB_FAILED);
+        Fls_FinishJob();
+        return;
+    }
+
     /* Compare */
     match = TRUE;
     for (i = 0u; i < chunkSize; i++)

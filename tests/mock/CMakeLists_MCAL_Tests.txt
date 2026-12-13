@@ -74,6 +74,8 @@ set(MCAL_TEST_INCLUDES
     ${CMAKE_SOURCE_DIR}/src/bsw/ecual/fee/include
     ${SRC_MCAL}/flash/include
     ${SRC_MCAL}/fls/include
+    ${SRC_MCAL}/fls/hw
+    ${SRC_MCAL}/fls/hw/mock
     ${SRC_MCAL}/eth/include
     ${SRC_MCAL}/crypto/include
     ${SRC_MCAL}/i2c/include
@@ -569,8 +571,8 @@ endif()
 
 #----------------------------------------------------------------------
 # Fls real driver test (test_fls.c — unique, no mock equivalent)
-# Links real Fls.c + Fls_Hw.c.  Fls job notification callbacks are
-# application-owned externs (Fls_Cfg.h) -> provided as host stubs.
+# Links real Fls.c + the in-memory hardware provider. Fls job notification
+# callbacks are application-owned externs -> provided as host stubs.
 #----------------------------------------------------------------------
 if(EXISTS ${CMAKE_SOURCE_DIR}/tests/unit/autosar/mcal/test_fls.c)
     add_mcal_test(
@@ -578,7 +580,7 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/tests/unit/autosar/mcal/test_fls.c)
         TEST_FILE   ${CMAKE_SOURCE_DIR}/tests/unit/autosar/mcal/test_fls.c
         MCAL_SRCS
             ${SRC_MCAL}/fls/src/Fls.c
-            ${SRC_MCAL}/fls/src/Fls_Hw.c
+            ${SRC_MCAL}/fls/hw/mock/Fls_Hw.c
         MOCK_SRCS
             ${MOCK_DIR}/stubs/Det_stub.c
             ${MOCK_DIR}/stubs/fls_job_notification_stubs.c

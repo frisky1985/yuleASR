@@ -72,6 +72,25 @@ static uint8 Flash_PortMapJobResult(Fls_JobResultType result)
     return mapped;
 }
 
+static Std_ReturnType Flash_PortCompleteJob(Std_ReturnType accepted)
+{
+    uint32 remainingCycles = FLS_TIMEOUT_VALUE + 1U;
+
+    if (accepted != E_OK)
+    {
+        return accepted;
+    }
+
+    while ((Fls_GetStatus() == FLS_BUSY) && (remainingCycles > 0U))
+    {
+        Fls_MainFunction();
+        remainingCycles--;
+    }
+
+    return ((Fls_GetStatus() == FLS_IDLE) &&
+            (Fls_GetJobResult() == MEMIF_JOB_OK)) ? E_OK : E_NOT_OK;
+}
+
 /**********************************************************************************************************************
  * GLOBAL FUNCTIONS
  *********************************************************************************************************************/
@@ -111,7 +130,7 @@ void Flash_PortInit(const Flash_PortConfigType* config)
     Fls_SectorBufferConfig.jobErrorNotificationEnabled = FALSE;
 
     Fls_Init(&Fls_SectorBufferConfig);
-    Flash_PortInitialized = TRUE;
+    Flash_PortInitialized = (Fls_GetStatus() == FLS_IDLE) ? TRUE : FALSE;
 }
 
 void Flash_PortDeInit(void)
@@ -132,11 +151,7 @@ Std_ReturnType Flash_PortErase(uint32 address, uint32 length)
         return E_NOT_OK;
     }
     result = Fls_Erase(address, length);
-    if (result == E_OK)
-    {
-        Fls_MainFunction();
-    }
-    return result;
+    return Flash_PortCompleteJob(result);
 }
 
 Std_ReturnType Flash_PortWrite(uint32 address, const uint8* source, uint32 length)
@@ -148,11 +163,7 @@ Std_ReturnType Flash_PortWrite(uint32 address, const uint8* source, uint32 lengt
         return E_NOT_OK;
     }
     result = Fls_Write(address, source, length);
-    if (result == E_OK)
-    {
-        Fls_MainFunction();
-    }
-    return result;
+    return Flash_PortCompleteJob(result);
 }
 
 Std_ReturnType Flash_PortRead(uint32 address, uint8* target, uint32 length)
@@ -166,13 +177,16 @@ Std_ReturnType Flash_PortRead(uint32 address, uint8* target, uint32 length)
 
 Std_ReturnType Flash_PortCompare(uint32 address, const uint8* target, uint32 length)
 {
-    if (Flash_PortInitialized == FALSE)
+    if ((Flash_PortInitialized == FALSE) || (Fls_GetStatus() != FLS_IDLE))
     {
         return E_NOT_OK;
     }
     Fls_Compare(address, target, length);
-    Fls_MainFunction();
-    return (Fls_GetJobResult() == MEMIF_JOB_OK) ? E_OK : E_NOT_OK;
+    if (Fls_GetStatus() != FLS_BUSY)
+    {
+        return E_NOT_OK;
+    }
+    return Flash_PortCompleteJob(E_OK);
 }
 
 void Flash_PortSetMode(uint8 mode)

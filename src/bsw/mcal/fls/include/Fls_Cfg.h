@@ -9,7 +9,7 @@
 #ifndef FLS_CFG_H
 #define FLS_CFG_H
 
-#include "S32K312.h"
+#include "Std_Types.h"
 
 /*==================================================================================================
 *                                    PRE-COMPILE CONFIGURATION

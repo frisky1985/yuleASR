@@ -463,3 +463,20 @@ endif()
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/ocu/CMakeLists.txt)
     add_subdirectory(bsw/mcal/ocu)
 endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Fls hardware-backend contract test (real Fls.c + hw/mock backend).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/fls/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/fls)
+endif()
+
+# Flash compatibility-port tests (Flash delegates to Fls; no Flash hw backend).
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/flash/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/flash)
+endif()
+
+# Eep backing-store tests (Eep delegates to Fls; no Eep hw backend).
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/eep/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/eep)
+endif()

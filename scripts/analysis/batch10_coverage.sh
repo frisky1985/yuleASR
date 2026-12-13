@@ -281,7 +281,6 @@ for f in \
     tests/unit/mcal/test_spi.c \
     tests/unit/mcal/test_wdg.c \
     tests/unit/mcal/test_wdg_hw.c \
-    tests/unit/mcal/test_fls_hw.c \
     tests/unit/ecual/test_canif.c \
     tests/unit/ecual/test_j1939tp.c \
     tests/unit/middleware/test_buffer_pool.c \
