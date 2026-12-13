@@ -1,87 +1,31 @@
 /**
  * @file Port.c
- * @brief PORT Driver implementation for i.MX8M Mini
- * @req SHALL_PORT - PORT Driver implementation for i.MX8M Mini
- * @version 1.0.0
- * @date 2026-04-14
+ * @brief PORT Driver implementation - chip-independent logic.
+ * @req SHALL_PORT - PORT Driver implementation
+ * @version 2.0.0
+ * @date 2026-12-13
  * @author Shanghai Yule Electronics Technology Co., Ltd.
  * @copyright Copyright (c) 2026 Shanghai Yule Electronics Technology Co., Ltd.
  *
- * AutoSAR Standard: PORT Driver
- * Layer: MCAL (Microcontroller Driver Layer)
- * Platform: i.MX8M Mini (NXP)
+ * All hardware access is delegated to the backend contract in Port_Hw.h. The
+ * backend is selected at build time from hw/<chip>/, so this file contains no
+ * chip conditionals and no register addresses.
  */
 /*==================================================================================================
 *                                          INCLUDE FILES
 ==================================================================================================*/
 #include "Port.h"
 #include "Port_Cfg.h"
+#include "Port_Hw.h"
 #include "Det.h"
 
-/*==================================================================================================
-*                                    LOCAL MACROS
-==================================================================================================*/
-#ifdef S32K312
-#include "S32K312.h"
-/* S32K312 SIUL2 replaces IOMUXC + GPIO */
-#define PORT_IOMUXC_BASE_ADDR           (S32K312_SIUL2_BASE)
-#define PORT_GPIO1_BASE_ADDR            (S32K312_SIUL2_GPIO_BASE + (0U * 0x1000U))
-#define PORT_GPIO2_BASE_ADDR            (S32K312_SIUL2_GPIO_BASE + (1U * 0x1000U))
-#define PORT_GPIO3_BASE_ADDR            (S32K312_SIUL2_GPIO_BASE + (2U * 0x1000U))
-#define PORT_GPIO4_BASE_ADDR            (S32K312_SIUL2_GPIO_BASE + (3U * 0x1000U))
-#define PORT_GPIO5_BASE_ADDR            (S32K312_SIUL2_GPIO_BASE + (4U * 0x1000U))
-#define PORT_IOMUXC_SW_MUX_CTL_PAD_OFFSET   (SIUL2_MSCR0_OFF)
-#define PORT_IOMUXC_SW_PAD_CTL_PAD_OFFSET   (SIUL2_MSCR0_OFF + 4U)
-#define PORT_MUX_MODE_GPIO              (SIUL2_MSCR_SSS_SHIFT >> 24)
-#define PORT_MUX_MODE_ALT0              (1U)
-#define PORT_MUX_MODE_ALT1              (1U)
-#else
-#define PORT_IOMUXC_BASE_ADDR           (0x30330000UL)
-#define PORT_GPIO1_BASE_ADDR            (0x30200000UL)
-#define PORT_GPIO2_BASE_ADDR            (0x30210000UL)
-#define PORT_GPIO3_BASE_ADDR            (0x30220000UL)
-#define PORT_GPIO4_BASE_ADDR            (0x30230000UL)
-#define PORT_GPIO5_BASE_ADDR            (0x30240000UL)
-#define PORT_IOMUXC_SW_MUX_CTL_PAD_OFFSET   (0x0000)
-#define PORT_IOMUXC_SW_PAD_CTL_PAD_OFFSET   (0x0204)
-#define PORT_MUX_MODE_GPIO              (5U)
-#define PORT_MUX_MODE_ALT0              (0U)
-#define PORT_MUX_MODE_ALT1              (1U)
-#endif
-
-#define PORT_IOMUXC_SW_MUX_CTL_PAD_OFFSET   (0x0000)
-#define PORT_IOMUXC_SW_PAD_CTL_PAD_OFFSET   (0x0204)
-
-#define PORT_GPIO_DR                    (0x00U)
-#define PORT_GPIO_GDIR                  (0x14U)  /* PDDR: Port Data Direction Register */
-#define PORT_GPIO_PSR                   (0x08)
-#define PORT_GPIO_ICR1                  (0x0C)
-#define PORT_GPIO_ICR2                  (0x10)
-#define PORT_GPIO_IMR                   (0x14)
-#define PORT_GPIO_ISR                   (0x18)
-#define PORT_GPIO_EDGE_SEL              (0x1C)
-
-#define PORT_MUX_MODE_GPIO              (5U)
-#define PORT_MUX_MODE_ALT0              (0U)
-#define PORT_MUX_MODE_ALT1              (1U)
-#define PORT_MUX_MODE_ALT2              (2U)
-#define PORT_MUX_MODE_ALT3              (3U)
-#define PORT_MUX_MODE_ALT4              (4U)
-#define PORT_MUX_MODE_ALT5              (5U)
-#define PORT_MUX_MODE_ALT6              (6U)
-
-#define PORT_SRE_SLOW                   (0U << 0)
-#define PORT_SRE_FAST                   (1U << 0)
-#define PORT_DSE_DISABLE                (0U << 1)
-#define PORT_DSE_ENABLE                 (1U << 1)
-#define PORT_HYS_DISABLE                (0U << 2)
-#define PORT_HYS_ENABLE                 (1U << 2)
-#define PORT_PUS_DOWN                   (0U << 3)
-#define PORT_PUS_UP                     (1U << 3)
-#define PORT_PUE_KEEPER                 (0U << 4)
-#define PORT_PUE_PULL                   (1U << 4)
-#define PORT_ODE_DISABLE                (0U << 5)
-#define PORT_ODE_ENABLE                 (1U << 5)
+/* Pin encoding: (port << 8) | pinIndex. PORT_TOTAL_NUM_PINS is the number of
+ * logical pins, not the highest encoded identifier, so range checks must use
+ * the encoding width plus the per-port pin count. */
+#define PORT_PIN_PORT_SHIFT     8U
+#define PORT_PIN_MAX            ((PORT_NUM_PORTS) * (1UL << PORT_PIN_PORT_SHIFT))
+#define PORT_PIN_IS_VALID(pin)  (((pin) < PORT_PIN_MAX) && \
+                                 (((pin) & 0xFFU) < (uint16)PORT_NUM_PINS_PER_PORT))
 
 /*==================================================================================================
 *                                    LOCAL TYPES
@@ -105,180 +49,33 @@ static Port_DriverStateType Port_DriverState = {
 #define PORT_STOP_SEC_VAR_CLEARED_UNSPECIFIED
 #include "MemMap.h"
 
-/*==================================================================================================
-*                                    LOCAL FUNCTION PROTOTYPES
-==================================================================================================*/
-/** @req SWS_Port_00101 */
-static uint32 Port_GetGpioBaseAddr(uint8 port);
-/** @req SWS_Port_00102 */
-static uint32 Port_GetMuxRegisterAddr(Port_PinType pin);
-/** @req SWS_Port_00103 */
-static uint32 Port_GetPadRegisterAddr(Port_PinType pin);
-/** @req SWS_Port_00104 */
-static void Port_ConfigurePinMux(Port_PinType pin, Port_PinModeType mode);
-/** @req SWS_Port_00105 */
-static void Port_ConfigurePinPad(Port_PinType pin, const Port_PinConfigType* config);
-
-/*==================================================================================================
-*                                    LOCAL FUNCTIONS
-==================================================================================================*/
+#ifdef PORT_UNIT_TEST
+/** Test seam: restores the pre-init state so every test starts clean. */
+void Port_TestReset(void)
+{
+    Port_DriverState.initialized = FALSE;
+    Port_DriverState.configPtr = NULL_PTR;
+}
+#endif
 
 /**
- * @brief Gets GPIO base address for a port
- * @req SHALL_PORT - Gets GPIO base address for a port
+ * @brief Finds the configuration entry for a pin.
+ * @param[in] Pin Encoded pin identifier
+ * @return Pointer to the entry, or NULL_PTR when the pin is not configured
  */
-/** @req SWS_Port_00106 */
-/** @req SWS_Port_00101 */
-static uint32 Port_GetGpioBaseAddr(uint8 port)
+static const Port_PinConfigType* Port_FindPinConfig(Port_PinType Pin)
 {
-    uint32 baseAddr;
+    const Port_PinConfigType* pinConfig = NULL_PTR;
+    uint16 i;
 
-    switch (port) {
-        case PORT_A:
-            baseAddr = PORT_GPIO1_BASE_ADDR;
+    for (i = 0U; i < Port_DriverState.configPtr->NumPins; i++) {
+        if (Port_DriverState.configPtr->PinConfigs[i].Pin == Pin) {
+            pinConfig = &Port_DriverState.configPtr->PinConfigs[i];
             break;
-        case PORT_B:
-            baseAddr = PORT_GPIO2_BASE_ADDR;
-            break;
-        case PORT_C:
-            baseAddr = PORT_GPIO3_BASE_ADDR;
-            break;
-        case PORT_D:
-            baseAddr = PORT_GPIO4_BASE_ADDR;
-            break;
-        case PORT_E:
-            baseAddr = PORT_GPIO5_BASE_ADDR;
-            break;
-        default:
-            baseAddr = 0U;
-            break;
+        }
     }
 
-    return baseAddr;
-}
-
-/**
- * @brief Gets IOMUXC mux register address for a pin
- * @req SHALL_PORT - Gets IOMUXC mux register address for a pin
- */
-/** @req SWS_Port_00107 */
-/** @req SWS_Port_00102 */
-static uint32 Port_GetMuxRegisterAddr(Port_PinType pin)
-{
-    uint8 port = (uint8)(pin >> 8);
-    uint8 pinNum = (uint8)(pin & 0xFFU);
-    uint32 regAddr;
-
-    regAddr = PORT_IOMUXC_BASE_ADDR + (unsigned int)((unsigned int)(PORT_IOMUXC_SW_MUX_CTL_PAD_OFFSET)) +
-              (((port * 32U) + pinNum) * 4U);
-
-    return regAddr;
-}
-
-/**
- * @brief Gets IOMUXC pad register address for a pin
- * @req SHALL_PORT - Gets IOMUXC pad register address for a pin
- */
-/** @req SWS_Port_00108 */
-/** @req SWS_Port_00103 */
-static uint32 Port_GetPadRegisterAddr(Port_PinType pin)
-{
-    uint8 port = (uint8)(pin >> 8);
-    uint8 pinNum = (uint8)(pin & 0xFFU);
-    uint32 regAddr;
-
-    regAddr = PORT_IOMUXC_BASE_ADDR + (unsigned int)((unsigned int)(PORT_IOMUXC_SW_PAD_CTL_PAD_OFFSET)) +
-              (((port * 32U) + pinNum) * 4U);
-
-    return regAddr;
-}
-
-/**
- * @brief Configures pin mux mode
- * @req SHALL_PORT - Configures pin mux mode
- */
-/** @req SWS_Port_00109 */
-/** @req SWS_Port_00104 */
-static void Port_ConfigurePinMux(Port_PinType pin, Port_PinModeType mode)
-{
-    uint32 muxRegAddr = Port_GetMuxRegisterAddr(pin);
-    uint32 muxValue;
-
-    muxValue = REG_READ32(muxRegAddr);
-    muxValue &= ~0x07U; /* Clear MUX_MODE bits */
-
-    switch (mode) {
-        case PORT_PIN_MODE_GPIO:
-            muxValue |= PORT_MUX_MODE_GPIO;
-            break;
-        case PORT_PIN_MODE_CAN:
-            muxValue |= PORT_MUX_MODE_ALT2;
-            break;
-        case PORT_PIN_MODE_SPI:
-            muxValue |= PORT_MUX_MODE_ALT3;
-            break;
-        case PORT_PIN_MODE_UART:
-            muxValue |= PORT_MUX_MODE_ALT1;
-            break;
-        case PORT_PIN_MODE_I2C:
-            muxValue |= PORT_MUX_MODE_ALT0;
-            break;
-        case PORT_PIN_MODE_PWM:
-            muxValue |= PORT_MUX_MODE_ALT4;
-            break;
-        case PORT_PIN_MODE_ADC:
-            muxValue |= PORT_MUX_MODE_ALT5;
-            break;
-        case PORT_PIN_MODE_ETH:
-            muxValue |= PORT_MUX_MODE_ALT6;
-            break;
-        default:
-            muxValue |= PORT_MUX_MODE_GPIO;
-            break;
-    }
-
-    REG_WRITE32(muxRegAddr, muxValue);
-}
-
-/**
- * @brief Configures pin pad settings
- * @req SHALL_PORT - Configures pin pad settings
- */
-/** @req SWS_Port_00110 */
-/** @req SWS_Port_00105 */
-static void Port_ConfigurePinPad(Port_PinType pin, const Port_PinConfigType* config)
-{
-    uint32 padRegAddr = Port_GetPadRegisterAddr(pin);
-    uint32 padValue = 0U;
-
-    /* Configure slew rate */
-    if (config->Mode == PORT_PIN_MODE_GPIO) {
-        padValue |= PORT_SRE_SLOW;
-    } else {
-        padValue |= PORT_SRE_FAST;
-    }
-
-    /* Configure drive strength */
-    padValue |= PORT_DSE_ENABLE;
-
-    /* Configure hysteresis */
-    padValue |= PORT_HYS_DISABLE;
-
-    /* Configure pull up/down */
-    if ((config->PullUpEnable) != 0U) {
-        padValue |= PORT_PUS_UP;
-        padValue |= PORT_PUE_PULL;
-    } else if ((config->PullDownEnable) != 0U) {
-        padValue |= PORT_PUS_DOWN;
-        padValue |= PORT_PUE_PULL;
-    } else {
-        padValue |= PORT_PUE_KEEPER;
-    }
-
-    /* Configure open drain */
-    padValue |= PORT_ODE_DISABLE;
-
-    REG_WRITE32(padRegAddr, padValue);
+    return pinConfig;
 }
 
 /*==================================================================================================
@@ -294,6 +91,8 @@ static void Port_ConfigurePinPad(Port_PinType pin, const Port_PinConfigType* con
 /** @req SWS_Port_00001 */
 void Port_Init(const Port_ConfigType* ConfigPtr)
 {
+    uint16 i;
+
     #if (PORT_DEV_ERROR_DETECT == STD_ON)
     if (ConfigPtr == NULL_PTR) {
         (void)Det_ReportError(PORT_MODULE_ID, 0U, PORT_SID_INIT, PORT_E_PARAM_CONFIG);
@@ -306,48 +105,28 @@ void Port_Init(const Port_ConfigType* ConfigPtr)
     }
     #endif
 
+    Port_Hw_Init();
+
     /* Configure all pins */
-    for (uint16 i = 0U; i < ConfigPtr->NumPins; i++) {
+    for (i = 0U; i < ConfigPtr->NumPins; i++) {
         const Port_PinConfigType* pinConfig = &ConfigPtr->PinConfigs[i];
 
-        /* Configure pin mux */
-        Port_ConfigurePinMux(pinConfig->Pin, pinConfig->Mode);
+        if (Port_Hw_IsPinAvailable(pinConfig->Pin) == FALSE) {
+            #if (PORT_DEV_ERROR_DETECT == STD_ON)
+            (void)Det_ReportError(PORT_MODULE_ID, 0U, PORT_SID_INIT, PORT_E_PARAM_PIN);
+            #endif
+            continue;
+        }
 
-        /* Configure pin pad settings */
-        Port_ConfigurePinPad(pinConfig->Pin, pinConfig);
+        Port_Hw_SetPinMode(pinConfig->Pin, pinConfig->Mode);
+        Port_Hw_ConfigurePinPad(pinConfig->Pin, pinConfig);
 
-        /* Configure GPIO direction if GPIO mode */
         if (pinConfig->Mode == PORT_PIN_MODE_GPIO) {
-            uint8 port = (uint8)(pinConfig->Pin >> 8);
-            uint8 pinNum = (uint8)(pinConfig->Pin & 0xFFU);
-            uint32 gpioBase = Port_GetGpioBaseAddr(port);
-            uint32 gdirValue;
-
-            if (gpioBase == 0U) {
-                #if (PORT_DEV_ERROR_DETECT == STD_ON)
-                (void)Det_ReportError(PORT_MODULE_ID, 0U, PORT_SID_INIT, PORT_E_PARAM_PIN);
-                #endif
-                continue;
-            }
-
-            gdirValue = REG_READ32(gpioBase + PORT_GPIO_GDIR);
-
             if (pinConfig->Direction == PORT_PIN_OUT) {
-                gdirValue |= (1U << pinNum);
-
-                /* Set initial level */
-                uint32 drValue = REG_READ32(gpioBase + PORT_GPIO_DR);
-                if (pinConfig->InitialLevel == PORT_PIN_LEVEL_HIGH) {
-                    drValue |= (1U << pinNum);
-                } else {
-                    drValue &= ~(1U << pinNum);
-                }
-                REG_WRITE32(gpioBase + PORT_GPIO_DR, drValue);
-            } else {
-                gdirValue &= ~(1U << pinNum);
+                /* Latch the initial level before enabling the output driver. */
+                Port_Hw_WritePin(pinConfig->Pin, pinConfig->InitialLevel);
             }
-
-            REG_WRITE32(gpioBase + PORT_GPIO_GDIR, gdirValue);
+            Port_Hw_SetPinDirection(pinConfig->Pin, pinConfig->Direction);
         }
     }
 
@@ -383,48 +162,38 @@ void Port_DeInit(void)
 /** @req SWS_Port_00003 */
 void Port_SetPinDirection(Port_PinType Pin, Port_PinDirectionType Direction)
 {
+    const Port_PinConfigType* pinConfig;
+
     #if (PORT_DEV_ERROR_DETECT == STD_ON)
     if (Port_DriverState.initialized == FALSE) {
         (void)Det_ReportError(PORT_MODULE_ID, 0U, PORT_SID_SET_PIN_DIRECTION, PORT_E_UNINIT);
         return;
     }
 
-    if (Pin >= PORT_TOTAL_NUM_PINS) {
+    if (PORT_PIN_IS_VALID(Pin) == FALSE) {
         (void)Det_ReportError(PORT_MODULE_ID, 0U, PORT_SID_SET_PIN_DIRECTION, PORT_E_PARAM_PIN);
         return;
     }
     #endif
 
-    /* Check if direction is changeable */
-    boolean directionChangeable = FALSE;
-    for (uint16 i = 0U; i < Port_DriverState.configPtr->NumPins; i++) {
-        if (Port_DriverState.configPtr->PinConfigs[i].Pin == Pin) {
-            directionChangeable = Port_DriverState.configPtr->PinConfigs[i].DirectionChangeable;
-            break;
-        }
-    }
+    pinConfig = Port_FindPinConfig(Pin);
 
     #if (PORT_DEV_ERROR_DETECT == STD_ON)
-    if (directionChangeable == FALSE) {
-        (void)Det_ReportError(PORT_MODULE_ID, 0U, PORT_SID_SET_PIN_DIRECTION, PORT_E_DIRECTION_UNCHANGEABLE);
+    if ((pinConfig == NULL_PTR) || (pinConfig->DirectionChangeable == FALSE)) {
+        (void)Det_ReportError(PORT_MODULE_ID, 0U, PORT_SID_SET_PIN_DIRECTION,
+                              PORT_E_DIRECTION_UNCHANGEABLE);
         return;
     }
     #endif
 
-    uint8 port = (uint8)(Pin >> 8);
-    uint8 pinNum = (uint8)(Pin & 0xFFU);
-    uint32 gpioBase = Port_GetGpioBaseAddr(port);
-    uint32 gdirValue;
-
-    gdirValue = REG_READ32(gpioBase + PORT_GPIO_GDIR);
-
-    if (Direction == PORT_PIN_OUT) {
-        gdirValue |= (1U << pinNum);
-    } else {
-        gdirValue &= ~(1U << pinNum);
+    if (Port_Hw_IsPinAvailable(Pin) == FALSE) {
+        #if (PORT_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(PORT_MODULE_ID, 0U, PORT_SID_SET_PIN_DIRECTION, PORT_E_PARAM_PIN);
+        #endif
+        return;
     }
 
-    REG_WRITE32(gpioBase + PORT_GPIO_GDIR, gdirValue);
+    Port_Hw_SetPinDirection(Pin, Direction);
 }
 #endif
 
@@ -435,6 +204,8 @@ void Port_SetPinDirection(Port_PinType Pin, Port_PinDirectionType Direction)
 /** @req SWS_Port_00004 */
 void Port_RefreshPortDirection(void)
 {
+    uint16 i;
+
     #if (PORT_DEV_ERROR_DETECT == STD_ON)
     if (Port_DriverState.initialized == FALSE) {
         (void)Det_ReportError(PORT_MODULE_ID, 0U, PORT_SID_REFRESH_PORT_DIRECTION, PORT_E_UNINIT);
@@ -443,24 +214,12 @@ void Port_RefreshPortDirection(void)
     #endif
 
     /* Refresh all pin directions from configuration */
-    for (uint16 i = 0U; i < Port_DriverState.configPtr->NumPins; i++) {
+    for (i = 0U; i < Port_DriverState.configPtr->NumPins; i++) {
         const Port_PinConfigType* pinConfig = &Port_DriverState.configPtr->PinConfigs[i];
 
-        if (pinConfig->Mode == PORT_PIN_MODE_GPIO) {
-            uint8 port = (uint8)(pinConfig->Pin >> 8);
-            uint8 pinNum = (uint8)(pinConfig->Pin & 0xFFU);
-            uint32 gpioBase = Port_GetGpioBaseAddr(port);
-            uint32 gdirValue;
-
-            gdirValue = REG_READ32(gpioBase + PORT_GPIO_GDIR);
-
-            if (pinConfig->Direction == PORT_PIN_OUT) {
-                gdirValue |= (1U << pinNum);
-            } else {
-                gdirValue &= ~(1U << pinNum);
-            }
-
-            REG_WRITE32(gpioBase + PORT_GPIO_GDIR, gdirValue);
+        if ((pinConfig->Mode == PORT_PIN_MODE_GPIO) &&
+            (Port_Hw_IsPinAvailable(pinConfig->Pin) != FALSE)) {
+            Port_Hw_SetPinDirection(pinConfig->Pin, pinConfig->Direction);
         }
     }
 }
@@ -496,13 +255,15 @@ void Port_GetVersionInfo(Std_VersionInfoType* versioninfo)
 /** @req SWS_Port_00006 */
 void Port_SetPinMode(Port_PinType Pin, Port_PinModeType Mode)
 {
+    const Port_PinConfigType* pinConfig;
+
     #if (PORT_DEV_ERROR_DETECT == STD_ON)
     if (Port_DriverState.initialized == FALSE) {
         (void)Det_ReportError(PORT_MODULE_ID, 0U, PORT_SID_SET_PIN_MODE, PORT_E_UNINIT);
         return;
     }
 
-    if (Pin >= PORT_TOTAL_NUM_PINS) {
+    if (PORT_PIN_IS_VALID(Pin) == FALSE) {
         (void)Det_ReportError(PORT_MODULE_ID, 0U, PORT_SID_SET_PIN_MODE, PORT_E_PARAM_PIN);
         return;
     }
@@ -513,24 +274,23 @@ void Port_SetPinMode(Port_PinType Pin, Port_PinModeType Mode)
     }
     #endif
 
-    /* Check if mode is changeable */
-    boolean modeChangeable = FALSE;
-    for (uint16 i = 0U; i < Port_DriverState.configPtr->NumPins; i++) {
-        if (Port_DriverState.configPtr->PinConfigs[i].Pin == Pin) {
-            modeChangeable = Port_DriverState.configPtr->PinConfigs[i].ModeChangeable;
-            break;
-        }
-    }
+    pinConfig = Port_FindPinConfig(Pin);
 
     #if (PORT_DEV_ERROR_DETECT == STD_ON)
-    if (modeChangeable == FALSE) {
+    if ((pinConfig == NULL_PTR) || (pinConfig->ModeChangeable == FALSE)) {
         (void)Det_ReportError(PORT_MODULE_ID, 0U, PORT_SID_SET_PIN_MODE, PORT_E_MODE_UNCHANGEABLE);
         return;
     }
     #endif
 
-    /* Configure pin mux */
-    Port_ConfigurePinMux(Pin, Mode);
+    if (Port_Hw_IsPinAvailable(Pin) == FALSE) {
+        #if (PORT_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(PORT_MODULE_ID, 0U, PORT_SID_SET_PIN_MODE, PORT_E_PARAM_PIN);
+        #endif
+        return;
+    }
+
+    Port_Hw_SetPinMode(Pin, Mode);
 }
 #endif
 

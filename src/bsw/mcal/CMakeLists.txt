@@ -105,17 +105,26 @@ foreach(subdir ${MCAL_SUBDIRS})
     # YULE_TARGET_CHIP. Missing providers are a hard error: silently falling
     # back to another chip's register map produces a bootable-looking image
     # that drives the wrong hardware.
-    if(module_name STREQUAL "dio")
-        set(_dio_hw_dir "${subdir}/hw/${_mcal_chip_lower}")
-        if(NOT EXISTS "${_dio_hw_dir}/Dio_Hw.c")
+    set(_hw_backed_modules dio port)
+    list(FIND _hw_backed_modules "${module_name}" _hw_module_idx)
+    if(NOT _hw_module_idx EQUAL -1)
+        # dio -> Dio, port -> Port
+        string(SUBSTRING "${module_name}" 0 1 _hw_first)
+        string(TOUPPER "${_hw_first}" _hw_first_up)
+        string(SUBSTRING "${module_name}" 1 -1 _hw_rest)
+        set(_hw_module_camel "${_hw_first_up}${_hw_rest}")
+
+        set(_hw_dir "${subdir}/hw/${_mcal_chip_lower}")
+        set(_hw_source "${_hw_dir}/${_hw_module_camel}_Hw.c")
+        if(NOT EXISTS "${_hw_source}")
             message(FATAL_ERROR
-                "MCAL/Dio: no hardware backend for YULE_TARGET_CHIP='${YULE_TARGET_CHIP}'.\n"
-                "  Expected: ${_dio_hw_dir}/Dio_Hw.c\n"
-                "  Add a provider implementing ${subdir}/hw/Dio_Hw.h, then re-run CMake.\n"
+                "MCAL/${_hw_module_camel}: no hardware backend for YULE_TARGET_CHIP='${YULE_TARGET_CHIP}'.\n"
+                "  Expected: ${_hw_source}\n"
+                "  Add a provider implementing ${subdir}/hw/${_hw_module_camel}_Hw.h, then re-run CMake.\n"
                 "  Existing providers: s32k312, mock")
         endif()
-        list(APPEND module_sources "${_dio_hw_dir}/Dio_Hw.c")
-        message(STATUS "  Dio hardware backend: ${_dio_hw_dir}")
+        list(APPEND module_sources "${_hw_source}")
+        message(STATUS "  ${_hw_module_camel} hardware backend: ${_hw_dir}")
     endif()
 
     # Exclude *_impl.c files. 历史遗留实现已随 P0-5 删除（原 <module>/legacy/），

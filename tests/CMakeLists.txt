@@ -386,3 +386,10 @@ endif()
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/dio/CMakeLists.txt)
     add_subdirectory(bsw/mcal/dio)
 endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Port hardware-backend contract test (real Port.c + hw/mock backend).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/port/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/port)
+endif()

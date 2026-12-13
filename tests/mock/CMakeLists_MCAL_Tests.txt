@@ -392,14 +392,8 @@ endif()
 #----------------------------------------------------------------------
 # PORT test
 #----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/port/test_port.c)
-    add_bsw_mcal_test(
-        NAME        mcal_port_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/port/test_port.c
-        MCAL_SRCS
-            ${SRC_MCAL}/port/src/Port.c
-    )
-endif()
+# Migrated to tests/bsw/mcal/port/CMakeLists.txt (target Port_HwContract_UnitTest).
+# Port.c now delegates register access to a hw backend; see the DIO note above.
 
 #----------------------------------------------------------------------
 # WDG test
