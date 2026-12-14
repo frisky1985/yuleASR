@@ -34,7 +34,7 @@
 /*==================================================================================================
 *                                    Other Configuration
 *================================================================================================*/
-#define MCU_GET_RAM_STATE_API    STD_OFF
+#define MCU_GET_RAM_STATE_API    STD_ON
 #define MCU_PERFORM_RESET_API    STD_ON
 #define MCU_INIT_CLOCK_API    STD_ON
 #define MCU_NO_PLL    STD_OFF

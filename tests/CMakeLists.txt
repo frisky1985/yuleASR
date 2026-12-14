@@ -480,3 +480,10 @@ endif()
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/eep/CMakeLists.txt)
     add_subdirectory(bsw/mcal/eep)
 endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Mcu hardware-backend contract test (real Mcu.c + hw/mock backend).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/mcu/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/mcu)
+endif()

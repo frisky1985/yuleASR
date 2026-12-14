@@ -418,14 +418,10 @@ set(MCAL_TEST_SRC_DIR ${CMAKE_SOURCE_DIR}/tests/bsw/mcal)
 #----------------------------------------------------------------------
 # MCU test
 #----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/mcu/test_mcu.c)
-    add_bsw_mcal_test(
-        NAME        mcal_mcu_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/mcu/test_mcu.c
-        MCAL_SRCS
-            ${SRC_MCAL}/mcu/src/Mcu.c
-    )
-endif()
+# Migrated to tests/bsw/mcal/mcu/CMakeLists.txt (targets
+# Mcu_HwContract_UnitTest and Mcu_S32K312Unavailable_UnitTest).
+# Mcu.c now delegates register access to a hw backend; the legacy
+# i.MX8M register-map test no longer describes the module.
 
 #----------------------------------------------------------------------
 # EEP test
