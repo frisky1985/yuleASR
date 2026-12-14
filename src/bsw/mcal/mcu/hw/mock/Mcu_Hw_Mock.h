@@ -12,6 +12,7 @@
 
 void Mcu_Hw_MockReset(void);
 
+void Mcu_Hw_MockSetCapabilities(boolean SupportsClock, boolean SupportsMode, boolean SupportsRam);
 void Mcu_Hw_MockSetInitResult(Std_ReturnType Result);
 void Mcu_Hw_MockSetClockResult(Std_ReturnType Result);
 void Mcu_Hw_MockSetDistributeResult(Std_ReturnType Result);

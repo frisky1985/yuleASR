@@ -209,7 +209,7 @@ extern const Mcu_ConfigType Mcu_Config;
  * @post 模块处于 MCU_STATE_CLOCK_UNINIT 状态
  *
  * @note 必须在其他模块初始化之前调用
- * @note 如果 ConfigPtr 为 NULL_PTR，使用默认配置
+ * @note 如果 ConfigPtr 为 NULL_PTR，报告 MCU_E_PARAM_CONFIG 并返回 E_NOT_OK
  */
 /**
  * @brief Initialize the module

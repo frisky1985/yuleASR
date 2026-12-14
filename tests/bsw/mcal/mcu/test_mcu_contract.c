@@ -122,6 +122,18 @@ static void test_Mcu_Init_BackendFailure_ShouldStayUninitialized(void)
     Mcu_AssertDet(MCU_SID_GET_PLL_STATUS, MCU_E_UNINIT);
 }
 
+static void test_Mcu_Init_RamCapabilityMissing_ShouldFailAndStayUninitialized(void)
+{
+    Mcu_Hw_MockSetCapabilities(TRUE, TRUE, FALSE);
+
+    TEST_ASSERT_EQUAL(E_NOT_OK, Mcu_Init(&Mcu_TestConfig));
+    Mcu_AssertDet(MCU_SID_INIT, MCU_E_INIT_FAILED);
+
+    TEST_ASSERT_EQUAL_UINT32(0U, Mcu_Hw_MockGetRamInitCount());
+    TEST_ASSERT_EQUAL(MCU_PLL_STATUS_UNDEFINED, Mcu_GetPllStatus());
+    Mcu_AssertDet(MCU_SID_GET_PLL_STATUS, MCU_E_UNINIT);
+}
+
 static void test_Mcu_Init_ShouldInitializeConfiguredRamSections(void)
 {
     TEST_ASSERT_EQUAL(E_OK, Mcu_Init(&Mcu_TestConfig));
@@ -167,6 +179,15 @@ static void test_Mcu_InitClock_ShouldDelegateToBackend(void)
     TEST_ASSERT_EQUAL_UINT32(2U, Mcu_Hw_MockGetLastArmDiv());
 }
 
+static void test_Mcu_InitClock_BackendUnsupported_ShouldReportInitFailed(void)
+{
+    Mcu_Hw_MockSetCapabilities(FALSE, TRUE, TRUE);
+
+    TEST_ASSERT_EQUAL(E_NOT_OK, Mcu_InitClock(0U));
+    Mcu_AssertDet(MCU_SID_INIT_CLOCK, MCU_E_INIT_FAILED);
+    TEST_ASSERT_EQUAL_UINT32(0U, Mcu_Hw_MockGetClockCount());
+}
+
 static void test_Mcu_DistributePllClock_BackendFailure_ShouldReportPllNotLocked(void)
 {
     Mcu_Hw_MockSetDistributeResult(E_NOT_OK);
@@ -183,6 +204,15 @@ static void test_Mcu_DistributePllClock_ShouldDelegateToBackend(void)
     TEST_ASSERT_FALSE(Det_MockData.LastCallValid);
 }
 
+static void test_Mcu_DistributePllClock_BackendUnsupported_ShouldReportInitFailed(void)
+{
+    Mcu_Hw_MockSetCapabilities(FALSE, TRUE, TRUE);
+
+    Mcu_DistributePllClock();
+    Mcu_AssertDet(MCU_SID_DISTRIBUTE_PLL_CLOCK, MCU_E_INIT_FAILED);
+    TEST_ASSERT_EQUAL_UINT32(0U, Mcu_Hw_MockGetDistributeCount());
+}
+
 static void test_Mcu_GetPllStatus_ShouldReturnBackendStatus(void)
 {
     Mcu_Hw_MockSetPllStatus(MCU_PLL_STATUS_LOCKED);
@@ -190,6 +220,13 @@ static void test_Mcu_GetPllStatus_ShouldReturnBackendStatus(void)
 
     Mcu_Hw_MockSetPllStatus(MCU_PLL_STATUS_UNLOCKED);
     TEST_ASSERT_EQUAL(MCU_PLL_STATUS_UNLOCKED, Mcu_GetPllStatus());
+}
+
+static void test_Mcu_GetPllStatus_BackendUnsupported_ShouldReturnUndefined(void)
+{
+    Mcu_Hw_MockSetCapabilities(FALSE, TRUE, TRUE);
+
+    TEST_ASSERT_EQUAL(MCU_PLL_STATUS_UNDEFINED, Mcu_GetPllStatus());
 }
 
 static void test_Mcu_SetMode_InvalidMode_ShouldReportParamMode(void)
@@ -205,6 +242,15 @@ static void test_Mcu_SetMode_ShouldDelegateToBackend(void)
 
     TEST_ASSERT_EQUAL_UINT32(1U, Mcu_Hw_MockGetModeCount());
     TEST_ASSERT_EQUAL_UINT8(MCU_MODE_SLEEP, Mcu_Hw_MockGetLastMode());
+}
+
+static void test_Mcu_SetMode_BackendUnsupported_ShouldReportInitFailed(void)
+{
+    Mcu_Hw_MockSetCapabilities(TRUE, FALSE, TRUE);
+
+    Mcu_SetMode(MCU_MODE_RUN);
+    Mcu_AssertDet(MCU_SID_SET_MODE, MCU_E_INIT_FAILED);
+    TEST_ASSERT_EQUAL_UINT32(0U, Mcu_Hw_MockGetModeCount());
 }
 
 static void test_Mcu_GetResetReason_And_RawValue_ShouldComeFromBackend(void)
@@ -236,6 +282,15 @@ static void test_Mcu_InitRamSection_ShouldDelegateToBackend(void)
 
     TEST_ASSERT_EQUAL_UINT32(1U, Mcu_Hw_MockGetRamInitCount());
     TEST_ASSERT_EQUAL(MCU_RAMSTATE_INITIALIZED, Mcu_GetRamState());
+}
+
+static void test_Mcu_InitRamSection_BackendUnsupported_ShouldReportInitFailed(void)
+{
+    Mcu_Hw_MockSetCapabilities(TRUE, TRUE, FALSE);
+
+    TEST_ASSERT_EQUAL(E_NOT_OK, Mcu_InitRamSection(0U));
+    Mcu_AssertDet(MCU_SID_INIT_RAM_SECTION, MCU_E_INIT_FAILED);
+    TEST_ASSERT_EQUAL_UINT32(0U, Mcu_Hw_MockGetRamInitCount());
 }
 
 static void test_Mcu_PerformReset_BackendFailure_ShouldReportInitFailed(void)
@@ -279,20 +334,26 @@ int main(void)
     RUN_TEST(test_Mcu_UninitializedApis_ShouldReportUninit);
     RUN_TEST(test_Mcu_Init_NullConfig_ShouldReportParamConfig);
     RUN_TEST(test_Mcu_Init_BackendFailure_ShouldStayUninitialized);
+    RUN_TEST(test_Mcu_Init_RamCapabilityMissing_ShouldFailAndStayUninitialized);
     RUN_TEST(test_Mcu_Init_ShouldInitializeConfiguredRamSections);
     RUN_TEST(test_Mcu_Init_SecondCall_ShouldReportAlreadyInitialized);
     RUN_TEST(test_Mcu_InitClock_InvalidSetting_ShouldReportParamClock);
     RUN_TEST(test_Mcu_InitClock_BackendFailure_ShouldLeaveClockUnconfigured);
     RUN_TEST(test_Mcu_InitClock_ShouldDelegateToBackend);
+    RUN_TEST(test_Mcu_InitClock_BackendUnsupported_ShouldReportInitFailed);
     RUN_TEST(test_Mcu_DistributePllClock_BackendFailure_ShouldReportPllNotLocked);
     RUN_TEST(test_Mcu_DistributePllClock_ShouldDelegateToBackend);
+    RUN_TEST(test_Mcu_DistributePllClock_BackendUnsupported_ShouldReportInitFailed);
     RUN_TEST(test_Mcu_GetPllStatus_ShouldReturnBackendStatus);
+    RUN_TEST(test_Mcu_GetPllStatus_BackendUnsupported_ShouldReturnUndefined);
     RUN_TEST(test_Mcu_SetMode_InvalidMode_ShouldReportParamMode);
     RUN_TEST(test_Mcu_SetMode_ShouldDelegateToBackend);
+    RUN_TEST(test_Mcu_SetMode_BackendUnsupported_ShouldReportInitFailed);
     RUN_TEST(test_Mcu_GetResetReason_And_RawValue_ShouldComeFromBackend);
     RUN_TEST(test_Mcu_InitRamSection_InvalidIndex_ShouldReportParamRamSection);
     RUN_TEST(test_Mcu_InitRamSection_BackendFailure_ShouldReturnNotOk);
     RUN_TEST(test_Mcu_InitRamSection_ShouldDelegateToBackend);
+    RUN_TEST(test_Mcu_InitRamSection_BackendUnsupported_ShouldReportInitFailed);
     RUN_TEST(test_Mcu_PerformReset_BackendFailure_ShouldReportInitFailed);
     RUN_TEST(test_Mcu_PerformReset_ShouldDelegateToBackend);
     RUN_TEST(test_Mcu_GetVersionInfo_ShouldFillVersionInfo);

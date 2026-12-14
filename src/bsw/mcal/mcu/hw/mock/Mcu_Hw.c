@@ -31,7 +31,7 @@ static Mcu_ModeType Mcu_MockLastMode;
 static uint32 Mcu_MockLastRamBaseAddr;
 static uint32 Mcu_MockLastRamSize;
 
-static const Mcu_Hw_CapabilitiesType Mcu_MockCapabilities =
+static Mcu_Hw_CapabilitiesType Mcu_MockCapabilities =
 {
     TRUE,
     TRUE,
@@ -40,6 +40,10 @@ static const Mcu_Hw_CapabilitiesType Mcu_MockCapabilities =
 
 void Mcu_Hw_MockReset(void)
 {
+    Mcu_MockCapabilities.SupportsClockConfig = TRUE;
+    Mcu_MockCapabilities.SupportsModeControl = TRUE;
+    Mcu_MockCapabilities.SupportsRamInit = TRUE;
+
     Mcu_MockInitResult = E_OK;
     Mcu_MockClockResult = E_OK;
     Mcu_MockDistributeResult = E_OK;
@@ -128,6 +132,13 @@ Std_ReturnType Mcu_Hw_InitRamSection(const Mcu_RamSectionType* RamSectionPtr)
         Mcu_MockLastRamSize = RamSectionPtr->RamSize;
     }
     return Mcu_MockRamInitResult;
+}
+
+void Mcu_Hw_MockSetCapabilities(boolean SupportsClock, boolean SupportsMode, boolean SupportsRam)
+{
+    Mcu_MockCapabilities.SupportsClockConfig = SupportsClock;
+    Mcu_MockCapabilities.SupportsModeControl = SupportsMode;
+    Mcu_MockCapabilities.SupportsRamInit = SupportsRam;
 }
 
 void Mcu_Hw_MockSetInitResult(Std_ReturnType Result)
