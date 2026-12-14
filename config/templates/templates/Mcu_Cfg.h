@@ -21,7 +21,7 @@
 #define MCU_VERSION_INFO_API            (STD_ON)
 #define MCU_NO_PLL                      (STD_OFF)
 #define MCU_INIT_CLOCK                  (STD_ON)
-#define MCU_GET_RAM_STATE_API           (STD_OFF)
+#define MCU_GET_RAM_STATE_API           (STD_ON)
 
 /*==================================================================================================
 *                                    CLOCK CONFIGURATION

@@ -206,7 +206,7 @@ switch (resetReason) {
 |--------|--------|------|
 | `MCU_DEV_ERROR_DETECT` | `STD_ON` | 开启/关闭开发错误检测 |
 | `MCU_VERSION_INFO_API` | `STD_ON` | 开启/关闭版本信息 API |
-| `MCU_GET_RAM_STATE_API` | `STD_OFF` | 开启/关闭 RAM 状态 API |
+| `MCU_GET_RAM_STATE_API` | `STD_ON` | 开启/关闭 RAM 状态 API |
 | `MCU_PERFORM_RESET_API` | `STD_ON` | 开启/关闭执行复位 API |
 | `MCU_INIT_CLOCK_API` | `STD_ON` | 开启/关闭时钟初始化 API |
 | `MCU_NO_PLL` | `STD_OFF` | 无 PLL 时钟配置 |

@@ -16,7 +16,7 @@
         "version_info_api": true,
         "no_pll": false,
         "init_clock": true,
-        "get_ram_state_api": false
+        "get_ram_state_api": true
       },
       "clock": {
         "xtal_frequency_hz": 24000000,
