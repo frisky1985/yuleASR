@@ -105,7 +105,7 @@ foreach(subdir ${MCAL_SUBDIRS})
     # YULE_TARGET_CHIP. Missing providers are a hard error: silently falling
     # back to another chip's register map produces a bootable-looking image
     # that drives the wrong hardware.
-    set(_hw_backed_modules adc can dio port gpt pwm spi uart wdg i2c icu ocu fls mcu)
+    set(_hw_backed_modules adc can dio port gpt pwm spi uart wdg i2c icu ocu fls mcu ramtst)
     list(FIND _hw_backed_modules "${module_name}" _hw_module_idx)
     if(NOT _hw_module_idx EQUAL -1)
         # dio -> Dio, port -> Port
@@ -113,6 +113,10 @@ foreach(subdir ${MCAL_SUBDIRS})
         string(TOUPPER "${_hw_first}" _hw_first_up)
         string(SUBSTRING "${module_name}" 1 -1 _hw_rest)
         set(_hw_module_camel "${_hw_first_up}${_hw_rest}")
+        # ramtst -> RamTst (AUTOSAR spelling)
+        if(module_name STREQUAL "ramtst")
+            set(_hw_module_camel "RamTst")
+        endif()
 
         set(_hw_dir "${subdir}/hw/${_mcal_chip_lower}")
         set(_hw_source "${_hw_dir}/${_hw_module_camel}_Hw.c")

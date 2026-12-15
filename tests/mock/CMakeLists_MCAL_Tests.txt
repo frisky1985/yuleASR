@@ -502,15 +502,11 @@ endif()
 #----------------------------------------------------------------------
 # RamTst test
 #----------------------------------------------------------------------
-if(EXISTS ${MCAL_TEST_SRC_DIR}/ramtst/test_ramtst.c)
-    add_bsw_mcal_test(
-        NAME        mcal_ramtst_test
-        TEST_FILE   ${MCAL_TEST_SRC_DIR}/ramtst/test_ramtst.c
-        MCAL_SRCS
-            ${SRC_MCAL}/ramtst/src/RamTst.c
-            ${SRC_MCAL}/ramtst/src/RamTst_Lcfg.c
-    )
-endif()
+# Migrated to tests/bsw/mcal/ramtst/CMakeLists.txt (targets
+# RamTst_HwContract_UnitTest and RamTst_S32K312Provider_UnitTest).
+# RamTst.c no longer dereferences raw uint32 addresses directly; word access
+# goes through hw/<chip>/RamTst_Hw.c, so the legacy mock_registers.h based
+# target no longer describes the module.
 
 #----------------------------------------------------------------------
 # LinMaster stack test (core/Hal/Schedule/Diagnostic/Tp, host-safe HAL)

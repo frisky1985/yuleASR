@@ -1,7 +1,7 @@
 /*==================================================================================================
 * Project              : YuleTech AutoSAR BSW
-* Platform             : NXP i.MX8M Mini
-* Dependencies         : ...
+* Platform             : chip-independent (RAM access via hw/<chip>/RamTst_Hw.c)
+* Dependencies         : RamTst.h, RamTst_Hw.h, Det.h
 *
 * Copyright (c) 2026 Shanghai Yule Electronics Technology Co., Ltd.
 * All rights reserved.
@@ -24,6 +24,12 @@
  *          - Non-blocking step-by-step execution for MainFunction integration
  *          - DET error reporting
  *
+ *          Every word read/write goes through the hw backend contract
+ *          (RamTst_Hw_Read32/Write32). The algorithms are chip-independent
+ *          software; the backend only owns address-window qualification and
+ *          the raw word access. A backend access failure aborts the test
+ *          instead of being reported as a RAM defect.
+ *
  * @implements AUTOSAR_SWS_RAMTest.pdf SWS_RamTst_*
  */
 
@@ -32,6 +38,7 @@
  *==================================================================================================*/
 #include "RamTst.h"
 #include "RamTst_Cfg.h"
+#include "RamTst_Hw.h"
 
 #if (RAMTST_DEV_ERROR_DETECT == STD_ON)
 #include "Det.h"
@@ -239,6 +246,47 @@ static uint32 RamTst_GetTickMs(void)
 }
 
 /**
+ * @brief Aborts the running test after a backend access failure
+ * @note An unreachable address is not a RAM defect: nothing is recorded in the
+ *       error list, the test is aborted instead of reporting a data mismatch.
+ */
+static void RamTst_AbortOnAccessFailure(void)
+{
+    RamTst_State.Result = RAMTST_RESULT_ABORTED;
+    RamTst_State.Status = RAMTST_STATUS_ERROR;
+}
+
+/**
+ * @brief Reads one word of the tested region through the backend
+ * @param Address Word-aligned address
+ * @param ValuePtr Receives the value read
+ * @return FALSE when the backend cannot access the address
+ */
+static boolean RamTst_ReadWord(uint32 Address, uint32* ValuePtr)
+{
+    if (RamTst_Hw_Read32(Address, ValuePtr) != E_OK) {
+        RamTst_AbortOnAccessFailure();
+        return FALSE;
+    }
+    return TRUE;
+}
+
+/**
+ * @brief Writes one word of the tested region through the backend
+ * @param Address Word-aligned address
+ * @param Value Value to write
+ * @return FALSE when the backend cannot access the address
+ */
+static boolean RamTst_WriteWord(uint32 Address, uint32 Value)
+{
+    if (RamTst_Hw_Write32(Address, Value) != E_OK) {
+        RamTst_AbortOnAccessFailure();
+        return FALSE;
+    }
+    return TRUE;
+}
+
+/**
  * @brief Executes one step of March-C algorithm in non-blocking fashion
  * @requirement RamTst-700 Execute March-C in a non-blocking way
  *
@@ -267,12 +315,15 @@ typedef RamTst_MarchStepResultType (*RamTst_MarchStepFnType)(void);
  */
 static boolean RamTst_MarchCheckWrite(uint32 addr, uint32 expected, uint32 writePattern, uint8 stepId)
 {
-    if (REG_READ32(addr) != expected) {
-        RamTst_RecordError(addr, expected, REG_READ32(addr), stepId);
+    uint32 actual;
+
+    if (!RamTst_ReadWord(addr, &actual)) { return FALSE; }
+
+    if (actual != expected) {
+        RamTst_RecordError(addr, expected, actual, stepId);
         if ((RamTst_State.StopOnError) != 0U) { RamTst_State.Result = RAMTST_RESULT_FAILED; return FALSE; }
     }
-    REG_WRITE32(addr, writePattern);
-    return TRUE;
+    return RamTst_WriteWord(addr, writePattern);
 }
 
 /**
@@ -280,8 +331,12 @@ static boolean RamTst_MarchCheckWrite(uint32 addr, uint32 expected, uint32 write
  */
 static boolean RamTst_MarchCheckOnly(uint32 addr, uint32 expected, uint8 stepId)
 {
-    if (REG_READ32(addr) != expected) {
-        RamTst_RecordError(addr, expected, REG_READ32(addr), stepId);
+    uint32 actual;
+
+    if (!RamTst_ReadWord(addr, &actual)) { return FALSE; }
+
+    if (actual != expected) {
+        RamTst_RecordError(addr, expected, actual, stepId);
         if ((RamTst_State.StopOnError) != 0U) { RamTst_State.Result = RAMTST_RESULT_FAILED; return FALSE; }
     }
     return TRUE;
@@ -312,7 +367,9 @@ static RamTst_MarchStepResultType RamTst_MarchStepM0(void)
         RamTst_State.CurrentAddress = RamTst_State.Config.StartAddress;
         return RAMTST_MARCH_CONTINUE;
     }
-    REG_WRITE32(RamTst_State.CurrentAddress, RamTst_State.WritePattern);
+    if (!RamTst_WriteWord(RamTst_State.CurrentAddress, RamTst_State.WritePattern)) {
+        return RAMTST_MARCH_EXIT;
+    }
     RamTst_State.CurrentAddress += RAMTST_STEP_SIZE;
     return RAMTST_MARCH_STEP_DONE;
 }
@@ -445,11 +502,10 @@ static void RamTst_ExecuteMarchC(void)
 static void RamTst_ExecuteCheckerboard(void)
 {
     uint32 stepSize = RAMTST_STEP_SIZE;
-    uint32 addr;
     uint32 addrStepSize = stepSize * 2U; /* Skip every other word */
-    uint32 checkAddr;
     uint32 data0 = 0xAAAAAAAAU; /* 1010... pattern */
     uint32 data1 = 0x55555555U; /* 0101... pattern */
+    uint32 actual;
 
     switch (RamTst_State.CurrentMarchStep) {
         case 0U: /* Write checkerboard to even addresses */
@@ -458,7 +514,7 @@ static void RamTst_ExecuteCheckerboard(void)
                 RamTst_State.CurrentAddress = RamTst_State.Config.StartAddress + stepSize;
                 break;
             }
-            REG_WRITE32(RamTst_State.CurrentAddress, data0);
+            if (!RamTst_WriteWord(RamTst_State.CurrentAddress, data0)) { return; }
             RamTst_State.CurrentAddress += addrStepSize;
             break;
 
@@ -468,7 +524,7 @@ static void RamTst_ExecuteCheckerboard(void)
                 RamTst_State.CurrentAddress = RamTst_State.Config.StartAddress;
                 break;
             }
-            REG_WRITE32(RamTst_State.CurrentAddress, data1);
+            if (!RamTst_WriteWord(RamTst_State.CurrentAddress, data1)) { return; }
             RamTst_State.CurrentAddress += addrStepSize;
             break;
 
@@ -478,9 +534,9 @@ static void RamTst_ExecuteCheckerboard(void)
                 RamTst_State.CurrentAddress = RamTst_State.Config.StartAddress + stepSize;
                 break;
             }
-            if (REG_READ32(RamTst_State.CurrentAddress) != data0) {
-                RamTst_RecordError(RamTst_State.CurrentAddress, data0,
-                                   REG_READ32(RamTst_State.CurrentAddress), 2U);
+            if (!RamTst_ReadWord(RamTst_State.CurrentAddress, &actual)) { return; }
+            if (actual != data0) {
+                RamTst_RecordError(RamTst_State.CurrentAddress, data0, actual, 2U);
                 if ((RamTst_State.StopOnError) != 0U) { return; }
             }
             RamTst_State.CurrentAddress += addrStepSize;
@@ -494,9 +550,9 @@ static void RamTst_ExecuteCheckerboard(void)
                 RamTst_State.Status = RAMTST_STATUS_COMPLETED;
                 return;
             }
-            if (REG_READ32(RamTst_State.CurrentAddress) != data1) {
-                RamTst_RecordError(RamTst_State.CurrentAddress, data1,
-                                   REG_READ32(RamTst_State.CurrentAddress), 3U);
+            if (!RamTst_ReadWord(RamTst_State.CurrentAddress, &actual)) { return; }
+            if (actual != data1) {
+                RamTst_RecordError(RamTst_State.CurrentAddress, data1, actual, 3U);
                 if ((RamTst_State.StopOnError) != 0U) { return; }
             }
             RamTst_State.CurrentAddress += addrStepSize;
@@ -522,6 +578,7 @@ static void RamTst_ExecuteGALPAT(void)
     uint32 dataMask;
     uint32 background = 0x00000000U;
     uint32 addr;
+    uint32 actual;
 
     if (RamTst_State.CurrentBit > 31U) {
         /* Test complete */
@@ -538,7 +595,7 @@ static void RamTst_ExecuteGALPAT(void)
     if (RamTst_State.CurrentMarchStep == 0U) {
         /* Write 0 to entire region */
         if (RamTst_State.CurrentAddress < RamTst_State.EndAddress) {
-            REG_WRITE32(RamTst_State.CurrentAddress, background);
+            if (!RamTst_WriteWord(RamTst_State.CurrentAddress, background)) { return; }
             RamTst_State.CurrentAddress += stepSize;
         } else {
             RamTst_State.CurrentMarchStep = 1U;
@@ -555,7 +612,7 @@ static void RamTst_ExecuteGALPAT(void)
                 RamTst_State.CurrentAddress = RamTst_State.Config.StartAddress;
                 break;
             }
-            REG_WRITE32(RamTst_State.CurrentAddress, dataMask);
+            if (!RamTst_WriteWord(RamTst_State.CurrentAddress, dataMask)) { return; }
             RamTst_State.CurrentAddress += stepSize;
             break;
 
@@ -567,8 +624,9 @@ static void RamTst_ExecuteGALPAT(void)
                 break;
             }
             addr = RamTst_State.CurrentAddress;
-            if (REG_READ32(addr) != dataMask) {
-                RamTst_RecordError(addr, dataMask, REG_READ32(addr), 2U);
+            if (!RamTst_ReadWord(addr, &actual)) { return; }
+            if (actual != dataMask) {
+                RamTst_RecordError(addr, dataMask, actual, 2U);
                 if ((RamTst_State.StopOnError) != 0U) { return; }
             }
             RamTst_State.CurrentAddress += stepSize;
@@ -604,14 +662,18 @@ static void RamTst_ExecuteWalkpath(void)
 
     /* Write: one cell has walking-1, all others 0 */
     for (i = 0U; i < numWords; i++) {
-        REG_WRITE32(baseAddr + (i * stepSize),
-            (i == RamTst_State.CurrentBit) ? 0xFFFFFFFFU : 0x00000000U);
+        if (!RamTst_WriteWord(baseAddr + (i * stepSize),
+                              (i == RamTst_State.CurrentBit) ? 0xFFFFFFFFU : 0x00000000U)) {
+            return;
+        }
     }
 
     /* Read-back verification */
     for (i = 0U; i < numWords; i++) {
         uint32 expected = (i == RamTst_State.CurrentBit) ? 0xFFFFFFFFU : 0x00000000U;
-        uint32 actual = REG_READ32(baseAddr + (i * stepSize));
+        uint32 actual;
+
+        if (!RamTst_ReadWord(baseAddr + (i * stepSize), &actual)) { return; }
         if (actual != expected) {
             RamTst_RecordError(baseAddr + (i * stepSize), expected, actual, 1U);
             if ((RamTst_State.StopOnError) != 0U) { return; }
@@ -644,6 +706,23 @@ void RamTst_Init(const RamTst_ConfigType* ConfigPtr)
 #endif
 
     RamTst_ResetInternalState();
+
+    /* The test algorithms destroy every word they touch, so a backend that
+     * cannot access the configured region must reject the configuration
+     * instead of letting the module report a bogus "test passed". */
+    if (RamTst_Hw_GetCapabilities()->SupportsMemoryAccess == FALSE) {
+#if (RAMTST_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(RAMTST_MODULE_ID, RAMTST_INSTANCE_ID, RAMTST_SID_INIT, RAMTST_E_HW_UNAVAILABLE);
+#endif
+        return;
+    }
+
+    if (RamTst_Hw_Init(ConfigPtr) != E_OK) {
+#if (RAMTST_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(RAMTST_MODULE_ID, RAMTST_INSTANCE_ID, RAMTST_SID_INIT, RAMTST_E_HW_UNAVAILABLE);
+#endif
+        return;
+    }
 
     /* Store configuration */
     RamTst_State.Config.StartAddress = ConfigPtr->StartAddress;

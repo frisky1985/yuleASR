@@ -71,6 +71,8 @@
 #define RAMTST_E_PARAM_ALGORITHM           0x06U
 /** @brief Timeout during test */
 #define RAMTST_E_TIMEOUT                   0x07U
+/** @brief Selected backend cannot access the configured test region */
+#define RAMTST_E_HW_UNAVAILABLE            0x08U
 
 /*==================================================================================================
  *                                      TYPE DEFINITIONS

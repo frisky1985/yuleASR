@@ -487,3 +487,11 @@ endif()
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/mcu/CMakeLists.txt)
     add_subdirectory(bsw/mcal/mcu)
 endif()
+
+# -----------------------------------------------------------------------------
+# MCAL RamTst hardware-backend contract test (real RamTst.c + hw/mock backend)
+# plus the S32K312 provider's SRAM address qualification.
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/ramtst/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/ramtst)
+endif()
