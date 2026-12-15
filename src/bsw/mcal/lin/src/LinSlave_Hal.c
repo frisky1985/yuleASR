@@ -1,7 +1,7 @@
 /*==================================================================================================
 * Project              : YuleTech AutoSAR BSW
-* Platform             : NXP i.MX8M Mini
-* Dependencies         : ...
+* Platform             : chip-independent
+* Dependencies         : LinSlave_Hal.h, LinSlave_Hw.h
 *
 * Copyright (c) 2026 Shanghai Yule Electronics Technology Co., Ltd.
 * All rights reserved.
@@ -12,76 +12,117 @@
 
 /**
  * @file LinSlave_Hal.c
- * @brief 硬件抽象层模拟实现
- * @version 1.0.0
- * @note 此为模拟实现，实际项目需要针对具体MCU实现
+ * @brief LinSlave HAL 层 - 串口/Break检测操作委托给所选后端 provider
+ * @version 2.0.0
+ * @note 具体 UART 寄存器、波特率编程与 Break 检测由 hw/<chip> 后端实现；
+ *       本层只做能力检查与调用转发，能力缺失时初始化返回 E_NOT_OK，
+ *       发送类接口不会产生任何总线动作。
  */
 
 #include "LinSlave_Hal.h"
-#include "Debug.h"
-#include <time.h>
+#include "LinSlave_Hw.h"
 
-/* 模拟UART发送函数 */
+/**
+ * @brief UART初始化
+ */
 /** @req SWS_Lin_00060 */
-void LinSlave_Hal_UartInit(uint32_t BaudRate)
+Std_ReturnType LinSlave_Hal_UartInit(uint32_t BaudRate)
 {
-    /* 模拟: 打印初始化信息 */
-    Debug_Printf("[HAL] UART Init: BaudRate=%u\n", (unsigned int)BaudRate);
+    if (LinSlave_Hw_GetCapabilities()->SupportsUartInit == FALSE) {
+        return E_NOT_OK;
+    }
+
+    return LinSlave_Hw_UartInit((uint32)BaudRate);
 }
 
+/**
+ * @brief 发送单字节
+ */
 /** @req SWS_Lin_00061 */
 void LinSlave_Hal_UartSend(uint8 Data)
 {
-    /* 模拟: 打印发送的数据 */
-    (void)Debug_Printf("[HAL] UART TX: 0x%02X\n", Data);
+    if (LinSlave_Hw_GetCapabilities()->SupportsByteTransmission == FALSE) {
+        return;
+    }
+
+    (void)LinSlave_Hw_SendByte(Data);
 }
 
+/**
+ * @brief 发送缓冲区
+ */
 /** @req SWS_Lin_00062 */
 void LinSlave_Hal_UartSendBuffer(const uint8* Buffer, uint8 Length)
 {
     uint8 i;
-    (void)Debug_Printf("[HAL] UART TX Buffer [%d bytes]: ", Length);
-    for (i = 0; i < Length; i++) {
-        (void)Debug_Printf("0x%02X ", Buffer[i]);
+
+    if (Buffer == NULL_PTR) {
+        return;
     }
-    (void)Debug_Printf("\n");
+
+    for (i = 0U; i < Length; i++) {
+        LinSlave_Hal_UartSend(Buffer[i]);
+    }
 }
 
+/**
+ * @brief 使能接收中断
+ */
 /** @req SWS_Lin_00063 */
 void LinSlave_Hal_EnableRxInterrupt(void)
 {
-    (void)Debug_Printf("[HAL] RX Interrupt Enabled\n");
+    if (LinSlave_Hw_GetCapabilities()->SupportsInterruptControl != FALSE) {
+        LinSlave_Hw_EnableRxInterrupt();
+    }
 }
 
+/**
+ * @brief 禁能接收中断
+ */
 /** @req SWS_Lin_00064 */
 void LinSlave_Hal_DisableRxInterrupt(void)
 {
-    (void)Debug_Printf("[HAL] RX Interrupt Disabled\n");
+    if (LinSlave_Hw_GetCapabilities()->SupportsInterruptControl != FALSE) {
+        LinSlave_Hw_DisableRxInterrupt();
+    }
 }
 
+/**
+ * @brief 使能Break检测
+ */
 /** @req SWS_Lin_00065 */
 void LinSlave_Hal_EnableBreakDetection(void)
 {
-    (void)Debug_Printf("[HAL] Break Detection Enabled\n");
+    if (LinSlave_Hw_GetCapabilities()->SupportsBreakDetection != FALSE) {
+        LinSlave_Hw_EnableBreakDetection();
+    }
 }
 
+/**
+ * @brief 禁能Break检测
+ */
 /** @req SWS_Lin_00066 */
 void LinSlave_Hal_DisableBreakDetection(void)
 {
-    (void)Debug_Printf("[HAL] Break Detection Disabled\n");
+    if (LinSlave_Hw_GetCapabilities()->SupportsBreakDetection != FALSE) {
+        LinSlave_Hw_DisableBreakDetection();
+    }
 }
 
+/**
+ * @brief 获取当前时间戳 (毫秒)
+ */
 /** @req SWS_Lin_00067 */
 uint32_t LinSlave_Hal_GetTimestampMs(void)
 {
-    /* 模拟: 返回模拟的时间戳 */
-    static uint32_t mockTime = 0;
-    return mockTime++;
+    return (uint32_t)LinSlave_Hw_GetTimestampMs();
 }
 
+/**
+ * @brief 微秒级延时
+ */
 /** @req SWS_Lin_00068 */
 void LinSlave_Hal_DelayUs(uint16_t Microseconds)
 {
-    /* 模拟: 打印延时信息 */
-    (void)Debug_Printf("[HAL] Delay %u us\n", Microseconds);
+    LinSlave_Hw_DelayUs((uint16)Microseconds);
 }

@@ -93,9 +93,6 @@ LinMaster_StatusType LinMaster_Init(const LinMaster_ConfigType* ConfigPtr)
     }
 #endif
     
-    /* 保存配置 */
-    LinMaster_ConfigPtr = ConfigPtr;
-    
     /* 初始化UART */
     uint16 baudRate;
     if (ConfigPtr->BaudRate == 0U) {
@@ -110,6 +107,9 @@ LinMaster_StatusType LinMaster_Init(const LinMaster_ConfigType* ConfigPtr)
         return LINMASTER_NOT_OK;
     }
     
+    /* 保存配置 (仅在串口就绪后) */
+    LinMaster_ConfigPtr = ConfigPtr;
+
     /* 清零缓冲区 */
     (void)memset(LinMaster_TxBuffer, 0, sizeof(LinMaster_TxBuffer));
     (void)memset(LinMaster_RxBuffer, 0, sizeof(LinMaster_RxBuffer));

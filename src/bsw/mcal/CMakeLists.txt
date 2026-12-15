@@ -129,6 +129,22 @@ foreach(subdir ${MCAL_SUBDIRS})
         endif()
         list(APPEND module_sources "${_hw_source}")
         message(STATUS "  ${_hw_module_camel} hardware backend: ${_hw_dir}")
+
+        # The Lin module also ships the LinMaster/LinSlave demonstration stacks.
+        # Each stack owns a small UART/bus backend contract next to the Lin
+        # driver backend, so its provider file must be selected the same way.
+        if(module_name STREQUAL "lin")
+            foreach(_lin_stack LinMaster_Hw LinSlave_Hw)
+                set(_lin_stack_source "${_hw_dir}/${_lin_stack}.c")
+                if(NOT EXISTS "${_lin_stack_source}")
+                    message(FATAL_ERROR
+                        "MCAL/Lin: no ${_lin_stack} backend for YULE_TARGET_CHIP='${YULE_TARGET_CHIP}'.\n"
+                        "  Expected: ${_lin_stack_source}\n"
+                        "  Add a provider implementing ${subdir}/hw/${_lin_stack}.h, then re-run CMake.")
+                endif()
+                list(APPEND module_sources "${_lin_stack_source}")
+            endforeach()
+        endif()
     endif()
 
     # Exclude *_impl.c files. 历史遗留实现已随 P0-5 删除（原 <module>/legacy/），

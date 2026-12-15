@@ -88,15 +88,19 @@ LinSlave_StatusType LinSlave_Init(const LinSlave_ConfigType* ConfigPtr)
     }
 #endif
     
-    /* 保存配置 */
-    LinSlave_ConfigPtr = ConfigPtr;
-    
-    /* 初始化UART */
+    /* 初始化UART: 后端无法驱动该端口时不得进入已初始化状态 */
     if (ConfigPtr->BaudRate == 0U) {
-        LinSlave_Hal_UartInit(9600U);
+        if (LinSlave_Hal_UartInit(9600U) != E_OK) {
+            return LINSLAVE_NOT_OK;
+        }
     } else {
-        LinSlave_Hal_UartInit(19200U);
+        if (LinSlave_Hal_UartInit(19200U) != E_OK) {
+            return LINSLAVE_NOT_OK;
+        }
     }
+
+    /* 保存配置 (仅在串口就绪后) */
+    LinSlave_ConfigPtr = ConfigPtr;
     
     /* 清零缓冲区 */
     (void)memset(LinSlave_RxBuffer, 0, sizeof(LinSlave_RxBuffer));
@@ -144,11 +148,13 @@ LinSlave_StatusType LinSlave_InitWithConfigTable(const LinSlave_ConfigTableType*
         return LINSLAVE_NOT_OK;
     }
     
+    /* 初始化UART: 后端无法驱动该端口时不得进入已初始化状态 */
+    if (LinSlave_Hal_UartInit(ConfigTable->BaudRate) != E_OK) {
+        return LINSLAVE_NOT_OK;
+    }
+
     CfgTablePtr = ConfigTable;
     UseConfigTable = TRUE;
-    
-    /* 初始化UART */
-    LinSlave_Hal_UartInit(ConfigTable->BaudRate);
     
     /* 清零缓冲区 */
     (void)memset(LinSlave_RxBuffer, 0, sizeof(LinSlave_RxBuffer));

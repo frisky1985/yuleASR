@@ -25,8 +25,9 @@
 /**
  * @brief UART初始化
  * @param BaudRate - 波特率
+ * @return E_OK 表示串口已就绪; E_NOT_OK 表示所选后端不支持该端口
  */
-void LinSlave_Hal_UartInit(uint32_t BaudRate);
+Std_ReturnType LinSlave_Hal_UartInit(uint32_t BaudRate);
 
 /**
  * @brief 发送单字节
