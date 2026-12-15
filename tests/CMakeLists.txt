@@ -503,3 +503,11 @@ endif()
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/eth/CMakeLists.txt)
     add_subdirectory(bsw/mcal/eth)
 endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Lin hardware-backend contract test (real Lin.c + hw/mock backend) plus
+# the S32K312 provider's capability refusal (no vendor LIN driver bound).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/lin/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/lin)
+endif()

@@ -17,6 +17,7 @@
 
 #include "Lin.h"
 #include "Lin_Cfg.h"
+#include "Lin_Hw.h"
 #include "Det.h"
 
 /* Internal State */
@@ -45,6 +46,24 @@ void Lin_Init(const Lin_ConfigType* Config)
     }
 #endif
 
+    /* A backend that cannot drive a LIN channel must reject initialization:
+     * the alternative is a module whose channels report frames that never
+     * reached the bus. */
+    if (Lin_Hw_GetCapabilities()->SupportsChannelInit == FALSE)
+    {
+#if (LIN_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(LIN_MODULE_ID, LIN_INSTANCE_ID, LIN_INIT_SID, LIN_E_HW_UNAVAILABLE);
+#endif
+        return;
+    }
+    if (Lin_Hw_Init(Config) != E_OK)
+    {
+#if (LIN_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(LIN_MODULE_ID, LIN_INSTANCE_ID, LIN_INIT_SID, LIN_E_HW_UNAVAILABLE);
+#endif
+        return;
+    }
+
     Lin_ConfigPtr = Config;
     
     /* Initialize all channels */
@@ -62,9 +81,6 @@ void Lin_Init(const Lin_ConfigType* Config)
     }
     
     Lin_ModuleInitialized = TRUE;
-    
-    /* NOTE: Hardware initialization, baud rate configuration, and interrupt setup
-     *       pending MCAL hardware abstraction layer integration */
 }
 
 /** @req SWS_Lin_00002 */
@@ -84,7 +100,9 @@ void Lin_DeInit(void)
         Lin_ChannelInitialized[i] = FALSE;
         Lin_ChannelStatus[i] = LIN_NOT_OK;
     }
-    
+
+    (void)Lin_Hw_DeInit();
+
     Lin_ConfigPtr = NULL_PTR;
     Lin_ModuleInitialized = FALSE;
 }
@@ -143,10 +161,24 @@ Std_ReturnType Lin_SendFrame(Lin_ChannelType Channel, const Lin_PduType* PduInfo
         Lin_TxBuffer[Channel][i] = PduInfoPtr->SduPtr[i];
     }
 
-    /* Set status to busy */
-    Lin_ChannelStatus[Channel] = LIN_TX_BUSY;
+    /* Break + header (+ response when this node drives it) is vendor work. */
+    if (Lin_Hw_GetCapabilities()->SupportsFrameTransmission == FALSE)
+    {
+#if (LIN_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(LIN_MODULE_ID, LIN_INSTANCE_ID, LIN_SENDFRAME_SID, LIN_E_HW_UNAVAILABLE);
+#endif
+        return E_NOT_OK;
+    }
+    if (Lin_Hw_SendFrame(Channel, PduInfoPtr) != E_OK)
+    {
+#if (LIN_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(LIN_MODULE_ID, LIN_INSTANCE_ID, LIN_SENDFRAME_SID, LIN_E_HW_UNAVAILABLE);
+#endif
+        return E_NOT_OK;
+    }
 
-    /* NOTE: Start hardware transmission - header + data pending hardware integration */
+    /* Set status to busy only once the frame really left the controller. */
+    Lin_ChannelStatus[Channel] = LIN_TX_BUSY;
 
     return E_OK;
 }
@@ -175,9 +207,15 @@ Std_ReturnType Lin_SendResponse(Lin_ChannelType Channel, const Lin_PduType* PduI
         Lin_TxBuffer[Channel][i] = PduInfoPtr->SduPtr[i];
     }
 
-    /* NOTE: Send response pending hardware integration */
+    if (Lin_Hw_GetCapabilities()->SupportsFrameTransmission == FALSE)
+    {
+#if (LIN_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(LIN_MODULE_ID, LIN_INSTANCE_ID, LIN_SENDRESPONSE_SID, LIN_E_HW_UNAVAILABLE);
+#endif
+        return E_NOT_OK;
+    }
 
-    return E_OK;
+    return Lin_Hw_SendResponse(Channel, PduInfoPtr);
 }
 
 /** @req SWS_Lin_00006 */
@@ -194,9 +232,15 @@ Std_ReturnType Lin_DisableResponse(Lin_ChannelType Channel)
     }
 #endif
 
-    /* NOTE: Disable response transmission pending hardware integration */
+    if (Lin_Hw_GetCapabilities()->SupportsFrameTransmission == FALSE)
+    {
+#if (LIN_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(LIN_MODULE_ID, LIN_INSTANCE_ID, LIN_DISABLERESPONSE_SID, LIN_E_HW_UNAVAILABLE);
+#endif
+        return E_NOT_OK;
+    }
 
-    return E_OK;
+    return Lin_Hw_DisableResponse(Channel);
 }
 
 /** @req SWS_Lin_00007 */
@@ -215,8 +259,21 @@ Std_ReturnType Lin_WakeUp(Lin_ChannelType Channel)
     }
 #endif
 
-    /* Send wake-up signal */
-    /* NOTE: Generate dominant level for 250us pending hardware integration */
+    /* Send wake-up signal: a 250 us dominant pulse is vendor work. */
+    if (Lin_Hw_GetCapabilities()->SupportsWakeup == FALSE)
+    {
+#if (LIN_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(LIN_MODULE_ID, LIN_INSTANCE_ID, LIN_WAKEUP_SID, LIN_E_HW_UNAVAILABLE);
+#endif
+        return E_NOT_OK;
+    }
+    if (Lin_Hw_WakeUp(Channel) != E_OK)
+    {
+#if (LIN_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(LIN_MODULE_ID, LIN_INSTANCE_ID, LIN_WAKEUP_SID, LIN_E_HW_UNAVAILABLE);
+#endif
+        return E_NOT_OK;
+    }
 
     Lin_ChannelStatus[Channel] = LIN_OPERATIONAL;
 
@@ -257,10 +314,16 @@ Std_ReturnType Lin_CheckWakeup(Lin_ChannelType Channel)
     }
 #endif
 
-    /* Check for wake-up event */
-    /* NOTE: Check if wake-up signal detected pending hardware integration */
+    /* Wake-up detection needs the vendor break/wake-up detection hardware. */
+    if (Lin_Hw_GetCapabilities()->SupportsWakeupDetection == FALSE)
+    {
+#if (LIN_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(LIN_MODULE_ID, LIN_INSTANCE_ID, LIN_CHECKWAKEUP_SID, LIN_E_HW_UNAVAILABLE);
+#endif
+        return E_NOT_OK;
+    }
 
-    return E_OK;
+    return Lin_Hw_CheckWakeup(Channel);
 }
 
 /** @req SWS_Lin_00010 */
@@ -304,7 +367,20 @@ Std_ReturnType Lin_GoToSleep(Lin_ChannelType Channel)
 #endif
 
     /* Send go-to-sleep command */
-    /* NOTE: Send diagnostic frame with sleep command pending hardware integration */
+    if (Lin_Hw_GetCapabilities()->SupportsSleep == FALSE)
+    {
+#if (LIN_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(LIN_MODULE_ID, LIN_INSTANCE_ID, LIN_GOTOSLEEP_SID, LIN_E_HW_UNAVAILABLE);
+#endif
+        return E_NOT_OK;
+    }
+    if (Lin_Hw_GoToSleep(Channel) != E_OK)
+    {
+#if (LIN_DEV_ERROR_DETECT == STD_ON)
+        (void)Det_ReportError(LIN_MODULE_ID, LIN_INSTANCE_ID, LIN_GOTOSLEEP_SID, LIN_E_HW_UNAVAILABLE);
+#endif
+        return E_NOT_OK;
+    }
 
     Lin_ChannelStatus[Channel] = LIN_CH_SLEEP;
 

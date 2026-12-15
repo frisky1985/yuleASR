@@ -82,6 +82,8 @@ set(MCAL_TEST_INCLUDES
     ${SRC_MCAL}/crypto/include
     ${SRC_MCAL}/i2c/include
     ${SRC_MCAL}/lin/include
+    ${SRC_MCAL}/lin/hw
+    ${SRC_MCAL}/lin/hw/mock
     ${SRC_MCAL}/ocu/include
     ${SRC_MCAL}/ramtst/include
     ${SRC_MCAL}/uart/include
@@ -490,6 +492,7 @@ if(EXISTS ${MCAL_TEST_SRC_DIR}/lin/test_lin.c)
         TEST_FILE   ${MCAL_TEST_SRC_DIR}/lin/test_lin.c
         MCAL_SRCS
             ${SRC_MCAL}/lin/src/Lin.c
+            ${SRC_MCAL}/lin/hw/mock/Lin_Hw.c
         DEFINES
             DISABLE_MCAL_INTERMODULE_ASR_CHECK=1
     )

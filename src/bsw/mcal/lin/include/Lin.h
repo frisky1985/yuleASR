@@ -57,6 +57,7 @@
 #define LIN_E_STATE_TRANSITION             0x03
 #define LIN_E_PARAM_VALUE                  0x04
 #define LIN_E_PARAM_POINTER                0x05
+#define LIN_E_HW_UNAVAILABLE               0x06
 
 /* Status Types */
 typedef uint8 Lin_StatusType;
