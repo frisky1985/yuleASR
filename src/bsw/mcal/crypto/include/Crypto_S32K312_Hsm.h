@@ -7,14 +7,16 @@
  * @copyright  Shanghai Yule Electronics Technology Co., Ltd.
  *
  * @description
- *      S32K312 HSM (Hardware Security Module) Hardware Abstraction Layer.
- *      Provides low-level interface to S32K312 hardware cryptographic accelerators:
- *      - ARM Cortex-M7 based HSM core
- *      - Hardware AES-128/256 accelerator (ECB/CBC/GCM modes)
- *      - Hardware ECC accelerator (P-256, P-384 curves)
- *      - Hardware SHA-256 accelerator
- *      - True Random Number Generator (TRNG)
- *      - Secure key storage
+ *      HSM service layer API for the S32K312 security subsystem:
+ *      - hardware AES-128/256 accelerator (ECB/CBC/GCM modes)
+ *      - hardware ECC accelerator (P-256, P-384 curves)
+ *      - hardware SHA-256 accelerator
+ *      - True Random Number Generator (TRNG, see Crypto_HwTrng.h)
+ *      - secure key storage
+ *
+ *      This layer owns validation, DET reporting and context bookkeeping; the
+ *      silicon operations are delegated to the Crypto_Hw provider contract
+ *      (hw/Crypto_Hw.h). No register addresses are exposed here.
  *
  * @hardware_reference
  *      NXP S32K3xx Reference Manual - Security Module (HSM)
@@ -29,9 +31,6 @@
 #include "Crypto_Types.h"
 #include "Std_Types.h"
 #include "ModuleId.h"
-
-/* S32K312.h single-source-of-truth for register map */
-#include "S32K312.h"
 
 /**********************************************************************************************************************
  * GLOBAL CONSTANT MACROS
@@ -53,14 +52,10 @@
 #define S32K312_HSM_SID_ECC_PMULT           (0x22U)
 #define S32K312_HSM_SID_SHA256              (0x30U)
 #define S32K312_HSM_SID_RNG                 (0x40U)
-
-/* HSM Hardware Register Base Addresses */
-#define S32K312_HSM_BASE_ADDR               (S32K312_HSM_BASE)
-#define S32K312_HSM_AES_BASE                (0x40270000U)
-#define S32K312_HSM_ECC_BASE                (0x40271000U)
-#define S32K312_HSM_SHA_BASE                (0x40272000U)
-#define S32K312_HSM_TRNG_BASE               (S32K312_HSM_TRNG_BASE)
-#define S32K312_HSM_KEYSTORE_BASE       (0x40273000U)
+#define S32K312_HSM_SID_KEY_IMPORT          (0x50U)
+#define S32K312_HSM_SID_KEY_EXPORT          (0x51U)
+#define S32K312_HSM_SID_KEY_ERASE           (0x52U)
+#define S32K312_HSM_SID_KEY_INFO            (0x53U)
 
 /* HSM Status Codes */
 #define S32K312_HSM_SUCCESS                 (0x00000000UL)

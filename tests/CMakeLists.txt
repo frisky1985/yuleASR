@@ -511,3 +511,12 @@ endif()
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/lin/CMakeLists.txt)
     add_subdirectory(bsw/mcal/lin)
 endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Crypto hardware-backend contract test (real HSM/TRNG service layer +
+# hw/mock backend) plus the S32K312 provider's capability refusal (no HSM
+# firmware client is bound on that chip).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/crypto/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/crypto)
+endif()
