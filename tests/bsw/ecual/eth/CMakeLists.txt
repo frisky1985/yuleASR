@@ -1,20 +1,23 @@
 # Eth unit tests — substantiated against the production Eth driver
-# (src/bsw/mcal/eth/src/Eth.c). Eth.c uses a software-emulated HW layer
-# (static Eth_Hw* helpers, no MMIO), so it compiles and runs directly on the
-# host. The external dependency Det_ReportError is provided by the test
-# source itself as a host-safe mock.
+# (src/bsw/mcal/eth/src/Eth.c). The driver no longer emulates the MAC itself:
+# it delegates to the hw/mock hardware provider, which compiles and runs on
+# the host (no MMIO). The external dependency Det_ReportError is provided by
+# the test source itself as a host-safe mock.
 
 cmake_minimum_required(VERSION 3.16)
 
 add_executable(eth_test
     ${CMAKE_CURRENT_SOURCE_DIR}/test_eth.c
     ${CMAKE_SOURCE_DIR}/src/bsw/mcal/eth/src/Eth.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/mcal/eth/hw/mock/Eth_Hw.c
 )
 
 target_include_directories(eth_test
     PRIVATE
         ${TEST_FRAMEWORK_INCLUDE}
         ${CMAKE_SOURCE_DIR}/src/bsw/mcal/eth/include
+        ${CMAKE_SOURCE_DIR}/src/bsw/mcal/eth/hw
+        ${CMAKE_SOURCE_DIR}/src/bsw/mcal/eth/hw/mock
         ${CMAKE_SOURCE_DIR}/src/bsw/services/det/include
         ${CMAKE_SOURCE_DIR}/src/common/include
         ${CMAKE_SOURCE_DIR}/include/autosar

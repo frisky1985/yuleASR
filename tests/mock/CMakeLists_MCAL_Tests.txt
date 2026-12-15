@@ -77,6 +77,8 @@ set(MCAL_TEST_INCLUDES
     ${SRC_MCAL}/fls/hw
     ${SRC_MCAL}/fls/hw/mock
     ${SRC_MCAL}/eth/include
+    ${SRC_MCAL}/eth/hw
+    ${SRC_MCAL}/eth/hw/mock
     ${SRC_MCAL}/crypto/include
     ${SRC_MCAL}/i2c/include
     ${SRC_MCAL}/lin/include
@@ -546,9 +548,10 @@ endif()
 
 #----------------------------------------------------------------------
 # ETH real driver test (test_ETH.c — unique, no mock equivalent)
-# Links real Eth.c against MockHAL.  Eth_Lcfg.c does not exist in the
-# repo (only Eth_Lcfg.h declaring extern config tables), so only Eth.c
-# is linked — Eth.c itself does not reference Eth_Config/Eth_ControllerConfig.
+# Links real Eth.c against the in-memory hardware provider (the driver no
+# longer emulates the MAC itself). Eth_Lcfg.c does not exist in the repo
+# (only Eth_Lcfg.h declaring extern config tables), so Eth.c is linked
+# without it — Eth.c itself does not reference Eth_Config/Eth_ControllerConfig.
 #----------------------------------------------------------------------
 if(EXISTS ${CMAKE_SOURCE_DIR}/tests/unit/autosar/mcal/test_ETH.c)
     add_mcal_test(
@@ -556,6 +559,7 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/tests/unit/autosar/mcal/test_ETH.c)
         TEST_FILE   ${CMAKE_SOURCE_DIR}/tests/unit/autosar/mcal/test_ETH.c
         MCAL_SRCS
             ${SRC_MCAL}/eth/src/Eth.c
+            ${SRC_MCAL}/eth/hw/mock/Eth_Hw.c
         MOCK_SRCS
             ${MOCK_DIR}/stubs/Det_stub.c
     )

@@ -221,15 +221,6 @@ extern Eth_RxDescType Eth_RxDesc[ETH_MAX_CONTROLLERS][ETH_MAX_RX_BUFS];
 *                              INTERNAL FUNCTION PROTOTYPES
 ==================================================================================================*/
 
-/* Hardware interface functions */
-static Std_ReturnType Eth_HwInit(Eth_ControllerType CtrlIdx, const Eth_ControllerConfigType* CfgPtr);
-static Std_ReturnType Eth_HwDeInit(Eth_ControllerType CtrlIdx);
-static Std_ReturnType Eth_HwSetMode(Eth_ControllerType CtrlIdx, Eth_ModeType Mode);
-static Std_ReturnType Eth_HwWriteMii(Eth_ControllerType CtrlIdx, Eth_PhyAddrType PhyAddr, Eth_RegAddrType RegAddr, Eth_DataType Data);
-static Std_ReturnType Eth_HwReadMii(Eth_ControllerType CtrlIdx, Eth_PhyAddrType PhyAddr, Eth_RegAddrType RegAddr, Eth_DataType* DataPtr);
-static Std_ReturnType Eth_HwTransmit(Eth_ControllerType CtrlIdx, Eth_BufIdxType BufIdx, uint16 Len);
-static Std_ReturnType Eth_HwReceive(Eth_ControllerType CtrlIdx, Eth_BufIdxType* BufIdxPtr, uint16* LenPtr);
-
 /* Buffer management functions */
 static void Eth_InitTxBuffers(Eth_ControllerType CtrlIdx);
 static void Eth_InitRxBuffers(Eth_ControllerType CtrlIdx);
@@ -238,7 +229,6 @@ static void Eth_FreeTxBuffer(Eth_ControllerType CtrlIdx, Eth_BufIdxType BufIdx);
 static void Eth_FreeRxBuffer(Eth_ControllerType CtrlIdx, Eth_BufIdxType BufIdx);
 
 /* Utility functions */
-static void Eth_UpdateMacAddress(Eth_ControllerType CtrlIdx, const uint8* MacAddr);
 static boolean Eth_ValidateFrame(const uint8* DataPtr, uint16 Len);
 
 #ifdef __cplusplus

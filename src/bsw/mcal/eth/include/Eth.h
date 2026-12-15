@@ -85,6 +85,7 @@ extern "C" {
 #define ETH_E_BUSY                         0x0B
 #define ETH_E_RX_FRAMES_LOST               0x11
 #define ETH_E_TX_TIMEOUT                   0x12
+#define ETH_E_HW_UNAVAILABLE               0x13
 
 /*==================================================================================================
 *                              CONTROLLER STATE

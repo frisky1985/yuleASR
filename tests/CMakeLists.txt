@@ -495,3 +495,11 @@ endif()
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/ramtst/CMakeLists.txt)
     add_subdirectory(bsw/mcal/ramtst)
 endif()
+
+# -----------------------------------------------------------------------------
+# MCAL Eth hardware-backend contract test (real Eth.c + hw/mock backend) plus
+# the S32K312 provider's capability refusal (chip has no on-chip MAC).
+# -----------------------------------------------------------------------------
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/bsw/mcal/eth/CMakeLists.txt)
+    add_subdirectory(bsw/mcal/eth)
+endif()

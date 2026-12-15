@@ -17,6 +17,7 @@
 #include "Eth_Private.h"
 #include "Eth_Cfg.h"
 #include "Eth_Lcfg.h"
+#include "Eth_Hw.h"
 
 /*==================================================================================================
 *                              MEMORY SECTIONS
@@ -161,169 +162,6 @@ boolean Eth_ValidateFrame(const uint8* DataPtr, uint16 Len)
     return valid;
 }
 
-/**
- * @brief Update MAC address in hardware
- */
-void Eth_UpdateMacAddress(Eth_ControllerType CtrlIdx, const uint8* MacAddr)
-{
-    /* This would write to hardware registers */
-    /* For now, just store in controller state */
-    if (MacAddr != NULL_PTR)
-    {
-        (void)memcpy(Eth_CtrlState[CtrlIdx].MacAddr, MacAddr, 6u);
-    }
-}
-
-/*==================================================================================================
-*                              HARDWARE INTERFACE FUNCTIONS
-==================================================================================================*/
-
-/**
- * @brief Initialize hardware for a controller
- */
-Std_ReturnType Eth_HwInit(Eth_ControllerType CtrlIdx, const Eth_ControllerConfigType* CfgPtr)
-{
-    Std_ReturnType result = E_OK;
-    
-    /* Initialize MAC controller hardware */
-    /* Configure MAC address */
-    Eth_UpdateMacAddress(CtrlIdx, CfgPtr->MacAddr);
-    
-    /* Configure speed and duplex mode */
-    /* Configure DMA */
-    /* Enable interrupts */
-    
-    Eth_CtrlState[CtrlIdx].InitDone = TRUE;
-    Eth_CtrlState[CtrlIdx].Mode = ETH_MODE_DOWN;
-    
-    return result;
-}
-
-/**
- * @brief De-initialize hardware for a controller
- */
-Std_ReturnType Eth_HwDeInit(Eth_ControllerType CtrlIdx)
-{
-    /* Disable MAC and DMA */
-    /* Reset hardware registers */
-    
-    Eth_CtrlState[CtrlIdx].InitDone = FALSE;
-    Eth_CtrlState[CtrlIdx].Mode = ETH_MODE_DOWN;
-    
-    return E_OK;
-}
-
-/**
- * @brief Set controller mode in hardware
- */
-Std_ReturnType Eth_HwSetMode(Eth_ControllerType CtrlIdx, Eth_ModeType Mode)
-{
-    Std_ReturnType result = E_OK;
-    
-    if ((unsigned int)((uint32_t)(Mode)) == ETH_MODE_ACTIVE)
-    {
-        /* Enable receiver and transmitter */
-        Eth_CtrlState[CtrlIdx].Mode = ETH_MODE_ACTIVE;
-    }
-    else
-    {
-        /* Disable receiver and transmitter */
-        Eth_CtrlState[CtrlIdx].Mode = ETH_MODE_DOWN;
-    }
-    
-    return result;
-}
-
-/**
- * @brief Write to MII register
- */
-Std_ReturnType Eth_HwWriteMii(Eth_ControllerType CtrlIdx, Eth_PhyAddrType PhyAddr, 
-                                      Eth_RegAddrType RegAddr, Eth_DataType Data)
-{
-    Std_ReturnType result = E_OK;
-    
-    /* Write PHY address and register address */
-    /* Write data */
-    /* Wait for completion */
-    
-    (void)CtrlIdx;
-    (void)PhyAddr;
-    (void)RegAddr;
-    (void)Data;
-    
-    return result;
-}
-
-/**
- * @brief Read from MII register
- */
-Std_ReturnType Eth_HwReadMii(Eth_ControllerType CtrlIdx, Eth_PhyAddrType PhyAddr, 
-                                     Eth_RegAddrType RegAddr, Eth_DataType* DataPtr)
-{
-    Std_ReturnType result = E_OK;
-    
-    /* Write PHY address and register address */
-    /* Read data */
-    /* Wait for completion */
-    
-    if (DataPtr != NULL_PTR)
-    {
-        *DataPtr = 0u;
-    }
-    
-    (void)CtrlIdx;
-    (void)PhyAddr;
-    (void)RegAddr;
-    
-    return result;
-}
-
-/**
- * @brief Transmit frame via hardware
- */
-Std_ReturnType Eth_HwTransmit(Eth_ControllerType CtrlIdx, Eth_BufIdxType BufIdx, uint16 Len)
-{
-    Std_ReturnType result = E_OK;
-    
-    /* Configure TX descriptor */
-    /* Start transmission */
-    
-    (void)Len;
-    
-    if (BufIdx < Eth_CtrlState[CtrlIdx].TxBufCount)
-    {
-        Eth_TxDesc[CtrlIdx][BufIdx].State = ETH_BUF_STATE_TRANSMITTING;
-    }
-    
-    return result;
-}
-
-/**
- * @brief Receive frame from hardware
- */
-Std_ReturnType Eth_HwReceive(Eth_ControllerType CtrlIdx, Eth_BufIdxType* BufIdxPtr, uint16* LenPtr)
-{
-    Std_ReturnType result = E_NOT_OK;
-    uint8 bufIdx;
-    
-    if ((BufIdxPtr != NULL_PTR) && (LenPtr != NULL_PTR))
-    {
-        /* Search for received frame */
-        for (bufIdx = 0u; bufIdx < Eth_CtrlState[CtrlIdx].RxBufCount; bufIdx++)
-        {
-            if (Eth_RxDesc[CtrlIdx][bufIdx].State == ETH_BUF_STATE_READY)
-            {
-                *BufIdxPtr = bufIdx;
-                *LenPtr = Eth_RxDesc[CtrlIdx][bufIdx].Len;
-                result = E_OK;
-                break;
-            }
-        }
-    }
-    
-    return result;
-}
-
 /*==================================================================================================
 *                              API IMPLEMENTATION
 ==================================================================================================*/
@@ -343,6 +181,14 @@ void Eth_Init(const Eth_ConfigType* CfgPtr)
         return;
     }
     #endif
+
+    /* A backend that cannot drive a MAC must reject initialization here: the
+     * alternative is a module that reports INIT and silently drops frames. */
+    if (Eth_Hw_GetCapabilities()->SupportsControllerInit == FALSE)
+    {
+        ETH_REPORT_ERROR(ETH_INIT_SID, ETH_E_HW_UNAVAILABLE);
+        return;
+    }
     
     /* Initialize global state */
     Eth_InternalState.ModuleState = ETH_STATE_INIT;
@@ -386,7 +232,7 @@ void Eth_DeInit(void)
     /* De-initialize each controller */
     for (ctrlIdx = 0u; ctrlIdx < Eth_InternalState.NumControllers; ctrlIdx++)
     {
-        (void)Eth_HwDeInit(ctrlIdx);
+        (void)Eth_Hw_DeInit(ctrlIdx);
         Eth_CtrlState[ctrlIdx].State = ETH_STATE_UNINIT;
         Eth_CtrlState[ctrlIdx].InitDone = FALSE;
     }
@@ -417,11 +263,23 @@ void Eth_ControllerInit(Eth_ControllerType CtrlIdx, const Eth_ControllerConfigTy
     }
     #endif
     
-    /* Initialize controller */
-    (void)Eth_HwInit(CtrlIdx, CfgPtr);
-    
-    /* Update configuration */
+    /* The controller only becomes usable when the backend programmed it. */
     Eth_CtrlState[CtrlIdx].ConfigPtr = CfgPtr;
+    Eth_CtrlState[CtrlIdx].InitDone = FALSE;
+
+    if (Eth_Hw_GetCapabilities()->SupportsControllerInit == FALSE)
+    {
+        ETH_REPORT_ERROR(ETH_INIT_SID, ETH_E_HW_UNAVAILABLE);
+        return;
+    }
+
+    if (Eth_Hw_Init(CtrlIdx, CfgPtr) != E_OK)
+    {
+        ETH_REPORT_ERROR(ETH_INIT_SID, ETH_E_HW_UNAVAILABLE);
+        return;
+    }
+
+    /* Update configuration */
     Eth_CtrlState[CtrlIdx].State = ETH_STATE_INIT;
     Eth_CtrlState[CtrlIdx].InitDone = TRUE;
     Eth_CtrlState[CtrlIdx].Mode = ETH_MODE_DOWN;
@@ -481,7 +339,13 @@ Std_ReturnType Eth_SetControllerMode(Eth_ControllerType CtrlIdx, Eth_ModeType Ct
     }
     
     /* Set hardware mode */
-    result = Eth_HwSetMode(CtrlIdx, CtrlMode);
+    if (Eth_Hw_GetCapabilities()->SupportsModeControl == FALSE)
+    {
+        ETH_REPORT_ERROR(ETH_SETCONTROLLERMODE_SID, ETH_E_HW_UNAVAILABLE);
+        return E_NOT_OK;
+    }
+
+    result = Eth_Hw_SetMode(CtrlIdx, CtrlMode);
     
     if (result == E_OK)
     {
@@ -593,7 +457,7 @@ void Eth_SetPhysAddr(Eth_ControllerType CtrlIdx, const uint8* PhysAddrPtr)
     
     if (Eth_CtrlState[CtrlIdx].InitDone == TRUE)
     {
-        Eth_UpdateMacAddress(CtrlIdx, PhysAddrPtr);
+        (void)memcpy(Eth_CtrlState[CtrlIdx].MacAddr, PhysAddrPtr, 6u);
     }
 }
 
@@ -662,7 +526,13 @@ Std_ReturnType Eth_WriteMii(Eth_ControllerType CtrlIdx, Eth_PhyAddrType PhyAddr,
         return E_NOT_OK;
     }
     
-    result = Eth_HwWriteMii(CtrlIdx, PhyAddr, RegAddr, Data);
+    if (Eth_Hw_GetCapabilities()->SupportsMiiAccess == FALSE)
+    {
+        ETH_REPORT_ERROR(ETH_WRITEMII_SID, ETH_E_HW_UNAVAILABLE);
+        return E_NOT_OK;
+    }
+
+    result = Eth_Hw_WriteMii(CtrlIdx, PhyAddr, RegAddr, Data);
     
     return result;
 }
@@ -688,7 +558,13 @@ Std_ReturnType Eth_ReadMii(Eth_ControllerType CtrlIdx, Eth_PhyAddrType PhyAddr,
         return E_NOT_OK;
     }
     
-    result = Eth_HwReadMii(CtrlIdx, PhyAddr, RegAddr, DataPtr);
+    if (Eth_Hw_GetCapabilities()->SupportsMiiAccess == FALSE)
+    {
+        ETH_REPORT_ERROR(ETH_READMII_SID, ETH_E_HW_UNAVAILABLE);
+        return E_NOT_OK;
+    }
+
+    result = Eth_Hw_ReadMii(CtrlIdx, PhyAddr, RegAddr, DataPtr);
     
     return result;
 }
@@ -800,8 +676,20 @@ Std_ReturnType Eth_Transmit(Eth_ControllerType CtrlIdx, Eth_BufIdxType BufIdx,
     }
     
     /* Start transmission */
-    result = Eth_HwTransmit(CtrlIdx, BufIdx, LenByte);
-    
+    if (Eth_Hw_GetCapabilities()->SupportsTransmit == FALSE)
+    {
+        ETH_REPORT_ERROR(ETH_TRANSMIT_SID, ETH_E_HW_UNAVAILABLE);
+        return E_NOT_OK;
+    }
+
+    result = Eth_Hw_Transmit(CtrlIdx, BufIdx, Eth_TxDesc[CtrlIdx][BufIdx].DataPtr, LenByte);
+
+    /* The descriptor only leaves BUSY once the MAC accepted the frame. */
+    if (result == E_OK)
+    {
+        Eth_TxDesc[CtrlIdx][BufIdx].State = ETH_BUF_STATE_TRANSMITTING;
+    }
+
     return result;
 }
 
@@ -813,7 +701,7 @@ Std_ReturnType Eth_Receive(Eth_ControllerType CtrlIdx, uint8* RxStatusPtr,
                             Eth_BufIdxType* BufIdxPtr, Eth_FrameStructType** FramePtr)
 {
     Std_ReturnType result = E_NOT_OK;
-    uint16 len;
+    uint8 bufIdx;
     
     #if (ETH_DEV_ERROR_DETECT == STD_ON)
     if ((RxStatusPtr == NULL_PTR) || (BufIdxPtr == NULL_PTR) || (FramePtr == NULL_PTR))
@@ -847,8 +735,18 @@ Std_ReturnType Eth_Receive(Eth_ControllerType CtrlIdx, uint8* RxStatusPtr,
         return E_NOT_OK;
     }
     
-    /* Check for received frames */
-    result = Eth_HwReceive(CtrlIdx, BufIdxPtr, &len);
+    /* Check for received frames. The RX ring belongs to this layer, so
+     * scanning it for a completed descriptor is buffer management and stays
+     * here: the backend only publishes frames into the ring. */
+    for (bufIdx = 0u; bufIdx < Eth_CtrlState[CtrlIdx].RxBufCount; bufIdx++)
+    {
+        if (Eth_RxDesc[CtrlIdx][bufIdx].State == ETH_BUF_STATE_READY)
+        {
+            *BufIdxPtr = bufIdx;
+            result = E_OK;
+            break;
+        }
+    }
     
     if (result == E_OK)
     {
