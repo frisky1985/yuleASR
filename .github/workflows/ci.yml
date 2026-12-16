@@ -75,6 +75,83 @@ jobs:
               .yuleosh/evidence-bundle/traceability/traceability-report.json
 
   # ============================================================
+  # Configurator ECUC Gate — 生成 + 编译
+  #   由独立仓库 yuleASR-Configurator 的 scripts/generate-from-yuleasr.mjs
+  #   读取 config/bsw_config.json 生成 Ecuc_*.c/h，再由 CMake 的
+  #   ENABLE_ECUC_GENERATED 编译成 libyule_ecuc.a。
+  #
+  #   该脚本尚未合入 configurator 上游时本作业只告警、不误伤 PR；
+  #   脚本进入上游后自动变成真实门禁（无需再改本文件）。
+  #   可用仓库变量 YULE_CONFIGURATOR_REF 固定 configurator 的 commit。
+  # ============================================================
+  configurator-ecuc:
+    name: Configurator ECUC Gate (generate + compile)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Checkout yuleASR-Configurator
+        uses: actions/checkout@v7
+        with:
+          repository: frisky1985/yuleASR-Configurator
+          ref: ${{ vars.YULE_CONFIGURATOR_REF || 'main' }}
+          path: yuleASR-Configurator
+          fetch-depth: 1
+        continue-on-error: true
+
+      - name: Detect headless bridge
+        id: bridge
+        run: |
+          if [ -f yuleASR-Configurator/scripts/generate-from-yuleasr.mjs ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::yuleASR-Configurator 缺少 scripts/generate-from-yuleasr.mjs，ECUC 门禁已跳过。把该脚本合入 configurator 仓库（或用 YULE_CONFIGURATOR_REF 指向包含它的 commit）后自动生效。"
+          fi
+
+      - name: Set up Node.js
+        if: steps.bridge.outputs.available == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+
+      - name: Generate ECUC from yuleASR config
+        if: steps.bridge.outputs.available == 'true'
+        working-directory: yuleASR-Configurator
+        run: |
+          npx -y tsx scripts/generate-from-yuleasr.mjs \
+            --yuleasr "$GITHUB_WORKSPACE" \
+            --out "$RUNNER_TEMP/ecuc" \
+            --check
+
+      - name: Compile generated ECUC
+        if: steps.bridge.outputs.available == 'true'
+        run: |
+          cmake -S . -B "$RUNNER_TEMP/ecuc-build" \
+            -DBUILD_TESTING=OFF \
+            -DENABLE_ECUC_GENERATED=ON \
+            -DYULE_CONFIGURATOR_DIR="$GITHUB_WORKSPACE/yuleASR-Configurator" \
+            -DYULE_ECUC_GENERATED_DIR="$RUNNER_TEMP/ecuc"
+          cmake --build "$RUNNER_TEMP/ecuc-build" --target yule_ecuc -j"$(nproc)"
+
+      - name: Write job summary
+        if: always()
+        run: |
+          {
+            echo "### Configurator ECUC Gate"
+            echo ""
+            if [ "${{ steps.bridge.outputs.available }}" = "true" ]; then
+              echo "- 生成脚本：已找到"
+              echo "- 产物目录：\`$RUNNER_TEMP/ecuc\`"
+            else
+              echo "- 状态：**跳过**（configurator 仓库尚无 \`scripts/generate-from-yuleasr.mjs\`）"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ============================================================
   # Build — ARM 交叉编译 + 静态分析 + 架构检查
   # ============================================================
   build:
