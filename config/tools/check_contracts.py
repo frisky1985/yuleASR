@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""模块配置契约校验器（M1）。
+
+校验三件事：
+  1. 每份 *.contract.json 符合 module-contract.schema.json（内置最小 JSON Schema 子集）。
+  2. 契约内部一致：module 与文件名一致、参数 key 不重复。
+  3. 默认值与手写配置头（defaultsSource）中的宏一致，防止契约与实现漂移。
+
+用法：
+  python3 config/tools/check_contracts.py [--contracts-dir DIR] [--root DIR] [--json]
+
+退出码：0 通过（可含 warning）；1 存在 error；2 用法/环境错误。
+"""
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+DEFINE_RE = re.compile(r"^\s*#\s*define\s+([A-Za-z_][A-Za-z0-9_]*)\s+(.+?)\s*$")
+TRAILING_COMMENT_RE = re.compile(r"/\*.*?\*/|//.*$")
+INT_RE = re.compile(r"^[+-]?(0[xX][0-9a-fA-F]+|\d+)$")
+INT_SUFFIX_RE = re.compile(r"(?i)(u|l)+$")
+
+
+class Issue:
+    def __init__(self, severity, code, contract, path, message):
+        self.severity = severity
+        self.code = code
+        self.contract = contract
+        self.path = path
+        self.message = message
+
+    def as_dict(self):
+        return {
+            "severity": self.severity,
+            "code": self.code,
+            "contract": self.contract,
+            "path": self.path,
+            "message": self.message,
+        }
+
+    def render(self):
+        prefix = "ERROR" if self.severity == "error" else "WARN "
+        return f"[{prefix}] {self.contract}:{self.path or '<root>'}: {self.message} ({self.code})"
+
+
+# ---------------------------------------------------------------------------
+# 最小 JSON Schema 子集校验：type/required/additionalProperties/properties/
+# enum/const/pattern/minItems/items/min/max/$ref
+# ---------------------------------------------------------------------------
+
+def resolve_ref(schema, ref):
+    if not ref.startswith("#/"):
+        raise ValueError(f"不支持的 $ref: {ref}")
+    node = schema
+    for part in ref[2:].split("/"):
+        node = node[part]
+    return node
+
+
+def type_matches(value, expected):
+    if expected == "object":
+        return isinstance(value, dict)
+    if expected == "array":
+        return isinstance(value, list)
+    if expected == "string":
+        return isinstance(value, str)
+    if expected == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if expected == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if expected == "boolean":
+        return isinstance(value, bool)
+    if expected == "null":
+        return value is None
+    return True
+
+
+def validate_node(value, spec, schema, path, add):
+    if "$ref" in spec:
+        validate_node(value, resolve_ref(schema, spec["$ref"]), schema, path, add)
+        return
+
+    expected = spec.get("type")
+    if expected and not type_matches(value, expected):
+        add("error", "E_TYPE", path, f"类型应为 {expected}，实际为 {type(value).__name__}")
+        return
+
+    if "const" in spec and value != spec["const"]:
+        add("error", "E_CONST", path, f"值必须为 {spec['const']!r}，实际为 {value!r}")
+
+    if "enum" in spec and value not in spec["enum"]:
+        add("error", "E_ENUM", path, f"值 {value!r} 不在允许集合 {spec['enum']}")
+
+    if "pattern" in spec and isinstance(value, str) and not re.search(spec["pattern"], value):
+        add("error", "E_PATTERN", path, f"值 {value!r} 不匹配 {spec['pattern']}")
+
+    if "min" in spec and isinstance(value, (int, float)) and value < spec["min"]:
+        add("error", "E_RANGE", path, f"值 {value} 小于最小值 {spec['min']}")
+    if "max" in spec and isinstance(value, (int, float)) and value > spec["max"]:
+        add("error", "E_RANGE", path, f"值 {value} 大于最大值 {spec['max']}")
+
+    if isinstance(value, dict):
+        properties = spec.get("properties", {})
+        for name in spec.get("required", []):
+            if name not in value:
+                add("error", "E_REQUIRED", path, f"缺少必填字段 {name}")
+        if spec.get("additionalProperties") is False:
+            for name in value:
+                if name not in properties:
+                    add("error", "E_UNKNOWN_FIELD", path, f"未知字段 {name}")
+        for name, subspec in properties.items():
+            if name in value:
+                validate_node(value[name], subspec, schema, f"{path}.{name}" if path else name, add)
+
+    if isinstance(value, list):
+        if "minItems" in spec and len(value) < spec["minItems"]:
+            add("error", "E_MIN_ITEMS", path, f"至少需要 {spec['minItems']} 项")
+        item_spec = spec.get("items")
+        if isinstance(item_spec, dict):
+            for index, item in enumerate(value):
+                validate_node(item, item_spec, schema, f"{path}[{index}]", add)
+
+
+# ---------------------------------------------------------------------------
+# 宏解析与值归一化
+# ---------------------------------------------------------------------------
+
+def parse_defines(header_path):
+    defines = {}
+    for line in header_path.read_text(encoding="utf-8").splitlines():
+        line = TRAILING_COMMENT_RE.sub("", line)
+        match = DEFINE_RE.match(line)
+        if not match:
+            continue
+        name, raw = match.group(1), match.group(2).strip()
+        if raw.startswith("(") or raw:
+            defines[name] = raw
+    return defines
+
+
+def normalize_scalar(raw):
+    text = raw.strip()
+    while text.startswith("(") and text.endswith(")"):
+        text = text[1:-1].strip()
+    lowered = text.lower()
+    if lowered in ("std_on", "true"):
+        return True
+    if lowered in ("std_off", "false"):
+        return False
+    # 仅对数字字面量剥离 U/L 后缀，避免误伤以 L 结尾的标识符
+    if re.match(r"^[+-]?(0[xX][0-9a-fA-F]+|\d+)[uUlL]+$", text):
+        text = INT_SUFFIX_RE.sub("", text).strip()
+    if INT_RE.match(text):
+        return int(text, 0)
+    return text.strip('"')
+
+
+def values_equal(expected, actual):
+    if isinstance(expected, bool):
+        return isinstance(actual, bool) and expected == actual
+    if isinstance(expected, int) and not isinstance(expected, bool):
+        return isinstance(actual, int) and not isinstance(actual, bool) and expected == actual
+    if isinstance(expected, float):
+        return isinstance(actual, (int, float)) and actual == expected
+    return str(expected) == str(actual)
+
+
+def check_contract(path, schema, root, issues):
+    name = path.name
+
+    def add(severity, code, field, message):
+        issues.append(Issue(severity, code, name, field, message))
+
+    try:
+        contract = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        add("error", "E_JSON", "", f"JSON 解析失败: {exc}")
+        return
+
+    validate_node(contract, schema, schema, "", add)
+    if any(issue.severity == "error" for issue in issues if issue.contract == name):
+        return
+
+    if contract["module"] != path.name.split(".")[0]:
+        add("error", "E_MODULE_NAME", "module", f"module={contract['module']} 与文件名不一致")
+
+    seen = set()
+    for index, parameter in enumerate(contract["parameters"]):
+        key = parameter["key"]
+        field = f"parameters[{index}]"
+        if key in seen:
+            add("error", "E_DUPLICATE_KEY", field, f"参数 key 重复: {key}")
+        seen.add(key)
+        if parameter["type"] == "enum" and "values" not in parameter:
+            add("error", "E_ENUM_VALUES", field, "type=enum 时必须提供 values")
+        if parameter["type"] == "array" and "items" not in parameter:
+            add("error", "E_ARRAY_ITEMS", field, "type=array 时必须提供 items")
+
+    source = contract.get("defaultsSource")
+    if not source:
+        return
+    header_path = root / source
+    if not header_path.is_file():
+        add("error", "E_SOURCE_MISSING", "defaultsSource", f"找不到手写配置头: {source}")
+        return
+
+    defines = parse_defines(header_path)
+    for index, parameter in enumerate(contract["parameters"]):
+        macro = parameter.get("macro")
+        if not macro:
+            continue
+        field = f"parameters[{index}].macro"
+        if macro not in defines:
+            add("error", "E_MACRO_MISSING", field, f"{source} 中缺少宏 {macro}")
+            continue
+        if parameter["type"] == "array":
+            continue
+        actual = normalize_scalar(defines[macro])
+        if not values_equal(parameter["default"], actual):
+            add(
+                "error",
+                "E_DEFAULT_DRIFT",
+                field,
+                f"{macro} 默认值漂移：契约={parameter['default']!r}，{source}={actual!r}",
+            )
+
+
+def main():
+    parser = argparse.ArgumentParser(description="校验 yuleASR 模块配置契约")
+    parser.add_argument(
+        "--contracts-dir",
+        default=str(Path(__file__).resolve().parents[1] / "contracts"),
+        help="契约目录（缺省 config/contracts）",
+    )
+    parser.add_argument(
+        "--root",
+        default=str(Path(__file__).resolve().parents[2]),
+        help="仓库根目录（用于解析 defaultsSource）",
+    )
+    parser.add_argument("--json", action="store_true", help="以 JSON 输出结果")
+    args = parser.parse_args()
+
+    contracts_dir = Path(args.contracts_dir)
+    root = Path(args.root)
+    schema_path = contracts_dir / "module-contract.schema.json"
+    if not schema_path.is_file():
+        print(f"找不到元模型: {schema_path}", file=sys.stderr)
+        return 2
+
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    contract_files = sorted(p for p in contracts_dir.glob("*.contract.json"))
+    if not contract_files:
+        print(f"{contracts_dir} 下没有 *.contract.json", file=sys.stderr)
+        return 2
+
+    issues = []
+    for path in contract_files:
+        check_contract(path, schema, root, issues)
+
+    errors = [issue for issue in issues if issue.severity == "error"]
+    warnings = [issue for issue in issues if issue.severity != "error"]
+
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "contracts": [p.name for p in contract_files],
+                    "checked": len(contract_files),
+                    "errors": [i.as_dict() for i in errors],
+                    "warnings": [i.as_dict() for i in warnings],
+                    "ok": not errors,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+    else:
+        for issue in issues:
+            print(issue.render())
+        print(f"\n检查 {len(contract_files)} 份契约：{len(errors)} error / {len(warnings)} warning")
+        if not errors:
+            print("契约一致")
+
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

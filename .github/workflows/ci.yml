@@ -67,6 +67,11 @@ jobs:
           fi
           bash config/tools/check_config_drift.sh
 
+      - name: Check BSW module contracts
+        # M1 契约门禁：contracts/*.json 结构合法，且默认值与手写 _Cfg.h 宏一致。
+        # 手写头变更却未同步契约时在此失败，防止配置空间与实现漂移。
+        run: python3 config/tools/check_contracts.py
+
       - name: Traceability evidence gate
         # WP4: 需求→实现映射必须指向真实 C 源码, 禁止 Python 脚本/测试文件
         # 充当实现; has_code/has_test 标志必须与数据一致; 单文件承接 >20 条需求拦截。

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Can",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "config/input/mcal/Can_Cfg.h",
+  "artifacts": [{ "kind": "header", "path": "config/generated/can_Cfg.h" }],
+  "dependencies": ["Mcu"],
+  "parameters": [
+    {
+      "key": "general.dev_error_detect",
+      "macro": "CAN_DEV_ERROR_DETECT",
+      "type": "boolean",
+      "default": true,
+      "description": "开发错误检测开关"
+    },
+    {
+      "key": "general.version_info_api",
+      "macro": "CAN_VERSION_INFO_API",
+      "type": "boolean",
+      "default": true,
+      "description": "版本信息接口"
+    },
+    {
+      "key": "controllers",
+      "macro": "CAN_NUM_CONTROLLERS",
+      "type": "integer",
+      "default": 2,
+      "min": 1,
+      "max": 2,
+      "description": "CAN 控制器数量"
+    },
+    {
+      "key": "hoh",
+      "macro": "CAN_NUM_HOH",
+      "type": "integer",
+      "default": 16,
+      "min": 1,
+      "description": "硬件对象（HOH）总数"
+    },
+    {
+      "key": "baudrate",
+      "type": "integer",
+      "default": 500000,
+      "min": 10000,
+      "max": 1000000,
+      "description": "默认波特率（bps），无独立宏，由波特率配置表承载"
+    },
+    {
+      "key": "supported_baudrates",
+      "type": "array",
+      "items": "integer",
+      "default": [125000, 250000, 500000, 1000000],
+      "description": "支持的波特率集合"
+    }
+  ]
+}

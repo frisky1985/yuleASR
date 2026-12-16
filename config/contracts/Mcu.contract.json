@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Mcu",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "config/input/mcal/Mcu_Cfg.h",
+  "artifacts": [{ "kind": "header", "path": "config/generated/mcu_Cfg.h" }],
+  "dependencies": [],
+  "parameters": [
+    {
+      "key": "general.dev_error_detect",
+      "macro": "MCU_DEV_ERROR_DETECT",
+      "type": "boolean",
+      "default": true,
+      "description": "开发错误检测开关"
+    },
+    {
+      "key": "general.version_info_api",
+      "macro": "MCU_VERSION_INFO_API",
+      "type": "boolean",
+      "default": true,
+      "description": "版本信息接口"
+    },
+    {
+      "key": "general.get_ram_state_api",
+      "macro": "MCU_GET_RAM_STATE_API",
+      "type": "boolean",
+      "default": true,
+      "description": "RAM 状态查询接口"
+    },
+    {
+      "key": "general.init_clock_api",
+      "macro": "MCU_INIT_CLOCK_API",
+      "type": "boolean",
+      "default": true,
+      "description": "时钟初始化接口"
+    },
+    {
+      "key": "clock.xtal_frequency_hz",
+      "macro": "MCU_XTAL_FREQUENCY_HZ",
+      "type": "integer",
+      "default": 24000000,
+      "min": 1,
+      "description": "外部晶振频率"
+    },
+    {
+      "key": "clock.system_frequency_hz",
+      "macro": "MCU_SYSTEM_CLOCK_HZ",
+      "type": "integer",
+      "default": 1000000000,
+      "min": 1,
+      "description": "系统时钟频率"
+    },
+    {
+      "key": "clock.bus_frequency_hz",
+      "macro": "MCU_BUS_CLOCK_HZ",
+      "type": "integer",
+      "default": 500000000,
+      "min": 1,
+      "description": "总线时钟频率"
+    },
+    {
+      "key": "clock.flash_frequency_hz",
+      "macro": "MCU_FLASH_CLOCK_HZ",
+      "type": "integer",
+      "default": 100000000,
+      "min": 1,
+      "description": "Flash 时钟频率"
+    },
+    {
+      "key": "clock.num_configs",
+      "macro": "MCU_NUM_CLOCK_CONFIGS",
+      "type": "integer",
+      "default": 1,
+      "min": 1,
+      "description": "时钟配置数量"
+    },
+    {
+      "key": "ram_sectors",
+      "macro": "MCU_NUM_RAM_SECTIONS",
+      "type": "integer",
+      "default": 1,
+      "min": 1,
+      "description": "RAM 扇区数量"
+    },
+    {
+      "key": "modes",
+      "macro": "MCU_NUM_MODES",
+      "type": "integer",
+      "default": 4,
+      "min": 1,
+      "description": "低功耗模式数量"
+    }
+  ]
+}

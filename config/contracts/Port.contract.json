@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Port",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "config/input/mcal/Port_Cfg.h",
+  "artifacts": [{ "kind": "header", "path": "config/generated/port_Cfg.h" }],
+  "dependencies": [],
+  "parameters": [
+    {
+      "key": "general.dev_error_detect",
+      "macro": "PORT_DEV_ERROR_DETECT",
+      "type": "boolean",
+      "default": true,
+      "description": "开发错误检测开关"
+    },
+    {
+      "key": "general.version_info_api",
+      "macro": "PORT_VERSION_INFO_API",
+      "type": "boolean",
+      "default": true,
+      "description": "版本信息接口"
+    },
+    {
+      "key": "ports",
+      "macro": "PORT_NUM_PORTS",
+      "type": "integer",
+      "default": 8,
+      "min": 1,
+      "description": "端口数量"
+    },
+    {
+      "key": "pins_per_port",
+      "macro": "PORT_NUM_PINS_PER_PORT",
+      "type": "integer",
+      "default": 32,
+      "min": 1,
+      "description": "每端口引脚数"
+    }
+  ]
+}
