@@ -129,6 +129,7 @@ jobs:
         run: |
           npx -y tsx scripts/generate-from-yuleasr.mjs \
             --yuleasr "$GITHUB_WORKSPACE" \
+            --contracts "$GITHUB_WORKSPACE/config/contracts" \
             --out "$RUNNER_TEMP/ecuc" \
             --check
 

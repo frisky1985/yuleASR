@@ -1,0 +1,54 @@
+{
+  "id": "demo",
+  "name": "yuleASR Demo ECU",
+  "description": "单 ECU 示例工程：仅启用 Can/Mcu/Port，用于验证 ASRCFG → ASR 的配置链路",
+  "targetChip": "S32K312",
+  "compiler": "GCC",
+  "modules": [
+    {
+      "id": "m-can",
+      "name": "Can",
+      "version": "1.0.0",
+      "enabled": true,
+      "parameters": [
+        { "id": "can-dev-error", "name": "CanDevErrorDetect", "type": "boolean", "value": true },
+        { "id": "can-version", "name": "CanVersionInfoApi", "type": "boolean", "value": true },
+        { "id": "can-controllers", "name": "CanNumControllers", "type": "integer", "value": 2 },
+        { "id": "can-hoh", "name": "CanNumHoh", "type": "integer", "value": 16 },
+        { "id": "can-baudrate", "name": "CanBaudrate", "type": "integer", "value": 500000 }
+      ],
+      "containers": []
+    },
+    {
+      "id": "m-mcu",
+      "name": "Mcu",
+      "version": "1.0.0",
+      "enabled": true,
+      "parameters": [
+        { "id": "mcu-dev-error", "name": "McuDevErrorDetect", "type": "boolean", "value": true },
+        { "id": "mcu-version", "name": "McuVersionInfoApi", "type": "boolean", "value": true },
+        {
+          "id": "mcu-sysclk",
+          "name": "McuClockReferenceFrequency",
+          "type": "integer",
+          "value": 1000000000
+        },
+        { "id": "mcu-ram", "name": "McuNumRamSections", "type": "integer", "value": 1 }
+      ],
+      "containers": []
+    },
+    {
+      "id": "m-port",
+      "name": "Port",
+      "version": "1.0.0",
+      "enabled": true,
+      "parameters": [
+        { "id": "port-dev-error", "name": "PortDevErrorDetect", "type": "boolean", "value": true },
+        { "id": "port-version", "name": "PortVersionInfoApi", "type": "boolean", "value": true },
+        { "id": "port-ports", "name": "PortNumPorts", "type": "integer", "value": 8 },
+        { "id": "port-pins", "name": "PortPinCount", "type": "integer", "value": 32 }
+      ],
+      "containers": []
+    }
+  ]
+}
