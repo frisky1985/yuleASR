@@ -143,6 +143,7 @@ jobs:
           pnpm exec tsx scripts/generate-from-yuleasr.mjs \
             --yuleasr "$GITHUB_WORKSPACE" \
             --contracts "$GITHUB_WORKSPACE/config/contracts" \
+            --modules Can,Mcu,Port \
             --out "$RUNNER_TEMP/ecuc" \
             --check
 
@@ -153,7 +154,8 @@ jobs:
             -DBUILD_TESTING=OFF \
             -DENABLE_ECUC_GENERATED=ON \
             -DYULE_CONFIGURATOR_DIR="$GITHUB_WORKSPACE/yuleASR-Configurator" \
-            -DYULE_ECUC_GENERATED_DIR="$RUNNER_TEMP/ecuc"
+            -DYULE_ECUC_GENERATED_DIR="$RUNNER_TEMP/ecuc" \
+            -DYULE_REQUIRE_ECUC_MANIFEST=ON
           cmake --build "$RUNNER_TEMP/ecuc-build" --target yule_ecuc -j"$(nproc)"
 
       - name: Write job summary
