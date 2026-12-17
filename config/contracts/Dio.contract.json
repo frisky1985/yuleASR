@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Dio",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "config/input/mcal/Dio_Cfg.h",
+  "artifacts": [{ "kind": "header", "path": "config/generated/dio_Cfg.h" }],
+  "parameters": [
+    {
+      "key": "general.dev_error_detect",
+      "macro": "DIO_DEV_ERROR_DETECT",
+      "type": "boolean",
+      "default": true,
+      "description": "开发错误检测开关"
+    },
+    {
+      "key": "general.version_info_api",
+      "macro": "DIO_VERSION_INFO_API",
+      "type": "boolean",
+      "default": true,
+      "description": "版本信息接口"
+    },
+    {
+      "key": "general.flip_channel_api",
+      "macro": "DIO_FLIP_CHANNEL_API",
+      "type": "boolean",
+      "default": true,
+      "description": "通道翻转接口"
+    },
+    {
+      "key": "general.masked_write_port_api",
+      "macro": "DIO_MASKED_WRITE_PORT_API",
+      "type": "boolean",
+      "default": true,
+      "description": "端口掩码写接口"
+    },
+    {
+      "key": "ports",
+      "macro": "DIO_NUM_PORTS",
+      "type": "integer",
+      "default": 8,
+      "min": 1,
+      "description": "端口数量"
+    },
+    {
+      "key": "channels_per_port",
+      "macro": "DIO_NUM_CHANNELS_PER_PORT",
+      "type": "integer",
+      "default": 32,
+      "min": 1,
+      "description": "每端口通道数"
+    },
+    {
+      "key": "channel_groups",
+      "macro": "DIO_NUM_CHANNEL_GROUPS",
+      "type": "integer",
+      "default": 4,
+      "min": 1,
+      "description": "通道分组数量"
+    }
+  ]
+}

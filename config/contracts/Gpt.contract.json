@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Gpt",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "config/input/mcal/Gpt_Cfg.h",
+  "artifacts": [{ "kind": "header", "path": "config/generated/gpt_Cfg.h" }],
+  "dependencies": ["Mcu"],
+  "parameters": [
+    {
+      "key": "general.dev_error_detect",
+      "macro": "GPT_DEV_ERROR_DETECT",
+      "type": "boolean",
+      "default": true,
+      "description": "开发错误检测开关"
+    },
+    {
+      "key": "general.version_info_api",
+      "macro": "GPT_VERSION_INFO_API",
+      "type": "boolean",
+      "default": true,
+      "description": "版本信息接口"
+    },
+    {
+      "key": "general.deinit_api",
+      "macro": "GPT_DEINIT_API",
+      "type": "boolean",
+      "default": true,
+      "description": "反初始化接口"
+    },
+    {
+      "key": "general.time_elapsed_api",
+      "macro": "GPT_TIME_ELAPSED_API",
+      "type": "boolean",
+      "default": true,
+      "description": "已过时间查询接口"
+    },
+    {
+      "key": "general.time_remaining_api",
+      "macro": "GPT_TIME_REMAINING_API",
+      "type": "boolean",
+      "default": true,
+      "description": "剩余时间查询接口"
+    },
+    {
+      "key": "general.enable_disable_notification_api",
+      "macro": "GPT_ENABLE_DISABLE_NOTIFICATION_API",
+      "type": "boolean",
+      "default": true,
+      "description": "通知使能/禁止接口"
+    },
+    {
+      "key": "general.wakeup_functionality_api",
+      "macro": "GPT_WAKEUP_FUNCTIONALITY_API",
+      "type": "boolean",
+      "default": false,
+      "description": "唤醒功能支持"
+    },
+    {
+      "key": "general.report_wakeup_source",
+      "macro": "GPT_REPORT_WAKEUP_SOURCE",
+      "type": "boolean",
+      "default": false,
+      "description": "唤醒源上报"
+    },
+    {
+      "key": "general.predef_timer_1us_16bit_enable",
+      "macro": "GPT_PREDEF_TIMER_1US_16BIT_ENABLE",
+      "type": "boolean",
+      "default": true,
+      "description": "预定义 1us/16bit 定时器"
+    },
+    {
+      "key": "general.predef_timer_1us_24bit_enable",
+      "macro": "GPT_PREDEF_TIMER_1US_24BIT_ENABLE",
+      "type": "boolean",
+      "default": false,
+      "description": "预定义 1us/24bit 定时器"
+    },
+    {
+      "key": "general.predef_timer_1us_32bit_enable",
+      "macro": "GPT_PREDEF_TIMER_1US_32BIT_ENABLE",
+      "type": "boolean",
+      "default": true,
+      "description": "预定义 1us/32bit 定时器"
+    },
+    {
+      "key": "general.predef_timer_100us_32bit_enable",
+      "macro": "GPT_PREDEF_TIMER_100US_32BIT_ENABLE",
+      "type": "boolean",
+      "default": true,
+      "description": "预定义 100us/32bit 定时器"
+    },
+    {
+      "key": "channels",
+      "macro": "GPT_NUM_CHANNELS",
+      "type": "integer",
+      "default": 8,
+      "min": 1,
+      "description": "定时器通道数量"
+    },
+    {
+      "key": "clock_frequency_hz",
+      "macro": "GPT_CLOCK_FREQUENCY_HZ",
+      "type": "integer",
+      "default": 24000000,
+      "min": 1,
+      "description": "定时器基准时钟频率"
+    },
+    {
+      "key": "max_tick_value",
+      "macro": "GPT_MAX_TICK_VALUE",
+      "type": "integer",
+      "default": 4294967295,
+      "min": 1,
+      "description": "最大计数值"
+    },
+    {
+      "key": "main_function_period_ms",
+      "macro": "GPT_MAIN_FUNCTION_PERIOD_MS",
+      "type": "integer",
+      "default": 1,
+      "min": 1,
+      "description": "主函数周期（毫秒）"
+    }
+  ]
+}

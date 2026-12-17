@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Spi",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "config/input/mcal/Spi_Cfg.h",
+  "artifacts": [{ "kind": "header", "path": "config/generated/spi_Cfg.h" }],
+  "parameters": [
+    {
+      "key": "general.dev_error_detect",
+      "macro": "SPI_DEV_ERROR_DETECT",
+      "type": "boolean",
+      "default": true,
+      "description": "开发错误检测开关"
+    },
+    {
+      "key": "general.version_info_api",
+      "macro": "SPI_VERSION_INFO_API",
+      "type": "boolean",
+      "default": true,
+      "description": "版本信息接口"
+    },
+    {
+      "key": "general.channel_buffers_allowed",
+      "macro": "SPI_CHANNEL_BUFFERS_ALLOWED",
+      "type": "integer",
+      "default": 2,
+      "min": 0,
+      "max": 2,
+      "description": "通道缓冲类型（0=IB，1=EB，2=两者）"
+    },
+    {
+      "key": "general.interruptible_seq_allowed",
+      "macro": "SPI_INTERRUPTIBLE_SEQ_ALLOWED",
+      "type": "boolean",
+      "default": true,
+      "description": "允许可中断序列"
+    },
+    {
+      "key": "general.hw_status_api",
+      "macro": "SPI_HW_STATUS_API",
+      "type": "boolean",
+      "default": true,
+      "description": "硬件状态查询接口"
+    },
+    {
+      "key": "general.cancel_api",
+      "macro": "SPI_CANCEL_API",
+      "type": "boolean",
+      "default": true,
+      "description": "序列取消接口"
+    },
+    {
+      "key": "channels",
+      "macro": "SPI_NUM_CHANNELS",
+      "type": "integer",
+      "default": 8,
+      "min": 1,
+      "description": "通道数量"
+    },
+    {
+      "key": "jobs",
+      "macro": "SPI_NUM_JOBS",
+      "type": "integer",
+      "default": 8,
+      "min": 1,
+      "description": "作业数量"
+    },
+    {
+      "key": "sequences",
+      "macro": "SPI_NUM_SEQUENCES",
+      "type": "integer",
+      "default": 4,
+      "min": 1,
+      "description": "序列数量"
+    },
+    {
+      "key": "hw_units",
+      "macro": "SPI_NUM_HW_UNITS",
+      "type": "integer",
+      "default": 4,
+      "min": 1,
+      "description": "SPI 硬件单元数量"
+    }
+  ]
+}
