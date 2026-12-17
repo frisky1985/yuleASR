@@ -123,11 +123,24 @@ jobs:
         with:
           node-version: '20'
 
+      # 桥接脚本静态依赖 @yuletech/core 的运行时依赖（fast-xml-parser 等），
+      # 干净 checkout 下必须先安装；顺带把 tsx 装到本地 bin，供 CMake 直接复用。
+      - name: Set up pnpm
+        if: steps.bridge.outputs.available == 'true'
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: yuleASR-Configurator/package.json
+
+      - name: Install configurator dependencies
+        if: steps.bridge.outputs.available == 'true'
+        working-directory: yuleASR-Configurator
+        run: pnpm install --frozen-lockfile --filter . --filter "@yuletech/core..."
+
       - name: Generate ECUC from yuleASR config
         if: steps.bridge.outputs.available == 'true'
         working-directory: yuleASR-Configurator
         run: |
-          npx -y tsx scripts/generate-from-yuleasr.mjs \
+          pnpm exec tsx scripts/generate-from-yuleasr.mjs \
             --yuleasr "$GITHUB_WORKSPACE" \
             --contracts "$GITHUB_WORKSPACE/config/contracts" \
             --out "$RUNNER_TEMP/ecuc" \

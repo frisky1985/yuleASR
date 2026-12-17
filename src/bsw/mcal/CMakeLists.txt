@@ -305,16 +305,32 @@ if(ENABLE_ECUC_GENERATED)
             "  Expected script: ${_ecuc_script}")
     endif()
 
-    find_program(YULE_CONFIGURATOR_NPX npx)
-    if(NOT YULE_CONFIGURATOR_NPX)
-        message(FATAL_ERROR
-            "ENABLE_ECUC_GENERATED=ON requires Node.js (npx) to run the configurator.\n"
-            "  Install Node.js >= 20 or turn ENABLE_ECUC_GENERATED off.")
+    # ── Pick the TS runner ────────────────────────────────────────────
+    # The bridge statically imports @yuletech/core, so the checkout must have
+    # its dependencies installed (pnpm). Prefer that checkout's own tsx so
+    # configuring never reaches the network; accept a tsx on PATH as well.
+    # `npx -y tsx` is deliberately NOT used: on a bare checkout it would fetch
+    # tsx but still fail on the missing core dependencies.
+    find_program(YULE_CONFIGURATOR_TSX
+        NAMES tsx
+        HINTS "${YULE_CONFIGURATOR_DIR}/node_modules/.bin"
+        NO_DEFAULT_PATH)
+    if(NOT YULE_CONFIGURATOR_TSX)
+        find_program(YULE_CONFIGURATOR_TSX NAMES tsx)
     endif()
+    if(NOT YULE_CONFIGURATOR_TSX)
+        message(FATAL_ERROR
+            "ENABLE_ECUC_GENERATED=ON needs a runnable tsx plus the configurator dependencies.\n"
+            "  Run: cd ${YULE_CONFIGURATOR_DIR} && pnpm install --frozen-lockfile "
+            "--filter . --filter \"@yuletech/core...\"\n"
+            "  or turn ENABLE_ECUC_GENERATED off.")
+    endif()
+    message(STATUS "  ECUC runner: ${YULE_CONFIGURATOR_TSX}")
+    set(_ecuc_runner "${YULE_CONFIGURATOR_TSX}")
 
     string(REPLACE ";" "," _ecuc_module_list "${YULE_CONFIGURATOR_MODULES}")
     set(_ecuc_command
-        ${YULE_CONFIGURATOR_NPX} -y tsx "${_ecuc_script}"
+        ${_ecuc_runner} "${_ecuc_script}"
         --yuleasr "${CMAKE_SOURCE_DIR}"
         --out "${GENERATED_DIR}"
         --modules "${_ecuc_module_list}")
