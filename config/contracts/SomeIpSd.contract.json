@@ -21,7 +21,7 @@
     { "key": "protocol.entry_length", "macro": "SOMEIPSD_ENTRY_LENGTH", "type": "integer", "default": 16, "min": 16, "description": "SD 条目固定长度" },
     { "key": "counts.max_services", "macro": "SOMEIPSD_MAX_SERVICES", "type": "integer", "default": 32, "min": 1, "description": "可公告服务上限" },
     { "key": "counts.max_subscriptions", "macro": "SOMEIPSD_MAX_SUBSCRIPTIONS", "type": "integer", "default": 64, "min": 1, "description": "事件组订阅上限" },
-    { "key": "timing.initial_delay_min_ms", "macro": "SOMEIPSD_INITIAL_DELAY_MIN_MS", "type": "integer", "default": 100, "min": 0, "description": "初始等待随机延时下限" },
+    { "key": "timing.initial_delay_min_ms", "macro": "SOMEIPSD_INITIAL_DELAY_MIN_MS", "type": "integer", "default": 100, "min": 0, "description": "初始等待随机延时下限" , "constraints": [{ "op": "le", "ref": "timing.initial_delay_max_ms", "description": "初始延时下限不得大于上限" }] },
     { "key": "timing.initial_delay_max_ms", "macro": "SOMEIPSD_INITIAL_DELAY_MAX_MS", "type": "integer", "default": 500, "min": 0, "description": "初始等待随机延时上限" },
     { "key": "timing.cyclic_offer_delay_ms", "macro": "SOMEIPSD_CYCLIC_OFFER_DELAY_MS", "type": "integer", "default": 3000, "min": 1, "description": "周期 Offer 间隔" },
     { "key": "repetition.max", "macro": "SOMEIPSD_REPETITIONS_MAX", "type": "integer", "default": 3, "min": 0, "description": "重复阶段最大次数" },

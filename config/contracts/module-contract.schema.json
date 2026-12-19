@@ -199,6 +199,61 @@
         "postBuild": {
           "type": "boolean",
           "description": "post-build 可修改（VariantPostBuild）。"
+        },
+        "bitfield": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["group", "offset", "width"],
+          "properties": {
+            "group": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "description": "位域组名；同组参数共享一个聚合整数的位段空间。"
+            },
+            "offset": {
+              "type": "integer",
+              "min": 0,
+              "description": "相对聚合整数的起始位。"
+            },
+            "width": {
+              "type": "integer",
+              "min": 1,
+              "description": "占用位宽。"
+            }
+          },
+          "description": "位域聚合参数（如 J1939 NAME）：默认值不得超出位宽，同组位段不得重叠。"
+        },
+        "constraints": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["op"],
+            "properties": {
+              "op": {
+                "enum": ["lt", "le", "gt", "ge", "ne", "eq", "multiple_of", "sum_equals"],
+                "description": "lt/le/gt/ge/ne/eq 与 ref 比较；multiple_of 与 ref 或 value 取模；sum_equals 要求本参数等于 refs 之和。"
+              },
+              "ref": {
+                "type": "string",
+                "description": "同契约内的另一参数 key。"
+              },
+              "refs": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string" },
+                "description": "同契约内的其它参数 key 列表（sum_equals 使用）。"
+              },
+              "value": {
+                "description": "与常量比较时的右值。"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "参数间约束：范围校验之外的关系式（如低水位 < 高水位、分包数 = 发送 + 接收）。"
         }
       }
     },

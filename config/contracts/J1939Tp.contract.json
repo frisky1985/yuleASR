@@ -28,7 +28,7 @@
     { "key": "timing.t2_timeout_ms", "macro": "J1939TP_T2_TIMEOUT", "type": "integer", "default": 1250, "min": 1, "description": "T2 接收方等待 CTS 超时" },
     { "key": "timing.t3_timeout_ms", "macro": "J1939TP_T3_TIMEOUT", "type": "integer", "default": 1250, "min": 1, "description": "T3 接收方等待首包超时" },
     { "key": "timing.t4_timeout_ms", "macro": "J1939TP_T4_TIMEOUT", "type": "integer", "default": 1050, "min": 1, "description": "T4 接收方包间超时" },
-    { "key": "timing.th_timeout_ms", "macro": "J1939TP_TH_TIMEOUT", "type": "integer", "default": 500, "min": 1, "description": "Th 保持连接超时" },
+    { "key": "timing.th_timeout_ms", "macro": "J1939TP_TH_TIMEOUT", "type": "integer", "default": 500, "min": 1, "description": "Th 保持连接超时" , "constraints": [{ "op": "lt", "ref": "timing.t1_timeout_ms", "description": "Th 必须小于 T1" }] },
     { "key": "features.dynamic_channel_allocation", "macro": "J1939TP_DYNAMIC_CHANNEL_ALLOCATION", "type": "boolean", "default": false, "description": "运行时动态分配通道" },
     { "key": "features.bam_support", "macro": "J1939TP_BAM_SUPPORT", "type": "boolean", "default": true, "description": "广播公告（BAM）支持" },
     { "key": "features.rts_cts_support", "macro": "J1939TP_RTS_CTS_SUPPORT", "type": "boolean", "default": true, "description": "RTS/CTS 点对点传输支持" },

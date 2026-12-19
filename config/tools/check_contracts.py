@@ -237,6 +237,138 @@ def check_container_tree(containers, field, add, all_names=None):
         check_container_tree(container.get("containers", []), f"{subfield}.containers", add, all_names)
 
 
+def _is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def check_constraints(parameters, add):
+    """参数间约束：引用必须存在，且默认值必须满足关系式。
+
+    只对默认值求解（契约是静态声明），因此能拦下"默认配置本身自相矛盾"。
+    """
+    defaults = {parameter["key"]: parameter.get("default") for parameter in parameters}
+    for index, parameter in enumerate(parameters):
+        for constraint_index, constraint in enumerate(parameter.get("constraints", [])):
+            field = f"parameters[{index}].constraints[{constraint_index}]"
+            op = constraint["op"]
+            own = parameter.get("default")
+            if op == "sum_equals":
+                refs = constraint.get("refs", [])
+                missing = [ref for ref in refs if ref not in defaults]
+                for ref in missing:
+                    add("error", "E_CONSTRAINT_REF", field, f"引用了不存在的参数 {ref}")
+                if missing:
+                    continue
+                if not all(_is_number(defaults[ref]) for ref in refs) or not _is_number(own):
+                    add("error", "E_CONSTRAINT_TYPE", field, "sum_equals 只支持数值参数")
+                    continue
+                total = sum(defaults[ref] for ref in refs)
+                if own != total:
+                    add(
+                        "error",
+                        "E_CONSTRAINT_VIOLATED",
+                        field,
+                        f"{parameter['key']}={own} 应等于 {'+'.join(refs)}={total}",
+                    )
+                continue
+
+            if "ref" in constraint:
+                ref = constraint["ref"]
+                if ref not in defaults:
+                    add("error", "E_CONSTRAINT_REF", field, f"引用了不存在的参数 {ref}")
+                    continue
+                right = defaults[ref]
+                label = ref
+            elif "value" in constraint:
+                right = constraint["value"]
+                label = repr(right)
+            else:
+                add("error", "E_CONSTRAINT_ARG", field, f"{op} 需要 ref 或 value")
+                continue
+
+            if op == "multiple_of":
+                if not (_is_number(own) and _is_number(right)):
+                    add("error", "E_CONSTRAINT_TYPE", field, "multiple_of 只支持数值参数")
+                    continue
+                if right == 0:
+                    add("error", "E_CONSTRAINT_ARG", field, "multiple_of 的右值不能为 0")
+                    continue
+                if own % right != 0:
+                    add(
+                        "error",
+                        "E_CONSTRAINT_VIOLATED",
+                        field,
+                        f"{parameter['key']}={own} 不是 {label}={right} 的整数倍",
+                    )
+                continue
+
+            if not (_is_number(own) and _is_number(right)):
+                add("error", "E_CONSTRAINT_TYPE", field, f"{op} 只支持数值参数")
+                continue
+            satisfied = {
+                "lt": own < right,
+                "le": own <= right,
+                "gt": own > right,
+                "ge": own >= right,
+                "ne": own != right,
+                "eq": own == right,
+            }[op]
+            if not satisfied:
+                add(
+                    "error",
+                    "E_CONSTRAINT_VIOLATED",
+                    field,
+                    f"{parameter['key']}={own} 不满足 {op} {label}={right}",
+                )
+
+
+def check_bitfields(parameters, add):
+    """位域聚合：单个位段不得越界，同组位段不得重叠，组内应连续覆盖。"""
+    groups = {}
+    for index, parameter in enumerate(parameters):
+        bitfield = parameter.get("bitfield")
+        if not bitfield:
+            continue
+        field = f"parameters[{index}].bitfield"
+        own = parameter.get("default")
+        width = bitfield["width"]
+        if not isinstance(own, int) or isinstance(own, bool):
+            add("error", "E_BITFIELD_TYPE", field, f"{parameter['key']} 的默认值必须是整数")
+            continue
+        if own < 0 or own >= (1 << width):
+            add(
+                "error",
+                "E_BITFIELD_RANGE",
+                field,
+                f"{parameter['key']}={own} 超出 {width} 位表示范围 0..{(1 << width) - 1}",
+            )
+        groups.setdefault(bitfield["group"], []).append((parameter, bitfield, field))
+
+    for group, members in groups.items():
+        occupied = {}
+        for parameter, bitfield, field in members:
+            start, width = bitfield["offset"], bitfield["width"]
+            for bit in range(start, start + width):
+                if bit in occupied:
+                    add(
+                        "error",
+                        "E_BITFIELD_OVERLAP",
+                        field,
+                        f"位 {bit} 与 {occupied[bit]} 重叠（组 {group}）",
+                    )
+                occupied[bit] = parameter["key"]
+        if occupied:
+            top = max(occupied)
+            gaps = [bit for bit in range(top + 1) if bit not in occupied]
+            if gaps:
+                add(
+                    "warning",
+                    "W_BITFIELD_GAP",
+                    f"bitfield:{group}",
+                    f"位段未连续覆盖：缺失位 {gaps[:8]}{'...' if len(gaps) > 8 else ''}",
+                )
+
+
 def check_contract(path, schema, root, issues):
     name = path.name
 
@@ -257,6 +389,8 @@ def check_contract(path, schema, root, issues):
         add("error", "E_MODULE_NAME", "module", f"module={contract['module']} 与文件名不一致")
 
     check_parameter_list(contract["parameters"], "parameters", add)
+    check_constraints(contract["parameters"], add)
+    check_bitfields(contract["parameters"], add)
     container_names = set()
     collect_container_names(contract.get("containers", []), container_names)
     check_container_tree(contract.get("containers", []), "containers", add, container_names)

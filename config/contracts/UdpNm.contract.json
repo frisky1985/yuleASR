@@ -41,7 +41,7 @@
     { "key": "timing.immediate_nm_transmissions", "macro": "UDPNM_IMMEDIATE_NM_TRANSMISIONS", "type": "integer", "default": 5, "min": 0, "description": "立即发送次数" },
     { "key": "timing.bus_load_reduction_interval_ms", "macro": "UDPNM_BUS_LOAD_REDUCTION_INTERVAL", "type": "integer", "default": 100, "min": 1, "description": "降载模式报文间隔" },
     { "key": "pn.info_length", "macro": "UDPNM_PN_INFO_LENGTH", "type": "integer", "default": 6, "min": 0, "max": 6, "description": "PN 信息长度" },
-    { "key": "pn.info_offset", "macro": "UDPNM_PN_INFO_OFFSET", "type": "integer", "default": 2, "min": 0, "max": 7, "description": "PN 信息起始偏移" },
+    { "key": "pn.info_offset", "macro": "UDPNM_PN_INFO_OFFSET", "type": "integer", "default": 2, "min": 0, "max": 7, "description": "PN 信息起始偏移" , "constraints": [{ "op": "ge", "ref": "pdu.user_data_offset", "description": "PN 信息偏移不得早于用户数据" }] },
     { "key": "pn.eira_calc_enabled", "macro": "UDPNM_PN_EIRA_CALC_ENABLED", "type": "boolean", "default": false, "description": "PN EIRA 计算使能" },
     { "key": "pn.era_calc_enabled", "macro": "UDPNM_PN_ERA_CALC_ENABLED", "type": "boolean", "default": false, "description": "PN ERA 计算使能" },
     { "key": "ch0.tx_pdu_id", "macro": "UDPNM_CHANNEL_0_TX_PDU_ID", "type": "integer", "default": 256, "min": 0, "description": "通道 0 发送 PDU 句柄" },
@@ -50,15 +50,15 @@
     { "key": "ch0.cluster_id", "macro": "UDPNM_CHANNEL_0_CLUSTER_ID", "type": "integer", "default": 1, "min": 0, "description": "通道 0 归属集群" },
     { "key": "ch1.tx_pdu_id", "macro": "UDPNM_CHANNEL_1_TX_PDU_ID", "type": "integer", "default": 257, "min": 0, "description": "通道 1 发送 PDU 句柄" },
     { "key": "ch1.rx_pdu_id", "macro": "UDPNM_CHANNEL_1_RX_PDU_ID", "type": "integer", "default": 513, "min": 0, "description": "通道 1 接收 PDU 句柄" },
-    { "key": "ch1.node_id", "macro": "UDPNM_CHANNEL_1_NODE_ID", "type": "integer", "default": 2, "min": 1, "max": 255, "description": "通道 1 节点 ID" },
+    { "key": "ch1.node_id", "macro": "UDPNM_CHANNEL_1_NODE_ID", "type": "integer", "default": 2, "min": 1, "max": 255, "description": "通道 1 节点 ID" , "constraints": [{ "op": "ne", "ref": "ch0.node_id", "description": "通道节点 ID 不得重复" }] },
     { "key": "ch1.cluster_id", "macro": "UDPNM_CHANNEL_1_CLUSTER_ID", "type": "integer", "default": 1, "min": 0, "description": "通道 1 归属集群" },
     { "key": "ch2.tx_pdu_id", "macro": "UDPNM_CHANNEL_2_TX_PDU_ID", "type": "integer", "default": 258, "min": 0, "description": "通道 2 发送 PDU 句柄" },
     { "key": "ch2.rx_pdu_id", "macro": "UDPNM_CHANNEL_2_RX_PDU_ID", "type": "integer", "default": 514, "min": 0, "description": "通道 2 接收 PDU 句柄" },
-    { "key": "ch2.node_id", "macro": "UDPNM_CHANNEL_2_NODE_ID", "type": "integer", "default": 3, "min": 1, "max": 255, "description": "通道 2 节点 ID" },
+    { "key": "ch2.node_id", "macro": "UDPNM_CHANNEL_2_NODE_ID", "type": "integer", "default": 3, "min": 1, "max": 255, "description": "通道 2 节点 ID" , "constraints": [{ "op": "ne", "ref": "ch0.node_id", "description": "通道节点 ID 不得重复" }, { "op": "ne", "ref": "ch1.node_id", "description": "通道节点 ID 不得重复" }] },
     { "key": "ch2.cluster_id", "macro": "UDPNM_CHANNEL_2_CLUSTER_ID", "type": "integer", "default": 2, "min": 0, "description": "通道 2 归属集群" },
     { "key": "ch3.tx_pdu_id", "macro": "UDPNM_CHANNEL_3_TX_PDU_ID", "type": "integer", "default": 259, "min": 0, "description": "通道 3 发送 PDU 句柄" },
     { "key": "ch3.rx_pdu_id", "macro": "UDPNM_CHANNEL_3_RX_PDU_ID", "type": "integer", "default": 515, "min": 0, "description": "通道 3 接收 PDU 句柄" },
-    { "key": "ch3.node_id", "macro": "UDPNM_CHANNEL_3_NODE_ID", "type": "integer", "default": 4, "min": 1, "max": 255, "description": "通道 3 节点 ID" },
+    { "key": "ch3.node_id", "macro": "UDPNM_CHANNEL_3_NODE_ID", "type": "integer", "default": 4, "min": 1, "max": 255, "description": "通道 3 节点 ID" , "constraints": [{ "op": "ne", "ref": "ch0.node_id", "description": "通道节点 ID 不得重复" }, { "op": "ne", "ref": "ch1.node_id", "description": "通道节点 ID 不得重复" }, { "op": "ne", "ref": "ch2.node_id", "description": "通道节点 ID 不得重复" }] },
     { "key": "ch3.cluster_id", "macro": "UDPNM_CHANNEL_3_CLUSTER_ID", "type": "integer", "default": 2, "min": 0, "description": "通道 3 归属集群" }
   ]
 }

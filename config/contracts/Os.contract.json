@@ -32,7 +32,7 @@
     { "key": "main_counter.max_allowed_value", "macro": "OS_CFG_MAIN_COUNTER_MAX_ALLOWED", "type": "integer", "default": 4294967295, "min": 1, "description": "主计数器最大值" },
     { "key": "main_counter.min_cycle", "macro": "OS_CFG_MAIN_COUNTER_MIN_CYCLE", "type": "integer", "default": 1, "min": 1, "description": "主计数器最小周期" },
     { "key": "stacks.task_stack_size", "macro": "OS_CFG_TASK_STACK_SIZE", "type": "integer", "default": 4096, "min": 128, "description": "任务栈大小（字节）" },
-    { "key": "stacks.isr_stack_size", "macro": "OS_CFG_ISR_STACK_SIZE", "type": "integer", "default": 2048, "min": 128, "description": "中断栈大小（字节）" },
+    { "key": "stacks.isr_stack_size", "macro": "OS_CFG_ISR_STACK_SIZE", "type": "integer", "default": 2048, "min": 128, "description": "中断栈大小（字节）" , "constraints": [{ "op": "lt", "ref": "stacks.task_stack_size", "description": "中断栈必须小于任务栈" }] },
     { "key": "features.uartsx_sender_task", "macro": "OS_CFG_UARTSX_SENDER_TASK", "type": "boolean", "default": true, "description": "UartSx 异步日志发送任务使能" },
     { "key": "timing.alarm_period_10ms", "macro": "OS_ALARM_PERIOD_10MS", "type": "integer", "default": 10, "min": 1, "description": "10 ms 报警周期" },
     { "key": "timing.alarm_period_50ms", "macro": "OS_ALARM_PERIOD_50MS", "type": "integer", "default": 50, "min": 1, "description": "50 ms 报警周期" },

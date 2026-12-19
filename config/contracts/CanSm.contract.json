@@ -28,7 +28,7 @@
     { "key": "timing.network0_main_function_period_ms", "macro": "CANSM_NETWORK0_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "网络 0 主函数周期" },
     { "key": "timing.network1_main_function_period_ms", "macro": "CANSM_NETWORK1_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "网络 1 主函数周期" },
     { "key": "busoff.check_enabled", "macro": "CANSM_BUSOFF_CHECK_ENABLED", "type": "boolean", "default": true, "description": "BusOff 检测使能" },
-    { "key": "busoff.recovery_l1_ms", "macro": "CANSM_BUSOFF_RECOVERY_L1_MS", "type": "integer", "default": 100, "min": 1, "description": "BusOff 恢复阶段 L1 时长" },
+    { "key": "busoff.recovery_l1_ms", "macro": "CANSM_BUSOFF_RECOVERY_L1_MS", "type": "integer", "default": 100, "min": 1, "description": "BusOff 恢复阶段 L1 时长" , "constraints": [{ "op": "le", "ref": "busoff.recovery_l2_ms", "description": "L1 恢复时长不得超过 L2" }] },
     { "key": "busoff.recovery_l2_ms", "macro": "CANSM_BUSOFF_RECOVERY_L2_MS", "type": "integer", "default": 1000, "min": 1, "description": "BusOff 恢复阶段 L2 时长" },
     { "key": "busoff.threshold", "macro": "CANSM_BUSOFF_THRESHOLD", "type": "integer", "default": 10, "min": 1, "description": "BusOff 判定阈值" },
     { "key": "busoff.notification_enabled", "macro": "CANSM_BUSOFF_NOTIFICATION_ENABLED", "type": "boolean", "default": true, "description": "BusOff 通知回调使能" },

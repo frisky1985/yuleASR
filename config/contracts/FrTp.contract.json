@@ -20,7 +20,7 @@
     { "key": "counts.max_connections", "macro": "FRTP_MAX_CONNECTIONS", "type": "integer", "default": 4, "min": 1, "description": "并发连接上限" },
     { "key": "counts.max_retry_count", "macro": "FRTP_MAX_RETRY_COUNT", "type": "integer", "default": 3, "min": 0, "description": "最大重传次数" },
     { "key": "counts.max_payload_per_frame", "macro": "FRTP_MAX_PAYLOAD_PER_FRAME", "type": "integer", "default": 254, "min": 1, "max": 254, "description": "单帧最大有效载荷" },
-    { "key": "counts.max_sf_payload", "macro": "FRTP_MAX_SF_PAYLOAD", "type": "integer", "default": 254, "min": 1, "max": 254, "description": "单帧（SF）报文上限" },
+    { "key": "counts.max_sf_payload", "macro": "FRTP_MAX_SF_PAYLOAD", "type": "integer", "default": 254, "min": 1, "max": 254, "description": "单帧（SF）报文上限" , "constraints": [{ "op": "le", "ref": "counts.max_cf_payload", "description": "单帧载荷不得超过连续帧载荷" }] },
     { "key": "counts.max_ff_payload", "macro": "FRTP_MAX_FF_PAYLOAD", "type": "integer", "default": 254, "min": 1, "max": 254, "description": "首帧（FF）载荷上限" },
     { "key": "counts.max_cf_payload", "macro": "FRTP_MAX_CF_PAYLOAD", "type": "integer", "default": 254, "min": 1, "max": 254, "description": "连续帧（CF）载荷上限" },
     { "key": "protocol.default_block_size", "macro": "FRTP_DEFAULT_BLOCK_SIZE", "type": "integer", "default": 8, "min": 0, "description": "默认块大小（BS）" },

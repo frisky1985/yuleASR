@@ -31,7 +31,7 @@
     { "key": "features.enable_flow_control", "macro": "ETHSWT_ENABLE_FLOW_CONTROL", "type": "boolean", "default": true, "description": "流控使能" },
     { "key": "features.enable_mirroring", "macro": "ETHSWT_ENABLE_MIRRORING", "type": "boolean", "default": true, "description": "端口镜像使能" },
     { "key": "flow_control.high_watermark", "macro": "ETHSWT_DEFAULT_HIGH_WATERMARK", "type": "integer", "default": 32, "min": 0, "description": "流控高水位" },
-    { "key": "flow_control.low_watermark", "macro": "ETHSWT_DEFAULT_LOW_WATERMARK", "type": "integer", "default": 8, "min": 0, "description": "流控低水位" },
+    { "key": "flow_control.low_watermark", "macro": "ETHSWT_DEFAULT_LOW_WATERMARK", "type": "integer", "default": 8, "min": 0, "description": "流控低水位" , "constraints": [{ "op": "lt", "ref": "flow_control.high_watermark", "description": "低水位必须小于高水位" }] },
     { "key": "flow_control.pause_time", "macro": "ETHSWT_DEFAULT_PAUSE_TIME", "type": "integer", "default": 512, "min": 0, "description": "PAUSE 帧暂停时间" },
     { "key": "timing.link_poll_interval_ms", "macro": "ETHSWT_LINK_POLL_INTERVAL_MS", "type": "integer", "default": 100, "min": 1, "description": "链路状态轮询间隔" },
     { "key": "timing.main_function_period_ms", "macro": "ETHSWT_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" }

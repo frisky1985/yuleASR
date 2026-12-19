@@ -15,7 +15,7 @@
   "parameters": [
     { "key": "general.dev_error_detect", "macro": "STBM_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
     { "key": "general.version_info_api", "macro": "STBM_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
-    { "key": "general.allowed_rate_deviation_ppm", "macro": "STBM_ALLOWED_RATE_DEVIATION_PPM", "type": "integer", "default": 100000, "min": 0, "description": "允许的时基速率偏差（ppm）" },
+    { "key": "general.allowed_rate_deviation_ppm", "macro": "STBM_ALLOWED_RATE_DEVIATION_PPM", "type": "integer", "default": 100000, "min": 0, "description": "允许的时基速率偏差（ppm）" , "constraints": [{ "op": "le", "ref": "general.max_rate_correction_ppm", "description": "允许偏差不得超过修正上限" }] },
     { "key": "general.max_rate_correction_ppm", "macro": "STBM_MAX_RATE_CORRECTION_PPM", "type": "integer", "default": 500000, "min": 0, "description": "速率修正上限（ppm）" },
     { "key": "counts.timebases", "macro": "STBM_NUMBER_OF_TIMEBASES", "type": "integer", "default": 4, "min": 1, "description": "时基数量" },
     { "key": "features.enable_gptp", "macro": "STBM_ENABLE_GPTP", "type": "boolean", "default": true, "description": "gPTP 时间源使能" },

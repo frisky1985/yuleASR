@@ -18,7 +18,7 @@
     { "key": "ids.vendor_id", "macro": "LINTP_CFG_VENDOR_ID", "type": "integer", "default": 153, "min": 0, "description": "供应商标识" },
     { "key": "ids.module_id", "macro": "LINTP_CFG_MODULE_ID", "type": "integer", "default": 98, "min": 0, "description": "模块标识" },
     { "key": "counts.max_channel_count", "macro": "LINTP_MAX_CHANNEL_COUNT", "type": "integer", "default": 2, "min": 1, "description": "通道数量上限" },
-    { "key": "counts.nsdu_count", "macro": "LINTP_NSDU_COUNT", "type": "integer", "default": 4, "min": 1, "description": "NSdu 总数" },
+    { "key": "counts.nsdu_count", "macro": "LINTP_NSDU_COUNT", "type": "integer", "default": 4, "min": 1, "description": "NSdu 总数" , "constraints": [{ "op": "sum_equals", "refs": ["counts.tx_nsdu_count", "counts.rx_nsdu_count"], "description": "NSdu 总数必须等于收发之和" }] },
     { "key": "counts.rx_nsdu_count", "macro": "LINTP_RX_NSDU_COUNT", "type": "integer", "default": 2, "min": 1, "description": "接收 NSdu 数量" },
     { "key": "counts.tx_nsdu_count", "macro": "LINTP_TX_NSDU_COUNT", "type": "integer", "default": 2, "min": 1, "description": "发送 NSdu 数量" },
     { "key": "timing.sf_timeout_cycles", "macro": "LINTP_SF_TIMEOUT_CYCLES", "type": "integer", "default": 100, "min": 1, "description": "单帧接收超时（主函数周期数）" },
