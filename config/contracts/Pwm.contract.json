@@ -3,10 +3,17 @@
   "module": "Pwm",
   "moduleVersion": "1.0.0",
   "arRelease": "4.4.0",
-  "variant": "pre-compile",
+  "variant": "post-build",
   "defaultsSource": "config/input/mcal/Pwm_Cfg.h",
-  "artifacts": [{ "kind": "header", "path": "config/generated/pwm_Cfg.h" }],
-  "dependencies": ["Mcu"],
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/pwm_Cfg.h"
+    }
+  ],
+  "dependencies": [
+    "Mcu"
+  ],
   "parameters": [
     {
       "key": "general.dev_error_detect",

@@ -294,6 +294,30 @@
             "chip_select_pin": 10
           }
         ]
+      },
+      {
+        "name": "SpiSequence",
+        "instances": [
+          {
+            "sequence_id": 0,
+            "sequence_end_notification": true,
+            "children": [
+              {
+                "name": "SpiJob",
+                "instances": [
+                  {
+                    "job_id": 0,
+                    "priority": 1,
+                    "job_end_notification": false,
+                    "channel_assignment": [
+                      "SpiChannel.0"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
       ]
     },

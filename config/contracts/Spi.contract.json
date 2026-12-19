@@ -243,6 +243,68 @@
           "description": "硬件片选使能"
         }
       ]
+    },
+    {
+      "key": "spi_sequence",
+      "name": "SpiSequence",
+      "multiplicity": "0..*",
+      "description": "SPI 传输序列，对应 Spi_SequenceType（AUTOSAR SpiSequence）",
+      "parameters": [
+        {
+          "key": "sequence_id",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 255,
+          "description": "序列编号"
+        },
+        {
+          "key": "sequence_end_notification",
+          "type": "boolean",
+          "default": false,
+          "description": "序列结束通知使能"
+        }
+      ],
+      "containers": [
+        {
+          "key": "spi_job",
+          "name": "SpiJob",
+          "multiplicity": "0..*",
+          "description": "序列内作业（SpiJob）",
+          "parameters": [
+            {
+              "key": "job_id",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "max": 255,
+              "description": "作业编号"
+            },
+            {
+              "key": "priority",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "max": 3,
+              "description": "作业优先级（0..3）"
+            },
+            {
+              "key": "job_end_notification",
+              "type": "boolean",
+              "default": false,
+              "description": "作业结束通知使能"
+            }
+          ],
+          "references": [
+            {
+              "key": "channel_assignment",
+              "target": "SpiChannel",
+              "multiplicity": "1..*",
+              "description": "作业使用的通道（SpiChannelAssignment）"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

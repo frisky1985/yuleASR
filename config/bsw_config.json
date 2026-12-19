@@ -85,10 +85,51 @@
       "hw_units": 3,
       "containers": [
         {
+          "name": "SpiChannel",
+          "instances": [
+            {
+              "channel_id": 0,
+              "data_mode": 0,
+              "clock_mode": 0,
+              "baud_rate": 1000000,
+              "lsb_first": false,
+              "dma_enabled": false,
+              "dma_tx_channel": 0,
+              "dma_rx_channel": 0,
+              "interrupt_enabled": true,
+              "interrupt_priority": 1
+            }
+          ]
+        },
+        {
           "name": "SpiChipSelect",
           "instances": [
             {
               "chip_select_pin": 10
+            }
+          ]
+        },
+        {
+          "name": "SpiSequence",
+          "instances": [
+            {
+              "sequence_id": 0,
+              "sequence_end_notification": true,
+              "children": [
+                {
+                  "name": "SpiJob",
+                  "instances": [
+                    {
+                      "job_id": 0,
+                      "priority": 1,
+                      "job_end_notification": false,
+                      "channel_assignment": [
+                        "SpiChannel.0"
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
