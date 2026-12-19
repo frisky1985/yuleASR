@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "0.1",
+  "module": "WdgIf",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "defaultsSource": "src/bsw/ecual/wdgif/include/WdgIf_Cfg.h",
+  "variant": "pre-compile",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/wdgif_Cfg.h"
+    }
+  ],
+  "dependencies": ["Wdg", "WdgM"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "WDGIF_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "WDGIF_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.devices", "macro": "WDGIF_NUMBER_OF_DEVICES", "type": "integer", "default": 1, "min": 1, "description": "看门狗设备数量" },
+    { "key": "devices.default_device", "macro": "WDGIF_DEFAULT_DEVICE", "type": "integer", "default": 0, "min": 0, "description": "默认看门狗设备索引" },
+    { "key": "timing.fast_mode_timeout_ms", "macro": "WDGIF_FAST_MODE_TIMEOUT", "type": "integer", "default": 10, "min": 1, "description": "快模式超时" },
+    { "key": "timing.slow_mode_timeout_ms", "macro": "WDGIF_SLOW_MODE_TIMEOUT", "type": "integer", "default": 100, "min": 1, "description": "慢模式超时" },
+    { "key": "timing.fast_mode_trigger_ms", "macro": "WDGIF_FAST_MODE_TRIGGER_MS", "type": "integer", "default": 5, "min": 1, "description": "快模式触发周期" },
+    { "key": "timing.slow_mode_trigger_ms", "macro": "WDGIF_SLOW_MODE_TRIGGER_MS", "type": "integer", "default": 50, "min": 1, "description": "慢模式触发周期" },
+    { "key": "features.mode_change_cb_enabled", "macro": "WDGIF_MODE_CHANGE_CB_ENABLED", "type": "boolean", "default": false, "description": "模式切换回调使能" },
+    { "key": "features.trigger_cb_enabled", "macro": "WDGIF_TRIGGER_CB_ENABLED", "type": "boolean", "default": false, "description": "触发回调使能" }
+  ]
+}

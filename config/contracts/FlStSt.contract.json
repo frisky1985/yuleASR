@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "0.1",
+  "module": "FlStSt",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/flstst/include/FlStSt_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/flstst_Cfg.h"
+    }
+  ],
+  "dependencies": ["Fls", "Dem"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "FLSTST_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "FLSTST_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "timing.main_function_period_ms", "macro": "FLSTST_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "counts.max_sectors", "macro": "FLSTST_MAX_SECTORS", "type": "integer", "default": 8, "min": 1, "description": "受检扇区数量上限" },
+    { "key": "limits.bytes_per_cycle", "macro": "FLSTST_BYTES_PER_CYCLE", "type": "integer", "default": 4, "min": 1, "description": "单周期校验字节数" },
+    { "key": "limits.erase_value", "macro": "FLSTST_ERASE_VALUE", "type": "integer", "default": 255, "min": 0, "max": 255, "description": "擦除后理论值" },
+    { "key": "limits.verify_chunk_size", "macro": "FLSTST_VERIFY_CHUNK_SIZE", "type": "integer", "default": 256, "min": 1, "description": "校验分块字节数" },
+    { "key": "pattern.background", "macro": "FLSTST_MARCH_BACKGROUND_PATTERN", "type": "integer", "default": 85, "min": 0, "max": 255, "description": "March 背景图样（0x55）" },
+    { "key": "pattern.background_invert", "macro": "FLSTST_MARCH_BACKGROUND_INVERT", "type": "integer", "default": 170, "min": 0, "max": 255, "description": "March 背景反码图样（0xAA）" },
+    { "key": "pattern.checkerboard_a", "macro": "FLSTST_MARCH_CHECKERBOARD_A", "type": "integer", "default": 170, "min": 0, "max": 255, "description": "棋盘图样 A（0xAA）" },
+    { "key": "pattern.checkerboard_b", "macro": "FLSTST_MARCH_CHECKERBOARD_B", "type": "integer", "default": 85, "min": 0, "max": 255, "description": "棋盘图样 B（0x55）" }
+  ]
+}

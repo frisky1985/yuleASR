@@ -1931,7 +1931,7 @@
       }
     },
     "flstst": {
-      "name": "flstst",
+      "name": "FlStSt",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2328,7 +2328,7 @@
       }
     },
     "wdgif": {
-      "name": "wdgif",
+      "name": "WdgIf",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2337,7 +2337,7 @@
       }
     },
     "xcp": {
-      "name": "xcp",
+      "name": "Xcp",
       "enabled": true,
       "version": "1.0.0",
       "general": {

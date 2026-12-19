@@ -258,3 +258,22 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 1. **CanNm 有重复实现**：`src/bsw/ecual/canNm` 与 `src/bsw/services/canm` 各有一份 `CanNm_Cfg.h`（前者缺 `DEV_ERROR_DETECT` 等 4 个宏）。契约以 services 层为准，ecual 副本未纳入——这是仓内需要收敛的历史包袱，建议后续删除其一。
 2. **布局类参数缺约束是通病**：CanNm 的 `PDU_LENGTH = SRC_ADDR + CBV + USER_DATA` 这类加和关系，与 Batch 3 的端口一致性、Batch 5 的区域不重叠属于同一类问题——契约需要 `constraints` 段支持算术关系。
 3. **LinSM 是"参数少但语义强"的典型**：18 个参数就完整描述了模式机与超时，容器化收益低于 CanNm/IpduM；优先级应排在后面。
+
+### Batch 7 — Xcp / WdgIf / FlStSt（标定测量、看门狗抽象、Flash 自检）
+
+本批新增：`Xcp`（79 参数）、`WdgIf`（10 参数）、`FlStSt`（11 参数），共 100 个参数；累计 62 份契约 / 1629 参数。
+
+| 维度 | yuleASR（本批） | TRESOS | DaVinci Configurator |
+|:-----|:---------------|:-------|:---------------------|
+| 结构建模 | Xcp 是本轮参数最多的单模块（79 个），协议层（byte_order/checksum/DAQ 头类型）、资源保护、传输层（CAN/Eth/FlexRay/USB/LIN）、DAQ/STIM 容量、回调函数名全部扁平化；WdgIf 仅设备数与两档超时；FlStSt 为扇区数与图样常量 | Xcp 有 `XcpPage`、`XcpDaqList`、`XcpEventChannel`、`XcpMemoryRange` 等容器，回调为引用型参数；WdgIf 有 `WdgIfDevice` 容器；FlStSt 有 `FlStStSector` 容器 | 同标准容器树，Xcp 的内存段/DAQ 列表为多实例容器并引用 MCU 地址区间 |
+| 引用与一致性 | Xcp 的 `CAN_CTO_ID`/`CAN_DTO_ID`、`ETH_PORT` 与 CanIf/TcpIp 契约无引用；`XCP_NUMBER_OF_MEMORY_RANGES=4` 却没有 4 个区间实例，属"声明容量但无实例"的半建模 | 内存段引用 MCU 的内存映射；DAQ 列表引用事件通道 | 引用完整性 + 地址区间与 MCU 配置交叉校验 |
+| 变体 | 全部 `pre-compile` | Xcp 的测量列表、标定页普遍 post-build（A2L 配套）；WdgIf 超时周期常 link-time | 同左，Xcp 变体与 A2L 生成强关联 |
+| 校验能力 | 100 个宏零漂移；`BYTE_ORDER`、`ADDRESS_GRANULARITY`、`CHECKSUM_TYPE` 等 17 个枚举型整数带 0/1 或范围约束 | 参数范围 + DAQ 一致性 + 地址粒度约束 | 参数依赖表达式 + A2L 一致性 |
+| 产物 | 每模块 3 个 ECUC C 文件 + 1 配置头；本批 9 个 .c 与 6 个头文件 `-Werror` 通过 | ECUC ARXML + 模块头 + A2L | ECUC ARXML + A2L + RTE |
+| 可用性 | CLI 生成；79 个 Xcp 参数只能手改 JSON，无分组视图 | 图形界面按协议层分组，回调参数有函数选择器 | 图形界面成熟，Xcp 配置体验业内最好 |
+
+本批结论：
+
+1. **Xcp 是"参数能建模、实例不能建模"的最典型例子**：79 个参数覆盖了协议语义，但 DAQ 列表、内存段、标定页这些真正的多实例对象只有容量常量。标杆工具的价值主要就体现在这些实例上（配合 A2L 生成）。
+2. **回调类参数可用 `type:string` 承载**，本轮已验证（`XCP_FLASH_ERASE_CALLBACK` → `Xcp_FlashErase`）。这比"参数类型窄、无函数指针"的旧差距项要乐观：函数名可建模，缺的是名字到原型的类型校验。
+3. **两个小模块（WdgIf/FlStSt）已可视为对齐**：参数空间完整、语义清晰，容器化收益极低，属于"做完即收敛"的模块。
