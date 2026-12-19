@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "0.1",
+  "module": "EcuC",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/ecuC/include/EcuC_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/ecuC_Cfg.h"
+    }
+  ],
+  "dependencies": ["PduR", "Com", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "ECUC_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "ECUC_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.main_function_period_ms", "macro": "ECUC_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "ids.vendor_id", "macro": "ECUC_VENDOR_ID_VALUE", "type": "integer", "default": 1, "min": 0, "description": "供应商标识" },
+    { "key": "ids.module_id", "macro": "ECUC_MODULE_ID_VALUE", "type": "integer", "default": 150, "min": 0, "description": "模块标识" },
+    { "key": "counts.max_pdus", "macro": "ECUC_MAX_PDUS", "type": "integer", "default": 32, "min": 1, "description": "PDU 容量" },
+    { "key": "counts.max_signals", "macro": "ECUC_MAX_SIGNALS", "type": "integer", "default": 128, "min": 1, "description": "信号容量" },
+    { "key": "counts.max_routing_paths", "macro": "ECUC_MAX_ROUTING_PATHS", "type": "integer", "default": 16, "min": 1, "description": "路由路径容量" },
+    { "key": "counts.max_pdu_length", "macro": "ECUC_MAX_PDU_LENGTH", "type": "integer", "default": 256, "min": 1, "description": "PDU 最大长度" },
+    { "key": "counts.max_signal_size", "macro": "ECUC_MAX_SIGNAL_SIZE", "type": "integer", "default": 64, "min": 1, "description": "信号最大位宽" },
+    { "key": "features.gateway_direct", "macro": "ECUC_GATEWAY_DIRECT", "type": "boolean", "default": true, "description": "直接网关路径使能" },
+    { "key": "features.gateway_indirect", "macro": "ECUC_GATEWAY_INDIRECT", "type": "boolean", "default": false, "description": "间接网关路径使能" },
+    { "key": "features.signal_adaptation_enabled", "macro": "ECUC_SIGNAL_ADAPTATION_ENABLED", "type": "boolean", "default": true, "description": "信号适配使能" }
+  ]
+}

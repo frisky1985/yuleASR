@@ -1814,7 +1814,7 @@
       }
     },
     "ecuC": {
-      "name": "ecuC",
+      "name": "EcuC",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2310,7 +2310,7 @@
       }
     },
     "udpNm": {
-      "name": "udpNm",
+      "name": "UdpNm",
       "enabled": true,
       "version": "1.0.0",
       "general": {

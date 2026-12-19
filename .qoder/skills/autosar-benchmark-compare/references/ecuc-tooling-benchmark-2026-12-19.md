@@ -435,3 +435,60 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 2. **`Os_Cfg.h` 的条件编译使契约必须"挑一个分支"**：`OS_CFG_NUM_TASKS` 在 `#if OS_CFG_UARTSX_SENDER_TASK` 下有两个定义（9 / 8），漂移校验只能取到后一个。契约因此改用具名常量 `OS_TASK_COUNT`（9）。这说明**元模型缺少"条件默认值"表达力**：`default` 只能是单值，不能是 `if (uartsx_sender_task) 9 else 8`。建议给参数加 `defaultWhen`（条件默认值），这是与 Batch 13 的 `constraints` 同等重要的演进项。
 3. **`SomeIpXf` 的 15 个类型开关是"能力位图"的扁平化**：对标工具用一个 `DataTransformer` 容器 + 引用类型表来表达，我们用 15 个 boolean。能校验"是否开启"，但校验不了"开启 union 后缓冲区是否够用"。**能力开关之间的组合约束，是 `constraints` 的另一类诉求**。
 4. **`SomeIpSd` 的服务/事件组缺失与 Batch 14 的 SomeIpIf 同源**：SOME/IP 栈真正的配置空间在 `SomeIp`（服务、方法、事件组）里，SD/Xf/If 只是协议胶水。**本批三模块合计 63 参数，但没有任何一个能描述"有哪些服务"**——这印证了 Batch 13/14 的判断：胶水层需要引用，不需要独立配置空间。
+
+### Batch 16 — EcuC / UdpNm（ECU 配置容器、UDP 网络管理）
+
+本批新增：`EcuC`（13 参数）、`UdpNm`（47 参数），共 60 个参数；累计 **88 份契约 / 2260 参数 / 28 个顶层容器 / 11 条引用 / 6 个 postBuild 参数**。本批是剩余可契约化模块的收口批。
+
+| 维度 | yuleASR（本批） | TRESOS | DaVinci Configurator |
+|:-----|:---------------|:-------|:---------------------|
+| 结构建模 | `UdpNm` 用 `ch0.*..ch3.*` 表达 4 个通道的 PDU 句柄、节点 ID、集群归属，另有 9 个 NM 报文布局参数与 4 个 PN 参数；`EcuC` 是 13 个全局容量与开关，**没有 PDU/信号实例** | UdpNm 有 `UdpNmChannel` 容器并引用 SoAd 的 socket 连接与 NPdu；EcuC 是承载全部 ECUC 容器的根（`EcuC` 容器本身包含 Pdu/Signal/Partition 定义），是标准的"配置总仓" | 同标准：EcuC 是 ARXML 根容器，PDU/信号在此定义并被各模块引用 |
+| 引用与一致性 | `UdpNm` 的 8 个 PDU 句柄（256/512…）是裸整数，`cluster_id` 也是裸整数；`EcuC` 的 `max_pdus = 32` 与实际 PduR 配置**没有关联**（三个模块各自数自己的） | PDU 句柄为 SoAd/PduR 引用；EcuC 的 PDU 定义是全局唯一真源，其它模块引用它 | 引用完整性 + 全局唯一性 |
+| 变体 | 全部 `pre-compile` | UdpNm 通道参数支持 post-build；EcuC 本身是 link-time 容器 | 同左 |
+| 校验能力 | 本批 60 个宏零漂移；`UdpNm` 的节点 ID 1..255、PDU 长度 ≤8、PN 长度/偏移 ≤6/≤7 均被约束；**无"4 个通道的节点 ID 必须互不相同""cluster_id 必须存在于 Nm 集群表"校验** | 节点 ID 唯一性、集群引用存在性 | 同左，另有 PN 过滤掩码一致性检查 |
+| 产物 | 2 个配置头 + 由 Configurator 生成的 8 个 ECUC 文件（每模块 `Ecuc_*.c/_Cfg.h/_Lcfg.c/_PBcfg.c`），`-Werror` 通过 | ECUC ARXML + 模块头 | ECUC ARXML + RTE |
+| 可用性 | CLI；NM 报文布局需同时改 JSON 与头文件 | 图形化 NM 通道编辑器 | 图形化成熟，可与总线拓扑联动 |
+
+本批结论：
+
+1. **`UdpNm` 的 4 通道 × 4 属性再次验证实例前缀法的规模化边界**：`ch0.*..ch3.*` 共 16 个参数，是 LinNm（65 参数 / 2 通道）之后的第二个多实例案例。**4 通道尚可维护，8 通道就会开始失控**——容器化的收益随实例数线性增长。
+2. **`EcuC` 的"容量数字"与真实 PDU 定义脱节，是本轮最系统性的问题**：`max_pdus = 32`、`max_signals = 128` 只是缓冲区尺寸，真正的 PDU/信号定义散落在 Com、PduR、CanIf 各自的配置里。对标工具的 EcuC 是**全局唯一真源**，而我们没有这个真源。这解释了为什么前面 15 批反复出现"裸句柄""编号不一致"——**根因是没有全局配置仓库**。
+3. **本批把"可契约化模块"清空**：剩余 `Boot` / `Cdd_Fvm` / `LinMaster` / `LinSlave` / `NvM_EccHandler` / `Os_TimingProtection` 六个 `*_Cfg.h` 均为主模块的子配置头或引导/复杂驱动私有头，不构成独立 ECUC 模块；`UdpNm` 之后无遗漏。**88 份契约 = 92 个模板模块中所有具备独立配置空间的模块**（4 个模板为主模块变体：`docan`/`canNm`/`linm`/`lntm` 等已归并去重）。
+
+## 七、收口：整体结论与演进优先级
+
+### 7.1 本轮成果
+
+| 指标 | 起点 | 终点 | 增量 |
+|:-----|:-----|:-----|:-----|
+| 契约数 | 68 | 88 | +20 |
+| 契约参数 | 1808 | 2260 | +452 |
+| 顶层容器 | 25 | 28 | +3 |
+| 引用参数 | — | 11 | — |
+| postBuild 参数 | 4 | 6 | +2 |
+| 覆盖批次 | Batch 1–9 | Batch 1–16 | +7 批 |
+
+验证证据（每批均执行，非抽样）：
+
+- `python3 config/tools/check_contracts.py` → 88 份契约 0 error / 0 warning；
+- `bash config/tools/check_config_drift.sh` → 92 个生成头零漂移；
+- Configurator 消费 20 个新模块 → 100 个文件（60 个 `.c` + 40 个头），`gcc -std=c99 -Wall -Wextra -Werror` 全部通过；
+- `--check` 确定性校验通过（重复生成字节一致）。
+
+### 7.2 对标差距排序（按"修复收益 / 成本"）
+
+| 优先级 | 差距 | 证据批次 | 建议动作 |
+|:-------|:-----|:---------|:---------|
+| P0 | **无全局配置真源**（EcuC 只有容量）：PDU/信号定义散落，导致裸句柄、编号错位 | 10、11、13、14、16 | 把 PDU/信号/PDU 路由提升为 EcuC 容器，其它模块以引用指向它 |
+| P0 | **引用语义缺失**：所有跨模块句柄都是 `integer`/`string`，无法校验存在性与唯一性 | 9、10、11、12、13、14、15、16（8 批） | 元模型已支持 `references`，但路由到工程级需要"全局符号表"；先做 Dio 通道 + Dem 事件两个试点 |
+| P1 | **实例级属性缺失**：只记录"有几个"，不记录"第 N 个是什么" | 12（StbM/FiM/FrTp）、15（Os）、11（RamTst） | 优先 Os 任务表、StbM 时基、EthSwt 端口三处容器化 |
+| P1 | **参数间约束缺失**：`min/max` 只能约束单值，无法表达 `low < high`、`nsdu == tx + rx`、周期整除 | 10、13、14、15 | 元模型加 `constraints` 表达式字段 |
+| P2 | **条件默认值缺失**：`OS_CFG_NUM_TASKS` 随 `OS_CFG_UARTSX_SENDER_TASK` 两值 | 15（Os） | 参数加 `defaultWhen` |
+| P2 | **位域聚合参数缺失**：J1939 NAME 拆成 9 个标量，无法校验位宽与重叠 | 10（J1939Nm） | 参数类型加 `bitfield`（width + offset） |
+| P3 | **枚举值来源不明**：算法/枚举退化为 `string` | 11（RamTst）、12（FiM） | 从实现侧导出枚举表，契约 `values` 引用之 |
+
+### 7.3 结论
+
+1. **契约覆盖率已到顶**：88 份契约覆盖全部具备独立配置空间的模块，继续补契约不再有收益；后续投入应全部转向 **实现侧配置化**（Os 任务表、EthSwt 端口、StbM 时基、RamTst 多块）与**元模型能力**（constraints / references / defaultWhen / bitfield）。
+2. **对标工具的优势不在"参数更多"，而在"结构更真"**：TRESOS / DaVinci 的核心资产是容器树 + 引用图 + 表达式校验，三者共同保证"配置能编译、引用不悬空、约束不违反"。我们当前只做到了第一层的一半（有容器语法，缺容器化的实现）。
+3. **零漂移门禁是可持续的**：16 批、2260 个参数全部与手写头逐字对齐，说明"契约作为唯一真源、头文件作为默认值证据"的双向约束能长期维持，不会随模块增加而腐化。

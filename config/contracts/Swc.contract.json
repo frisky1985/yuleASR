@@ -14,6 +14,7 @@
   "dependencies": ["Rte", "Det"],
   "parameters": [
     { "key": "general.dev_error_detect", "macro": "SWC_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "type": "boolean", "default": true, "description": "版本信息接口（头文件未提供对应宏）" },
     { "key": "general.instance_count_enabled", "macro": "SWC_INSTANCE_COUNT_ENABLED", "type": "boolean", "default": true, "description": "实例计数宏使能" },
     { "key": "ids.vendor_id", "macro": "SWC_CFG_VENDOR_ID", "type": "integer", "default": 1, "min": 0, "description": "供应商标识" },
     { "key": "ids.module_id", "macro": "SWC_CFG_MODULE_ID", "type": "integer", "default": 80, "min": 0, "description": "模块标识" },
