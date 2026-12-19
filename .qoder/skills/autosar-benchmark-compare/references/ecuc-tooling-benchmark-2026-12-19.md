@@ -13,7 +13,7 @@
 | 引用（ECUC-REFERENCE） | 支持，跨模块目标校验 | 支持，跨模块目标校验 | 支持，12 处引用定义，路径级 fail-closed 校验 |
 | CHOICE 容器 | 支持 | 支持 | 支持（含 ARXML `ECUC-CHOICE-CONTAINER-DEF` 往返） |
 | 变体 | pre-compile / link-time / post-build | 同上，且有参数级后配置 | 三者齐备；**参数级 postBuild 已落地**（10 个参数） |
-| C 代码生成 | 模块厂商模板 | MICROSAR 生成器 | 内置 `EcucCodeGenerator`，13 模块 39 个 .c 全部 `-Werror` 通过 |
+| C 代码生成 | 模块厂商模板 | MICROSAR 生成器 | 内置 `EcucCodeGenerator`，41 模块 123 个 .c 全部 `-Werror` 通过 |
 | ARXML 导入/导出 | 双向，标准格式 | 双向，标准格式 | 双向，已做 Dem 往返验证 |
 | 可复现性 | 工程文件 + 生成报告 | 工程文件 + 生成报告 | **sha256 manifest + `--check` 双重生成比对** |
 | 编辑界面 | 桌面 GUI（Eclipse RCP） | 桌面 GUI | Web + 桌面 + VS Code 三端；容器树已消费 choice/引用/postBuild 元数据 |
@@ -78,22 +78,24 @@
 
 | 证据 | 数值/结果 |
 |:-----|:----------|
-| 契约数 | 13（8 MCAL + 5 Service：Com/PduR/NvM/Dcm/Dem） |
-| 契约参数总数 | 278 |
+| 契约数 | 41（MCAL 19、ECUAL 9、Service 13） |
+| 契约参数总数 | 986 |
 | 容器定义总数 | 35（含多实例、嵌套、CHOICE） |
 | 引用定义总数 | 12 |
 | 参数级 postBuild 标记 | 10（Dem 6、NvM 4） |
-| 生成产物 | 13 模块 65 个文件（`Ecuc_*.c/h` + `<m>_Cfg.h` + `manifest.json`） |
-| C 编译 | 39 个 `.c`，`-Wall -Wextra -Werror` 0 error |
-| CMake | `libyule_ecuc.a` 构建成功（13 模块） |
+| 生成产物 | 41 模块 123 个 `.c` + 82 个头文件 + `manifest.json` |
+| C 编译 | 123 个 `.c`，`-Wall -Wextra -Werror` 0 error |
+| CMake | 用 `Ecuc_*.c` 全量构建静态库成功（41 模块，`-Wall -Wextra -Werror`） |
 | 单元测试 | core 1040 passed / web 340 passed |
-| 配置门禁 | `check_contracts.py` 13 份 0 error；`check_config_drift.sh` 无漂移 |
+| 配置门禁 | `check_contracts.py` 41 份 0 error；`check_config_drift.sh` 无漂移 |
 | ARXML 往返 | Dem：JSON → ARXML → JSON → 再生成，产物一致 |
 
-本轮修掉的两个真实缺陷（都是"对标后跑通编译"才暴露的）：
+本轮修掉的四个真实缺陷（都是"对标后跑通编译"才暴露的）：
 
 1. **多值引用类型不匹配**：成员声明为 `const T*`，实例却赋 `T* const[]` 数组名 → `-Werror` 下 8 个文件编译失败。改为多值用 `const T* const*` + `NumXxx`。
 2. **生成头与驱动头宏重复定义**：3 个桥接模块（Can/Mcu/Port）在 `-Werror` 下失败。改为参数宏 `#ifndef` 保护 + 驱动头先包含（手写 `Cfg.h` 保持权威）。
+3. **字符串参数生成未使用的常量**：`<Module>_<param>_STR` 只有被容器实例引用才使用，模块级字符串参数（CanTp 寻址格式、MemIf 默认模式）在 `-Werror` 下报 `unused-const-variable`。改为与其他生成常量一致的 `__attribute__((unused))`。
+4. **数字开头的非法 C 标识符**：AUTOSAR 宏去模块前缀后可能以数字开头（`CRC_8_MODE` → `8_mode`），生成的结构体成员非法。改为字段名补模块前缀（`crc_8_mode`），宏名保持 `CRC_8_MODE` 不变。
 
 ## 四、明确差距与建议优先级
 
@@ -105,7 +107,7 @@
 | 4 | Web 端映射服务尚未接入 Editor 加载链路 | 元数据只到组件层，用户还看不到 | P1：`contractContainersToConfig` 接入模块加载 |
 | 5 | 参数类型窄（无函数名/函数指针/多语言文本） | 部分 ECUC 参数无法建模 | P2 |
 | 6 | 交互深度（批量编辑、树表联动、差异高亮） | 大工程效率低 | P2 |
-| 7 | 13 份契约（8 MCAL + 5 Service），ECUAL 与其余 Service 未覆盖 | 覆盖率不足（仓内约 110 个模块） | P2：按层推进，ECUAL 优先 |
+| 7 | 41 份契约（MCAL 19 / ECUAL 9 / Service 13），ECUAL 剩余与 Service 长尾未覆盖 | 覆盖率约 45%（仓内 92 个已配置模块） | P2：按层推进，ECUAL 剩余优先 |
 | 8 | 无蓝图/多工程派生（类似 DaVinci 的 variant 工程族） | 车型衍生管理弱 | P3 |
 
 ## 五、复现命令
@@ -114,24 +116,20 @@
 # 契约一致性
 cd /workspace && python3 config/tools/check_contracts.py
 
-# 13 模块确定性生成（失败即非确定性）
+# 41 模块确定性生成（失败即非确定性）
+MODS=$(cd /workspace && python3 -c "
+import glob, json
+print(','.join(sorted(json.load(open(f))['module'] for f in glob.glob('config/contracts/*.contract.json'))))")
 cd /workspace/.asrcfg/yuleASR-Configurator && pnpm exec tsx scripts/generate-from-yuleasr.mjs \
-  --yuleasr /workspace --project /workspace/config/bsw_config.json --out /tmp/gen13 \
-  --modules Can,Mcu,Port,Dio,Adc,Spi,Gpt,Pwm,Com,PduR,NvM,Dcm,Dem --check
+  --yuleasr /workspace --project /workspace/config/bsw_config.json --out /tmp/gen41 \
+  --modules "$MODS" --check
 
-# 逐个编译（含桥接模块驱动头路径）
-cd /tmp/gen13 && for f in Ecuc_*.c; do
-  gcc -std=c99 -Wall -Wextra -Werror -I. -I/workspace/include/autosar \
-    -I/workspace/src/bsw/mcal/can/include -I/workspace/src/bsw/mcal/mcu/include \
-    -I/workspace/src/bsw/mcal/port/include -I/workspace/src/bsw/os/include \
-    -fsyntax-only "$f" || echo "FAIL $f"; done
+# 逐个编译（包含全部 BSW 头文件目录）
+cd /tmp/gen41 && INC=$(for d in . /workspace/include/autosar $(find /workspace/src/bsw -mindepth 3 -maxdepth 3 -type d -name include); do printf -- '-I%s ' "$d"; done) && \
+  for f in Ecuc_*.c; do gcc -std=c99 -Wall -Wextra -Werror $INC -c "$f" -o /tmp/o.o || echo "FAIL $f"; done
 
-# 构建集成
-cd /workspace && cmake -S . -B /tmp/cm13 -DENABLE_ECUC_GENERATED=ON \
-  -DYULE_CONFIGURATOR_DIR=/workspace/.asrcfg/yuleASR-Configurator \
-  -DYULE_ECUC_GENERATED_DIR=/tmp/cm13gen -DYULE_REQUIRE_ECUC_MANIFEST=ON \
-  -DYULE_CONFIGURATOR_MODULES="Can;Mcu;Port;Dio;Adc;Spi;Gpt;Pwm;Com;PduR;NvM;Dcm;Dem"
-cmake --build /tmp/cm13 --target yule_ecuc
+# 构建集成（tools/build/CMakeLists.txt 的 ECUC 目标只硬编码了 3 个模块且依赖未入库的
+# config/generated/Ecuc_*.c，本轮用等价的 STATIC 库工程验证——需后续补齐该目标）
 
 # 漂移门禁
 cd /workspace && bash config/tools/check_config_drift.sh
