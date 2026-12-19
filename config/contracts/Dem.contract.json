@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Dem",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "link-time",
+  "defaultsSource": "src/bsw/services/dem/include/Dem_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/dem_Cfg.h"
+    }
+  ],
+  "dependencies": [
+    "NvM"
+  ],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "DEM_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "DEM_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.clear_dtc_supported", "macro": "DEM_CLEAR_DTC_SUPPORTED", "type": "boolean", "default": true, "description": "清除 DTC 支持" },
+    { "key": "general.clear_dtc_limitation", "macro": "DEM_CLEAR_DTC_LIMITATION", "type": "boolean", "default": false, "description": "清除 DTC 限制" },
+    { "key": "general.obd_relevant_support", "macro": "DEM_OBD_RELEVANT_SUPPORT", "type": "boolean", "default": true, "description": "OBD 相关事件支持" },
+    { "key": "general.j1939_support", "macro": "DEM_J1939_SUPPORT", "type": "boolean", "default": false, "description": "J1939 支持" },
+    { "key": "general.debounce_counter_based", "macro": "DEM_DEBOUNCE_COUNTER_BASED", "type": "boolean", "default": true, "description": "计数去抖支持" },
+    { "key": "general.debounce_time_based", "macro": "DEM_DEBOUNCE_TIME_BASED", "type": "boolean", "default": true, "description": "时间去抖支持" },
+    { "key": "general.debounce_monitor_internal", "macro": "DEM_DEBOUNCE_MONITOR_INTERNAL", "type": "boolean", "default": true, "description": "内部监视器去抖支持" },
+    { "key": "counts.events", "macro": "DEM_NUM_EVENTS", "type": "integer", "default": 128, "min": 1, "description": "事件数量" },
+    { "key": "counts.dtcs", "macro": "DEM_NUM_DTCS", "type": "integer", "default": 64, "min": 1, "description": "DTC 数量" },
+    { "key": "counts.freeze_frame_records", "macro": "DEM_NUM_FREEZE_FRAME_RECORDS", "type": "integer", "default": 8, "min": 1, "description": "冻结帧记录数量" },
+    { "key": "counts.extended_data_records", "macro": "DEM_NUM_EXTENDED_DATA_RECORDS", "type": "integer", "default": 4, "min": 1, "description": "扩展数据记录数量" },
+    { "key": "counts.indicators", "macro": "DEM_NUM_INDICATORS", "type": "integer", "default": 8, "min": 1, "description": "指示器数量" },
+    { "key": "counts.operation_cycles", "macro": "DEM_NUM_OPERATION_CYCLES", "type": "integer", "default": 5, "min": 1, "description": "操作循环数量" },
+    { "key": "counts.enable_conditions", "macro": "DEM_NUM_ENABLE_CONDITIONS", "type": "integer", "default": 8, "min": 1, "description": "使能条件数量" },
+    { "key": "counts.storage_conditions", "macro": "DEM_NUM_STORAGE_CONDITIONS", "type": "integer", "default": 8, "min": 1, "description": "存储条件数量" },
+    { "key": "counts.obd_pids", "macro": "DEM_OBD_NUM_PIDS", "type": "integer", "default": 32, "min": 1, "description": "OBD PID 数量" },
+    { "key": "counts.obd_tids", "macro": "DEM_OBD_NUM_TIDS", "type": "integer", "default": 16, "min": 1, "description": "OBD TID 数量" },
+    { "key": "counts.obd_infotypes", "macro": "DEM_OBD_NUM_INFOTYPES", "type": "integer", "default": 8, "min": 1, "description": "OBD InfoType 数量" },
+    { "key": "counts.j1939_fmi", "macro": "DEM_J1939_NUM_FMI", "type": "integer", "default": 32, "min": 1, "description": "J1939 FMI 数量" },
+    { "key": "counts.j1939_oc", "macro": "DEM_J1939_NUM_OC", "type": "integer", "default": 16, "min": 1, "description": "J1939 OC 数量" },
+    { "key": "debounce.counter_failed_threshold", "macro": "DEM_DEBOUNCE_COUNTER_FAILED_THRESHOLD", "type": "integer", "default": 127, "min": -128, "max": 127, "description": "计数去抖失败阈值" },
+    { "key": "debounce.counter_passed_threshold", "macro": "DEM_DEBOUNCE_COUNTER_PASSED_THRESHOLD", "type": "integer", "default": -128, "min": -128, "max": 127, "description": "计数去抖通过阈值" },
+    { "key": "debounce.counter_increment", "macro": "DEM_DEBOUNCE_COUNTER_INCREMENT", "type": "integer", "default": 1, "min": 1, "description": "失败计数步长" },
+    { "key": "debounce.counter_decrement", "macro": "DEM_DEBOUNCE_COUNTER_DECREMENT", "type": "integer", "default": 1, "min": 1, "description": "通过计数步长" },
+    { "key": "debounce.counter_increment_step", "macro": "DEM_DEBOUNCE_COUNTER_INCREMENT_STEP", "type": "integer", "default": 1, "min": 1, "description": "失败计数增量步长" },
+    { "key": "debounce.counter_decrement_step", "macro": "DEM_DEBOUNCE_COUNTER_DECREMENT_STEP", "type": "integer", "default": 1, "min": 1, "description": "通过计数增量步长" },
+    { "key": "debounce.time_failed_threshold_ms", "macro": "DEM_DEBOUNCE_TIME_FAILED_THRESHOLD_MS", "type": "integer", "default": 100, "min": 1, "description": "时间去抖失败阈值" },
+    { "key": "debounce.time_passed_threshold_ms", "macro": "DEM_DEBOUNCE_TIME_PASSED_THRESHOLD_MS", "type": "integer", "default": 100, "min": 1, "description": "时间去抖通过阈值" },
+    { "key": "debounce.fdc_threshold", "macro": "DEM_FDC_THRESHOLD", "type": "integer", "default": 80, "min": -128, "max": 127, "description": "故障检测计数阈值" },
+    { "key": "debounce.fdc_max", "macro": "DEM_FDC_MAX", "type": "integer", "default": 127, "min": -128, "max": 127, "description": "故障检测计数上限" },
+    { "key": "debounce.fdc_min", "macro": "DEM_FDC_MIN", "type": "integer", "default": -128, "min": -128, "max": 127, "description": "故障检测计数下限" },
+    { "key": "timing.main_function_period_ms", "macro": "DEM_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "aging.cycle_counter_max", "macro": "DEM_AGING_CYCLE_COUNTER_MAX", "type": "integer", "default": 255, "min": 1, "max": 255, "description": "老化循环计数上限" },
+    { "key": "aging.cycle_counter_threshold", "macro": "DEM_AGING_CYCLE_COUNTER_THRESHOLD", "type": "integer", "default": 40, "min": 1, "max": 255, "description": "老化循环计数阈值" },
+    { "key": "aging.threshold", "macro": "DEM_AGING_THRESHOLD", "type": "integer", "default": 40, "min": 1, "max": 255, "description": "老化阈值" },
+    { "key": "limits.max_occurrence_counter", "macro": "DEM_MAX_OCCURRENCE_COUNTER", "type": "integer", "default": 255, "min": 1, "max": 255, "description": "事件发生计数上限" },
+    { "key": "limits.event_id_min", "macro": "DEM_EVENT_ID_MIN", "type": "integer", "default": 1, "min": 1, "description": "事件 ID 下限" },
+    { "key": "limits.event_id_max", "macro": "DEM_EVENT_ID_MAX", "type": "integer", "default": 127, "min": 1, "description": "事件 ID 上限" },
+    { "key": "limits.dtc_invalid", "macro": "DEM_DTC_INVALID", "type": "integer", "default": 0, "min": 0, "description": "无效 DTC 值" },
+    { "key": "limits.dtc_min", "macro": "DEM_DTC_MIN", "type": "integer", "default": 1, "min": 0, "description": "DTC 下限" },
+    { "key": "limits.dtc_max", "macro": "DEM_DTC_MAX", "type": "integer", "default": 16777215, "min": 1, "description": "DTC 上限" },
+    { "key": "limits.dtc_priority_min", "macro": "DEM_DTC_PRIORITY_MIN", "type": "integer", "default": 1, "min": 1, "max": 255, "description": "DTC 优先级下限" },
+    { "key": "limits.dtc_priority_max", "macro": "DEM_DTC_PRIORITY_MAX", "type": "integer", "default": 255, "min": 1, "max": 255, "description": "DTC 优先级上限" },
+    { "key": "limits.freeze_frame_max_dids", "macro": "DEM_FREEZE_FRAME_MAX_DIDS", "type": "integer", "default": 16, "min": 1, "description": "冻结帧最大 DID 数" },
+    { "key": "limits.freeze_frame_max_size", "macro": "DEM_FREEZE_FRAME_MAX_SIZE", "type": "integer", "default": 256, "min": 1, "description": "冻结帧最大字节数" },
+    { "key": "limits.extended_data_max_size", "macro": "DEM_EXTENDED_DATA_MAX_SIZE", "type": "integer", "default": 128, "min": 1, "description": "扩展数据最大字节数" },
+    { "key": "limits.dtc_status_availability_mask", "macro": "DEM_DTC_STATUS_AVAILABILITY_MASK", "type": "integer", "default": 255, "min": 0, "max": 255, "description": "DTC 状态可用掩码" },
+    { "key": "limits.dtc_group_all", "macro": "DEM_DTC_GROUP_ALL", "type": "integer", "default": 16777215, "min": 1, "description": "全部 DTC 组标识" },
+    { "key": "memory.primary_size", "macro": "DEM_PRIMARY_MEMORY_SIZE", "type": "integer", "default": 4096, "min": 1, "description": "主事件存储区大小" },
+    { "key": "memory.mirror_size", "macro": "DEM_MIRROR_MEMORY_SIZE", "type": "integer", "default": 2048, "min": 1, "description": "镜像事件存储区大小" },
+    { "key": "memory.permanent_size", "macro": "DEM_PERMANENT_MEMORY_SIZE", "type": "integer", "default": 1024, "min": 1, "description": "永久事件存储区大小" },
+    { "key": "post_build.nvm_block_id_event_status", "type": "integer", "default": 1, "min": 1, "postBuild": true, "description": "事件状态 NvM 块 ID（对应 Dem_Pbcfg.h）" },
+    { "key": "post_build.nvm_block_id_dtc_data", "type": "integer", "default": 2, "min": 1, "postBuild": true, "description": "DTC 数据 NvM 块 ID" },
+    { "key": "post_build.nvm_block_id_freeze_frame", "type": "integer", "default": 3, "min": 1, "postBuild": true, "description": "冻结帧 NvM 块 ID" },
+    { "key": "post_build.nvm_block_id_extended_data", "type": "integer", "default": 4, "min": 1, "postBuild": true, "description": "扩展数据 NvM 块 ID" },
+    { "key": "post_build.nvm_storage_enabled", "type": "boolean", "default": true, "postBuild": true, "description": "NvM 持久化使能" },
+    { "key": "post_build.nvm_immediate_storage_threshold", "type": "integer", "default": 2, "min": 1, "max": 255, "postBuild": true, "description": "立即存储发生次数阈值" }
+  ],
+  "containers": [
+    {
+      "key": "dem_operation_cycle",
+      "name": "DemOperationCycle",
+      "multiplicity": "0..*",
+      "description": "事件操作循环",
+      "parameters": [
+        { "key": "cycle_id", "type": "integer", "default": 0, "min": 0, "max": 255 },
+        { "key": "cycle_type", "type": "enum", "default": 0, "values": [0, 1, 2, 3, 4], "description": "0=POWER, 1=IGNITION, 2=WARMUP, 3=OBD_DCY, 4=OTHER" },
+        { "key": "autostart", "type": "boolean", "default": true }
+      ]
+    },
+    {
+      "key": "dem_dtc",
+      "name": "DemDtc",
+      "multiplicity": "0..*",
+      "description": "诊断故障码配置",
+      "parameters": [
+        { "key": "dtc_number", "type": "integer", "default": 1, "min": 1, "max": 16777215 },
+        { "key": "priority", "type": "integer", "default": 1, "min": 1, "max": 255 },
+        { "key": "functional_unit", "type": "integer", "default": 0, "min": 0, "max": 255 },
+        { "key": "severity", "type": "enum", "default": 0, "values": [0, 1, 2, 3] },
+        { "key": "immediate_nv_storage", "type": "boolean", "default": false }
+      ]
+    },
+    {
+      "key": "dem_freeze_frame",
+      "name": "DemFreezeFrame",
+      "multiplicity": "0..*",
+      "description": "冻结帧记录配置",
+      "parameters": [
+        { "key": "record_number", "type": "integer", "default": 0, "min": 0, "max": 255 },
+        { "key": "max_dids", "type": "integer", "default": 16, "min": 1, "max": 255 },
+        { "key": "max_size", "type": "integer", "default": 256, "min": 1 }
+      ]
+    },
+    {
+      "key": "dem_event",
+      "name": "DemEvent",
+      "multiplicity": "0..*",
+      "description": "诊断事件及其 DTC、操作循环和冻结帧引用",
+      "parameters": [
+        { "key": "event_id", "type": "integer", "default": 1, "min": 1, "max": 65535 },
+        { "key": "priority", "type": "integer", "default": 1, "min": 1, "max": 255 },
+        { "key": "debounce_algorithm", "type": "enum", "default": 0, "values": [0, 1, 2], "description": "0=counter, 1=time, 2=monitor-internal" },
+        { "key": "failed_threshold", "type": "integer", "default": 127, "min": -128, "max": 127 },
+        { "key": "passed_threshold", "type": "integer", "default": -128, "min": -128, "max": 127 },
+        { "key": "aging_allowed", "type": "boolean", "default": true },
+        { "key": "aging_threshold", "type": "integer", "default": 40, "min": 1, "max": 255 }
+      ],
+      "references": [
+        { "key": "operation_cycle", "target": "DemOperationCycle", "multiplicity": "1" },
+        { "key": "dtc", "target": "DemDtc", "multiplicity": "0..1" },
+        { "key": "freeze_frame", "target": "DemFreezeFrame", "multiplicity": "0..1" }
+      ]
+    }
+  ]
+}

@@ -792,7 +792,7 @@
       },
       "debounce": {
         "counter_failed_threshold": 127,
-        "counter_passed_threshold": "-128U",
+        "counter_passed_threshold": -128,
         "counter_increment": 1,
         "counter_decrement": 1,
         "counter_increment_step": 1,
@@ -801,7 +801,7 @@
         "time_passed_threshold_ms": 100,
         "fdc_threshold": 80,
         "fdc_max": 127,
-        "fdc_min": "-128U"
+        "fdc_min": -128
       },
       "timing": {
         "main_function_period_ms": 10
@@ -831,6 +831,61 @@
         "mirror_size": 2048,
         "permanent_size": 1024
       },
+      "post_build": {
+        "nvm_block_id_event_status": 1,
+        "nvm_block_id_dtc_data": 2,
+        "nvm_block_id_freeze_frame": 3,
+        "nvm_block_id_extended_data": 4,
+        "nvm_storage_enabled": true,
+        "nvm_immediate_storage_threshold": 2
+      },
+      "containers": [
+        {
+          "name": "DemOperationCycle",
+          "instances": [
+            { "cycle_id": 0, "cycle_type": 0, "autostart": true }
+          ]
+        },
+        {
+          "name": "DemDtc",
+          "instances": [
+            { "dtc_number": 1, "priority": 1, "functional_unit": 0, "severity": 2, "immediate_nv_storage": true },
+            { "dtc_number": 2, "priority": 2, "functional_unit": 0, "severity": 1 }
+          ]
+        },
+        {
+          "name": "DemFreezeFrame",
+          "instances": [
+            { "record_number": 0, "max_dids": 16, "max_size": 256 }
+          ]
+        },
+        {
+          "name": "DemEvent",
+          "instances": [
+            {
+              "event_id": 1,
+              "priority": 1,
+              "debounce_algorithm": 0,
+              "failed_threshold": 127,
+              "passed_threshold": -128,
+              "aging_allowed": true,
+              "aging_threshold": 40,
+              "operation_cycle": "DemOperationCycle.0",
+              "dtc": "DemDtc.0",
+              "freeze_frame": "DemFreezeFrame.0"
+            },
+            {
+              "event_id": 2,
+              "priority": 2,
+              "debounce_algorithm": 1,
+              "failed_threshold": 100,
+              "passed_threshold": 100,
+              "operation_cycle": "DemOperationCycle.0",
+              "dtc": "DemDtc.1"
+            }
+          ]
+        }
+      ],
       "indicators": [
         {
           "name": "MIL",
