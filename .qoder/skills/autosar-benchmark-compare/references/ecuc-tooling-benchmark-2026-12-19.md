@@ -296,3 +296,22 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 1. **EthSM 只暴露 4 个宏**，是"有实现、无配置空间"的模块：真正的网络启停策略在代码里硬编码。这类模块契约无法补出语义，需要在实现层补 `EthSMNetwork` 配置表——属于代码改造而非契约工作。
 2. **CanTSyn 存在明显的版本宏错值**：`CANTSYN_CFG_AR_RELEASE_MAJOR_VERSION (34U)`（应为 4）。契约按"默认值必须与头文件字面量相等"的原则未纳入版本宏，因此该错误未被契约校验捕获——说明版本宏也应纳入契约，才能把这类错值变成门禁失败。
 3. **时间同步栈的引用缺口与以太网/Can 栈相同**：CAN ID、gPTP 域都要引用其它模块配置，目前全是裸常量。
+
+### Batch 9 — CanTrcv / LinTrcv / EthTrcv（收发器抽象层）
+
+本批新增：`CanTrcv`（30 参数）、`LinTrcv`（28 参数）、`EthTrcv`（46 参数），共 104 个参数；累计 68 份契约 / 1808 参数。
+
+| 维度 | yuleASR（本批） | TRESOS | DaVinci Configurator |
+|:-----|:---------------|:-------|:---------------------|
+| 结构建模 | EthTrcv 已按 PHY 实例分组（`trcv0.*` / `trcv1.*`，含型号、MDIO 地址、接口类型、速率、双工、唤醒），是扁平整形里最接近容器的形态；CanTrcv/LinTrcv 把引脚映射做成 `DIO_CHANNEL_*` 标识符宏，未入契约 | CanTrcv 有 `CanTrcvChannel` 容器并引用 Dio 通道与 EcuM 唤醒源；LinTrcv/EthTrcv 同理，PHY 为容器实例 | 同标准容器树，收发器通道引用 Dio/Spi 配置对象，唤醒源引用 EcuM |
+| 引用与一致性 | `CANTRCV_CH0_STB_PIN = DIO_CHANNEL_10` 这类跨模块引用以**标识符宏**形式存在于头文件，契约无法表达"这个引脚必须存在于 Dio 配置里"；EthTrcv 的唤醒模式是裸整数 | 引脚/唤醒源为显式引用，删除 Dio 通道会被工具阻止 | 引用完整性 + 引脚冲突检测 |
+| 变体 | 全部 `pre-compile` | 收发器通道参数支持 post-build（同 ECU 不同线束） | 同左 |
+| 校验能力 | 104 个宏零漂移；EthTrcv 的 `phy_address` 带 0..31 约束、时钟延时带非负约束；**无"两 PHY 地址不得相同"校验** | 参数范围 + 地址唯一性 | 参数依赖表达式 + 地址唯一性 |
+| 产物 | 每模块 3 个 ECUC C 文件 + 1 配置头；本批 9 个 .c 与 6 个头文件 `-Werror` 通过 | ECUC ARXML + 模块头 | ECUC ARXML + RTE |
+| 可用性 | CLI 生成；Pin 映射需同时改头和 JSON | 图形界面引脚选择器 | 图形界面成熟，Pin 复用检查完善 |
+
+本批结论：
+
+1. **EthTrcv 的 `trcv0.*` / `trcv1.*` 命名法证明"实例前缀"可行**：46 个参数覆盖两个 PHY 的全部可配属性，语义等价于容器的两个实例。把它升级为 `containers` 只需机械改写，是容器化成本最低、收益最直接的一批。
+2. **CanTrcv/LinTrcv 的引脚映射是真正的引用型配置**：`DIO_CHANNEL_10` 是跨模块句柄，用 `type:string` 可以"记录"但无法"校验"。这是"引用作用域需扩到工程级"的第三个实证（前两个：KeyM→Csm 作业、DoIP→SoAd PDU）。
+3. **本批三模块共同暴露"实例唯一性"缺失**：PHY 地址、Dio 通道、唤醒源都可能重复配置，契约当前只能保证单值合法。

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "0.1",
+  "module": "LinTrcv",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/lintrcv/include/LinTrcv_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/lintrcv_Cfg.h"
+    }
+  ],
+  "dependencies": ["Dio", "Spi", "EcuM"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "LINTRCV_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "LINTRCV_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.channels", "macro": "LINTRCV_NUM_CHANNELS", "type": "integer", "default": 2, "min": 1, "description": "收发器通道数量" },
+    { "key": "counts.max_channels", "macro": "LINTRCV_MAX_CHANNELS", "type": "integer", "default": 4, "min": 1, "description": "通道容量上限" },
+    { "key": "spi.device_id", "macro": "LINTRCV_SPI_DEVICE_ID", "type": "integer", "default": 0, "min": 0, "description": "SPI 设备索引" },
+    { "key": "spi.channel", "macro": "LINTRCV_SPI_CHANNEL", "type": "integer", "default": 0, "min": 0, "description": "SPI 通道索引" },
+    { "key": "timing.tja1021_sleep_to_normal_us", "macro": "LINTRCV_TJA1021_SLEEP_TO_NORMAL_US", "type": "integer", "default": 1000, "min": 0, "description": "睡眠到正常模式切换时间" },
+    { "key": "timing.tja1021_standby_to_normal_us", "macro": "LINTRCV_TJA1021_STANDBY_TO_NORMAL_US", "type": "integer", "default": 100, "min": 0, "description": "待机到正常模式切换时间" },
+    { "key": "timing.tja1021_normal_to_standby_us", "macro": "LINTRCV_TJA1021_NORMAL_TO_STANDBY_US", "type": "integer", "default": 50, "min": 0, "description": "正常到待机模式切换时间" },
+    { "key": "timing.tja1021_normal_to_sleep_us", "macro": "LINTRCV_TJA1021_NORMAL_TO_SLEEP_US", "type": "integer", "default": 50, "min": 0, "description": "正常到睡眠模式切换时间" },
+    { "key": "timing.wakeup_debounce_us", "macro": "LINTRCV_WAKEUP_DEBOUNCE_US", "type": "integer", "default": 50, "min": 0, "description": "唤醒去抖时间" },
+    { "key": "features.wakeup_supported", "macro": "LINTRCV_WAKEUP_SUPPORTED", "type": "boolean", "default": true, "description": "唤醒支持使能" },
+    { "key": "features.wakeup_by_bus_used", "macro": "LINTRCV_WAKEUP_BY_BUS_USED", "type": "boolean", "default": true, "description": "总线唤醒支持" },
+    { "key": "features.wakeup_by_pin_used", "macro": "LINTRCV_WAKEUP_BY_PIN_USED", "type": "boolean", "default": true, "description": "引脚唤醒支持" },
+    { "key": "features.spi_support", "macro": "LINTRCV_SPI_SUPPORT", "type": "boolean", "default": false, "description": "SPI 访问使能" },
+    { "key": "features.i2c_support", "macro": "LINTRCV_I2C_SUPPORT", "type": "boolean", "default": false, "description": "I2C 访问使能" },
+    { "key": "features.tja1021_support", "macro": "LINTRCV_TJA1021_SUPPORT", "type": "boolean", "default": true, "description": "TJA1021 型号支持" },
+    { "key": "features.tja1022_support", "macro": "LINTRCV_TJA1022_SUPPORT", "type": "boolean", "default": true, "description": "TJA1022 型号支持" },
+    { "key": "features.dio_notification_api", "macro": "LINTRCV_DIO_NOTIFICATION_API", "type": "boolean", "default": true, "description": "DIO 通知接口使能" },
+    { "key": "defaults.initial_mode", "macro": "LINTRCV_DEFAULT_INITIAL_MODE", "type": "string", "default": "LINTRCV_OPMODE_NORMAL", "description": "初始工作模式" },
+    { "key": "defaults.wakeup_by_bus", "macro": "LINTRCV_DEFAULT_WAKEUP_BY_BUS", "type": "boolean", "default": true, "description": "默认启用总线唤醒" },
+    { "key": "defaults.wakeup_by_pin", "macro": "LINTRCV_DEFAULT_WAKEUP_BY_PIN", "type": "boolean", "default": true, "description": "默认启用引脚唤醒" },
+    { "key": "pins.en_high", "macro": "LINTRCV_TJA1021_EN_HIGH", "type": "boolean", "default": true, "description": "EN 引脚有效电平（高有效）" },
+    { "key": "pins.en_low", "macro": "LINTRCV_TJA1021_EN_LOW", "type": "boolean", "default": false, "description": "EN 引脚无效电平" },
+    { "key": "pins.nwake_active", "macro": "LINTRCV_TJA1021_NWAKE_ACTIVE", "type": "boolean", "default": false, "description": "NWAKE 有效电平" },
+    { "key": "pins.nwake_inactive", "macro": "LINTRCV_TJA1021_NWAKE_INACTIVE", "type": "boolean", "default": true, "description": "NWAKE 无效电平" },
+    { "key": "pins.nerr_error", "macro": "LINTRCV_TJA1021_NERR_ERROR", "type": "boolean", "default": false, "description": "NERR 错误电平" },
+    { "key": "pins.nerr_no_error", "macro": "LINTRCV_TJA1021_NERR_NO_ERROR", "type": "boolean", "default": true, "description": "NERR 正常电平" }
+  ]
+}

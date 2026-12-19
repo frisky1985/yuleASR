@@ -1676,7 +1676,7 @@
       }
     },
     "cantrcv": {
-      "name": "cantrcv",
+      "name": "CanTrcv",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1877,7 +1877,7 @@
       }
     },
     "ethtrcv": {
-      "name": "ethtrcv",
+      "name": "EthTrcv",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2075,7 +2075,7 @@
       }
     },
     "lintrcv": {
-      "name": "lintrcv",
+      "name": "LinTrcv",
       "enabled": true,
       "version": "1.0.0",
       "general": {

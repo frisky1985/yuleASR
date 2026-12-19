@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "0.1",
+  "module": "CanTrcv",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/cantrcv/include/CanTrcv_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/cantrcv_Cfg.h"
+    }
+  ],
+  "dependencies": ["Dio", "Spi", "EcuM"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "CANTRCV_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "CANTRCV_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.report_to_det", "macro": "CANTRCV_REPORT_TO_DET", "type": "boolean", "default": true, "description": "错误上报 Det 使能" },
+    { "key": "general.instance_id", "macro": "CANTRCV_INSTANCE_ID", "type": "integer", "default": 0, "min": 0, "description": "实例 ID" },
+    { "key": "counts.channels", "macro": "CANTRCV_NUM_CHANNELS", "type": "integer", "default": 2, "min": 1, "description": "收发器通道数量" },
+    { "key": "counts.max_channels", "macro": "CANTRCV_MAX_CHANNELS", "type": "integer", "default": 2, "min": 1, "description": "通道容量上限" },
+    { "key": "counts.max_transceivers", "macro": "CANTRCV_MAX_TRANSCEIVERS", "type": "integer", "default": 2, "min": 1, "description": "收发器类型上限" },
+    { "key": "timing.mode_transition_timeout_ms", "macro": "CANTRCV_MODE_TRANSITION_TIMEOUT_MS", "type": "integer", "default": 100, "min": 1, "description": "模式切换超时" },
+    { "key": "timing.main_function_period_ms", "macro": "CANTRCV_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "timing.sleep_mode_delay_ms", "macro": "CANTRCV_SLEEP_MODE_DELAY_MS", "type": "integer", "default": 5, "min": 0, "description": "进入睡眠模式延时" },
+    { "key": "timing.standby_mode_delay_ms", "macro": "CANTRCV_STANDBY_MODE_DELAY_MS", "type": "integer", "default": 2, "min": 0, "description": "进入待机模式延时" },
+    { "key": "timing.normal_mode_delay_ms", "macro": "CANTRCV_NORMAL_MODE_DELAY_MS", "type": "integer", "default": 2, "min": 0, "description": "进入正常模式延时" },
+    { "key": "timing.tja1043_stb_en_delay_us", "macro": "CANTRCV_TJA1043_STB_EN_DELAY_US", "type": "integer", "default": 10, "min": 0, "description": "TJA1043 STB/EN 引脚建立延时" },
+    { "key": "hardware.type", "macro": "CANTRCV_HARDWARE_TYPE", "type": "string", "default": "CANTRCV_TJA1043", "description": "主收发器型号" },
+    { "key": "hardware.default_type", "macro": "CANTRCV_DEFAULT_HARDWARE_TYPE", "type": "string", "default": "CANTRCV_TJA1043", "description": "默认收发器型号" },
+    { "key": "features.wakeup_by_bus_used", "macro": "CANTRCV_WAKEUP_BY_BUS_USED", "type": "boolean", "default": true, "description": "总线唤醒支持" },
+    { "key": "features.wakeup_by_pin_used", "macro": "CANTRCV_WAKEUP_BY_PIN_USED", "type": "boolean", "default": true, "description": "引脚唤醒支持" },
+    { "key": "features.spi_used", "macro": "CANTRCV_SPI_USED", "type": "boolean", "default": false, "description": "SPI 访问使能" },
+    { "key": "features.dio_used", "macro": "CANTRCV_DIO_USED", "type": "boolean", "default": true, "description": "DIO 访问使能" },
+    { "key": "features.check_wakeup_api", "macro": "CANTRCV_CHECK_WAKEUP_API", "type": "boolean", "default": true, "description": "唤醒检测接口使能" },
+    { "key": "features.check_wakeup_by_trcv_api", "macro": "CANTRCV_CHECK_WAKEUP_BY_TRCV_API", "type": "boolean", "default": true, "description": "按收发器唤醒检测接口使能" },
+    { "key": "features.deinit_api", "macro": "CANTRCV_DEINIT_API", "type": "boolean", "default": true, "description": "反初始化接口使能" },
+    { "key": "features.timing_optimization", "macro": "CANTRCV_TIMING_OPTIMIZATION", "type": "boolean", "default": false, "description": "时序优化使能" },
+    { "key": "features.multiple_trcv_support", "macro": "CANTRCV_MULTIPLE_TRCV_SUPPORT", "type": "boolean", "default": true, "description": "多收发器支持" },
+    { "key": "features.wakeup_filtering_enabled", "macro": "CANTRCV_WAKEUP_FILTERING_ENABLED", "type": "boolean", "default": true, "description": "唤醒滤波使能" },
+    { "key": "features.runtime_error_reporting", "macro": "CANTRCV_RUNTIME_ERROR_REPORTING", "type": "boolean", "default": false, "description": "运行时错误上报" },
+    { "key": "features.prod_error_reporting", "macro": "CANTRCV_PROD_ERROR_REPORTING", "type": "boolean", "default": false, "description": "生产错误上报" },
+    { "key": "wakeup.default_mode", "macro": "CANTRCV_DEFAULT_WAKEUP_MODE", "type": "string", "default": "CANTRCV_WUMODE_ENABLE", "description": "默认唤醒模式" },
+    { "key": "notifications.wakeup_enabled", "macro": "CANTRCV_WAKEUP_NOTIFICATION_ENABLED", "type": "boolean", "default": true, "description": "唤醒通知回调使能" },
+    { "key": "notifications.error_enabled", "macro": "CANTRCV_ERROR_NOTIFICATION_ENABLED", "type": "boolean", "default": true, "description": "错误通知回调使能" }
+  ]
+}
