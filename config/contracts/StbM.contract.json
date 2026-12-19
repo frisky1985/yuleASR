@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "0.1",
+  "module": "StbM",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/stbm/include/StbM_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/stbm_Cfg.h"
+    }
+  ],
+  "dependencies": ["EthTSyn", "CanTSyn", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "STBM_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "STBM_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.allowed_rate_deviation_ppm", "macro": "STBM_ALLOWED_RATE_DEVIATION_PPM", "type": "integer", "default": 100000, "min": 0, "description": "允许的时基速率偏差（ppm）" },
+    { "key": "general.max_rate_correction_ppm", "macro": "STBM_MAX_RATE_CORRECTION_PPM", "type": "integer", "default": 500000, "min": 0, "description": "速率修正上限（ppm）" },
+    { "key": "counts.timebases", "macro": "STBM_NUMBER_OF_TIMEBASES", "type": "integer", "default": 4, "min": 1, "description": "时基数量" },
+    { "key": "features.enable_gptp", "macro": "STBM_ENABLE_GPTP", "type": "boolean", "default": true, "description": "gPTP 时间源使能" },
+    { "key": "features.enable_ptp", "macro": "STBM_ENABLE_PTP", "type": "boolean", "default": false, "description": "IEEE 1588 PTP 时间源使能" },
+    { "key": "features.enable_can_sync", "macro": "STBM_ENABLE_CAN_SYNC", "type": "boolean", "default": false, "description": "CAN 时间同步使能" },
+    { "key": "features.enable_fr_sync", "macro": "STBM_ENABLE_FR_SYNC", "type": "boolean", "default": false, "description": "FlexRay 时间同步使能" },
+    { "key": "timing.sync_timeout_ms", "macro": "STBM_SYNC_TIMEOUT_MS", "type": "integer", "default": 1000, "min": 1, "description": "同步丢失判定超时" },
+    { "key": "timing.main_function_period_ms", "macro": "STBM_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "timing.update_freq_ms", "macro": "STBM_UPDATE_FREQ_MS", "type": "integer", "default": 10, "min": 1, "description": "时基更新频率" }
+  ]
+}

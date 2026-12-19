@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "0.1",
+  "module": "FiM",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/fim/include/FiM_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/fim_Cfg.h"
+    }
+  ],
+  "dependencies": ["Dem", "Rte", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "FIM_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "FIM_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "features.function_inhibition_available", "macro": "FIM_FUNCTION_INHIBITION_AVAILABLE", "type": "boolean", "default": true, "description": "功能抑制能力使能" },
+    { "key": "features.event_update_triggered_by_dem", "macro": "FIM_EVENT_UPDATE_TRIGGERED_BY_DEM", "type": "boolean", "default": true, "description": "由 Dem 事件触发更新" },
+    { "key": "features.event_update_trigger", "macro": "FIM_EVENT_UPDATE_TRIGGER", "type": "boolean", "default": true, "description": "事件更新触发入口使能" },
+    { "key": "features.main_function_callout_supported", "macro": "FIM_MAIN_FUNCTION_CALLOUT_SUPPORTED", "type": "boolean", "default": false, "description": "主函数回调使能" },
+    { "key": "counts.fids", "macro": "FIM_CFG_NUMBER_OF_FIDS", "type": "integer", "default": 32, "min": 1, "description": "功能标识（FID）数量" },
+    { "key": "counts.events", "macro": "FIM_CFG_NUMBER_OF_EVENTS", "type": "integer", "default": 64, "min": 1, "description": "受抑制事件数量" },
+    { "key": "counts.max_inhibition_config", "macro": "FIM_CFG_MAX_INHIBITION_CONFIG", "type": "integer", "default": 128, "min": 1, "description": "抑制配置表容量" },
+    { "key": "counts.max_event_fid_map", "macro": "FIM_CFG_MAX_EVENT_FID_MAP", "type": "integer", "default": 96, "min": 1, "description": "事件到 FID 映射表容量" }
+  ]
+}

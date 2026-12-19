@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "0.1",
+  "module": "FrTp",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/frtp/include/FrTp_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/frtp_Cfg.h"
+    }
+  ],
+  "dependencies": ["FrIf", "PduR", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "FRTP_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "FRTP_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "ids.vendor_id", "macro": "FRTP_CFG_VENDOR_ID", "type": "integer", "default": 1, "min": 0, "description": "供应商标识" },
+    { "key": "ids.module_id", "macro": "FRTP_CFG_MODULE_ID", "type": "integer", "default": 45, "min": 0, "description": "模块标识" },
+    { "key": "counts.max_connections", "macro": "FRTP_MAX_CONNECTIONS", "type": "integer", "default": 4, "min": 1, "description": "并发连接上限" },
+    { "key": "counts.max_retry_count", "macro": "FRTP_MAX_RETRY_COUNT", "type": "integer", "default": 3, "min": 0, "description": "最大重传次数" },
+    { "key": "counts.max_payload_per_frame", "macro": "FRTP_MAX_PAYLOAD_PER_FRAME", "type": "integer", "default": 254, "min": 1, "max": 254, "description": "单帧最大有效载荷" },
+    { "key": "counts.max_sf_payload", "macro": "FRTP_MAX_SF_PAYLOAD", "type": "integer", "default": 254, "min": 1, "max": 254, "description": "单帧（SF）报文上限" },
+    { "key": "counts.max_ff_payload", "macro": "FRTP_MAX_FF_PAYLOAD", "type": "integer", "default": 254, "min": 1, "max": 254, "description": "首帧（FF）载荷上限" },
+    { "key": "counts.max_cf_payload", "macro": "FRTP_MAX_CF_PAYLOAD", "type": "integer", "default": 254, "min": 1, "max": 254, "description": "连续帧（CF）载荷上限" },
+    { "key": "protocol.default_block_size", "macro": "FRTP_DEFAULT_BLOCK_SIZE", "type": "integer", "default": 8, "min": 0, "description": "默认块大小（BS）" },
+    { "key": "protocol.default_stmin", "macro": "FRTP_DEFAULT_STMIN", "type": "integer", "default": 10, "min": 0, "description": "默认最小间隔（STmin）" },
+    { "key": "features.flow_control_enabled", "macro": "FRTP_FLOW_CONTROL_ENABLED", "type": "boolean", "default": true, "description": "流控（FC）使能" },
+    { "key": "features.tx_confirmation_enabled", "macro": "FRTP_TX_CONFIRMATION_ENABLED", "type": "boolean", "default": true, "description": "发送确认上报使能" },
+    { "key": "features.rx_indication_enabled", "macro": "FRTP_RX_INDICATION_ENABLED", "type": "boolean", "default": true, "description": "接收指示上报使能" },
+    { "key": "timing.nas_timeout_ms", "macro": "FRTP_DEFAULT_NAS_TIMEOUT", "type": "integer", "default": 100, "min": 1, "description": "NAS 发送方等待 FC 超时" },
+    { "key": "timing.nbs_timeout_ms", "macro": "FRTP_DEFAULT_NBS_TIMEOUT", "type": "integer", "default": 100, "min": 1, "description": "NBS 接收方等待 CF 超时" },
+    { "key": "timing.ncs_timeout_ms", "macro": "FRTP_DEFAULT_NCS_TIMEOUT", "type": "integer", "default": 100, "min": 1, "description": "NCS 发送方等待 CF 确认超时" },
+    { "key": "timing.nar_timeout_ms", "macro": "FRTP_DEFAULT_NAR_TIMEOUT", "type": "integer", "default": 100, "min": 1, "description": "NAR 接收方等待新报文超时" },
+    { "key": "timing.nbr_timeout_ms", "macro": "FRTP_DEFAULT_NBR_TIMEOUT", "type": "integer", "default": 100, "min": 1, "description": "NBR 接收方等待 FC 超时" },
+    { "key": "timing.ncr_timeout_ms", "macro": "FRTP_DEFAULT_NCR_TIMEOUT", "type": "integer", "default": 100, "min": 1, "description": "NCR 发送方等待 FC 超时" },
+    { "key": "timing.main_function_period_ms", "macro": "FRTP_MAIN_FUNCTION_PERIOD", "type": "integer", "default": 5, "min": 1, "description": "主函数周期" }
+  ]
+}

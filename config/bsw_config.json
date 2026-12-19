@@ -1904,7 +1904,7 @@
       }
     },
     "fim": {
-      "name": "fim",
+      "name": "FiM",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1949,7 +1949,7 @@
       }
     },
     "frtp": {
-      "name": "frtp",
+      "name": "FrTp",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2265,7 +2265,7 @@
       }
     },
     "stbm": {
-      "name": "stbm",
+      "name": "StbM",
       "enabled": true,
       "version": "1.0.0",
       "general": {
