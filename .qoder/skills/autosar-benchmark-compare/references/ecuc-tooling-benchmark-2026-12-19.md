@@ -1,0 +1,142 @@
+# ECUC 配置工具能力对标报告（2026-12-19）
+
+> 口径声明：本文对比的是**配置能力与工程化属性**，不是模块功能覆盖（那部分见 `gap-matrix-2026-10-09.md`）。
+> 我方（yuleASR / yuleASR-Configurator）所有行均可用仓库内命令复现，证据见文末"复现命令"。
+> 行业侧（EB tresos Studio、Vector DaVinci Configurator Pro）依据公开文档与通用工程经验判断，**未逐项实测**，凡属推断均已标注。
+
+## 一、本轮结论摘要
+
+| 维度 | tresos Studio | DaVinci Configurator Pro | yuleASR（本轮后） |
+|:-----|:--------------|:-------------------------|:------------------|
+| 元模型来源 | AUTOSAR ECUC 标准元模型（Artop/XSD） | AUTOSAR ECUC 标准元模型 | 自研 `*.contract.json`（schemaVersion 0.1），**非标准元模型** |
+| 配置容器树 | 支持，多实例/嵌套/可选 | 支持，多实例/嵌套/可选 | 支持，多实例/嵌套（最深 2 层实测）/可选 |
+| 引用（ECUC-REFERENCE） | 支持，跨模块目标校验 | 支持，跨模块目标校验 | 支持，12 处引用定义，路径级 fail-closed 校验 |
+| CHOICE 容器 | 支持 | 支持 | 支持（含 ARXML `ECUC-CHOICE-CONTAINER-DEF` 往返） |
+| 变体 | pre-compile / link-time / post-build | 同上，且有参数级后配置 | 三者齐备；**参数级 postBuild 已落地**（10 个参数） |
+| C 代码生成 | 模块厂商模板 | MICROSAR 生成器 | 内置 `EcucCodeGenerator`，13 模块 39 个 .c 全部 `-Werror` 通过 |
+| ARXML 导入/导出 | 双向，标准格式 | 双向，标准格式 | 双向，已做 Dem 往返验证 |
+| 可复现性 | 工程文件 + 生成报告 | 工程文件 + 生成报告 | **sha256 manifest + `--check` 双重生成比对** |
+| 编辑界面 | 桌面 GUI（Eclipse RCP） | 桌面 GUI | Web + 桌面 + VS Code 三端；容器树已消费 choice/引用/postBuild 元数据 |
+| 工具认证（ISO 26262 等） | 有认证路径 | 有认证路径 | **无** |
+
+一句话：**"能力面"已进入同一量级（容器/引用/CHOICE/三变体/双向 ARXML/确定性），"工程面"仍有明显代差（标准元模型、工具认证、图形化深度、团队协作）。**
+
+## 二、能力矩阵（逐项）
+
+### 2.1 元模型与容器树
+
+| 项 | 行业 | 我方 | 判定 |
+|:---|:-----|:-----|:-----|
+| 元模型标准性 | ECUC XSD 派生的 ECUC-MODULE-DEF / CONTAINER-DEF / PARAMETER-DEF | 自定义契约 JSON，递归 `containers`，`multiplicity` 用 `0..* / 1 / m..n` 表达 | **落后**：不是标准元模型，第三方 ECUC 描述文件不能直接吃 |
+| 多实例 | ✔ | ✔（`instances` 数组，路径 `AdcGroup.0.AdcChannel.1`） | 持平 |
+| 嵌套层级 | 任意深 | 实测 2 层（Can: Controller>BaudrateConfig/HardwareObject；Com: IPdu>Signal；Spi: Sequence>Job） | 基本持平（受限于当前契约规模，不是架构限制） |
+| 可选/必需 | 由 multiplicity 上下界派生 | 由 multiplicity 派生，缺失必填容器报 `E_CONTAINER_MISSING` | 持平 |
+| 参数类型 | 数值/文本/布尔/枚举/引用/函数名等 | integer/string/boolean/enum/array + min/max/options | 略窄（无函数名、无 ECUC 函数指针类型） |
+
+### 2.2 引用与一致性
+
+| 项 | 行业 | 我方 | 判定 |
+|:---|:-----|:-----|:-----|
+| 引用定义 | ECUC-REFERENCE-DEF，带目标容器定义 | `references: [{key,target,multiplicity}]` | 持平（表达力等价） |
+| 目标存在性 | 校验 | `E_REFERENCE_UNKNOWN` | 持平 |
+| 目标类型匹配 | 校验 | `E_REFERENCE_TARGET` | 持平 |
+| 基数校验 | 校验 | `E_REFERENCE_MULTIPLICITY` | 持平 |
+| 值类型校验 | 校验 | `E_REFERENCE_TYPE` | 持平 |
+| 跨模块引用 | 支持 | 暂不支持（仅模块内 & 跨层） | **落后**（明确缺口，见 §四） |
+| 引用落地到 C | 指针/指针数组 | 单值 `const T*`；多值 `const T* const*` + `NumXxx` | 持平（本轮修复：此前多值引用类型不匹配，`-Werror` 下编译失败） |
+
+### 2.3 变体（Variant）
+
+| 项 | 行业 | 我方 | 判定 |
+|:---|:-----|:-----|:-----|
+| pre-compile | ✔ 宏头 | ✔ `<module>_Cfg.h` | 持平 |
+| link-time | ✔ 配置对象 | ✔ `Ecuc_<M>_Lcfg.c`（ConfigSet + 容器实例） | 持平 |
+| post-build | ✔ `Ecuc_<M>_PBcfg.c` + 配置集数组 | ✔ 同形（Pwm 真实启用；`<M>_PBcfgConfigSet[1]`） | 持平 |
+| 参数级可否后配置 | ✔（VariantPostBuild 标记） | ✔ `parameter.postBuild`（Dem 6 个、NvM 4 个） | 持平 |
+| 参数级互斥约束 | 有（同参数只能落一个变体） | 有：显式标记为 `true` 的参数**只**落 PBcfg，不出现在 Lcfg | 持平 |
+
+### 2.4 生成与工程化
+
+| 项 | 行业 | 我方 | 判定 |
+|:---|:-----|:-----|:-----|
+| 产物确定性 | 有生成报告，逐字节确定性未强制 | `--check` 二次生成逐字节比对 + `manifest.json`（工程/契约/产物 sha256） | **领先**（可作为 CI 门禁） |
+| 构建集成 | 厂商 IDE/CMake 集成 | CMake `YULE_CONFIGURATOR_MODULES` 驱动，13 模块产出 `libyule_ecuc.a` | 持平偏弱（无 IDE 插件级集成） |
+| 生成代码可编译性 | 依赖厂商编译器矩阵 | 39 个 `.c` 在 `gcc -std=c99 -Wall -Wextra -Werror` 下 0 error | 持平 |
+| 与手写驱动头共存 | 由集成层负责 | `#ifndef` 保护 + 驱动头优先包含序 | 持平（本轮修复） |
+| 漂移门禁 | 无统一机制 | `check_config_drift.sh` + `check_contracts.py` + manifest 三重门禁 | **领先** |
+
+### 2.5 界面与协作
+
+| 项 | 行业 | 我方 | 判定 |
+|:---|:-----|:-----|:-----|
+| 容器树编辑 | 成熟 GUI，树+表联动 | Web/桌面/VS Code 三端；容器树递归、增删实例、条件显隐 | **落后**（交互深度、批量操作、搜索定位差距明显） |
+| 契约元数据可视化 | 参数属性面板完整 | 本轮新增：`CHOICE` 徽标、`Post-Build 可改` 徽标、引用 `名字 → 目标类型` 行 + 候选实例下拉 | 追近 |
+| 多人协作 | 商业版有团队/版本集成 | Git 原生（配置即文本），但无锁/合并语义 | 各有取舍 |
+| 工具认证 | ISO 26262 / ISO 21434 认证路径 | 无 | **落后**（量产交付硬门槛） |
+
+## 三、本轮实际交付的证据
+
+| 证据 | 数值/结果 |
+|:-----|:----------|
+| 契约数 | 13（8 MCAL + 5 Service：Com/PduR/NvM/Dcm/Dem） |
+| 契约参数总数 | 278 |
+| 容器定义总数 | 35（含多实例、嵌套、CHOICE） |
+| 引用定义总数 | 12 |
+| 参数级 postBuild 标记 | 10（Dem 6、NvM 4） |
+| 生成产物 | 13 模块 65 个文件（`Ecuc_*.c/h` + `<m>_Cfg.h` + `manifest.json`） |
+| C 编译 | 39 个 `.c`，`-Wall -Wextra -Werror` 0 error |
+| CMake | `libyule_ecuc.a` 构建成功（13 模块） |
+| 单元测试 | core 1040 passed / web 340 passed |
+| 配置门禁 | `check_contracts.py` 13 份 0 error；`check_config_drift.sh` 无漂移 |
+| ARXML 往返 | Dem：JSON → ARXML → JSON → 再生成，产物一致 |
+
+本轮修掉的两个真实缺陷（都是"对标后跑通编译"才暴露的）：
+
+1. **多值引用类型不匹配**：成员声明为 `const T*`，实例却赋 `T* const[]` 数组名 → `-Werror` 下 8 个文件编译失败。改为多值用 `const T* const*` + `NumXxx`。
+2. **生成头与驱动头宏重复定义**：3 个桥接模块（Can/Mcu/Port）在 `-Werror` 下失败。改为参数宏 `#ifndef` 保护 + 驱动头先包含（手写 `Cfg.h` 保持权威）。
+
+## 四、明确差距与建议优先级
+
+| # | 差距 | 影响 | 建议 |
+|:--|:-----|:-----|:-----|
+| 1 | 契约不是标准 ECUC 元模型 | 无法直接消费第三方 ECUC 描述/交换 | P0：加"契约 ↔ ECUC XSD"双向映射层，或直接从 XSD 生成契约 |
+| 2 | 无跨模块引用（如 Dcm→PduR、Dem→NvM 的 PDU/块句柄） | 跨模块配置无法表达，只能各自为政 | P0：引用作用域扩到工程级 + 跨模块校验 |
+| 3 | 无工具认证（ISO 26262 / 21434） | 量产/功能安全项目不可用 | P1：建立工具鉴定材料（TCL）与需求-测试追溯 |
+| 4 | Web 端映射服务尚未接入 Editor 加载链路 | 元数据只到组件层，用户还看不到 | P1：`contractContainersToConfig` 接入模块加载 |
+| 5 | 参数类型窄（无函数名/函数指针/多语言文本） | 部分 ECUC 参数无法建模 | P2 |
+| 6 | 交互深度（批量编辑、树表联动、差异高亮） | 大工程效率低 | P2 |
+| 7 | 13 份契约（8 MCAL + 5 Service），ECUAL 与其余 Service 未覆盖 | 覆盖率不足（仓内约 110 个模块） | P2：按层推进，ECUAL 优先 |
+| 8 | 无蓝图/多工程派生（类似 DaVinci 的 variant 工程族） | 车型衍生管理弱 | P3 |
+
+## 五、复现命令
+
+```bash
+# 契约一致性
+cd /workspace && python3 config/tools/check_contracts.py
+
+# 13 模块确定性生成（失败即非确定性）
+cd /workspace/.asrcfg/yuleASR-Configurator && pnpm exec tsx scripts/generate-from-yuleasr.mjs \
+  --yuleasr /workspace --project /workspace/config/bsw_config.json --out /tmp/gen13 \
+  --modules Can,Mcu,Port,Dio,Adc,Spi,Gpt,Pwm,Com,PduR,NvM,Dcm,Dem --check
+
+# 逐个编译（含桥接模块驱动头路径）
+cd /tmp/gen13 && for f in Ecuc_*.c; do
+  gcc -std=c99 -Wall -Wextra -Werror -I. -I/workspace/include/autosar \
+    -I/workspace/src/bsw/mcal/can/include -I/workspace/src/bsw/mcal/mcu/include \
+    -I/workspace/src/bsw/mcal/port/include -I/workspace/src/bsw/os/include \
+    -fsyntax-only "$f" || echo "FAIL $f"; done
+
+# 构建集成
+cd /workspace && cmake -S . -B /tmp/cm13 -DENABLE_ECUC_GENERATED=ON \
+  -DYULE_CONFIGURATOR_DIR=/workspace/.asrcfg/yuleASR-Configurator \
+  -DYULE_ECUC_GENERATED_DIR=/tmp/cm13gen -DYULE_REQUIRE_ECUC_MANIFEST=ON \
+  -DYULE_CONFIGURATOR_MODULES="Can;Mcu;Port;Dio;Adc;Spi;Gpt;Pwm;Com;PduR;NvM;Dcm;Dem"
+cmake --build /tmp/cm13 --target yule_ecuc
+
+# 漂移门禁
+cd /workspace && bash config/tools/check_config_drift.sh
+
+# 测试
+cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project @yuletech/core
+cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-web
+```
