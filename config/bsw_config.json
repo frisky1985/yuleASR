@@ -1438,7 +1438,7 @@
       },
       "counts": {
         "tasks": 9,
-        "alarms": 6,
+        "alarms": 8,
         "resources": 4,
         "task_count_reserved": 9,
         "resource_count_reserved": 0
@@ -1484,6 +1484,10 @@
         {
           "name": "Diagnostic",
           "id": 7
+        },
+        {
+          "name": "UartSxSender",
+          "id": 8
         }
       ],
       "task_priorities": [
@@ -1532,6 +1536,14 @@
         {
           "name": "Dem_MainFunction",
           "id": 5
+        },
+        {
+          "name": "MemIf_MainFunction",
+          "id": 6
+        },
+        {
+          "name": "Fls_MainFunction",
+          "id": 7
         }
       ],
       "alarm_periods": [

@@ -647,3 +647,59 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 | 漂移 | 92 个生成头零漂移 |
 | C 测试 | `J1939Nm_UnitTest` 通过（含新增位域布局用例）；全量 ctest 见下 |
 | 消费端 | Os/J1939Nm/UdpNm/EthSwt 生成 20 文件、编译 12 个 `.c` 通过；core 单测 1043 通过 |
+
+## 十、第四轮（Loop 23–24）：单一真源门禁 + ASR 修改约束
+
+### 10.1 门禁与实测分歧
+
+新增 `config/tools/check_header_sync.py`：以契约为索引，比较 `defaultsSource`（编译真正使用的 `src/**/*_Cfg.h`）与模板生成头，输出"缺失宏 / 取值不一致"，支持 `--modules` 与 `--strict`。
+
+首次全量测量结果：
+
+| 指标 | 数值 |
+|:-----|:-----|
+| 参与比较的模块 | 88 |
+| 同源（生成头 = 源码头） | **0** |
+| 缺失宏（源码头有、生成头没有） | **2957** |
+| 同名宏取值不一致 | **179** |
+
+结论：**`config/generated` 与 `src/**/include` 从来不是同一份东西**，模板只覆盖了源码头的一个小子集，且部分宏采用另一套命名（`OS_NUM_OF_TASKS` vs `OS_CFG_NUM_TASKS`、`J1939NM_NUM_OF_NODES` vs `J1939NM_NUMBER_OF_NODES`）。在此之前，"契约零漂移"只保证了"契约 ↔ 源码头"一致，**并没有保证"生成产物 ↔ 编译输入"一致**。
+
+### 10.2 样板：Os 与 J1939Nm 打通单一真源
+
+- 重写 `config/templates/Os_Cfg.h.j2`、`config/templates/j1939nm_Cfg.h.j2`，使其覆盖源码头**全部**宏，可配置项走 Jinja 表达式，协议常量与位段定义保持与实现一致。
+- 顺带修正工程配置：`Os.counts.alarms` 6 → **8**（补上 `MemIf_MainFunction`/`Fls_MainFunction`），任务表补上 `UartSxSender`（id 8）——否则生成头不可能与源码头相同。
+- 结果：`diff src/bsw/os/include/Os_Cfg.h config/generated/Os_Cfg.h` 与 `diff .../J1939Nm_Cfg.h ...` **均为空（逐字节相同）**；门禁显示 `2 同源 / 0 分歧`。
+
+这证明"单一真源"不是重写生成器，而是**把模板补全到与编译输入一致**——是可按模块推进的机械工作。
+
+### 10.3 对 ASR 的修改建议与约束（可直接进开发规范）
+
+**A. 真源与产物**
+
+1. `config/bsw_config.json` + `config/contracts/*.contract.json` 是唯一真源；`src/**/*_Cfg.h` 必须等于生成产物，**禁止手工编辑**，文件头保留 `AUTO-GENERATED ... DO NOT EDIT`。
+2. `config/templates/*.j2` 必须覆盖该模块源码头中的**全部**可配置宏；宏名以契约为准，**禁止同义别名**。
+3. 编译 include 路径只允许命中一份配置头；`config/generated/` 与 `src/**/include/` 不得同时提供同名头。
+
+**B. 配置语义**
+
+4. 新增配置项的顺序固定为：**先加契约参数（含 min/max/constraints/bitfield）→ 再改模板 → 再生成**。不允许直接在 src 头里加宏。
+5. 禁止同名宏多值条件定义（`#if/#else` 给同一宏两个值）。确需条件默认值时在契约显式声明，并由校验器按生效分支比对。
+6. 实例型数据（任务、通道、PDU、信号、时基）一律进 `containers`，必须声明 `multiplicity`，需要唯一性的必须声明 `unique`；**禁止用 `X_0`/`X_1` 宏展开代替实例**。
+7. 协议常量（掩码、移位、SID、错误码、UDS 状态位）属于实现常量，移到 `<Module>.h`，**不进入 `*_Cfg.h`，也不进入契约**。
+8. 版本宏不纳入契约（Batch 8 已证明 `CANTSYN_CFG_AR_RELEASE_MAJOR_VERSION (34U)` 这类错值会被漏过）。
+
+**C. 门禁与迁移**
+
+9. CI 固定执行：`check_contracts.py`（契约↔源码头）、`check_config_drift.sh`（配置↔生成头）、`check_header_sync.py`（生成头↔源码头）。第三个先 report-only，**同源率达到 100% 后再加 `--strict`**。
+10. 迁移按"每批 5–10 个模块"补全模板；每批验收标准是 `check_header_sync.py --modules <本批>` 输出 `N 同源 / 0 分歧`，并 `diff` 为空。
+11. 门禁未全绿前，**禁止新增模块的 src 手写配置头**——新模块必须直接从模板生成，避免分歧继续扩大。
+
+### 10.4 本轮验证
+
+| 检查项 | 结果 |
+|:-------|:-----|
+| 契约 | 88 份 / 0 error / 1 warning（Os 条件分支多定义，已明示） |
+| 配置漂移 | 92 个生成头零漂移 |
+| 同源门禁 | 全量 0 → **2 同源**（Os、J1939Nm，逐字节相同）；其余 86 个为既有分歧，量化在案 |
+| C 测试 | ctest **241/241** 通过 |

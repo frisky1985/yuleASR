@@ -24,7 +24,7 @@
     { "key": "general.pretask_hook", "macro": "OS_CFG_PRETASK_HOOK", "type": "boolean", "default": false, "description": "任务切换前钩子使能" },
     { "key": "general.posttask_hook", "macro": "OS_CFG_POSTTASK_HOOK", "type": "boolean", "default": false, "description": "任务切换后钩子使能" },
     { "key": "counts.tasks", "macro": "OS_CFG_NUM_TASKS", "type": "integer", "default": 9, "min": 1, "description": "任务数量（含 UartSx 发送任务；头文件 #if 生效分支为 9）" },
-    { "key": "counts.alarms", "type": "integer", "default": 6, "min": 0, "description": "报警（Alarm）数量" },
+    { "key": "counts.alarms", "type": "integer", "default": 8, "min": 0, "description": "报警（Alarm）数量，与 OsAlarm_* 定义一一对应" },
     { "key": "counts.resources", "macro": "OS_CFG_NUM_RESOURCES", "type": "integer", "default": 4, "min": 0, "description": "资源（Resource）数量" },
     { "key": "counts.task_count_reserved", "type": "integer", "default": 8, "min": 1, "description": "任务表预留槽位数" },
     { "key": "counts.resource_count_reserved", "macro": "OS_RESOURCE_COUNT", "type": "integer", "default": 0, "min": 0, "description": "向后兼容的资源计数宏" },
