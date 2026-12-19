@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "0.1",
+  "module": "SomeIpIf",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/someipif/include/SomeIpIf_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/someipif_Cfg.h"
+    }
+  ],
+  "dependencies": ["SomeIp", "SoAd", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "SOMEIPIF_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "SOMEIPIF_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "protocol.protocol_version", "macro": "SOMEIP_PROTOCOL_VERSION", "type": "integer", "default": 1, "min": 0, "max": 255, "description": "SOME/IP 协议版本" },
+    { "key": "protocol.interface_version", "macro": "SOMEIP_INTERFACE_VERSION", "type": "integer", "default": 1, "min": 0, "max": 255, "description": "SOME/IP 接口版本" },
+    { "key": "protocol.header_size", "macro": "SOMEIP_HEADER_SIZE", "type": "integer", "default": 16, "min": 16, "description": "SOME/IP 报文头长度" },
+    { "key": "protocol.max_message_length", "macro": "SOMEIP_MAX_MESSAGE_LENGTH", "type": "integer", "default": 4095, "min": 1, "description": "SOME/IP 报文最大长度" },
+    { "key": "counts.max_services", "macro": "SOMEIPIF_MAX_SERVICES", "type": "integer", "default": 32, "min": 1, "description": "服务实例上限" },
+    { "key": "counts.max_endpoints", "macro": "SOMEIPIF_MAX_ENDPOINTS", "type": "integer", "default": 16, "min": 1, "description": "端点上限" }
+  ]
+}

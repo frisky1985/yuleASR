@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "0.1",
+  "module": "LinTp",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/linTp/include/LinTp_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/linTp_Cfg.h"
+    }
+  ],
+  "dependencies": ["LinIf", "PduR", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "LINTP_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "LINTP_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "ids.vendor_id", "macro": "LINTP_CFG_VENDOR_ID", "type": "integer", "default": 153, "min": 0, "description": "供应商标识" },
+    { "key": "ids.module_id", "macro": "LINTP_CFG_MODULE_ID", "type": "integer", "default": 98, "min": 0, "description": "模块标识" },
+    { "key": "counts.max_channel_count", "macro": "LINTP_MAX_CHANNEL_COUNT", "type": "integer", "default": 2, "min": 1, "description": "通道数量上限" },
+    { "key": "counts.nsdu_count", "macro": "LINTP_NSDU_COUNT", "type": "integer", "default": 4, "min": 1, "description": "NSdu 总数" },
+    { "key": "counts.rx_nsdu_count", "macro": "LINTP_RX_NSDU_COUNT", "type": "integer", "default": 2, "min": 1, "description": "接收 NSdu 数量" },
+    { "key": "counts.tx_nsdu_count", "macro": "LINTP_TX_NSDU_COUNT", "type": "integer", "default": 2, "min": 1, "description": "发送 NSdu 数量" },
+    { "key": "timing.sf_timeout_cycles", "macro": "LINTP_SF_TIMEOUT_CYCLES", "type": "integer", "default": 100, "min": 1, "description": "单帧接收超时（主函数周期数）" },
+    { "key": "timing.ff_timeout_cycles", "macro": "LINTP_FF_TIMEOUT_CYCLES", "type": "integer", "default": 100, "min": 1, "description": "首帧接收超时（主函数周期数）" },
+    { "key": "timing.cf_timeout_cycles", "macro": "LINTP_CF_TIMEOUT_CYCLES", "type": "integer", "default": 100, "min": 1, "description": "连续帧接收超时（主函数周期数）" },
+    { "key": "timing.fc_timeout_cycles", "macro": "LINTP_FC_TIMEOUT_CYCLES", "type": "integer", "default": 100, "min": 1, "description": "流控帧等待超时（主函数周期数）" },
+    { "key": "timing.nas_default_ms", "macro": "LINTP_NAS_DEFAULT", "type": "integer", "default": 1000, "min": 1, "description": "NAS 超时默认值" },
+    { "key": "timing.ncs_default_ms", "macro": "LINTP_NCS_DEFAULT", "type": "integer", "default": 1000, "min": 1, "description": "NCS 超时默认值" },
+    { "key": "timing.ncr_default_ms", "macro": "LINTP_NCR_DEFAULT", "type": "integer", "default": 1000, "min": 1, "description": "NCR 超时默认值" },
+    { "key": "timing.stmin_default_ms", "macro": "LINTP_STMIN_DEFAULT", "type": "integer", "default": 20, "min": 0, "description": "STmin 默认值" },
+    { "key": "timing.max_wft", "macro": "LINTP_MAX_WFT", "type": "integer", "default": 10, "min": 0, "description": "最大等待帧次数" },
+    { "key": "protocol.default_block_size", "macro": "LINTP_BS_DEFAULT", "type": "integer", "default": 8, "min": 0, "description": "默认块大小（BS）" },
+    { "key": "features.cancel_transmit_api", "macro": "LINTP_CANCEL_TRANSMIT_API", "type": "boolean", "default": true, "description": "取消发送接口使能" },
+    { "key": "features.cancel_receive_api", "macro": "LINTP_CANCEL_RECEIVE_API", "type": "boolean", "default": true, "description": "取消接收接口使能" },
+    { "key": "features.change_parameter_api", "macro": "LINTP_CHANGE_PARAMETER_API", "type": "boolean", "default": true, "description": "运行时参数修改接口" },
+    { "key": "features.support_wait_frames", "macro": "LINTP_SUPPORT_WAIT_FRAMES", "type": "boolean", "default": true, "description": "等待帧（WFT）支持" },
+    { "key": "features.extended_addressing_support", "macro": "LINTP_EXTENDED_ADDRESSING_SUPPORT", "type": "boolean", "default": false, "description": "扩展寻址支持" },
+    { "key": "buffers.buffer_size", "macro": "LINTP_BUFFER_SIZE", "type": "integer", "default": 4095, "min": 1, "description": "重组缓冲区大小" },
+    { "key": "buffers.sf_max_data_length", "macro": "LINTP_SF_MAX_DATA_LENGTH", "type": "integer", "default": 6, "min": 1, "max": 6, "description": "单帧最大数据长度" },
+    { "key": "buffers.ff_max_data_length", "macro": "LINTP_FF_MAX_DATA_LENGTH", "type": "integer", "default": 5, "min": 1, "max": 5, "description": "首帧最大数据长度" },
+    { "key": "buffers.cf_max_data_length", "macro": "LINTP_CF_MAX_DATA_LENGTH", "type": "integer", "default": 6, "min": 1, "max": 6, "description": "连续帧最大数据长度" }
+  ]
+}

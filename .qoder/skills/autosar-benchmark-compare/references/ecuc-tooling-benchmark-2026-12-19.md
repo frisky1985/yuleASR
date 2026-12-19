@@ -395,3 +395,23 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 2. **`DoCan` 暴露了一个架构问题：我们造了 AUTOSAR 没有的模块**。标准里 Dcm 通过 `DcmDslProtocol` 引用 CanTp 的 NSdu 完成映射，不需要独立模块；我们的 DoCan 把映射做成 8 个裸整数，**额外引入了一层必须人工同步的编号**。建议后续把 DoCan 降级为"生成期映射表"，由契约里的 `references` 直接表达 Dcm→CanTp，而不是运行时模块。
 3. **`LinM` 与 `LinSM` 功能重叠**：两者都管 LIN 调度与唤醒，前者管调度表内容、后者管通信模式。对标工具只有一个 LinSM（调度表属于 LinIf）。本批按实现如实契约化，但**应在架构层明确二者边界**，否则配置项会在两个模块间漂移。
 4. **"低水位 < 高水位""Dcm/CanTp 句柄同序"这类跨字段约束，当前元模型完全无法表达**。它们不是范围约束（两个值各自都合法），而是**参数间关系**。Batch 10 的 `ac_delay_min/max`、Batch 12 的周期整除性同属此类。建议在元模型增加 `constraints` 表达式（如 `low_watermark < high_watermark`），这是比继续补 `min/max` 更高优先级的演进方向。
+
+### Batch 14 — LinNm / LinTp / SomeIpIf（LIN 网络管理与传输、SOME/IP 接口层）
+
+本批新增：`LinNm`（65 参数）、`LinTp`（27 参数）、`SomeIpIf`（8 参数），共 100 个参数；累计 83 份契约 / 2136 参数。`LinNm` 是本项目**参数最多的单模块契约**，也是"实例前缀"命名法在双通道上的完整实证。
+
+| 维度 | yuleASR（本批） | TRESOS | DaVinci Configurator |
+|:-----|:---------------|:-------|:---------------------|
+| 结构建模 | `LinNm` 用 `ch0.*` / `ch1.*` 完整表达两个通道的 19 个属性（句柄、LinIf 通道、节点 ID/类型、各超时、NM 报文周期、用户数据长度、6 个开关），**是全项目最接近容器实例的扁平契约**；`LinTp` 有 4 个 NSdu 容量但 NSdu 本身无实例属性；`SomeIpIf` 仅 8 个标量 | Nm 有 `NmChannel` 容器并按总线类型派生 LinNm 通道，通道内引用 LinIf 通道、ComM 通道、PDU；LinTp 有 `LinTpNsdu` 容器（含 N_TA、寻址模式、超时重载）；SomeIpIf 有服务/端点容器 | 同标准，Nm 通道引用链完整，LinTp NSdu 可按连接覆盖超时 |
+| 引用与一致性 | `ch0.linif_channel` / `ch0.network_handle` / `ch0.tx_pdu_id` 都是裸整数，**与 LinIf 通道、Nm 句柄、PduR 无引用关系**；`LinTp` 的 `nsdu_count = 4` 与实际 NSdu 无对应表 | 全部为引用；删除 LinIf 通道会阻断 Nm 生成 | 引用完整性 + 通道编号一致性 |
+| 变体 | 全部 `pre-compile` | Nm 通道参数、LinTp NSdu 参数支持 post-build（同一 ECU 不同 LIN 从节点配置） | 同左 |
+| 校验能力 | 本批 100 个宏零漂移；`node_id` 限 0..63、`pdu.size` 固定 ≤8、`user_data_length` ≤6、`sf/ff/cf` 数据长度分别限 6/5/6；**无"`msg_cycle_offset < msg_cycle_time`""NSdu 数量必须等于 tx+rx"校验** | 周期/偏移关系、NSdu 计数自洽、节点 ID 唯一性 | 同左，另有 LIN 调度表与 NM 周期的联合校验 |
+| 产物 | 3 个配置头，`-Werror` 独立 include 通过 | ECUC ARXML + 模块头 | ECUC ARXML + RTE |
+| 可用性 | CLI；新增第 3 个 LIN 通道需要复制 19 个宏 | 图形化通道编辑器，加通道即加容器实例 | 图形化成熟 |
+
+本批结论：
+
+1. **`LinNm` 证明"实例前缀"能撑到 65 个参数而不失控**：`ch0.*` / `ch1.*` 的分组让契约仍然可读，每个字段都能和头文件宏一一对应，零漂移。这是 Batch 9（EthTrcv 双 PHY）方法的规模化验证——**结论：在容器化改造之前，`<实例>.<属性>` 是唯一可扩展的扁平表达法**。
+2. **但 65 个参数也暴露了它的天花板**：增加第 3 个通道要复制 19 个宏、改契约 19 行；而容器化后只需加一个实例。**参数数与实例数成正比，是扁平契约的结构性成本**。LinNm 应作为下一个容器化试点（`NmChannel`，multiplicity `1..*`）。
+3. **`LinTp` 的 `nsdu_count = 4` 与 `rx=2 / tx=2` 是三个独立数字**：它们之间必须满足 `nsdu_count == rx + tx`，但契约无法表达。这是 Batch 13 提出的"参数间约束"的又一实例，且这次是**简单的算术恒等式**，用 `constraints` 一行就能表达，收益/成本比极高。
+4. **`SomeIpIf` 只有 8 个参数，是"协议常量多、配置项少"的代表**：协议版本、头长度、报文上限都是标准常量。对标工具把真正的配置放在 `SomeIp` / `SoAd` 里（服务、端点、事件组），SomeIpIf 只是胶水层。这与 Batch 13 的 DoCan 同构：**胶水层不需要独立配置空间，需要的是引用**。

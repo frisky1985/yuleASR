@@ -2030,7 +2030,7 @@
       }
     },
     "linNm": {
-      "name": "linNm",
+      "name": "LinNm",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2048,7 +2048,7 @@
       }
     },
     "linTp": {
-      "name": "linTp",
+      "name": "LinTp",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2220,7 +2220,7 @@
       }
     },
     "someipif": {
-      "name": "someipif",
+      "name": "SomeIpIf",
       "enabled": true,
       "version": "1.0.0",
       "general": {
