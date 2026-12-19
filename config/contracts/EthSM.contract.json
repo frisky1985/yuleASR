@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "0.1",
+  "module": "EthSM",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/ethsm/include/EthSM_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/ethSm_Cfg.h"
+    }
+  ],
+  "dependencies": ["ComM", "EthIf"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "ETHSM_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "ETHSM_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "timing.main_function_period_ms", "macro": "ETHSM_MAIN_FUNCTION_PERIOD", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "counts.max_networks", "macro": "ETHSM_MAX_NETWORKS", "type": "integer", "default": 4, "min": 1, "description": "以太网网络数量上限" }
+  ]
+}

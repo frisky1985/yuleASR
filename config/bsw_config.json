@@ -1685,7 +1685,7 @@
       }
     },
     "cantsyn": {
-      "name": "cantsyn",
+      "name": "CanTSyn",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1850,7 +1850,7 @@
       }
     },
     "ethSm": {
-      "name": "ethSm",
+      "name": "EthSM",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1886,7 +1886,7 @@
       }
     },
     "ethtsyn": {
-      "name": "ethtsyn",
+      "name": "EthTSyn",
       "enabled": true,
       "version": "1.0.0",
       "general": {

@@ -277,3 +277,22 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 1. **Xcp 是"参数能建模、实例不能建模"的最典型例子**：79 个参数覆盖了协议语义，但 DAQ 列表、内存段、标定页这些真正的多实例对象只有容量常量。标杆工具的价值主要就体现在这些实例上（配合 A2L 生成）。
 2. **回调类参数可用 `type:string` 承载**，本轮已验证（`XCP_FLASH_ERASE_CALLBACK` → `Xcp_FlashErase`）。这比"参数类型窄、无函数指针"的旧差距项要乐观：函数名可建模，缺的是名字到原型的类型校验。
 3. **两个小模块（WdgIf/FlStSt）已可视为对齐**：参数空间完整、语义清晰，容器化收益极低，属于"做完即收敛"的模块。
+
+### Batch 8 — EthSM / EthTSyn / CanTSyn（以太网状态管理与时间同步）
+
+本批新增：`EthSM`（4 参数）、`EthTSyn`（23 参数）、`CanTSyn`（48 参数），共 75 个参数；累计 65 份契约 / 1704 参数。
+
+| 维度 | yuleASR（本批） | TRESOS | DaVinci Configurator |
+|:-----|:---------------|:-------|:---------------------|
+| 结构建模 | EthSM 仅有 4 个参数（主函数周期 + 网络上限），网络实例未建模；EthTSyn 把 gPTP 属性（domain/priority/clock_class/interval）扁平化；CanTSyn 把时间域、时间基准、主从节点、SYNC/FUP/OCS 报文全部建成常量 | EthSM 有 `EthSMNetwork` 容器并引用 EthIf 控制器；EthTSyn 有 `EthTSynPortConfig`/`EthTSynGlobalTimeDomain` 容器；CanTSyn 有 `CanTSynGlobalTimeDomain` + `CanTSynGlobalTimeMaster/Slave` 容器 | 同标准容器树，时间域与 StbM 时间基准建立引用 |
+| 引用与一致性 | 三个模块都只声明 `dependencies`；`CANTSYN_SYNC_CAN_ID_BASE=384` 与 CanIf 硬件对象无关联，`ETHTSYN_GPTP_DOMAIN` 与 EthTSyn 端口无关联 | CAN ID/端口引用 CanIf/EthIf 配置对象；时间域引用 StbM | 引用完整性 + 时间域一致性 + CAN ID 冲突检测 |
+| 变体 | 全部 `pre-compile` | 时间域与主从角色常 link-time；gPTP 参数支持 post-build | 同左 |
+| 校验能力 | 75 个宏零漂移；CLOCK_ACCURACY（0x21）、OFFSET_SCALED_LOG_VAR（0x8000）以十进制整数承载十六进制原值，语义靠 description 保留 | 参数范围 + BMCA 参数合法性 | 参数依赖表达式 + 时间域引用校验 |
+| 产物 | 每模块 3 个 ECUC C 文件 + 1 配置头；本批 9 个 .c 与 6 个头文件 `-Werror` 通过 | ECUC ARXML + 模块头 | ECUC ARXML + RTE |
+| 可用性 | CLI 生成 | 图形界面按 PTP 属性分组 | 图形界面成熟 |
+
+本批结论：
+
+1. **EthSM 只暴露 4 个宏**，是"有实现、无配置空间"的模块：真正的网络启停策略在代码里硬编码。这类模块契约无法补出语义，需要在实现层补 `EthSMNetwork` 配置表——属于代码改造而非契约工作。
+2. **CanTSyn 存在明显的版本宏错值**：`CANTSYN_CFG_AR_RELEASE_MAJOR_VERSION (34U)`（应为 4）。契约按"默认值必须与头文件字面量相等"的原则未纳入版本宏，因此该错误未被契约校验捕获——说明版本宏也应纳入契约，才能把这类错值变成门禁失败。
+3. **时间同步栈的引用缺口与以太网/Can 栈相同**：CAN ID、gPTP 域都要引用其它模块配置，目前全是裸常量。

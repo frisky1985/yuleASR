@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "0.1",
+  "module": "EthTSyn",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/ethtsyn/include/EthTSyn_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/ethtsyn_Cfg.h"
+    }
+  ],
+  "dependencies": ["EthIf", "StbM"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "ETHTSYN_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "ETHTSYN_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.instance_id", "macro": "ETHTSYN_CFG_INSTANCE_ID", "type": "integer", "default": 0, "min": 0, "description": "EthTSyn 实例 ID" },
+    { "key": "counts.ports", "macro": "ETHTSYN_NUM_PORTS", "type": "integer", "default": 1, "min": 1, "description": "时间同步端口数量" },
+    { "key": "counts.clock_domains", "macro": "ETHTSYN_NUM_CLOCK_DOMAINS", "type": "integer", "default": 1, "min": 1, "description": "时钟域数量" },
+    { "key": "counts.time_domains", "macro": "ETHTSYN_NUM_TIME_DOMAINS", "type": "integer", "default": 1, "min": 1, "description": "时间域数量" },
+    { "key": "gptp.domain", "macro": "ETHTSYN_GPTP_DOMAIN", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "gPTP 域号" },
+    { "key": "gptp.master_only", "macro": "ETHTSYN_MASTER_ONLY", "type": "boolean", "default": false, "description": "仅作主时钟（不接收同步）" },
+    { "key": "gptp.log_sync_interval", "macro": "ETHTSYN_LOG_SYNC_INTERVAL", "type": "integer", "default": 0, "description": "Sync 报文间隔的 2 的幂" },
+    { "key": "gptp.log_announce_interval", "macro": "ETHTSYN_LOG_ANNOUNCE_INTERVAL", "type": "integer", "default": 1, "description": "Announce 报文间隔的 2 的幂" },
+    { "key": "gptp.log_pdelayreq_interval", "macro": "ETHTSYN_LOG_PDELAYREQ_INTERVAL", "type": "integer", "default": 0, "description": "Pdelay_Req 间隔的 2 的幂" },
+    { "key": "gptp.priority1", "macro": "ETHTSYN_PRIORITY1", "type": "integer", "default": 128, "min": 0, "max": 255, "description": "BMCA 优先级 1" },
+    { "key": "gptp.priority2", "macro": "ETHTSYN_PRIORITY2", "type": "integer", "default": 128, "min": 0, "max": 255, "description": "BMCA 优先级 2" },
+    { "key": "gptp.clock_class", "macro": "ETHTSYN_CLOCK_CLASS", "type": "integer", "default": 248, "min": 0, "max": 255, "description": "时钟等级" },
+    { "key": "gptp.clock_accuracy", "macro": "ETHTSYN_CLOCK_ACCURACY", "type": "integer", "default": 33, "min": 0, "max": 255, "description": "时钟精度（0x21）" },
+    { "key": "gptp.offset_scaled_log_var", "macro": "ETHTSYN_OFFSET_SCALED_LOG_VAR", "type": "integer", "default": 32768, "min": 0, "description": "偏移缩放对数方差（0x8000）" },
+    { "key": "timing.main_function_period_ms", "macro": "ETHTSYN_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "timing.sync_timeout_ms", "macro": "ETHTSYN_SYNC_TIMEOUT_MS", "type": "integer", "default": 1000, "min": 1, "description": "同步超时时间" },
+    { "key": "limits.max_time_jump_us", "macro": "ETHTSYN_MAX_TIME_JUMP_US", "type": "integer", "default": 1000000, "min": 1, "description": "允许的最大时间跳变（微秒）" },
+    { "key": "limits.max_rate_ratio_num", "macro": "ETHTSYN_MAX_RATE_RATIO_NUM", "type": "integer", "default": 1000000, "min": 1, "description": "速率比分子上限" },
+    { "key": "limits.max_rate_ratio_den", "macro": "ETHTSYN_MAX_RATE_RATIO_DEN", "type": "integer", "default": 1000000, "min": 1, "description": "速率比分母上限" },
+    { "key": "features.rate_correction_support", "macro": "ETHTSYN_RATE_CORRECTION_SUPPORT", "type": "boolean", "default": true, "description": "速率修正使能" },
+    { "key": "features.offset_correction_support", "macro": "ETHTSYN_OFFSET_CORRECTION_SUPPORT", "type": "boolean", "default": true, "description": "偏移修正使能" }
+  ]
+}
