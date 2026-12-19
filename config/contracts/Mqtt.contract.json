@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Mqtt",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/mqtt/include/Mqtt_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/mqtt_Cfg.h"
+    }
+  ],
+  "dependencies": ["TcpIp", "Tls", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "MQTT_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "MQTT_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.debug_mode", "macro": "MQTT_DEBUG_MODE", "type": "boolean", "default": false, "description": "调试模式使能" },
+    { "key": "timing.main_function_period_ms", "macro": "MQTT_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "timing.tls_handshake_timeout_ms", "macro": "MQTT_TLS_HANDSHAKE_TIMEOUT_MS", "type": "integer", "default": 10000, "min": 1, "description": "TLS 握手超时" },
+    { "key": "timing.connect_timeout_ms", "macro": "MQTT_DEFAULT_CONNECT_TIMEOUT_MS", "type": "integer", "default": 5000, "min": 1, "description": "连接建立超时" },
+    { "key": "timing.recv_timeout_ms", "macro": "MQTT_DEFAULT_RECV_TIMEOUT_MS", "type": "integer", "default": 1000, "min": 1, "description": "接收超时" },
+    { "key": "timing.keep_alive_s", "macro": "MQTT_DEFAULT_KEEP_ALIVE_S", "type": "integer", "default": 60, "min": 1, "description": "默认保活周期（秒）" },
+    { "key": "timing.reconnect_interval_ms", "macro": "MQTT_DEFAULT_RECONNECT_INTERVAL_MS", "type": "integer", "default": 5000, "min": 1, "description": "重连间隔" },
+    { "key": "protocol.support_v50", "macro": "MQTT_SUPPORT_V50", "type": "boolean", "default": true, "description": "MQTT 5.0 协议支持" },
+    { "key": "protocol.support_tls", "macro": "MQTT_SUPPORT_TLS", "type": "boolean", "default": true, "description": "TLS 加密通道支持" },
+    { "key": "protocol.support_mtls", "macro": "MQTT_SUPPORT_MTLS", "type": "boolean", "default": true, "description": "双向认证 TLS 支持" },
+    { "key": "protocol.support_ssl_v30", "macro": "MQTT_SUPPORT_SSL_V30", "type": "boolean", "default": false, "description": "SSLv3 兼容支持" },
+    { "key": "protocol.support_auto_reconnect", "macro": "MQTT_SUPPORT_AUTO_RECONNECT", "type": "boolean", "default": true, "description": "自动重连支持" },
+    { "key": "protocol.support_channel_callbacks", "macro": "MQTT_SUPPORT_CHANNEL_CALLBACKS", "type": "boolean", "default": true, "description": "通道事件回调支持" },
+    { "key": "protocol.support_will_message", "macro": "MQTT_SUPPORT_WILL_MESSAGE", "type": "boolean", "default": true, "description": "遗嘱消息支持" },
+    { "key": "protocol.support_last_will", "macro": "MQTT_SUPPORT_LAST_WILL", "type": "boolean", "default": true, "description": "Last Will 保留支持" },
+    { "key": "counts.max_connections", "macro": "MQTT_MAX_CONNECTIONS", "type": "integer", "default": 4, "min": 1, "description": "并发连接上限" },
+    { "key": "counts.max_subscriptions_per_conn", "macro": "MQTT_MAX_SUBSCRIPTIONS_PER_CONN", "type": "integer", "default": 8, "min": 1, "description": "单连接订阅上限" },
+    { "key": "counts.max_topic_length", "macro": "MQTT_MAX_TOPIC_LENGTH", "type": "integer", "default": 128, "min": 1, "description": "主题最大长度" },
+    { "key": "counts.max_client_id_length", "macro": "MQTT_MAX_CLIENT_ID_LENGTH", "type": "integer", "default": 64, "min": 1, "description": "客户端 ID 最大长度" },
+    { "key": "counts.message_queue_depth", "macro": "MQTT_MESSAGE_QUEUE_DEPTH", "type": "integer", "default": 8, "min": 1, "description": "消息队列深度" },
+    { "key": "buffers.send_size", "macro": "MQTT_SEND_BUFFER_SIZE", "type": "integer", "default": 2048, "min": 1, "description": "发送缓冲区大小" },
+    { "key": "buffers.recv_size", "macro": "MQTT_RECV_BUFFER_SIZE", "type": "integer", "default": 2048, "min": 1, "description": "接收缓冲区大小" },
+    { "key": "buffers.tls_send_size", "macro": "MQTT_TLS_SEND_BUFFER_SIZE", "type": "integer", "default": 4096, "min": 1, "description": "TLS 发送缓冲区大小" },
+    { "key": "buffers.tls_recv_size", "macro": "MQTT_TLS_RECV_BUFFER_SIZE", "type": "integer", "default": 4096, "min": 1, "description": "TLS 接收缓冲区大小" },
+    { "key": "tls.default_version", "macro": "MQTT_DEFAULT_TLS_VERSION", "type": "integer", "default": 771, "min": 0, "description": "默认 TLS 协议版本编码" },
+    { "key": "tls.session_cache_size", "macro": "MQTT_TLS_SESSION_CACHE_SIZE", "type": "integer", "default": 1024, "min": 0, "description": "TLS 会话缓存大小" },
+    { "key": "tls.max_cert_chain_depth", "macro": "MQTT_TLS_MAX_CERT_CHAIN_DEPTH", "type": "integer", "default": 3, "min": 1, "description": "证书链最大深度" },
+    { "key": "tls.verify_expiry", "macro": "MQTT_TLS_VERIFY_EXPIRY", "type": "boolean", "default": true, "description": "证书有效期校验" },
+    { "key": "tls.verify_hostname", "macro": "MQTT_TLS_VERIFY_HOSTNAME", "type": "boolean", "default": true, "description": "证书主机名校验" },
+    { "key": "tls.secure_renegotiation", "macro": "MQTT_TLS_SECURE_RENEGOTIATION", "type": "boolean", "default": true, "description": "安全重协商使能" },
+    { "key": "tls.session_resumption", "macro": "MQTT_TLS_SESSION_RESUMPTION", "type": "boolean", "default": true, "description": "TLS 会话恢复使能" },
+    { "key": "tls.hw_acceleration", "macro": "MQTT_TLS_HW_ACCELERATION", "type": "boolean", "default": false, "description": "硬件加密加速使能" },
+    { "key": "reconnect.max_attempts", "macro": "MQTT_MAX_RECONNECT_ATTEMPTS", "type": "integer", "default": 5, "min": 0, "description": "最大重连次数" }
+  ]
+}

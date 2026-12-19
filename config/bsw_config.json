@@ -1985,7 +1985,7 @@
       }
     },
     "j1939nm": {
-      "name": "j1939nm",
+      "name": "J1939Nm",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2111,7 +2111,7 @@
       }
     },
     "mqtt": {
-      "name": "mqtt",
+      "name": "Mqtt",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2274,7 +2274,7 @@
       }
     },
     "swc": {
-      "name": "swc",
+      "name": "Swc",
       "enabled": true,
       "version": "1.0.0",
       "general": {

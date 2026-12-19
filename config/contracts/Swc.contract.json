@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Swc",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/swc/include/Swc_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/swc_Cfg.h"
+    }
+  ],
+  "dependencies": ["Rte", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "SWC_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.instance_count_enabled", "macro": "SWC_INSTANCE_COUNT_ENABLED", "type": "boolean", "default": true, "description": "实例计数宏使能" },
+    { "key": "ids.vendor_id", "macro": "SWC_CFG_VENDOR_ID", "type": "integer", "default": 1, "min": 0, "description": "供应商标识" },
+    { "key": "ids.module_id", "macro": "SWC_CFG_MODULE_ID", "type": "integer", "default": 80, "min": 0, "description": "模块标识" },
+    { "key": "counts.max_component_instances", "macro": "SWC_MAX_COMPONENT_INSTANCES", "type": "integer", "default": 16, "min": 1, "description": "组件实例上限" },
+    { "key": "counts.max_runnables_per_component", "macro": "SWC_MAX_RUNNABLES_PER_COMPONENT", "type": "integer", "default": 8, "min": 1, "description": "单组件可运行实体上限" },
+    { "key": "counts.max_ports_per_component", "macro": "SWC_MAX_PORTS_PER_COMPONENT", "type": "integer", "default": 16, "min": 1, "description": "单组件端口上限" },
+    { "key": "counts.max_rte_events", "macro": "SWC_MAX_RTE_EVENTS", "type": "integer", "default": 32, "min": 1, "description": "RTE 事件上限" },
+    { "key": "counts.event_queue_size", "macro": "SWC_EVENT_QUEUE_SIZE", "type": "integer", "default": 64, "min": 1, "description": "事件队列深度" },
+    { "key": "counts.max_name_length", "macro": "SWC_MAX_NAME_LENGTH", "type": "integer", "default": 32, "min": 1, "description": "名称字符串最大长度" },
+    { "key": "scheduling.default_period_ms", "macro": "SWC_DEFAULT_SCHEDULING_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "默认调度周期" },
+    { "key": "scheduling.cyclic_enabled", "macro": "SWC_CYCLIC_SCHEDULING_ENABLED", "type": "boolean", "default": true, "description": "周期调度使能" },
+    { "key": "rte.callback_enabled", "macro": "SWC_RTE_CALLBACK_ENABLED", "type": "boolean", "default": true, "description": "RTE 回调使能" },
+    { "key": "port.buffering_enabled", "macro": "SWC_PORT_BUFFERING_ENABLED", "type": "boolean", "default": true, "description": "端口缓冲使能" },
+    { "key": "port.buffer_size", "macro": "SWC_PORT_BUFFER_SIZE", "type": "integer", "default": 256, "min": 1, "description": "端口缓冲区大小（字节）" }
+  ]
+}
