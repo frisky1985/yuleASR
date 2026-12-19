@@ -168,6 +168,51 @@ def values_equal(expected, actual):
     return str(expected) == str(actual)
 
 
+def check_parameter_list(parameters, field, add):
+    seen = set()
+    for index, parameter in enumerate(parameters):
+        subfield = f"{field}[{index}]"
+        key = parameter["key"]
+        if key in seen:
+            add("error", "E_DUPLICATE_KEY", subfield, f"参数 key 重复: {key}")
+        seen.add(key)
+        if parameter["type"] == "enum" and "values" not in parameter:
+            add("error", "E_ENUM_VALUES", subfield, "type=enum 时必须提供 values")
+        if parameter["type"] == "array" and "items" not in parameter:
+            add("error", "E_ARRAY_ITEMS", subfield, "type=array 时必须提供 items")
+
+
+def check_container_tree(containers, field, add):
+    """容器树校验：同级 key/name 唯一；容器内参数只做结构校验。
+
+    容器不产生宏（对应 ECUC 配置对象），因此容器参数不参与 defaultsSource 的
+    默认值漂移比对——手写配置头里没有容器实例。
+    """
+    seen_keys = set()
+    seen_names = set()
+    for index, container in enumerate(containers):
+        subfield = f"{field}[{index}]"
+        key = container["key"]
+        name = container["name"]
+        if key in seen_keys:
+            add("error", "E_DUPLICATE_CONTAINER", subfield, f"同级容器 key 重复: {key}")
+        if name in seen_names:
+            add("error", "E_DUPLICATE_CONTAINER", subfield, f"同级容器 name 重复: {name}")
+        seen_keys.add(key)
+        seen_names.add(name)
+
+        for parameter_index, parameter in enumerate(container["parameters"]):
+            if "macro" in parameter:
+                add(
+                    "warning",
+                    "W_CONTAINER_MACRO_IGNORED",
+                    f"{subfield}.parameters[{parameter_index}].macro",
+                    f"容器参数 {parameter['key']} 的 macro 不参与生成",
+                )
+        check_parameter_list(container["parameters"], f"{subfield}.parameters", add)
+        check_container_tree(container.get("containers", []), f"{subfield}.containers", add)
+
+
 def check_contract(path, schema, root, issues):
     name = path.name
 
@@ -187,17 +232,8 @@ def check_contract(path, schema, root, issues):
     if contract["module"] != path.name.split(".")[0]:
         add("error", "E_MODULE_NAME", "module", f"module={contract['module']} 与文件名不一致")
 
-    seen = set()
-    for index, parameter in enumerate(contract["parameters"]):
-        key = parameter["key"]
-        field = f"parameters[{index}]"
-        if key in seen:
-            add("error", "E_DUPLICATE_KEY", field, f"参数 key 重复: {key}")
-        seen.add(key)
-        if parameter["type"] == "enum" and "values" not in parameter:
-            add("error", "E_ENUM_VALUES", field, "type=enum 时必须提供 values")
-        if parameter["type"] == "array" and "items" not in parameter:
-            add("error", "E_ARRAY_ITEMS", field, "type=array 时必须提供 items")
+    check_parameter_list(contract["parameters"], "parameters", add)
+    check_container_tree(contract.get("containers", []), "containers", add)
 
     source = contract.get("defaultsSource")
     if not source:

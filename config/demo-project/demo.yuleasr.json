@@ -48,7 +48,33 @@
         { "id": "port-ports", "name": "PortNumPorts", "type": "integer", "value": 8 },
         { "id": "port-pins", "name": "PortPinCount", "type": "integer", "value": 32 }
       ],
-      "containers": []
+      "containers": [
+        {
+          "name": "PortPin",
+          "instances": [
+            {
+              "pin_id": 0,
+              "pin_direction": "PORT_PIN_OUT",
+              "pin_mode": 1,
+              "direction_changeable": false,
+              "mode_changeable": false,
+              "initial_level": "PORT_PIN_LEVEL_HIGH",
+              "pull_up_enable": false,
+              "pull_down_enable": false
+            },
+            {
+              "pin_id": 1,
+              "pin_direction": "PORT_PIN_IN",
+              "pin_mode": 0,
+              "direction_changeable": false,
+              "mode_changeable": false,
+              "initial_level": "PORT_PIN_LEVEL_LOW",
+              "pull_up_enable": true,
+              "pull_down_enable": false
+            }
+          ]
+        }
+      ]
     }
   ]
 }

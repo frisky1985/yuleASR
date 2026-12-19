@@ -38,5 +38,69 @@
       "min": 1,
       "description": "每端口引脚数"
     }
+  ],
+  "containers": [
+    {
+      "key": "port_pin",
+      "name": "PortPin",
+      "multiplicity": "0..*",
+      "description": "引脚配置容器，对应 Port_PinConfigType（容器不产生宏，只进 ECUC/ARXML）",
+      "parameters": [
+        {
+          "key": "pin_id",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 255,
+          "description": "引脚编号（Port_PinType）"
+        },
+        {
+          "key": "pin_direction",
+          "type": "enum",
+          "default": "PORT_PIN_OUT",
+          "values": ["PORT_PIN_IN", "PORT_PIN_OUT"],
+          "description": "引脚方向（Port_PinDirectionType）"
+        },
+        {
+          "key": "pin_mode",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 15,
+          "description": "引脚模式（Port_PinModeType）"
+        },
+        {
+          "key": "direction_changeable",
+          "type": "boolean",
+          "default": false,
+          "description": "运行期是否可改方向"
+        },
+        {
+          "key": "mode_changeable",
+          "type": "boolean",
+          "default": false,
+          "description": "运行期是否可改模式"
+        },
+        {
+          "key": "initial_level",
+          "type": "enum",
+          "default": "PORT_PIN_LEVEL_LOW",
+          "values": ["PORT_PIN_LEVEL_LOW", "PORT_PIN_LEVEL_HIGH"],
+          "description": "初始电平（Port_PinLevelType）"
+        },
+        {
+          "key": "pull_up_enable",
+          "type": "boolean",
+          "default": false,
+          "description": "上拉使能"
+        },
+        {
+          "key": "pull_down_enable",
+          "type": "boolean",
+          "default": false,
+          "description": "下拉使能"
+        }
+      ]
+    }
   ]
 }

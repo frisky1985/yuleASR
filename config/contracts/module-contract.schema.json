@@ -49,9 +49,50 @@
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/parameter" }
+    },
+    "containers": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/container" },
+      "description": "ECUC 容器（对应 AUTOSAR ECUC-PARAM-CONF-CONTAINER-DEF）；容器不产生宏，只进 ECUC/ARXML。"
     }
   },
   "$defs": {
+    "container": {
+      "type": "object",
+      "required": ["key", "name", "multiplicity", "parameters"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "工程配置中的容器键，如 port_pin。"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9]*$",
+          "description": "ECUC 容器定义名（SHORT-NAME），如 PortPin。"
+        },
+        "multiplicity": {
+          "type": "string",
+          "pattern": "^([01]\\.\\.(\\*|[1-9][0-9]*)|[1-9][0-9]*)$",
+          "description": "实例数量约束：0..* / 0..n / m..n / n。"
+        },
+        "description": { "type": "string" },
+        "parameters": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/parameter" },
+          "description": "容器内参数；key 为容器内相对小写路径。"
+        },
+        "containers": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/container" },
+          "description": "子容器（SUB-CONTAINERS）。"
+        }
+      }
+    },
     "parameter": {
       "type": "object",
       "required": ["key", "type", "default"],
