@@ -161,3 +161,22 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 1. **能力对齐点**：本批 3 个模块的"编译期参数空间"已 100% 契约化并与手写头零漂移，生成产物可编译，等效于 TRESOS 的 pre-compile 子集。
 2. **主要差距在实例层**：SecOC 的 `SecOCPdu`、CanSm 的 `CanSMManagerNetwork` 在标杆工具里都是多实例容器 + 跨模块引用，我们仍是 `_0.._3` 定长宏。收益最高的一步是把这三处改造成容器（`containers` + `references` 已支持，改造成本集中在模板与生成器）。
 3. **校验强度差距**：我们只保证"契约默认值 = 手写宏"，标杆还能校验 PDU ID 重复、引用悬空、波特率档位与控制器能力匹配。这类跨参数约束需要在契约里加 `constraints` 段。
+
+### Batch 2 — Dlt / Csm / CryIf（日志与加密服务栈）
+
+本批新增：`Dlt`（30 参数）、`Csm`（40 参数）、`CryIf`（31 参数），共 101 个参数；累计 47 份契约 / 1168 参数。
+
+| 维度 | yuleASR（本批） | TRESOS | DaVinci Configurator |
+|:-----|:---------------|:-------|:---------------------|
+| 结构建模 | Dlt 用扁平参数（`buffer.*` / `logging.*` / `identity.*`）；Csm 把密钥与作业 ID 建成扁平常量（`ids.key.*` / `ids.job.*`）；CryIf 通道/密钥用 `CRYIF_CFG_CHANNEL_n_*` 定长宏，未建模为容器 | Csm 有 `CsmJob`、`CsmKey` 容器，密钥元素为子容器；CryIf 有 `CryIfChannel`、`CryIfKey` 容器并引用 `CryptoDriverObject` | 同标准容器树；Dlt 有 `DltConfig`/`DltEcu` 等容器，Csm 作业支持算法族+模式+密钥长度三元组建模 |
+| 引用与一致性 | 仅声明 `dependencies`（Csm→CryIf/Dem、CryIf→Crypto/Csm、Dlt→Com/Det）；Csm 作业到 CryIf 通道的绑定在代码里隐式约定 | 作业→通道→密钥→驱动对象为显式引用链，工具可反查"谁用了这个密钥" | 引用完整性由工程模型保证，删除被引用密钥会被阻止 |
+| 变体 | 全部 `pre-compile`；密钥/作业 ID 编译期固定 | Csm/CryIf 支持 link-time / post-build，密钥作业表可后配置 | 同左，且支持按变体派生密钥集 |
+| 校验能力 | 101 个宏与 `*_Cfg.h` 逐一相等，0 error；但对 `ids.job.*` 这类句柄只校验数值，不校验"作业 ID 不重复/不越界（< CSM_CFG_MAX_CONCURRENT_JOBS）" | 句柄唯一性与上限由工具规则保证 | 参数依赖表达式可表达"ID 必须唯一且引用存在的作业" |
+| 产物 | 每模块 3 个 ECUC C 文件 + 1 配置头；本批 9 个 .c 全部 `-Wall -Wextra -Werror` 通过，6 个头文件可独立 include | 生成 ECUC ARXML + 模块头；Csm/CryIf 的作业表以配置结构体形式落到 Lcfg | 生成 ARXML + RTE + 作业表代码，直接参与链接 |
+| 可用性 | CLI 按模块生成 + `--check`；`Dlt` 的 `version_info_api` 在项目配置里存在但契约无对应宏，生成器给出 `W_PARAM_UNKNOWN` 明确提示而非静默丢弃 | 图形界面按标准参数分组，作业表支持表格批量编辑 | 参数树 + 差异对比 + 批量赋值，作业表编辑体验最成熟 |
+
+本批结论：
+
+1. **暴露了一类真实缺口**：`Dlt` 项目配置有 `general.version_info_api`，但 `Dlt_Cfg.h` 里没有 `DLT_VERSION_INFO_API` 宏——生成器以 `W_PARAM_UNKNOWN` 显式报出，而不是静默吞掉。这正好是契约制的价值：**契约缺失处必须可见**。处理方式是后续在头文件补宏或在项目配置删键，二者都需要人工决策，故本批不擅自改语义。
+2. **句柄类参数是本批最大差距**：Csm 的密钥/作业 ID、CryIf 的通道/密钥都是"句柄 + 属性"结构。标杆用容器 + 引用表达，我们目前是扁平常量，无法回答"这个密钥被哪些作业引用"。把 `CsmJob` / `CryIfKey` 容器化是下一阶段最有价值的结构性改造（`containers` + `references` 机制已就绪）。
+3. **对等能力**：加密算法族/模式/密钥长度这类枚举化参数，本批已用 `type:string` + 标识符默认值完整表达，与 TRESOS 的算法族建模在信息量上等价，差异只在"是否强制联动校验"。

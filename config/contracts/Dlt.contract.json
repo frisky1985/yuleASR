@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Dlt",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/dlt/include/Dlt_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/dlt_Cfg.h"
+    }
+  ],
+  "dependencies": ["Com", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "DLT_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.runtime_error_report", "macro": "DLT_RUNTIME_ERROR_REPORT", "type": "boolean", "default": true, "description": "运行时错误上报" },
+    { "key": "general.message_loss_report", "macro": "DLT_MESSAGE_LOSS_REPORT", "type": "boolean", "default": true, "description": "报文丢失上报" },
+    { "key": "transport.protocol", "macro": "DLT_TRANSPORT_PROTOCOL", "type": "string", "default": "DLT_TRANSPORT_UDP", "description": "传输协议（UDP/TCP/串口）" },
+    { "key": "transport.server_port", "macro": "DLT_SERVER_PORT", "type": "integer", "default": 3490, "min": 1, "max": 65535, "description": "DLT 服务端端口" },
+    { "key": "transport.use_com", "macro": "DLT_USE_COM", "type": "boolean", "default": true, "description": "启用 Com 集成（Tx 确认/Rx 指示）" },
+    { "key": "buffer.size", "macro": "DLT_BUFFER_SIZE", "type": "integer", "default": 4096, "min": 64, "description": "发送缓冲区字节数" },
+    { "key": "buffer.count", "macro": "DLT_BUFFER_COUNT", "type": "integer", "default": 4, "min": 1, "description": "缓冲区数量（优先级 0~3）" },
+    { "key": "buffer.max_message_size", "macro": "DLT_MAX_MSG_SIZE", "type": "integer", "default": 1400, "min": 1, "description": "单条 DLT 报文最大字节数" },
+    { "key": "buffer.queue_size", "macro": "DLT_QUEUE_SIZE", "type": "integer", "default": 256, "min": 1, "description": "报文队列深度" },
+    { "key": "buffer.buffering_timeout_ms", "macro": "DLT_BUFFERING_TIMEOUT", "type": "integer", "default": 1000, "min": 0, "description": "缓冲超时时间" },
+    { "key": "buffer.priority_queue_enabled", "macro": "DLT_PRIORITY_QUEUE_ENABLED", "type": "boolean", "default": true, "description": "优先级队列使能" },
+    { "key": "buffer.high_priority_queue_size", "macro": "DLT_HIGH_PRIORITY_QUEUE_SIZE", "type": "integer", "default": 64, "min": 1, "description": "高优先级队列深度" },
+    { "key": "context.max_apps", "macro": "DLT_MAX_APPS", "type": "integer", "default": 32, "min": 1, "description": "应用（App）上限" },
+    { "key": "context.max_context_count", "macro": "DLT_MAX_CONTEXT_COUNT", "type": "integer", "default": 32, "min": 1, "description": "Context 表容量" },
+    { "key": "context.max_description_length", "macro": "DLT_MAX_CONTEXT_DESCRIPTION", "type": "integer", "default": 32, "min": 1, "description": "Context 描述最大长度" },
+    { "key": "logging.default_level", "macro": "DLT_DEFAULT_LOG_LEVEL", "type": "string", "default": "DLT_LOG_INFO", "description": "默认日志级别" },
+    { "key": "logging.default_enabled", "macro": "DLT_DEFAULT_ENABLED", "type": "boolean", "default": true, "description": "上电默认开启日志" },
+    { "key": "logging.default_trace_status", "macro": "DLT_DEFAULT_TRACE_STATUS", "type": "string", "default": "DLT_TRACE_STATUS_ON", "description": "新注册 Context 默认跟踪状态" },
+    { "key": "logging.message_loss_threshold", "macro": "DLT_MESSAGE_LOSS_THRESHOLD", "type": "integer", "default": 100, "min": 1, "description": "报文丢失计数门限" },
+    { "key": "timestamp.enabled", "macro": "DLT_TIMESTAMP_ENABLED", "type": "boolean", "default": true, "description": "时间戳使能" },
+    { "key": "timestamp.precision_us", "macro": "DLT_TIMESTAMP_PRECISION_US", "type": "integer", "default": 100, "min": 1, "description": "时间戳精度（微秒）" },
+    { "key": "session.id_enabled", "macro": "DLT_SESSION_ID_ENABLED", "type": "boolean", "default": true, "description": "会话 ID 使能" },
+    { "key": "session.default_id", "macro": "DLT_DEFAULT_SESSION_ID", "type": "integer", "default": 1, "min": 0, "max": 255, "description": "默认会话 ID" },
+    { "key": "timing.main_function_cycle_ms", "macro": "DLT_MAIN_FUNCTION_CYCLE", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "timing.main_function_period_ms", "macro": "DLT_MAIN_FUNCTION_PERIOD", "type": "integer", "default": 10, "min": 1, "description": "主函数周期（ecual 兼容名）" },
+    { "key": "identity.ecu_id", "macro": "DLT_ECU_ID", "type": "string", "default": "ECU1", "description": "ECU ID（4 字节，DLT 标准头）" },
+    { "key": "identity.ecu_id_length", "macro": "DLT_ECU_ID_LENGTH", "type": "integer", "default": 4, "min": 1, "max": 4, "description": "ECU ID 长度" },
+    { "key": "protocol.version_major", "macro": "DLT_PROTOCOL_VERSION_MAJOR", "type": "integer", "default": 1, "min": 0, "description": "DLT 协议主版本" },
+    { "key": "protocol.version_minor", "macro": "DLT_PROTOCOL_VERSION_MINOR", "type": "integer", "default": 0, "min": 0, "description": "DLT 协议次版本" }
+  ]
+}

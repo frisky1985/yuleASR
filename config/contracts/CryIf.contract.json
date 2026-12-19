@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "0.1",
+  "module": "CryIf",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/cryif/include/CryIf_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/cryif_Cfg.h"
+    }
+  ],
+  "dependencies": ["Crypto", "Csm"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "CRYIF_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "CRYIF_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.debug_enabled", "macro": "CRYIF_DEBUG_ENABLED", "type": "boolean", "default": false, "description": "调试输出使能" },
+    { "key": "counts.num_channels", "macro": "CRYIF_CFG_NUM_CHANNELS", "type": "integer", "default": 2, "min": 1, "description": "已配置加密通道数量" },
+    { "key": "counts.num_keys", "macro": "CRYIF_CFG_NUM_KEYS", "type": "integer", "default": 4, "min": 1, "description": "已配置密钥数量" },
+    { "key": "limits.max_channel_count", "macro": "CRYIF_CFG_MAX_CHANNEL_COUNT", "type": "integer", "default": 4, "min": 1, "description": "通道容量上限" },
+    { "key": "limits.max_key_count", "macro": "CRYIF_CFG_MAX_KEY_COUNT", "type": "integer", "default": 8, "min": 1, "description": "密钥容量上限" },
+    { "key": "limits.max_job_count", "macro": "CRYIF_CFG_MAX_JOB_COUNT", "type": "integer", "default": 16, "min": 1, "description": "作业容量上限" },
+    { "key": "limits.max_buffer_size", "macro": "CRYIF_CFG_MAX_BUFFER_SIZE", "type": "integer", "default": 1024, "min": 1, "description": "单次作业最大缓冲字节数" },
+    { "key": "limits.max_key_element_size", "macro": "CRYIF_CFG_MAX_KEY_ELEMENT_SIZE", "type": "integer", "default": 256, "min": 1, "description": "密钥元素最大字节数" },
+    { "key": "timing.main_function_period_ms", "macro": "CRYIF_CFG_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "features.key_element_copy_api", "macro": "CRYIF_KEY_ELEMENT_COPY_API", "type": "boolean", "default": true, "description": "密钥元素复制接口使能" },
+    { "key": "features.key_valid_check_api", "macro": "CRYIF_KEY_VALID_CHECK_API", "type": "boolean", "default": true, "description": "密钥有效性校验接口使能" },
+    { "key": "notifications.enabled", "macro": "CRYIF_CFG_NOTIFICATION_ENABLED", "type": "boolean", "default": true, "description": "作业/密钥通知回调使能" },
+    { "key": "notifications.job_callback", "macro": "CRYIF_CFG_JOB_CALLBACK", "type": "string", "default": "CryIf_JobNotificationCallback", "description": "作业完成通知回调函数名" },
+    { "key": "notifications.key_callback", "macro": "CRYIF_CFG_KEY_CALLBACK", "type": "string", "default": "CryIf_KeyNotificationCallback", "description": "密钥状态通知回调函数名" },
+    { "key": "ids.key_element.iv", "macro": "CRYIF_KEY_ELEMENT_ID_IV", "type": "integer", "default": 1, "min": 0, "description": "IV 元素 ID" },
+    { "key": "ids.key_element.key", "macro": "CRYIF_KEY_ELEMENT_ID_KEY", "type": "integer", "default": 2, "min": 0, "description": "密钥元素 ID" },
+    { "key": "ids.key_element.salt", "macro": "CRYIF_KEY_ELEMENT_ID_SALT", "type": "integer", "default": 3, "min": 0, "description": "盐值元素 ID" },
+    { "key": "ids.key_element.iterations", "macro": "CRYIF_KEY_ELEMENT_ID_ITERATIONS", "type": "integer", "default": 4, "min": 0, "description": "迭代次数元素 ID" },
+    { "key": "ids.key_element.algorithm", "macro": "CRYIF_KEY_ELEMENT_ID_ALGORITHM", "type": "integer", "default": 5, "min": 0, "description": "算法元素 ID" },
+    { "key": "ids.key_element.seed_state", "macro": "CRYIF_KEY_ELEMENT_ID_SEED_STATE", "type": "integer", "default": 6, "min": 0, "description": "种子状态元素 ID" },
+    { "key": "ids.key_element.drbg_state", "macro": "CRYIF_KEY_ELEMENT_ID_DRBG_STATE", "type": "integer", "default": 7, "min": 0, "description": "DRBG 状态元素 ID" },
+    { "key": "ids.key_element.mac", "macro": "CRYIF_KEY_ELEMENT_ID_MAC", "type": "integer", "default": 8, "min": 0, "description": "MAC 元素 ID" },
+    { "key": "ids.key_element.signature", "macro": "CRYIF_KEY_ELEMENT_ID_SIGNATURE", "type": "integer", "default": 9, "min": 0, "description": "签名元素 ID" },
+    { "key": "ids.key_element.public_key", "macro": "CRYIF_KEY_ELEMENT_ID_PUBKEY", "type": "integer", "default": 10, "min": 0, "description": "公钥元素 ID" },
+    { "key": "ids.key_element.private_key", "macro": "CRYIF_KEY_ELEMENT_ID_PRIVKEY", "type": "integer", "default": 11, "min": 0, "description": "私钥元素 ID" },
+    { "key": "ids.key_element.certificate", "macro": "CRYIF_KEY_ELEMENT_ID_CERTIFICATE", "type": "integer", "default": 12, "min": 0, "description": "证书元素 ID" },
+    { "key": "ids.key_element.certificate_data", "macro": "CRYIF_KEY_ELEMENT_ID_CERTIFICATE_DATA", "type": "integer", "default": 13, "min": 0, "description": "证书数据元素 ID" },
+    { "key": "ids.key_element.certificate_sign", "macro": "CRYIF_KEY_ELEMENT_ID_CERTIFICATE_SIGN", "type": "integer", "default": 14, "min": 0, "description": "证书签名元素 ID" },
+    { "key": "ids.key_element.certificate_id", "macro": "CRYIF_KEY_ELEMENT_ID_CERTIFICATE_ID", "type": "integer", "default": 15, "min": 0, "description": "证书编号元素 ID" }
+  ]
+}
