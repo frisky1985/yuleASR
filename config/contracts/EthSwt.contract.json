@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "0.1",
+  "module": "EthSwt",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/ethswt/include/EthSwt_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/ethswt_Cfg.h"
+    }
+  ],
+  "dependencies": ["EthIf", "EthTrcv", "Spi", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "ETHSWT_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "ETHSWT_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.default_speed", "macro": "ETHSWT_DEFAULT_SPEED", "type": "string", "default": "ETHSWT_SPEED_AUTO", "description": "端口默认速率模式" },
+    { "key": "general.default_duplex", "macro": "ETHSWT_DEFAULT_DUPLEX", "type": "string", "default": "ETHSWT_DUPLEX_FULL", "description": "端口默认双工模式" },
+    { "key": "general.default_mtu", "macro": "ETHSWT_DEFAULT_MTU", "type": "integer", "default": 1500, "min": 1, "description": "端口默认 MTU" },
+    { "key": "counts.max_ports", "macro": "ETHSWT_MAX_PORTS", "type": "integer", "default": 8, "min": 1, "description": "交换机端口数量" },
+    { "key": "counts.max_vlans", "macro": "ETHSWT_MAX_VLANS", "type": "integer", "default": 16, "min": 1, "description": "VLAN 容量" },
+    { "key": "counts.max_mac_filters", "macro": "ETHSWT_MAX_MAC_FILTERS", "type": "integer", "default": 32, "min": 1, "description": "MAC 过滤表容量" },
+    { "key": "buffers.tx_queue_depth", "macro": "ETHSWT_TX_QUEUE_DEPTH", "type": "integer", "default": 64, "min": 1, "description": "发送队列深度" },
+    { "key": "buffers.rx_queue_depth", "macro": "ETHSWT_RX_QUEUE_DEPTH", "type": "integer", "default": 64, "min": 1, "description": "接收队列深度" },
+    { "key": "buffers.frame_buffer_size", "macro": "ETHSWT_FRAME_BUFFER_SIZE", "type": "integer", "default": 1600, "min": 64, "description": "单帧缓冲区大小（字节）" },
+    { "key": "features.enable_vlan", "macro": "ETHSWT_ENABLE_VLAN", "type": "boolean", "default": true, "description": "VLAN 处理使能" },
+    { "key": "features.enable_mac_filtering", "macro": "ETHSWT_ENABLE_MAC_FILTERING", "type": "boolean", "default": true, "description": "MAC 过滤使能" },
+    { "key": "features.enable_port_stats", "macro": "ETHSWT_ENABLE_PORT_STATS", "type": "boolean", "default": true, "description": "端口统计使能" },
+    { "key": "features.enable_auto_negotiation", "macro": "ETHSWT_ENABLE_AUTO_NEGOTIATION", "type": "boolean", "default": true, "description": "端口自协商使能" },
+    { "key": "features.enable_flow_control", "macro": "ETHSWT_ENABLE_FLOW_CONTROL", "type": "boolean", "default": true, "description": "流控使能" },
+    { "key": "features.enable_mirroring", "macro": "ETHSWT_ENABLE_MIRRORING", "type": "boolean", "default": true, "description": "端口镜像使能" },
+    { "key": "flow_control.high_watermark", "macro": "ETHSWT_DEFAULT_HIGH_WATERMARK", "type": "integer", "default": 32, "min": 0, "description": "流控高水位" },
+    { "key": "flow_control.low_watermark", "macro": "ETHSWT_DEFAULT_LOW_WATERMARK", "type": "integer", "default": 8, "min": 0, "description": "流控低水位" },
+    { "key": "flow_control.pause_time", "macro": "ETHSWT_DEFAULT_PAUSE_TIME", "type": "integer", "default": 512, "min": 0, "description": "PAUSE 帧暂停时间" },
+    { "key": "timing.link_poll_interval_ms", "macro": "ETHSWT_LINK_POLL_INTERVAL_MS", "type": "integer", "default": 100, "min": 1, "description": "链路状态轮询间隔" },
+    { "key": "timing.main_function_period_ms", "macro": "ETHSWT_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" }
+  ]
+}

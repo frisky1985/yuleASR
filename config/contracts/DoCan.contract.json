@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "0.1",
+  "module": "DoCan",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/docan/include/DoCan_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/docan_Cfg.h"
+    }
+  ],
+  "dependencies": ["Dcm", "CanTp", "PduR", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "DOCAN_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "DOCAN_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.max_channels", "macro": "DOCAN_MAX_CHANNELS", "type": "integer", "default": 4, "min": 1, "description": "诊断通道数量上限" },
+    { "key": "counts.max_pdu_mappings", "macro": "DOCAN_MAX_PDU_MAPPINGS", "type": "integer", "default": 8, "min": 1, "description": "PDU 映射表容量" },
+    { "key": "timing.main_function_period_ms", "macro": "DOCAN_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "pdu_ids.dcm_tx_physical", "macro": "DOCAN_DCM_TX_DIAG_PHYSICAL", "type": "integer", "default": 0, "min": 0, "description": "Dcm 物理寻址发送 PDU 句柄" },
+    { "key": "pdu_ids.dcm_tx_functional", "macro": "DOCAN_DCM_TX_DIAG_FUNCTIONAL", "type": "integer", "default": 1, "min": 0, "description": "Dcm 功能寻址发送 PDU 句柄" },
+    { "key": "pdu_ids.dcm_rx_physical", "macro": "DOCAN_DCM_RX_DIAG_PHYSICAL", "type": "integer", "default": 2, "min": 0, "description": "Dcm 物理寻址接收 PDU 句柄" },
+    { "key": "pdu_ids.dcm_rx_functional", "macro": "DOCAN_DCM_RX_DIAG_FUNCTIONAL", "type": "integer", "default": 3, "min": 0, "description": "Dcm 功能寻址接收 PDU 句柄" },
+    { "key": "cantp_ids.tx_physical", "macro": "DOCAN_CANTP_TX_DIAG_PHYSICAL", "type": "integer", "default": 0, "min": 0, "description": "CanTp 物理寻址发送 NSdu 句柄" },
+    { "key": "cantp_ids.tx_functional", "macro": "DOCAN_CANTP_TX_DIAG_FUNCTIONAL", "type": "integer", "default": 1, "min": 0, "description": "CanTp 功能寻址发送 NSdu 句柄" },
+    { "key": "cantp_ids.rx_physical", "macro": "DOCAN_CANTP_RX_DIAG_PHYSICAL", "type": "integer", "default": 0, "min": 0, "description": "CanTp 物理寻址接收 NSdu 句柄" },
+    { "key": "cantp_ids.rx_functional", "macro": "DOCAN_CANTP_RX_DIAG_FUNCTIONAL", "type": "integer", "default": 1, "min": 0, "description": "CanTp 功能寻址接收 NSdu 句柄" }
+  ]
+}

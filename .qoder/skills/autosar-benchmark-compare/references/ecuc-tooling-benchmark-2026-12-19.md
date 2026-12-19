@@ -375,3 +375,23 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 2. **`FiM` 与 `Dem` 之间存在"隐式编号耦合"**：`FIM_EVENT_MISFIRE = 1` 必须与 Dem 事件表第 1 项一致，但两侧都是裸数字。这是裸句柄问题的第 5 类，而且比引脚/PDU 更危险——**编号错位不会报错，只会静默抑制错的功能**。建议把 FiM→Dem 的事件映射作为首个"跨模块引用"试点。
 3. **`FrTp` 的 6 个 N* 超时全部硬编码为 100 ms**：AUTOSAR 允许每个连接独立配置，我们的实现只支持单连接。与 Batch 11 的 RamTst 单块问题同源：**差距在实现而非契约**。契约按实现如实记录（22 参数零漂移），但没有掩盖这个差距。
 4. **本批验证了"小配置面 ≠ 低价值"**：三个模块合计仅 44 个参数，却覆盖了时间同步、功能安全降级、FlexRay 诊断三条关键链路。契约的成本几乎可以忽略（每个模块 10~20 行），**真正的工作量永远在补实现的配置空间上**。
+
+### Batch 13 — EthSwt / DoCan / LinM（交换机、诊断 CAN 桥、LIN 调度）
+
+本批新增：`EthSwt`（22 参数）、`DoCan`（13 参数）、`LinM`（14 参数），共 49 个参数；累计 80 份契约 / 2036 参数。本批首次出现"非 AUTOSAR 标准模块"（DoCan）与"功能重叠模块"（LinM 与 LinSM 并存）。
+
+| 维度 | yuleASR（本批） | TRESOS | DaVinci Configurator |
+|:-----|:---------------|:-------|:---------------------|
+| 结构建模 | `EthSwt` 只有全局容量（8 端口 / 16 VLAN / 32 MAC）与"所有端口共用"的默认速率、双工、MTU、水位，**没有单端口、没有 VLAN 成员表**；`DoCan` 是 5 个容量 + 8 个句柄的桥接层；`LinM` 只有调度表数量与条目总数，**调度内容在 C 表里** | EthSwt 有 `EthSwtPort` 容器（端口号、默认 VLAN、入/出方向、MAC 学习）与 `EthSwtVlan` 容器（成员端口引用）；AUTOSAR **没有 DoCan 模块**，诊断映射由 `DcmDslProtocol` + CanTp NSdu 引用完成；LinSM 有 `LinSMChannel` 容器（调度表引用、从节点超时） | 同标准：EthSwt 端口/VLAN 为容器；诊断通道在 Dcm 下配置；LinSM 通道引用 LinIf 调度表 |
+| 引用与一致性 | `DoCan` 的 8 个句柄（Dcm 侧 4 + CanTp 侧 4）是**裸整数**，且 Dcm 与 CanTp 两侧必须人工保证一一对应；`EthSwt` 无端口引用；`LinM` 的调度表与 LinIf 无关联 | 诊断 PDU 映射为引用链：Dcm 通道 → CanTp NSdu → PduR；EthSwt 端口引用 EthIf 端口；LinSM 引用 LinIf 调度表 | 引用完整性 + 映射闭环检查 |
+| 变体 | 全部 `pre-compile` | EthSwt 端口/VLAN 支持 post-build（不同线束不同 VLAN 划分）；LinSM 调度表支持 post-build | 同左，VLAN 支持多数据集 |
+| 校验能力 | 本批 49 个宏零漂移；`EthSwt` 的水位/MTU/队列深度、`DoCan` 的通道与映射容量、`LinM` 的时隙均带下限；**无"低水位 < 高水位""VLAN 成员必须存在于端口表""Dcm 与 CanTp 句柄必须同序"校验** | 水位关系、VLAN 成员引用、诊断映射闭环全部有校验 | 同左，另有 MAC 表容量与端口带宽校验 |
+| 产物 | 3 个配置头，`-Werror` 独立 include 通过 | ECUC ARXML + 模块头 | ECUC ARXML + RTE / 诊断连接代码 |
+| 可用性 | CLI；VLAN 与调度表需手改 C 表 | 图形化 VLAN/端口编辑器 | 图形化成熟，VLAN 规划有拓扑视图 |
+
+本批结论：
+
+1. **`EthSwt` 是"全局默认值 + 无实例"的典型**：22 个参数里没有一个能区分"端口 1 是 100M 全双工、端口 2 是 1G 半双工"。真实车载交换机必须逐端口配置 VLAN 成员与速率——**这是本批最该容器化的模块**（`EthSwtPort` / `EthSwtVlan`），且改造只需把头文件里的全局默认值改为端口数组。
+2. **`DoCan` 暴露了一个架构问题：我们造了 AUTOSAR 没有的模块**。标准里 Dcm 通过 `DcmDslProtocol` 引用 CanTp 的 NSdu 完成映射，不需要独立模块；我们的 DoCan 把映射做成 8 个裸整数，**额外引入了一层必须人工同步的编号**。建议后续把 DoCan 降级为"生成期映射表"，由契约里的 `references` 直接表达 Dcm→CanTp，而不是运行时模块。
+3. **`LinM` 与 `LinSM` 功能重叠**：两者都管 LIN 调度与唤醒，前者管调度表内容、后者管通信模式。对标工具只有一个 LinSM（调度表属于 LinIf）。本批按实现如实契约化，但**应在架构层明确二者边界**，否则配置项会在两个模块间漂移。
+4. **"低水位 < 高水位""Dcm/CanTp 句柄同序"这类跨字段约束，当前元模型完全无法表达**。它们不是范围约束（两个值各自都合法），而是**参数间关系**。Batch 10 的 `ac_delay_min/max`、Batch 12 的周期整除性同属此类。建议在元模型增加 `constraints` 表达式（如 `low_watermark < high_watermark`），这是比继续补 `min/max` 更高优先级的演进方向。

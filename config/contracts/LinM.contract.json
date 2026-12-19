@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "0.1",
+  "module": "LinM",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/linm/include/LinM_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/linm_Cfg.h"
+    }
+  ],
+  "dependencies": ["LinIf", "ComM", "EcuM", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "LINM_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "LINM_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.channels", "macro": "LINM_NUMBER_OF_CHANNELS", "type": "integer", "default": 1, "min": 1, "description": "LIN 通道数量" },
+    { "key": "counts.schedules", "macro": "LINM_NUMBER_OF_SCHEDULES", "type": "integer", "default": 4, "min": 1, "description": "调度表数量" },
+    { "key": "counts.entries", "macro": "LINM_NUMBER_OF_ENTRIES", "type": "integer", "default": 16, "min": 1, "description": "调度表条目总数" },
+    { "key": "features.wakeup_support", "macro": "LINM_WAKEUP_SUPPORT", "type": "boolean", "default": true, "description": "唤醒支持使能" },
+    { "key": "features.sleep_support", "macro": "LINM_SLEEP_SUPPORT", "type": "boolean", "default": true, "description": "睡眠支持使能" },
+    { "key": "features.master_node_support", "macro": "LINM_MASTER_NODE_SUPPORT", "type": "boolean", "default": true, "description": "主节点能力使能" },
+    { "key": "timing.wakeup_timeout_ms", "macro": "LINM_WAKEUP_TIMEOUT_MS", "type": "integer", "default": 50, "min": 1, "description": "唤醒超时" },
+    { "key": "timing.sleep_timeout_ms", "macro": "LINM_SLEEP_TIMEOUT_MS", "type": "integer", "default": 100, "min": 1, "description": "睡眠超时" },
+    { "key": "timing.slave_response_timeout_ms", "macro": "LINM_SLAVE_RESPONSE_TIMEOUT_MS", "type": "integer", "default": 20, "min": 1, "description": "从节点响应超时" },
+    { "key": "timing.main_function_period_ms", "macro": "LINM_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 5, "min": 1, "description": "主函数周期" },
+    { "key": "schedule.base_time_ms", "macro": "LINM_SCHEDULE_BASE_TIME_MS", "type": "integer", "default": 10, "min": 1, "description": "调度表基本时隙" },
+    { "key": "schedule.master_request_delay_ms", "macro": "LINM_MASTER_REQUEST_DELAY_MS", "type": "integer", "default": 5, "min": 0, "description": "主节点请求帧延时" }
+  ]
+}
