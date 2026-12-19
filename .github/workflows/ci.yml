@@ -72,6 +72,14 @@ jobs:
         # 手写头变更却未同步契约时在此失败，防止配置空间与实现漂移。
         run: python3 config/tools/check_contracts.py
 
+      - name: Check header source sync (strict)
+        # 同源门禁：契约 defaultsSource（编译真正 include 的 src/**/*_Cfg.h）必须与
+        # 模板生成头逐宏一致（缺失宏 / 取值不一致 / 未生成均失败），保证
+        # bsw_config.json + 模板是唯一真源，杜绝"改配置不生效"。
+        run: |
+          python3 config/tools/generate_bsw_config.py --output "$RUNNER_TEMP/bsw_hdrs" --no-rte -q
+          python3 config/tools/check_header_sync.py --generated-dir "$RUNNER_TEMP/bsw_hdrs" --strict
+
       - name: Traceability evidence gate
         # WP4: 需求→实现映射必须指向真实 C 源码, 禁止 Python 脚本/测试文件
         # 充当实现; has_code/has_test 标志必须与数据一致; 单文件承接 >20 条需求拦截。

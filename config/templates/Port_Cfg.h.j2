@@ -22,7 +22,7 @@
 /*==================================================================================================
 *                                    Module Configuration Counts
 *================================================================================================*/
-#define PORT_NUM_PORTS    (8U)
+#define PORT_NUM_PORTS    ({{ module.ports | default(8) }}U)
 #define PORT_NUM_PINS_PER_PORT    ({{ module.pins_per_port | default(32) }}U)
 #define PORT_TOTAL_NUM_PINS    (256U)
 

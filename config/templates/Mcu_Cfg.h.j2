@@ -24,7 +24,7 @@
 *================================================================================================*/
 #define MCU_NUM_CLOCK_CONFIGS    ({{ module.clock.num_configs | default(1) }}U)
 #define MCU_NUM_RAM_SECTIONS    ({{ module.ram_sectors | default(1) }}U)
-#define MCU_NUM_MODES    (4U)
+#define MCU_NUM_MODES    ({{ module.modes | default(4) }}U)
 
 /*==================================================================================================
 *                                    Timing Configuration
@@ -39,9 +39,9 @@
 #define MCU_INIT_CLOCK_API    {% if module.general.init_clock_api | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
 #define MCU_NO_PLL    STD_OFF
 #define MCU_XTAL_FREQUENCY_HZ    ({{ module.clock.xtal_frequency_hz | default(24000000) }}U)
-#define MCU_SYSTEM_CLOCK_HZ    (1000000000U)
-#define MCU_BUS_CLOCK_HZ    (500000000U)
-#define MCU_FLASH_CLOCK_HZ    (100000000U)
+#define MCU_SYSTEM_CLOCK_HZ    ({{ module.clock.system_frequency_hz | default(1000000000) }}U)
+#define MCU_BUS_CLOCK_HZ    ({{ module.clock.bus_frequency_hz | default(500000000) }}U)
+#define MCU_FLASH_CLOCK_HZ    ({{ module.clock.flash_frequency_hz | default(100000000) }}U)
 #define MCU_MODE_NORMAL    (0U)
 #define MCU_MODE_RUN    (0U)
 #define MCU_MODE_SLEEP    (1U)

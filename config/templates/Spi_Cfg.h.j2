@@ -25,9 +25,9 @@
 #define SPI_MAX_EXTERNAL_DEV    (16U)
 #define SPI_SERVICE_ID_GETVERSIONINFO    (9U)
 #define SPI_CHANNEL_BUFFERS_ALLOWED    ({{ module.general.channel_buffers_allowed | default(2) }}U)
-#define SPI_INTERRUPTIBLE_SEQ_ALLOWED    STD_ON
+#define SPI_INTERRUPTIBLE_SEQ_ALLOWED    {% if module.general.interruptible_seq_allowed | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
 #define SPI_HW_STATUS_API    {% if module.general.hw_status_api | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
-#define SPI_CANCEL_API    STD_ON
+#define SPI_CANCEL_API    {% if module.general.cancel_api | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
 
 /*==================================================================================================
 *                                    Module Configuration Counts

@@ -703,3 +703,57 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 | 配置漂移 | 92 个生成头零漂移 |
 | 同源门禁 | 全量 0 → **2 同源**（Os、J1939Nm，逐字节相同）；其余 86 个为既有分歧，量化在案 |
 | C 测试 | ctest **241/241** 通过 |
+
+---
+
+## 十一、第五轮：88/88 同源达成 + CI 严格门禁（2026-12-20）
+
+### 11.1 自动化补全模板
+
+新增 `config/tools/sync_template_from_source.py`：以契约 `defaultsSource` 为蓝本生成 Jinja 模板，
+仅对契约声明过的宏做替换（布尔 → `{% if %}`、十进制整型/字符串 → `{{ module.x | default(...) }}`），
+其余内容逐字保留；**工程配置取值与编译头不一致的宏保持静态并记录**，从机制上保证产物逐字节相同。
+86 个模块一次跑完，无需逐模块手写模板。
+
+### 11.2 过程中发现并修正的两个结构性问题
+
+1. **8 个 MCAL 模块的 `defaultsSource` 指向 legacy `config/input/`** 而非编译头 `src/bsw/mcal/*/include/`。
+   已改指编译头——否则"同源"只是在比较两份都不参与编译的文件。
+2. **83 个 artifact 文件名大小写与编译头不一致**（`mcu_Cfg.h` vs `Mcu_Cfg.h`），
+   在大小写敏感文件系统上生成物根本无法替换编译头。已统一为编译头文件名，模板同步改名。
+
+### 11.3 Spi：三源取值冲突的裁决
+
+契约/legacy 输入说 8 通道、4 硬件单元，编译头 `SPI_CHANNEL_COUNT=4`、工程配置 `hw_units=3`。
+以**编译头 + 工程配置**为准：给编译头补齐 8 个 AUTOSAR 标准宏
+（`SPI_CHANNEL_BUFFERS_ALLOWED/SPI_INTERRUPTIBLE_SEQ_ALLOWED/SPI_HW_STATUS_API/SPI_CANCEL_API/
+SPI_NUM_CHANNELS(4)/SPI_NUM_JOBS(8)/SPI_NUM_SEQUENCES(4)/SPI_NUM_HW_UNITS(3)`），
+契约 `channels` 8→4、`hw_units` 4→3。241 项 C 测试全过。
+
+### 11.4 消除"改配置不生效"的 10 处静态宏
+
+`bsw_config.json` 与编译配置不一致的 10 处已全部对齐（Can.hoh 8→16、Crc.dev_error_detect→false、
+Gpt.num_channels 4→8、Mcu 三档时钟与 modes 3→4、Port.ports 5→8、Spi 两个 API 开关→true）。
+静态保持清单从 10 降为 **0**——现在每一个契约宏都真正由配置驱动。
+
+### 11.5 门禁挂入 CI（严格模式）
+
+`ci.yml` 新增 `Check header source sync (strict)`：重新生成到临时目录后执行
+`check_header_sync.py --strict`，缺失宏/取值不一致/未生成均失败。
+本地正反向验证：全量通过 exit 0；人为篡改一个生成宏后 exit 1。
+
+| 指标 | 第四轮 | 第五轮 |
+|:---|:---|:---|
+| 同源模块 | 2 / 88 | **88 / 88** |
+| 缺失宏 | 2957 | **0** |
+| 取值不一致 | 179 | **0** |
+| 配置驱动率 | 部分宏静态 | **静态保持 0 处** |
+| 门禁 | report-only | **CI strict** |
+
+### 11.6 与标杆的差距重估
+
+TRESOS/DaVinci 的"配置即真源"我们现在具备了同等语义：**改 JSON → 生成 → 与编译头逐字节一致 → CI 强制**。
+剩余差距已不在"同源"，而在：
+1. 配置空间的**结构性表达能力**（Os 任务表只有 id/name/stack，无优先级/调度/事件绑定）；
+2. **跨模块引用**（PduR/Com/Dcm 的 PDU 句柄仍是裸整数，无 EcuC 集中定义与引用检查）；
+3. **ARXML 互操作**（DEFINITION-REF 非标准路径，第三方工具不可导入）。

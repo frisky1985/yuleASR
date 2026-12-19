@@ -23,7 +23,7 @@
 *                                    Module Configuration Counts
 *================================================================================================*/
 #define CAN_NUM_CONTROLLERS    ({{ module.controllers | default(2) }}U)
-#define CAN_NUM_HOH    (16U)
+#define CAN_NUM_HOH    ({{ module.hoh | default(16) }}U)
 #define CAN_NUM_BAUDRATE_CONFIGS    (3U)
 
 /*==================================================================================================

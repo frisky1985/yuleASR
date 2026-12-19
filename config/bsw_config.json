@@ -20,14 +20,14 @@
       },
       "clock": {
         "xtal_frequency_hz": 24000000,
-        "system_frequency_hz": 800000000,
-        "bus_frequency_hz": 200000000,
-        "flash_frequency_hz": 40000000,
+        "system_frequency_hz": 1000000000,
+        "bus_frequency_hz": 500000000,
+        "flash_frequency_hz": 100000000,
         "num_configs": 1,
         "default_setting": 0
       },
       "ram_sectors": 1,
-      "modes": 3,
+      "modes": 4,
       "reset_reasons": 8,
       "core_count": 4
     },
@@ -44,7 +44,7 @@
         "wakeup_support": true
       },
       "controllers": 2,
-      "hoh": 8,
+      "hoh": 16,
       "hw_objects": 16,
       "baudrate": 500000,
       "supported_baudrates": [
@@ -65,7 +65,7 @@
         "set_pin_mode_api": true
       },
       "pins": 32,
-      "ports": 5
+      "ports": 8
     },
     "Spi": {
       "name": "Spi",
@@ -74,9 +74,9 @@
       "general": {
         "dev_error_detect": true,
         "version_info_api": true,
-        "interruptible_seq_allowed": false,
+        "interruptible_seq_allowed": true,
         "hw_status_api": true,
-        "cancel_api": false,
+        "cancel_api": true,
         "level_delivered": 2
       },
       "channels": 4,
@@ -149,7 +149,7 @@
         "enable_disable_notification_api": true
       },
       "max_tick_value": 4294967295,
-      "num_channels": 4,
+      "num_channels": 8,
       "containers": [
         {
           "name": "GptChannel",
@@ -1719,7 +1719,7 @@
       "enabled": true,
       "version": "1.0.0",
       "general": {
-        "dev_error_detect": true,
+        "dev_error_detect": false,
         "version_info_api": true
       }
     },

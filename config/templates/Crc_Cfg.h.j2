@@ -20,7 +20,7 @@
 /*==================================================================================================
 *                                    General Configuration
 *================================================================================================*/
-#define CRC_DEV_ERROR_DETECT    STD_OFF
+#define CRC_DEV_ERROR_DETECT    {% if module.general.dev_error_detect | default(false) %}STD_ON{% else %}STD_OFF{% endif %}
 #define CRC_VERSION_INFO_API    {% if module.general.version_info_api | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
 
 /*==================================================================================================
