@@ -1,0 +1,639 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Dcm",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/dcm/include/Dcm_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/dcm_Cfg.h"
+    }
+  ],
+  "dependencies": [
+    "PduR",
+    "Dem"
+  ],
+  "parameters": [
+    {
+      "key": "general.dev_error_detect",
+      "macro": "DCM_DEV_ERROR_DETECT",
+      "type": "boolean",
+      "default": true,
+      "description": "开发错误检测开关"
+    },
+    {
+      "key": "general.version_info_api",
+      "macro": "DCM_VERSION_INFO_API",
+      "type": "boolean",
+      "default": true,
+      "description": "版本信息接口"
+    },
+    {
+      "key": "general.respond_all_request",
+      "macro": "DCM_RESPOND_ALL_REQUEST",
+      "type": "boolean",
+      "default": true,
+      "description": "响应所有请求"
+    },
+    {
+      "key": "general.task_time",
+      "macro": "DCM_TASK_TIME",
+      "type": "boolean",
+      "default": true,
+      "description": "任务耗时测量"
+    },
+    {
+      "key": "general.obd_support",
+      "macro": "DCM_OBD_SUPPORT",
+      "type": "boolean",
+      "default": true,
+      "description": "OBD 服务支持"
+    },
+    {
+      "key": "general.routine_control_support",
+      "macro": "DCM_ROUTINE_CONTROL_SUPPORT",
+      "type": "boolean",
+      "default": true,
+      "description": "例程控制服务支持"
+    },
+    {
+      "key": "general.data_transfer_support",
+      "macro": "DCM_DATA_TRANSFER_SUPPORT",
+      "type": "boolean",
+      "default": true,
+      "description": "数据传输服务支持"
+    },
+    {
+      "key": "counts.protocols",
+      "macro": "DCM_NUM_PROTOCOLS",
+      "type": "integer",
+      "default": 2,
+      "min": 1,
+      "description": "诊断协议数量"
+    },
+    {
+      "key": "counts.connections",
+      "macro": "DCM_NUM_CONNECTIONS",
+      "type": "integer",
+      "default": 4,
+      "min": 1,
+      "description": "诊断连接数量"
+    },
+    {
+      "key": "counts.rx_pdu_ids",
+      "macro": "DCM_NUM_RX_PDU_IDS",
+      "type": "integer",
+      "default": 4,
+      "min": 1,
+      "description": "接收 PDU 数量"
+    },
+    {
+      "key": "counts.tx_pdu_ids",
+      "macro": "DCM_NUM_TX_PDU_IDS",
+      "type": "integer",
+      "default": 4,
+      "min": 1,
+      "description": "发送 PDU 数量"
+    },
+    {
+      "key": "counts.sessions",
+      "macro": "DCM_NUM_SESSIONS",
+      "type": "integer",
+      "default": 4,
+      "min": 1,
+      "description": "诊断会话数量"
+    },
+    {
+      "key": "counts.security_levels",
+      "macro": "DCM_NUM_SECURITY_LEVELS",
+      "type": "integer",
+      "default": 3,
+      "min": 1,
+      "description": "安全等级数量"
+    },
+    {
+      "key": "counts.services",
+      "macro": "DCM_NUM_SERVICES",
+      "type": "integer",
+      "default": 16,
+      "min": 1,
+      "description": "诊断服务数量"
+    },
+    {
+      "key": "counts.obd_pids",
+      "macro": "DCM_OBD_NUM_PIDS",
+      "type": "integer",
+      "default": 32,
+      "min": 1,
+      "description": "OBD PID 数量"
+    },
+    {
+      "key": "counts.routines",
+      "macro": "DCM_NUM_ROUTINES",
+      "type": "integer",
+      "default": 8,
+      "min": 1,
+      "description": "例程数量"
+    },
+    {
+      "key": "counts.dids",
+      "macro": "DCM_NUM_DIDS",
+      "type": "integer",
+      "default": 32,
+      "min": 1,
+      "description": "DID 数量"
+    },
+    {
+      "key": "counts.rids",
+      "macro": "DCM_NUM_RIDS",
+      "type": "integer",
+      "default": 8,
+      "min": 1,
+      "description": "RID 数量"
+    },
+    {
+      "key": "buffers.rx_buffer_size",
+      "macro": "DCM_RX_BUFFER_SIZE",
+      "type": "integer",
+      "default": 256,
+      "min": 1,
+      "description": "接收缓冲区字节数"
+    },
+    {
+      "key": "buffers.tx_buffer_size",
+      "macro": "DCM_TX_BUFFER_SIZE",
+      "type": "integer",
+      "default": 256,
+      "min": 1,
+      "description": "发送缓冲区字节数"
+    },
+    {
+      "key": "buffers.buffer_size",
+      "macro": "DCM_BUFFER_SIZE",
+      "type": "integer",
+      "default": 4095,
+      "min": 1,
+      "description": "诊断缓冲区字节数"
+    },
+    {
+      "key": "buffers.max_request_size",
+      "macro": "DCM_MAX_REQUEST_SIZE",
+      "type": "integer",
+      "default": 4095,
+      "min": 1,
+      "description": "最大请求长度"
+    },
+    {
+      "key": "buffers.max_response_size",
+      "macro": "DCM_MAX_RESPONSE_SIZE",
+      "type": "integer",
+      "default": 4095,
+      "min": 1,
+      "description": "最大响应长度"
+    },
+    {
+      "key": "buffers.transfer_block_size",
+      "macro": "DCM_TRANSFER_BLOCK_SIZE",
+      "type": "integer",
+      "default": 1024,
+      "min": 1,
+      "description": "传输块长度"
+    },
+    {
+      "key": "buffers.transfer_max_block_size",
+      "macro": "DCM_TRANSFER_MAX_BLOCK_SIZE",
+      "type": "integer",
+      "default": 4096,
+      "min": 1,
+      "description": "传输块最大长度"
+    },
+    {
+      "key": "timing.main_function_period_ms",
+      "macro": "DCM_MAIN_FUNCTION_PERIOD_MS",
+      "type": "integer",
+      "default": 10,
+      "min": 1,
+      "description": "主函数周期"
+    },
+    {
+      "key": "timing.session_default_timeout_ms",
+      "macro": "DCM_SESSION_DEFAULT_TIMEOUT",
+      "type": "integer",
+      "default": 5000,
+      "min": 1,
+      "description": "默认会话超时"
+    },
+    {
+      "key": "timing.session_programming_timeout_ms",
+      "macro": "DCM_SESSION_PROGRAMMING_TIMEOUT",
+      "type": "integer",
+      "default": 5000,
+      "min": 1,
+      "description": "编程会话超时"
+    },
+    {
+      "key": "timing.session_extended_timeout_ms",
+      "macro": "DCM_SESSION_EXTENDED_TIMEOUT",
+      "type": "integer",
+      "default": 5000,
+      "min": 1,
+      "description": "扩展会话超时"
+    },
+    {
+      "key": "timing.session_safety_timeout_ms",
+      "macro": "DCM_SESSION_SAFETY_TIMEOUT",
+      "type": "integer",
+      "default": 5000,
+      "min": 1,
+      "description": "安全系统会话超时"
+    },
+    {
+      "key": "timing.p2_server_max_ms",
+      "macro": "DCM_P2SERVER_MAX",
+      "type": "integer",
+      "default": 50,
+      "min": 1,
+      "description": "P2ServerMax"
+    },
+    {
+      "key": "timing.p2_star_server_max_ms",
+      "macro": "DCM_P2STAR_SERVER_MAX",
+      "type": "integer",
+      "default": 5000,
+      "min": 1,
+      "description": "P2*ServerMax"
+    },
+    {
+      "key": "timing.s3_server_ms",
+      "macro": "DCM_S3SERVER",
+      "type": "integer",
+      "default": 5000,
+      "min": 1,
+      "description": "S3Server 超时"
+    },
+    {
+      "key": "protocol_code.obd_on_can",
+      "macro": "DCM_PROTOCOL_OBD_ON_CAN",
+      "type": "enum",
+      "default": 0,
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "description": "OBD on CAN 协议编号"
+    },
+    {
+      "key": "protocol_code.uds_on_can",
+      "macro": "DCM_PROTOCOL_UDS_ON_CAN",
+      "type": "enum",
+      "default": 1,
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "description": "UDS on CAN 协议编号"
+    },
+    {
+      "key": "protocol_code.uds_on_flexray",
+      "macro": "DCM_PROTOCOL_UDS_ON_FLEXRAY",
+      "type": "enum",
+      "default": 2,
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "description": "UDS on FlexRay 协议编号"
+    },
+    {
+      "key": "protocol_code.uds_on_ip",
+      "macro": "DCM_PROTOCOL_UDS_ON_IP",
+      "type": "enum",
+      "default": 3,
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "description": "UDS on IP 协议编号"
+    },
+    {
+      "key": "security.level_locked",
+      "macro": "DCM_SEC_LEVEL_LOCKED",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "max": 255,
+      "description": "锁定安全等级编号"
+    },
+    {
+      "key": "security.level_1",
+      "macro": "DCM_SEC_LEVEL_1",
+      "type": "integer",
+      "default": 1,
+      "min": 0,
+      "max": 255,
+      "description": "安全等级 1 编号"
+    },
+    {
+      "key": "security.level_2",
+      "macro": "DCM_SEC_LEVEL_2",
+      "type": "integer",
+      "default": 2,
+      "min": 0,
+      "max": 255,
+      "description": "安全等级 2 编号"
+    },
+    {
+      "key": "security.max_attempts",
+      "macro": "DCM_SECURITY_MAX_ATTEMPTS",
+      "type": "integer",
+      "default": 3,
+      "min": 1,
+      "description": "安全访问最大尝试次数"
+    },
+    {
+      "key": "security.delay_time_ms",
+      "macro": "DCM_SECURITY_DELAY_TIME_MS",
+      "type": "integer",
+      "default": 10000,
+      "min": 1,
+      "description": "安全访问失败延时"
+    },
+    {
+      "key": "security.seed_size",
+      "macro": "DCM_SEED_SIZE",
+      "type": "integer",
+      "default": 4,
+      "min": 1,
+      "description": "种子字节数"
+    },
+    {
+      "key": "security.key_size",
+      "macro": "DCM_KEY_SIZE",
+      "type": "integer",
+      "default": 4,
+      "min": 1,
+      "description": "密钥字节数"
+    },
+    {
+      "key": "security.max_security_attempts",
+      "macro": "DCM_MAX_SECURITY_ATTEMPTS",
+      "type": "integer",
+      "default": 3,
+      "min": 1,
+      "description": "安全访问尝试上限（兼容别名）"
+    },
+    {
+      "key": "security.delay_time",
+      "macro": "DCM_SECURITY_DELAY_TIME",
+      "type": "integer",
+      "default": 10000,
+      "min": 1,
+      "description": "安全访问延时（兼容别名）"
+    },
+    {
+      "key": "security.lev_locked",
+      "macro": "DCM_SEC_LEV_LOCKED",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "max": 255,
+      "description": "锁定安全等级编号（兼容别名）"
+    }
+  ],
+  "containers": [
+    {
+      "key": "dcm_protocol",
+      "name": "DcmProtocol",
+      "multiplicity": "0..*",
+      "description": "诊断协议配置，绑定会话与安全等级",
+      "parameters": [
+        {
+          "key": "protocol_id",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 255,
+          "description": "协议编号"
+        },
+        {
+          "key": "protocol_type",
+          "type": "enum",
+          "default": 0,
+          "values": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "description": "0=OBD_ON_CAN, 1=UDS_ON_CAN, 2=UDS_ON_FLEXRAY, 3=UDS_ON_IP"
+        },
+        {
+          "key": "rx_pdu_id",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 65535,
+          "description": "接收 PDU 编号"
+        },
+        {
+          "key": "tx_pdu_id",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 65535,
+          "description": "发送 PDU 编号"
+        },
+        {
+          "key": "buffer_size",
+          "type": "integer",
+          "default": 4095,
+          "min": 1,
+          "description": "协议缓冲区字节数"
+        }
+      ],
+      "references": [
+        {
+          "key": "sessions",
+          "target": "DcmSession",
+          "multiplicity": "1..*",
+          "description": "协议支持的诊断会话（ECUC-REFERENCE-DEF），引用 DcmSession 实例"
+        },
+        {
+          "key": "security_levels",
+          "target": "DcmSecurityLevel",
+          "multiplicity": "1..*",
+          "description": "协议支持的安全等级，引用 DcmSecurityLevel 实例"
+        }
+      ]
+    },
+    {
+      "key": "dcm_session",
+      "name": "DcmSession",
+      "multiplicity": "0..*",
+      "description": "诊断会话配置",
+      "parameters": [
+        {
+          "key": "session_id",
+          "type": "integer",
+          "default": 1,
+          "min": 0,
+          "max": 255,
+          "description": "会话编号（UDS 子功能值）"
+        },
+        {
+          "key": "alias",
+          "type": "string",
+          "default": "DCM_DEFAULT_SESSION",
+          "description": "会话符号别名"
+        },
+        {
+          "key": "p2_server_max",
+          "type": "integer",
+          "default": 50,
+          "min": 1,
+          "description": "会话级 P2ServerMax（ms）"
+        },
+        {
+          "key": "p2_star_server_max",
+          "type": "integer",
+          "default": 5000,
+          "min": 1,
+          "description": "会话级 P2*ServerMax（ms）"
+        }
+      ]
+    },
+    {
+      "key": "dcm_security_level",
+      "name": "DcmSecurityLevel",
+      "multiplicity": "0..*",
+      "description": "安全等级配置",
+      "parameters": [
+        {
+          "key": "level_id",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 255,
+          "description": "安全等级编号"
+        },
+        {
+          "key": "seed_size",
+          "type": "integer",
+          "default": 4,
+          "min": 0,
+          "description": "种子/密钥长度（字节）；0 表示该等级不启用安全访问"
+        },
+        {
+          "key": "key_size",
+          "type": "integer",
+          "default": 4,
+          "min": 0,
+          "description": "种子/密钥长度（字节）；0 表示该等级不启用安全访问"
+        },
+        {
+          "key": "max_attempts",
+          "type": "integer",
+          "default": 3,
+          "min": 1,
+          "description": "最大尝试次数"
+        },
+        {
+          "key": "delay_time_ms",
+          "type": "integer",
+          "default": 10000,
+          "min": 1,
+          "description": "失败后延时（ms）"
+        }
+      ]
+    },
+    {
+      "key": "dcm_did",
+      "name": "DcmDid",
+      "multiplicity": "0..*",
+      "description": "数据标识符（DID）配置",
+      "parameters": [
+        {
+          "key": "did",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 65535,
+          "description": "DID 编号"
+        },
+        {
+          "key": "data_length",
+          "type": "integer",
+          "default": 1,
+          "min": 1,
+          "max": 4095,
+          "description": "数据字节数"
+        },
+        {
+          "key": "read_supported",
+          "type": "boolean",
+          "default": true,
+          "description": "支持 ReadDataByIdentifier"
+        },
+        {
+          "key": "write_supported",
+          "type": "boolean",
+          "default": false,
+          "description": "支持 WriteDataByIdentifier"
+        }
+      ],
+      "references": [
+        {
+          "key": "security_levels",
+          "target": "DcmSecurityLevel",
+          "multiplicity": "0..*",
+          "description": "访问该 DID 所需的安全等级，引用 DcmSecurityLevel 实例"
+        }
+      ]
+    },
+    {
+      "key": "dcm_routine",
+      "name": "DcmRoutine",
+      "multiplicity": "0..*",
+      "description": "例程（RoutineControl）配置",
+      "parameters": [
+        {
+          "key": "routine_id",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 65535,
+          "description": "例程标识 RID"
+        },
+        {
+          "key": "data_length",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 4095,
+          "description": "例程控制数据字节数"
+        },
+        {
+          "key": "control_type",
+          "type": "enum",
+          "default": 1,
+          "values": [
+            1,
+            2,
+            3
+          ],
+          "description": "1=START, 2=STOP, 3=REQUEST_RESULTS"
+        }
+      ]
+    }
+  ]
+}

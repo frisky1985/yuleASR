@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "0.1",
+  "module": "NvM",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "link-time",
+  "defaultsSource": "src/bsw/services/nvm/include/NvM_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/nvm_Cfg.h"
+    }
+  ],
+  "dependencies": [
+    "Fee"
+  ],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "NVM_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "NVM_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.set_ram_block_status_api", "macro": "NVM_SET_RAM_BLOCK_STATUS_API", "type": "boolean", "default": true, "description": "RAM 块状态设置接口" },
+    { "key": "general.get_error_status_api", "macro": "NVM_GET_ERROR_STATUS_API", "type": "boolean", "default": true, "description": "错误状态查询接口" },
+    { "key": "general.set_block_protection_api", "macro": "NVM_SET_BLOCK_PROTECTION_API", "type": "boolean", "default": true, "description": "块写保护设置接口" },
+    { "key": "general.get_block_protection_api", "macro": "NVM_GET_BLOCK_PROTECTION_API", "type": "boolean", "default": false, "description": "块写保护查询接口" },
+    { "key": "general.set_data_index_api", "macro": "NVM_SET_DATA_INDEX_API", "type": "boolean", "default": true, "description": "数据集索引设置接口" },
+    { "key": "general.get_data_index_api", "macro": "NVM_GET_DATA_INDEX_API", "type": "boolean", "default": false, "description": "数据集索引查询接口" },
+    { "key": "general.cancel_job_api", "macro": "NVM_CANCEL_JOB_API", "type": "boolean", "default": true, "description": "取消作业接口" },
+    { "key": "general.kill_write_all_api", "macro": "NVM_KILL_WRITE_ALL_API", "type": "boolean", "default": false, "description": "中止全部写作业接口" },
+    { "key": "general.kill_read_all_api", "macro": "NVM_KILL_READ_ALL_API", "type": "boolean", "default": false, "description": "中止全部读作业接口" },
+    { "key": "general.repair_damaged_blocks_api", "macro": "NVM_REPAIR_DAMAGED_BLOCKS_API", "type": "boolean", "default": false, "description": "损坏块修复接口" },
+    { "key": "general.redundant_storage_enabled", "macro": "NVM_REDUNDANT_STORAGE_ENABLED", "type": "boolean", "default": true, "description": "冗余存储使能" },
+    { "key": "general.calc_ram_block_crc", "macro": "NVM_CALC_RAM_BLOCK_CRC", "type": "boolean", "default": true, "description": "计算 RAM 块 CRC" },
+    { "key": "general.use_crc_comp_mechanism", "macro": "NVM_USE_CRC_COMP_MECHANISM", "type": "boolean", "default": true, "description": "使用 CRC 比较机制" },
+    { "key": "general.multi_block_callback", "macro": "NVM_MULTI_BLOCK_CALLBACK", "type": "boolean", "default": false, "description": "多块回调支持" },
+    { "key": "counts.nvram_blocks", "macro": "NVM_NUM_OF_NVRAM_BLOCKS", "type": "integer", "default": 32, "min": 1, "description": "NvRAM 块数量" },
+    { "key": "counts.datasets", "macro": "NVM_NUM_OF_DATASETS", "type": "integer", "default": 8, "min": 1, "description": "数据集数量" },
+    { "key": "counts.rom_blocks", "macro": "NVM_NUM_OF_ROM_BLOCKS", "type": "integer", "default": 16, "min": 1, "description": "ROM 块数量" },
+    { "key": "counts.redundant_blocks", "macro": "NVM_NUM_REDUNDANT_BLOCKS", "type": "integer", "default": 8, "min": 1, "description": "冗余块数量" },
+    { "key": "limits.max_block_size", "macro": "NVM_MAX_BLOCK_SIZE", "type": "integer", "default": 1024, "min": 1, "description": "单块最大字节数" },
+    { "key": "limits.max_write_retries", "macro": "NVM_MAX_NUMBER_OF_WRITE_RETRIES", "type": "integer", "default": 3, "min": 1, "description": "最大写重试次数" },
+    { "key": "limits.max_read_retries", "macro": "NVM_MAX_NUMBER_OF_READ_RETRIES", "type": "integer", "default": 3, "min": 1, "description": "最大读重试次数" },
+    { "key": "timing.main_function_period_ms", "macro": "NVM_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "queues.standard_job_queue_size", "macro": "NVM_SIZE_STANDARD_JOB_QUEUE", "type": "integer", "default": 16, "min": 1, "description": "标准作业队列长度" },
+    { "key": "queues.immediate_job_queue_size", "macro": "NVM_SIZE_IMMEDIATE_JOB_QUEUE", "type": "integer", "default": 4, "min": 1, "description": "立即作业队列长度" },
+    { "key": "block_ids.first", "macro": "NVM_BLOCK_ID_FIRST", "type": "integer", "default": 1, "min": 0, "max": 65535, "description": "首个块 ID" },
+    { "key": "block_ids.config", "macro": "NVM_BLOCK_ID_CONFIG", "type": "integer", "default": 1, "min": 0, "max": 65535, "description": "配置数据块 ID" },
+    { "key": "block_ids.calibration", "macro": "NVM_BLOCK_ID_CALIBRATION", "type": "integer", "default": 2, "min": 0, "max": 65535, "description": "标定数据块 ID" },
+    { "key": "block_ids.fault_memory", "macro": "NVM_BLOCK_ID_FAULT_MEMORY", "type": "integer", "default": 3, "min": 0, "max": 65535, "description": "故障存储块 ID" },
+    { "key": "block_ids.vin", "macro": "NVM_BLOCK_ID_VIN", "type": "integer", "default": 4, "min": 0, "max": 65535, "description": "VIN 块 ID" },
+    { "key": "block_ids.odometer", "macro": "NVM_BLOCK_ID_ODOMETER", "type": "integer", "default": 5, "min": 0, "max": 65535, "description": "里程表块 ID" },
+    { "key": "block_ids.user_data_1", "macro": "NVM_BLOCK_ID_USER_DATA_1", "type": "integer", "default": 6, "min": 0, "max": 65535, "description": "用户数据块 1 ID" },
+    { "key": "block_ids.user_data_2", "macro": "NVM_BLOCK_ID_USER_DATA_2", "type": "integer", "default": 7, "min": 0, "max": 65535, "description": "用户数据块 2 ID" },
+    { "key": "block_ids.freshness", "macro": "NVM_BLOCK_ID_FRESHNESS", "type": "integer", "default": 8, "min": 0, "max": 65535, "description": "新鲜度值块 ID" },
+    { "key": "block_ids.last", "macro": "NVM_BLOCK_ID_LAST", "type": "integer", "default": 31, "min": 0, "max": 65535, "description": "末个块 ID" },
+    { "key": "block_ids.reserved", "macro": "NVM_BLOCK_ID_RESERVED", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "保留块 ID" },
+    { "key": "block_sizes.config", "macro": "NVM_BLOCK_SIZE_CONFIG", "type": "integer", "default": 64, "min": 1, "description": "配置数据块长度" },
+    { "key": "block_sizes.calibration", "macro": "NVM_BLOCK_SIZE_CALIBRATION", "type": "integer", "default": 256, "min": 1, "description": "标定数据块长度" },
+    { "key": "block_sizes.fault_memory", "macro": "NVM_BLOCK_SIZE_FAULT_MEMORY", "type": "integer", "default": 512, "min": 1, "description": "故障存储块长度" },
+    { "key": "block_sizes.vin", "macro": "NVM_BLOCK_SIZE_VIN", "type": "integer", "default": 17, "min": 1, "description": "VIN 块长度" },
+    { "key": "block_sizes.odometer", "macro": "NVM_BLOCK_SIZE_ODOMETER", "type": "integer", "default": 8, "min": 1, "description": "里程表块长度" },
+    { "key": "block_sizes.user_data", "macro": "NVM_BLOCK_SIZE_USER_DATA", "type": "integer", "default": 128, "min": 1, "description": "用户数据块长度" },
+    { "key": "block_sizes.freshness", "macro": "NVM_BLOCK_SIZE_FRESHNESS", "type": "integer", "default": 48, "min": 1, "description": "新鲜度值块长度" },
+    { "key": "integration.max_block_id", "macro": "NVM_CFG_MAX_BLOCK_ID", "type": "integer", "default": 5, "min": 0, "max": 65535, "description": "集成用最大块 ID" },
+    { "key": "integration.block_dem_admin_size", "macro": "NVM_CFG_BLOCK_DEM_ADMIN_SIZE", "type": "integer", "default": 4, "min": 1, "description": "Dem 管理块长度" },
+    { "key": "integration.block_dem_status_size", "macro": "NVM_CFG_BLOCK_DEM_STATUS_SIZE", "type": "integer", "default": 1, "min": 1, "description": "Dem 状态块长度" },
+    { "key": "integration.block_ecum_cfg_size", "macro": "NVM_CFG_BLOCK_ECUM_CFG_SIZE", "type": "integer", "default": 1, "min": 1, "description": "EcuM 配置块长度" },
+    { "key": "integration.block_bswm_cfg_size", "macro": "NVM_CFG_BLOCK_BSWM_CFG_SIZE", "type": "integer", "default": 1, "min": 1, "description": "BswM 配置块长度" },
+    { "key": "integration.block_app_data_size", "macro": "NVM_CFG_BLOCK_APP_DATA_SIZE", "type": "integer", "default": 64, "min": 1, "description": "应用数据块长度" }
+  ],
+  "containers": [
+    {
+      "key": "nvm_block",
+      "name": "NvMBlock",
+      "multiplicity": "0..*",
+      "description": "NVRAM 块配置，对应 NvM_BlockDescriptorType（link-time 生成 ECUC 配置对象）",
+      "parameters": [
+        { "key": "block_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "块标识（NvM_BlockIdType）" },
+        { "key": "block_size", "type": "integer", "default": 0, "min": 0, "max": 65535, "postBuild": true, "description": "块字节数" },
+        { "key": "dataset_index", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "数据集索引" },
+        { "key": "management_type", "type": "enum", "default": 0, "values": [0, 1, 2, 3], "postBuild": true, "description": "0=NVM_BLOCK_MANAGEMENT_TYPE_NATIVE, 1=REDUNDANT, 2=DATASET, 3=NONE" },
+        { "key": "priority", "type": "integer", "default": 0, "min": 0, "max": 255, "postBuild": true, "description": "块作业优先级" },
+        { "key": "write_protection", "type": "boolean", "default": false, "description": "写保护标志" },
+        { "key": "crc_enabled", "type": "boolean", "default": true, "description": "块 CRC 校验使能" },
+        { "key": "ram_block_crc", "type": "boolean", "default": true, "description": "RAM 块 CRC 计算使能" },
+        { "key": "immediate_data", "type": "boolean", "default": false, "postBuild": true, "description": "立即写数据标志" },
+        { "key": "resistant_to_changed_software", "type": "boolean", "default": false, "description": "软件变更后数据保留" }
+      ]
+    }
+  ]
+}

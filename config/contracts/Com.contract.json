@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Com",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "link-time",
+  "defaultsSource": "src/bsw/services/com/include/Com_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/com_Cfg.h"
+    }
+  ],
+  "dependencies": ["PduR"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "COM_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "COM_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.ipdus", "macro": "COM_NUM_OF_IPDUS", "type": "integer", "default": 64, "min": 1, "description": "IPDU 数量" },
+    { "key": "counts.signals", "macro": "COM_NUM_OF_SIGNALS", "type": "integer", "default": 256, "min": 1, "description": "信号数量" },
+    { "key": "counts.ipdu_groups", "macro": "COM_NUM_OF_IPDU_GROUPS", "type": "integer", "default": 16, "min": 1, "description": "IPDU 组数量" },
+    { "key": "counts.ipdu_groups_alias", "macro": "COM_NUM_IPDU_GROUPS", "type": "string", "default": "COM_NUM_OF_IPDU_GROUPS", "description": "IPDU 组数量宏的兼容别名，取值转发到 COM_NUM_OF_IPDU_GROUPS" },
+    { "key": "counts.signal_groups", "macro": "COM_NUM_OF_SIGNAL_GROUPS", "type": "integer", "default": 16, "min": 1, "description": "信号组数量" },
+    { "key": "tx_mode.direct", "macro": "COM_TX_MODE_DIRECT", "type": "integer", "default": 0, "min": 0, "max": 2, "description": "发送模式常量：直接发送（固定常量）" },
+    { "key": "tx_mode.periodic", "macro": "COM_TX_MODE_PERIODIC", "type": "integer", "default": 1, "min": 0, "max": 2, "description": "发送模式常量：周期发送（固定常量）" },
+    { "key": "tx_mode.mixed", "macro": "COM_TX_MODE_MIXED", "type": "integer", "default": 2, "min": 0, "max": 2, "description": "发送模式常量：混合发送（固定常量）" },
+    { "key": "limits.max_signals", "macro": "COM_MAX_SIGNALS", "type": "integer", "default": 256, "min": 1, "description": "信号数量上限" },
+    { "key": "limits.max_ipdus", "macro": "COM_MAX_IPDUS", "type": "integer", "default": 64, "min": 1, "description": "IPDU 数量上限" },
+    { "key": "limits.max_groups", "macro": "COM_MAX_GROUPS", "type": "integer", "default": 16, "min": 1, "description": "组数量上限" },
+    { "key": "limits.max_signal_length", "macro": "COM_MAX_SIGNAL_LENGTH", "type": "integer", "default": 64, "min": 1, "description": "单个信号最大位宽（bit）" },
+    { "key": "limits.max_ipdu_buffer_size", "macro": "COM_MAX_IPDU_BUFFER_SIZE", "type": "integer", "default": 128, "min": 1, "description": "IPDU 缓冲区最大字节数" },
+    { "key": "limits.max_ipdu_length", "macro": "COM_MAX_IPDU_LENGTH", "type": "integer", "default": 64, "min": 1, "description": "IPDU 最大字节长度" },
+    { "key": "endian.little", "macro": "COM_LITTLE_ENDIAN", "type": "integer", "default": 0, "min": 0, "max": 1, "description": "字节序常量：小端（固定常量）" },
+    { "key": "endian.big", "macro": "COM_BIG_ENDIAN", "type": "integer", "default": 1, "min": 0, "max": 1, "description": "字节序常量：大端（固定常量）" }
+  ],
+  "containers": [
+    {
+      "key": "com_ipdu",
+      "name": "ComIPdu",
+      "multiplicity": "0..*",
+      "description": "IPDU 配置，对应 Com_IPduConfigType；子容器 ComSignal 描述该 IPDU 内的信号布局",
+      "parameters": [
+        { "key": "pdu_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "IPDU 编号（Com_IPduIdType）" },
+        { "key": "direction", "type": "enum", "default": 0, "values": [0, 1], "description": "0=RECEIVE, 1=TRANSMIT" },
+        { "key": "length", "type": "integer", "default": 8, "min": 0, "max": 64, "description": "IPDU 字节长度" },
+        { "key": "tx_mode", "type": "enum", "default": 0, "values": [0, 1, 2], "description": "0=DIRECT, 1=PERIODIC, 2=MIXED" }
+      ],
+      "containers": [
+        {
+          "key": "com_signal",
+          "name": "ComSignal",
+          "multiplicity": "0..*",
+          "description": "IPDU 内的信号配置，对应 Com_SignalConfigType",
+          "parameters": [
+            { "key": "signal_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "信号编号（Com_SignalIdType）" },
+            { "key": "bit_position", "type": "integer", "default": 0, "min": 0, "max": 511, "description": "信号在 IPDU 内的起始位" },
+            { "key": "bit_size", "type": "integer", "default": 8, "min": 1, "max": 64, "description": "信号位宽" },
+            { "key": "signal_type", "type": "enum", "default": 0, "values": [0, 1, 2, 3], "description": "0=BOOLEAN, 1=UINT, 2=SINT, 3=FLOAT" },
+            { "key": "byte_order", "type": "enum", "default": 0, "values": [0, 1], "description": "0=LITTLE_ENDIAN, 1=BIG_ENDIAN" },
+            { "key": "init_value", "type": "integer", "default": 0, "min": 0, "max": 4294967295, "description": "信号初始值" },
+            { "key": "update_bit", "type": "boolean", "default": false, "description": "使能更新位" }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "com_ipdu_group",
+      "name": "ComIPduGroup",
+      "multiplicity": "0..*",
+      "description": "IPDU 组配置，对应 Com_IPduGroupConfigType；通过引用聚合 ComIPdu 实例",
+      "parameters": [
+        { "key": "group_id", "type": "integer", "default": 0, "min": 0, "max": 15, "description": "IPDU 组编号（Com_IpduGroupIdType）" },
+        { "key": "enabled", "type": "boolean", "default": true, "description": "该组是否在初始化后立即使能" }
+      ],
+      "references": [
+        { "key": "ipdus", "target": "ComIPdu", "multiplicity": "0..*", "description": "组内 IPDU（ECUC-REFERENCE-DEF），引用 ComIPdu 实例" }
+      ]
+    },
+    {
+      "key": "com_gw_mapping",
+      "name": "ComGwMapping",
+      "multiplicity": "0..*",
+      "description": "信号网关映射，对应 Com_GwMappingConfigType；源信号与目的信号之间做网关转发",
+      "parameters": [
+        { "key": "mapping_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "网关映射编号" },
+        { "key": "gateway_mode", "type": "enum", "default": 0, "values": [0, 1, 2], "description": "0=DIRECT, 1=DEFERRED, 2=ON_TRANSMIT" }
+      ],
+      "references": [
+        { "key": "source", "target": "ComSignal", "multiplicity": "1", "description": "源信号（ECUC-REFERENCE-DEF），引用 ComSignal 实例" },
+        { "key": "destination", "target": "ComSignal", "multiplicity": "1", "description": "目的信号（ECUC-REFERENCE-DEF），引用 ComSignal 实例" }
+      ]
+    }
+  ]
+}

@@ -292,7 +292,91 @@
         "main_function_tx_period_ms": 10,
         "first_timeout_factor": 10,
         "timeout_factor": 100
-      }
+      },
+      "containers": [
+        {
+          "name": "ComIPdu",
+          "instances": [
+            {
+              "pdu_id": 0,
+              "direction": 0,
+              "length": 8,
+              "tx_mode": 0,
+              "children": [
+                {
+                  "name": "ComSignal",
+                  "instances": [
+                    {
+                      "signal_id": 0,
+                      "bit_position": 0,
+                      "bit_size": 8,
+                      "signal_type": 1,
+                      "byte_order": 0,
+                      "init_value": 0,
+                      "update_bit": false
+                    },
+                    {
+                      "signal_id": 1,
+                      "bit_position": 8,
+                      "bit_size": 16,
+                      "signal_type": 1,
+                      "byte_order": 0,
+                      "init_value": 0,
+                      "update_bit": false
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "pdu_id": 1,
+              "direction": 1,
+              "length": 8,
+              "tx_mode": 1,
+              "children": [
+                {
+                  "name": "ComSignal",
+                  "instances": [
+                    {
+                      "signal_id": 2,
+                      "bit_position": 0,
+                      "bit_size": 8,
+                      "signal_type": 1,
+                      "byte_order": 0,
+                      "init_value": 0,
+                      "update_bit": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ComIPduGroup",
+          "instances": [
+            {
+              "group_id": 0,
+              "enabled": true,
+              "ipdus": [
+                "ComIPdu.0",
+                "ComIPdu.1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ComGwMapping",
+          "instances": [
+            {
+              "mapping_id": 0,
+              "gateway_mode": 0,
+              "source": "ComIPdu.0.ComSignal.0",
+              "destination": "ComIPdu.0.ComSignal.1"
+            }
+          ]
+        }
+      ]
     },
     "PduR": {
       "name": "PduR",
@@ -307,7 +391,82 @@
       "routing_path_groups": 4,
       "max_destinations_per_path": 4,
       "fifo_depth": 8,
-      "main_function_period_ms": 10
+      "main_function_period_ms": 10,
+      "containers": [
+        {
+          "name": "PduRRoutingPath",
+          "instances": [
+            {
+              "path_id": 0,
+              "source_pdu_id": 0,
+              "source_module": 100,
+              "children": [
+                {
+                  "name": "PduRDestPdu",
+                  "instances": [
+                    {
+                      "dest_pdu_id": 3,
+                      "dest_module": 60,
+                      "transmit_mode": 0,
+                      "tp_gateway": false
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "path_id": 1,
+              "source_pdu_id": 3,
+              "source_module": 60,
+              "children": [
+                {
+                  "name": "PduRDestPdu",
+                  "instances": [
+                    {
+                      "dest_pdu_id": 0,
+                      "dest_module": 100,
+                      "transmit_mode": 0,
+                      "tp_gateway": false
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "path_id": 2,
+              "source_pdu_id": 6,
+              "source_module": 41,
+              "children": [
+                {
+                  "name": "PduRDestPdu",
+                  "instances": [
+                    {
+                      "dest_pdu_id": 6,
+                      "dest_module": 61,
+                      "transmit_mode": 1,
+                      "tp_gateway": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "PduRRoutingPathGroup",
+          "instances": [
+            {
+              "group_id": 0,
+              "enabled": true,
+              "routing_paths": [
+                "PduRRoutingPath.0",
+                "PduRRoutingPath.1",
+                "PduRRoutingPath.2"
+              ]
+            }
+          ]
+        }
+      ]
     },
     "NvM": {
       "name": "NvM",
@@ -337,7 +496,50 @@
       "max_read_retries": 3,
       "main_function_period_ms": 10,
       "standard_job_queue_size": 16,
-      "immediate_job_queue_size": 4
+      "immediate_job_queue_size": 4,
+      "containers": [
+        {
+          "name": "NvMBlock",
+          "instances": [
+            {
+              "block_id": 1,
+              "block_size": 64,
+              "dataset_index": 0,
+              "management_type": 0,
+              "priority": 1,
+              "write_protection": false,
+              "crc_enabled": true,
+              "ram_block_crc": true,
+              "immediate_data": false,
+              "resistant_to_changed_software": false
+            },
+            {
+              "block_id": 2,
+              "block_size": 256,
+              "dataset_index": 0,
+              "management_type": 0,
+              "priority": 2,
+              "write_protection": false,
+              "crc_enabled": true,
+              "ram_block_crc": true,
+              "immediate_data": false,
+              "resistant_to_changed_software": true
+            },
+            {
+              "block_id": 3,
+              "block_size": 512,
+              "dataset_index": 0,
+              "management_type": 0,
+              "priority": 1,
+              "write_protection": false,
+              "crc_enabled": true,
+              "ram_block_crc": true,
+              "immediate_data": true,
+              "resistant_to_changed_software": false
+            }
+          ]
+        }
+      ]
     },
     "BswM": {
       "name": "BswM",
@@ -758,6 +960,117 @@
           "name": "SAFETY",
           "timeout_ms": 5000
         }
+      ],
+      "containers": [
+        {
+          "name": "DcmProtocol",
+          "instances": [
+            {
+              "protocol_id": 1,
+              "protocol_type": 1,
+              "rx_pdu_id": 0,
+              "tx_pdu_id": 1,
+              "buffer_size": 4095,
+              "sessions": [
+                "DcmSession.0",
+                "DcmSession.2",
+                "DcmSession.3"
+              ],
+              "security_levels": [
+                "DcmSecurityLevel.0",
+                "DcmSecurityLevel.1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "DcmSession",
+          "instances": [
+            {
+              "session_id": 1,
+              "alias": "DCM_DEFAULT_SESSION",
+              "p2_server_max": 50,
+              "p2_star_server_max": 5000
+            },
+            {
+              "session_id": 2,
+              "alias": "DCM_PROGRAMMING_SESSION",
+              "p2_server_max": 50,
+              "p2_star_server_max": 5000
+            },
+            {
+              "session_id": 3,
+              "alias": "DCM_EXTENDED_DIAGNOSTIC_SESSION",
+              "p2_server_max": 50,
+              "p2_star_server_max": 5000
+            },
+            {
+              "session_id": 4,
+              "alias": "DCM_SAFETY_SYSTEM_DIAGNOSTIC_SESSION",
+              "p2_server_max": 50,
+              "p2_star_server_max": 5000
+            }
+          ]
+        },
+        {
+          "name": "DcmSecurityLevel",
+          "instances": [
+            {
+              "level_id": 0,
+              "seed_size": 0,
+              "key_size": 0,
+              "max_attempts": 3,
+              "delay_time_ms": 10000
+            },
+            {
+              "level_id": 1,
+              "seed_size": 4,
+              "key_size": 4,
+              "max_attempts": 3,
+              "delay_time_ms": 10000
+            },
+            {
+              "level_id": 2,
+              "seed_size": 4,
+              "key_size": 4,
+              "max_attempts": 3,
+              "delay_time_ms": 10000
+            }
+          ]
+        },
+        {
+          "name": "DcmDid",
+          "instances": [
+            {
+              "did": 61840,
+              "data_length": 17,
+              "read_supported": true,
+              "write_supported": false,
+              "security_levels": [
+                "DcmSecurityLevel.1"
+              ]
+            },
+            {
+              "did": 61841,
+              "data_length": 4,
+              "read_supported": true,
+              "write_supported": false,
+              "security_levels": [
+                "DcmSecurityLevel.0"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "DcmRoutine",
+          "instances": [
+            {
+              "routine_id": 514,
+              "data_length": 0,
+              "control_type": 1
+            }
+          ]
+        }
       ]
     },
     "Dem": {
@@ -843,20 +1156,39 @@
         {
           "name": "DemOperationCycle",
           "instances": [
-            { "cycle_id": 0, "cycle_type": 0, "autostart": true }
+            {
+              "cycle_id": 0,
+              "cycle_type": 0,
+              "autostart": true
+            }
           ]
         },
         {
           "name": "DemDtc",
           "instances": [
-            { "dtc_number": 1, "priority": 1, "functional_unit": 0, "severity": 2, "immediate_nv_storage": true },
-            { "dtc_number": 2, "priority": 2, "functional_unit": 0, "severity": 1 }
+            {
+              "dtc_number": 1,
+              "priority": 1,
+              "functional_unit": 0,
+              "severity": 2,
+              "immediate_nv_storage": true
+            },
+            {
+              "dtc_number": 2,
+              "priority": 2,
+              "functional_unit": 0,
+              "severity": 1
+            }
           ]
         },
         {
           "name": "DemFreezeFrame",
           "instances": [
-            { "record_number": 0, "max_dids": 16, "max_size": 256 }
+            {
+              "record_number": 0,
+              "max_dids": 16,
+              "max_size": 256
+            }
           ]
         },
         {

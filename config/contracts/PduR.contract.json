@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "0.1",
+  "module": "PduR",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "link-time",
+  "defaultsSource": "src/bsw/services/pdur/include/PduR_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/pdur_Cfg.h"
+    }
+  ],
+  "dependencies": ["Com", "CanIf", "Dcm"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "PDUR_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "PDUR_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.gateway_operation_enabled", "macro": "PDUR_GATEWAY_OPERATION_ENABLED", "type": "boolean", "default": true, "description": "网关操作使能" },
+    { "key": "timing.main_function_period_ms", "macro": "PDUR_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期（ms）" },
+    { "key": "counts.routing_paths", "macro": "PDUR_NUMBER_OF_ROUTING_PATHS", "type": "integer", "default": 16, "min": 1, "description": "路由路径数量" },
+    { "key": "counts.routing_path_groups", "macro": "PDUR_NUMBER_OF_ROUTING_PATH_GROUPS", "type": "integer", "default": 4, "min": 1, "description": "路由路径组数量" },
+    { "key": "limits.max_destinations_per_path", "macro": "PDUR_MAX_DESTINATIONS_PER_PATH", "type": "integer", "default": 4, "min": 1, "description": "单条路由路径的最大目的数量" },
+    { "key": "limits.fifo_depth", "macro": "PDUR_FIFO_DEPTH", "type": "integer", "default": 8, "min": 1, "description": "FIFO 深度" },
+    { "key": "limits.max_fifo_depth", "macro": "PDUR_MAX_FIFO_DEPTH", "type": "integer", "default": 8, "min": 1, "description": "FIFO 深度上限" },
+    { "key": "module_ids.canif", "macro": "PDUR_MODULE_CANIF", "type": "integer", "default": 60, "min": 0, "description": "模块 ID 常量：CanIf（固定常量）" },
+    { "key": "module_ids.cantp", "macro": "PDUR_MODULE_CANTP", "type": "integer", "default": 61, "min": 0, "description": "模块 ID 常量：CanTp（固定常量）" },
+    { "key": "module_ids.linif", "macro": "PDUR_MODULE_LINIF", "type": "integer", "default": 62, "min": 0, "description": "模块 ID 常量：LinIf（固定常量）" },
+    { "key": "module_ids.soad", "macro": "PDUR_MODULE_SOAD", "type": "integer", "default": 67, "min": 0, "description": "模块 ID 常量：SoAd（固定常量）" },
+    { "key": "module_ids.dcm", "macro": "PDUR_MODULE_DCM", "type": "integer", "default": 41, "min": 0, "description": "模块 ID 常量：Dcm（固定常量）" },
+    { "key": "module_ids.com", "macro": "PDUR_MODULE_COM", "type": "integer", "default": 100, "min": 0, "description": "模块 ID 常量：Com（固定常量）" },
+    { "key": "routing_path_group.group_0", "macro": "PDUR_ROUTING_PATH_GROUP_0", "type": "integer", "default": 0, "min": 0, "max": 3, "description": "路由路径组句柄常量：组 0（固定常量）" },
+    { "key": "routing_path_group.group_1", "macro": "PDUR_ROUTING_PATH_GROUP_1", "type": "integer", "default": 1, "min": 0, "max": 3, "description": "路由路径组句柄常量：组 1（固定常量）" },
+    { "key": "routing_path_group.group_2", "macro": "PDUR_ROUTING_PATH_GROUP_2", "type": "integer", "default": 2, "min": 0, "max": 3, "description": "路由路径组句柄常量：组 2（固定常量）" },
+    { "key": "routing_path_group.group_3", "macro": "PDUR_ROUTING_PATH_GROUP_3", "type": "integer", "default": 3, "min": 0, "max": 3, "description": "路由路径组句柄常量：组 3（固定常量）" },
+    { "key": "pdu_ids.com_tx_engine_status", "macro": "PDUR_COM_TX_ENGINE_STATUS", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "路由 PDU 句柄：Com 发送 发动机状态" },
+    { "key": "pdu_ids.com_tx_vehicle_speed", "macro": "PDUR_COM_TX_VEHICLE_SPEED", "type": "integer", "default": 1, "min": 0, "max": 65535, "description": "路由 PDU 句柄：Com 发送 车速" },
+    { "key": "pdu_ids.com_tx_battery_status", "macro": "PDUR_COM_TX_BATTERY_STATUS", "type": "integer", "default": 2, "min": 0, "max": 65535, "description": "路由 PDU 句柄：Com 发送 电池状态" },
+    { "key": "pdu_ids.com_rx_engine_cmd", "macro": "PDUR_COM_RX_ENGINE_CMD", "type": "integer", "default": 3, "min": 0, "max": 65535, "description": "路由 PDU 句柄：Com 接收 发动机指令" },
+    { "key": "pdu_ids.com_rx_vehicle_cmd", "macro": "PDUR_COM_RX_VEHICLE_CMD", "type": "integer", "default": 4, "min": 0, "max": 65535, "description": "路由 PDU 句柄：Com 接收 整车指令" },
+    { "key": "pdu_ids.dcm_tx_diag_response", "macro": "PDUR_DCM_TX_DIAG_RESPONSE", "type": "integer", "default": 5, "min": 0, "max": 65535, "description": "路由 PDU 句柄：Dcm 发送 诊断响应" },
+    { "key": "pdu_ids.dcm_rx_diag_request", "macro": "PDUR_DCM_RX_DIAG_REQUEST", "type": "integer", "default": 6, "min": 0, "max": 65535, "description": "路由 PDU 句柄：Dcm 接收 诊断请求" }
+  ],
+  "containers": [
+    {
+      "key": "pdur_routing_path",
+      "name": "PduRRoutingPath",
+      "multiplicity": "0..*",
+      "description": "路由路径配置，对应 PduR_RoutingPathConfigType；子容器 PduRDestPdu 描述该路径下的目的 PDU",
+      "parameters": [
+        { "key": "path_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "路由路径编号（PduR_PathIdType）" },
+        { "key": "source_pdu_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "源 PDU 句柄（PduR_PduIdType）" },
+        { "key": "source_module", "type": "enum", "default": 100, "values": [41, 60, 61, 62, 67, 100], "description": "源模块 ID：41=Dcm, 60=CanIf, 61=CanTp, 62=LinIf, 67=SoAd, 100=Com" }
+      ],
+      "containers": [
+        {
+          "key": "pdur_dest_pdu",
+          "name": "PduRDestPdu",
+          "multiplicity": "0..*",
+          "description": "路由路径的目的 PDU 配置，对应 PduR_DestPduConfigType",
+          "parameters": [
+            { "key": "dest_pdu_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "目的 PDU 句柄（PduR_PduIdType）" },
+            { "key": "dest_module", "type": "enum", "default": 60, "values": [41, 60, 61, 62, 67, 100], "description": "目的模块 ID：41=Dcm, 60=CanIf, 61=CanTp, 62=LinIf, 67=SoAd, 100=Com" },
+            { "key": "transmit_mode", "type": "enum", "default": 0, "values": [0, 1], "description": "0=DIRECT(IF), 1=TP" },
+            { "key": "tp_gateway", "type": "boolean", "default": false, "description": "传送层网关使能" }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "pdur_routing_path_group",
+      "name": "PduRRoutingPathGroup",
+      "multiplicity": "0..*",
+      "description": "路由路径组配置，对应 PduR_RoutingPathGroupConfigType；通过引用聚合 PduRRoutingPath 实例",
+      "parameters": [
+        { "key": "group_id", "type": "integer", "default": 0, "min": 0, "max": 3, "description": "路由路径组编号（PduR_RoutingPathGroupIdType）" },
+        { "key": "enabled", "type": "boolean", "default": true, "description": "该组是否在初始化后立即使能" }
+      ],
+      "references": [
+        { "key": "routing_paths", "target": "PduRRoutingPath", "multiplicity": "0..*", "description": "组内路由路径（ECUC-REFERENCE-DEF），引用 PduRRoutingPath 实例" }
+      ]
+    }
+  ]
+}
