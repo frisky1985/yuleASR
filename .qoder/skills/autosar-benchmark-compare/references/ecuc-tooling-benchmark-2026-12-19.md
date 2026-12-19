@@ -180,3 +180,24 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 1. **暴露了一类真实缺口**：`Dlt` 项目配置有 `general.version_info_api`，但 `Dlt_Cfg.h` 里没有 `DLT_VERSION_INFO_API` 宏——生成器以 `W_PARAM_UNKNOWN` 显式报出，而不是静默吞掉。这正好是契约制的价值：**契约缺失处必须可见**。处理方式是后续在头文件补宏或在项目配置删键，二者都需要人工决策，故本批不擅自改语义。
 2. **句柄类参数是本批最大差距**：Csm 的密钥/作业 ID、CryIf 的通道/密钥都是"句柄 + 属性"结构。标杆用容器 + 引用表达，我们目前是扁平常量，无法回答"这个密钥被哪些作业引用"。把 `CsmJob` / `CryIfKey` 容器化是下一阶段最有价值的结构性改造（`containers` + `references` 机制已就绪）。
 3. **对等能力**：加密算法族/模式/密钥长度这类枚举化参数，本批已用 `type:string` + 标识符默认值完整表达，与 TRESOS 的算法族建模在信息量上等价，差异只在"是否强制联动校验"。
+
+### Batch 3 — SoAd / TcpIp / DoIP（车载以太网栈）
+
+本批新增：`SoAd`（21 参数）、`TcpIp`（32 参数）、`DoIP`（59 参数），共 112 个参数；累计 50 份契约 / 1280 参数。
+
+**本批发现并修复一个生成器缺陷**：宏名长度 ≥ 40（对齐列宽）时分隔空格被 `padEnd` 吞掉，输出 `#define DOIP_ROUTING_ACTIVATION_CENTRAL_SECURITY(224U)` 这类函数式宏，头文件无法独立编译。修复为"超宽宏名强制补一个空格"，并在 `contract-header.test.ts` 加回归用例；全量 50 模块 150 个 .c + 100 个头文件重新编译通过。
+
+| 维度 | yuleASR（本批） | TRESOS | DaVinci Configurator |
+|:-----|:---------------|:-------|:---------------------|
+| 结构建模 | TcpIp 用 `pool.*` / `buffer.*` / `ipv4.*` / `vlan.*` 扁平参数；SoAd 连接与 PDU 路由用 `SOAD_CONN_ID_*` / `SOAD_PDU_ID_*` 定长宏；DoIP 用 `address.*` / `activation.*` / `ports.*` 扁平常量 | TcpIp 有 `TcpIpLocalAddr`、`TcpIpAddrResolution` 容器；SoAd 有 `SoAdSocketConnectionGroup` → `SoAdSocketConnection` → `SoAdSocketRoute` 三级容器并互相引用；DoIP 有 `DoIpConfig` / `DoIpConnection` 容器 | 同标准容器树，SoAd 连接组到 PDU 路由的引用链完整，DoIP 实体与连接为多实例容器 |
+| 引用与一致性 | 仅 `dependencies`（DoIP→SoAd/Dcm、SoAd→TcpIp/PduR/SomeIp、TcpIp→EthIf/EthSM）；本地/远端地址、端口、连接句柄之间无引用关系 | 地址↔连接↔路由为显式引用，改端口会带出所有引用点 | 引用完整性由工程模型保证，端口冲突可直接检出 |
+| 变体 | 全部 `pre-compile`；IP 地址、VLAN ID、端口编译期固定 | TcpIp 支持把本地地址配成 post-build，SoAd 路由表可 link-time | 同左，DoIP 逻辑地址支持变体化 |
+| 校验能力 | 1280 参数全量零漂移；DoIP 59 个参数中含 VIN/EID/GID 长度、端口范围、逻辑地址上限等 `min/max` 约束，超范围即 error | 工具内建范围 + 依赖 + 唯一性规则 | 参数依赖表达式 + 工程级一致性检查 |
+| 产物 | 每模块 3 个 ECUC C 文件 + 1 配置头；全量 50 模块 150 个 .c、100 个头文件在 `-Wall -Wextra -Werror` 下全部通过 | ECUC ARXML + 模块头 | ECUC ARXML + RTE + OS 配置 |
+| 可用性 | CLI 一次生成 50 模块并 `--check` 确定性通过；畸形宏名这类问题由"逐头文件独立编译"这道门禁拦住 | 图形界面 + TRESOS CLI | 图形界面成熟 |
+
+本批结论：
+
+1. **以太网栈是当前契约覆盖的最大空白**，本批一次性补齐 SoAd/TcpIp/DoIP 后，通信栈（Can→CanIf→CanTp→PduR→Com 与 Eth→EthIf→TcpIp→SoAd→DoIP）在契约层面已闭合。
+2. **新增了一道有实效的门禁**：本批的 `DOIP_ROUTING_ACTIVATION_CENTRAL_SECURITY` 缺陷用"纯 JSON 校验 + 生成成功"完全看不出来，只有"逐个 `*_Cfg.h` 独立 include 编译"才暴露。后续每批都应保留这道检查。
+3. **结构差距仍在连接/路由层**：SoAd 的连接组-连接-路由三级引用是标杆工具的核心价值，我们目前是编号常量。这是下一步容器化改造的首选目标（收益 > Csm 密钥容器化，因为涉及端口/IP 一致性）。

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "0.1",
+  "module": "SoAd",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/soad/include/SoAd_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/soad_Cfg.h"
+    }
+  ],
+  "dependencies": ["TcpIp", "PduR", "SomeIp"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "SOAD_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "SOAD_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "buffer.rx_size", "macro": "SOAD_RX_BUFFER_SIZE", "type": "integer", "default": 8192, "min": 64, "description": "接收缓冲区字节数" },
+    { "key": "buffer.tx_size", "macro": "SOAD_TX_BUFFER_SIZE", "type": "integer", "default": 8192, "min": 64, "description": "发送缓冲区字节数" },
+    { "key": "timing.connect_timeout_ms", "macro": "SOAD_CONNECT_TIMEOUT_MS", "type": "integer", "default": 5000, "min": 1, "description": "连接建立超时" },
+    { "key": "timing.disconnect_timeout_ms", "macro": "SOAD_DISCONNECT_TIMEOUT_MS", "type": "integer", "default": 2000, "min": 1, "description": "连接断开超时" },
+    { "key": "timing.ack_timeout_ms", "macro": "SOAD_ACK_TIMEOUT_MS", "type": "integer", "default": 1000, "min": 1, "description": "确认超时" },
+    { "key": "timing.main_function_period_ms", "macro": "SOAD_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "counts.sockets", "macro": "SOAD_NUMBER_OF_SOCKETS", "type": "integer", "default": 8, "min": 1, "description": "Socket 数量" },
+    { "key": "counts.connection_groups", "macro": "SOAD_NUMBER_OF_CONNECTION_GROUPS", "type": "integer", "default": 4, "min": 1, "description": "连接组数量" },
+    { "key": "counts.connections", "macro": "SOAD_NUMBER_OF_CONNECTIONS", "type": "integer", "default": 16, "min": 1, "description": "连接数量" },
+    { "key": "counts.pdu_routes", "macro": "SOAD_NUMBER_OF_PDU_ROUTES", "type": "integer", "default": 32, "min": 1, "description": "PDU 路由表容量" },
+    { "key": "limits.max_pdu_length", "macro": "SOAD_MAX_PDU_LENGTH", "type": "integer", "default": 1500, "min": 1, "description": "单条 PDU 最大字节数（MTU）" },
+    { "key": "limits.max_header_length", "macro": "SOAD_MAX_HEADER_LENGTH", "type": "integer", "default": 8, "min": 0, "description": "报文头最大长度" },
+    { "key": "connection.reconnect_delay_ms", "macro": "SOAD_RECONNECT_DELAY_MS", "type": "integer", "default": 1000, "min": 0, "description": "重连退避延时" },
+    { "key": "pdu_header.enable", "macro": "SOAD_PDU_HEADER_ENABLE", "type": "boolean", "default": true, "description": "PDU 头（接口层头部）使能" },
+    { "key": "pdu_header.length", "macro": "SOAD_PDU_HEADER_LENGTH", "type": "integer", "default": 8, "min": 0, "description": "PDU 头长度" },
+    { "key": "tcp.keep_alive", "macro": "SOAD_ENABLE_TCP_KEEP_ALIVE", "type": "boolean", "default": true, "description": "TCP Keep-Alive 使能" },
+    { "key": "tcp.nagle_algorithm", "macro": "SOAD_ENABLE_NAGLE_ALGORITHM", "type": "boolean", "default": false, "description": "Nagle 算法使能" },
+    { "key": "features.so_con_mode_change", "macro": "SOAD_ENABLE_SO_CON_MODE_CHANGE", "type": "boolean", "default": true, "description": "Socket 连接模式切换使能" },
+    { "key": "features.auto_connection_setup", "macro": "SOAD_ENABLE_AUTO_CONNECTION_SETUP", "type": "boolean", "default": true, "description": "自动建链使能" },
+    { "key": "features.ip_addr_change_notification", "macro": "SOAD_ENABLE_IP_ADDR_CHANGE_NOTIFICATION", "type": "boolean", "default": true, "description": "IP 地址变化通知使能" }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "0.1",
+  "module": "TcpIp",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/tcpip/include/TcpIp_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/tcpip_Cfg.h"
+    }
+  ],
+  "dependencies": ["EthIf", "EthSM"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "TCPIP_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "TCPIP_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "pool.tcp_pcb", "macro": "TCPIP_MEMP_NUM_TCP_PCB", "type": "integer", "default": 8, "min": 1, "description": "TCP PCB 池容量" },
+    { "key": "pool.tcp_seg", "macro": "TCPIP_MEMP_NUM_TCP_SEG", "type": "integer", "default": 32, "min": 1, "description": "TCP 分段池容量" },
+    { "key": "pool.udp_pcb", "macro": "TCPIP_MEMP_NUM_UDP_PCB", "type": "integer", "default": 8, "min": 1, "description": "UDP PCB 池容量" },
+    { "key": "pool.pbuf_pool_size", "macro": "TCPIP_PBUF_POOL_SIZE", "type": "integer", "default": 32, "min": 1, "description": "pbuf 池条目数" },
+    { "key": "pool.pbuf_pool_buf_size", "macro": "TCPIP_PBUF_POOL_BUF_SIZE", "type": "integer", "default": 1518, "min": 64, "description": "pbuf 池单条字节数（以太网 MTU）" },
+    { "key": "buffer.max_rx_buffers", "macro": "TCPIP_MAX_RX_BUFFERS", "type": "integer", "default": 2, "min": 1, "description": "接收缓冲区数量" },
+    { "key": "buffer.max_sockets", "macro": "TCPIP_MAX_SOCKETS", "type": "integer", "default": 8, "min": 1, "description": "Socket 上限" },
+    { "key": "buffer.max_tcp_pbufs", "macro": "TCPIP_MAX_TCP_PBUFS", "type": "integer", "default": 16, "min": 1, "description": "TCP pbuf 上限" },
+    { "key": "buffer.max_udp_pbufs", "macro": "TCPIP_MAX_UDP_PBUFS", "type": "integer", "default": 16, "min": 1, "description": "UDP pbuf 上限" },
+    { "key": "buffer.tcp_rcv_size", "macro": "TCPIP_TCP_RCV_BUF_SIZE", "type": "integer", "default": 4096, "min": 64, "description": "TCP 接收窗口字节数" },
+    { "key": "buffer.tcp_snd_size", "macro": "TCPIP_TCP_SND_BUF_SIZE", "type": "integer", "default": 4096, "min": 64, "description": "TCP 发送缓冲字节数" },
+    { "key": "buffer.udp_rcv_size", "macro": "TCPIP_UDP_RCV_BUF_SIZE", "type": "integer", "default": 2048, "min": 64, "description": "UDP 接收缓冲字节数" },
+    { "key": "timing.main_function_period_ms", "macro": "TCPIP_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "timing.arp_timeout_ms", "macro": "TCPIP_ARP_TIMEOUT_MS", "type": "integer", "default": 300000, "min": 1, "description": "ARP 表项老化时间" },
+    { "key": "timing.eth_link_check_interval_ms", "macro": "TCPIP_ETH_LINK_CHECK_INTERVAL_MS", "type": "integer", "default": 100, "min": 1, "description": "以太网链路检测周期" },
+    { "key": "limits.max_pending_connections", "macro": "TCPIP_MAX_PENDING_CONNECTIONS", "type": "integer", "default": 4, "min": 1, "description": "挂起连接上限" },
+    { "key": "limits.max_tcp_options", "macro": "TCPIP_MAX_TCP_OPTIONS", "type": "integer", "default": 4, "min": 0, "description": "TCP 选项数量上限" },
+    { "key": "ipv4.default_address", "macro": "TCPIP_DEFAULT_IPV4_ADDR", "type": "integer", "default": 3232235522, "min": 0, "description": "默认 IPv4 地址（192.168.0.2）" },
+    { "key": "ipv4.default_mask", "macro": "TCPIP_DEFAULT_IPV4_MASK", "type": "integer", "default": 4294967040, "min": 0, "description": "默认 IPv4 子网掩码" },
+    { "key": "ipv4.default_gateway", "macro": "TCPIP_DEFAULT_IPV4_GW", "type": "integer", "default": 3232235521, "min": 0, "description": "默认 IPv4 网关" },
+    { "key": "vlan.support", "macro": "TCPIP_VLAN_SUPPORT", "type": "boolean", "default": true, "description": "VLAN 支持使能" },
+    { "key": "vlan.default_id", "macro": "TCPIP_DEFAULT_VLAN_ID", "type": "integer", "default": 0, "min": 0, "max": 4095, "description": "默认 VLAN ID" },
+    { "key": "vlan.default_priority", "macro": "TCPIP_DEFAULT_VLAN_PRIORITY", "type": "integer", "default": 0, "min": 0, "max": 7, "description": "默认 VLAN 优先级（PCP）" },
+    { "key": "features.ipv4", "macro": "TCPIP_ENABLE_IPV4", "type": "boolean", "default": true, "description": "IPv4 协议栈使能" },
+    { "key": "features.ipv6", "macro": "TCPIP_ENABLE_IPV6", "type": "boolean", "default": false, "description": "IPv6 协议栈使能" },
+    { "key": "features.tcp", "macro": "TCPIP_ENABLE_TCP", "type": "boolean", "default": true, "description": "TCP 使能" },
+    { "key": "features.udp", "macro": "TCPIP_ENABLE_UDP", "type": "boolean", "default": true, "description": "UDP 使能" },
+    { "key": "features.arp", "macro": "TCPIP_ENABLE_ARP", "type": "boolean", "default": true, "description": "ARP 使能" },
+    { "key": "features.dhcp", "macro": "TCPIP_ENABLE_DHCP", "type": "boolean", "default": false, "description": "DHCP 客户端使能" },
+    { "key": "features.dns", "macro": "TCPIP_ENABLE_DNS", "type": "boolean", "default": false, "description": "DNS 解析使能" },
+    { "key": "features.statistics", "macro": "TCPIP_ENABLE_STATISTICS", "type": "boolean", "default": true, "description": "协议栈统计计数使能" }
+  ]
+}
