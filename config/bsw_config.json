@@ -1994,7 +1994,7 @@
       }
     },
     "j1939tp": {
-      "name": "j1939tp",
+      "name": "J1939Tp",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2175,7 +2175,7 @@
       }
     },
     "ramtst": {
-      "name": "ramtst",
+      "name": "RamTst",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2256,7 +2256,7 @@
       }
     },
     "srp": {
-      "name": "srp",
+      "name": "Srp",
       "enabled": true,
       "version": "1.0.0",
       "general": {

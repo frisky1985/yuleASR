@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Srp",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/srp/include/Srp_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/srp_Cfg.h"
+    }
+  ],
+  "dependencies": ["EthIf", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "SRP_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "SRP_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.ethertype", "macro": "SRP_ETHERTYPE", "type": "integer", "default": 8938, "min": 0, "max": 65535, "description": "SRP 以太网类型（0x22EA）" },
+    { "key": "counts.max_streams", "macro": "SRP_MAX_STREAMS", "type": "integer", "default": 256, "min": 1, "description": "可管理流（Stream）上限" },
+    { "key": "counts.max_domains", "macro": "SRP_MAX_DOMAINS", "type": "integer", "default": 4, "min": 1, "description": "可管理 SRP 域上限" },
+    { "key": "traffic.default_priority", "macro": "SRP_DEFAULT_PRIORITY", "type": "integer", "default": 3, "min": 0, "max": 7, "description": "默认流优先级" }
+  ]
+}

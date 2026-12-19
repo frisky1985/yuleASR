@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "0.1",
+  "module": "RamTst",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/mcal/ramtst/include/RamTst_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/ramtst_Cfg.h"
+    }
+  ],
+  "dependencies": ["Mcu", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "RAMTST_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "RAMTST_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.instance_id", "macro": "RAMTST_INSTANCE_ID", "type": "integer", "default": 0, "min": 0, "description": "实例 ID" },
+    { "key": "features.set_mode_api", "macro": "RAMTST_SET_MODE_API", "type": "boolean", "default": false, "description": "模式设置接口使能" },
+    { "key": "features.get_mode_api", "macro": "RAMTST_GET_MODE_API", "type": "boolean", "default": false, "description": "模式查询接口使能" },
+    { "key": "features.stop_on_error", "macro": "RAMTST_STOP_ON_ERROR", "type": "boolean", "default": false, "description": "测试失败立即中止" },
+    { "key": "test.start_address", "macro": "RAMTST_START_ADDRESS", "type": "integer", "default": 536870912, "min": 0, "description": "被测 RAM 起始地址" },
+    { "key": "test.size", "macro": "RAMTST_SIZE", "type": "integer", "default": 131072, "min": 1, "description": "被测 RAM 区域大小（字节）" },
+    { "key": "test.algorithm", "macro": "RAMTST_ALGORITHM", "type": "string", "default": "RAMTST_ALGORITHM_MARCH_C", "description": "RAM 测试算法" },
+    { "key": "test.pattern_seed", "macro": "RAMTST_PATTERN_SEED", "type": "integer", "default": 2779096485, "min": 0, "description": "测试图样种子值" },
+    { "key": "timing.timeout_ms", "macro": "RAMTST_TIMEOUT_MS", "type": "integer", "default": 5000, "min": 1, "description": "整体测试超时" },
+    { "key": "timing.call_cycle", "macro": "RAMTST_CALL_CYCLE", "type": "integer", "default": 10, "min": 1, "description": "后台测试调用周期" }
+  ]
+}
