@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "0.1",
+  "module": "E2E",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/e2e/include/E2E_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/e2e_Cfg.h"
+    }
+  ],
+  "dependencies": ["Crc"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "E2E_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "E2E_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "state_machine.min_ok_count", "macro": "E2E_SM_MIN_OK_COUNT", "type": "integer", "default": 2, "min": 1, "description": "状态机进入 OK 所需连续正确次数" },
+    { "key": "state_machine.max_error_window", "macro": "E2E_SM_MAX_ERROR_WINDOW", "type": "integer", "default": 15, "min": 1, "description": "状态机错误窗口长度" },
+    { "key": "state_machine.max_sync_steps", "macro": "E2E_SM_MAX_SYNC_STEPS", "type": "integer", "default": 2, "min": 1, "description": "状态机最大同步步数" },
+    { "key": "profiles.p01_enabled", "macro": "E2E_PROFILE_01_ENABLED", "type": "boolean", "default": true, "description": "Profile 01 使能" },
+    { "key": "profiles.p02_enabled", "macro": "E2E_PROFILE_02_ENABLED", "type": "boolean", "default": true, "description": "Profile 02 使能" },
+    { "key": "profiles.p04_enabled", "macro": "E2E_PROFILE_04_ENABLED", "type": "boolean", "default": true, "description": "Profile 04 使能" },
+    { "key": "profiles.p05_enabled", "macro": "E2E_PROFILE_05_ENABLED", "type": "boolean", "default": true, "description": "Profile 05 使能" },
+    { "key": "profiles.p06_enabled", "macro": "E2E_PROFILE_06_ENABLED", "type": "boolean", "default": true, "description": "Profile 06 使能" },
+    { "key": "profiles.p07_enabled", "macro": "E2E_PROFILE_07_ENABLED", "type": "boolean", "default": true, "description": "Profile 07 使能" },
+    { "key": "crc.use_hardware", "macro": "E2E_USE_CRC_HARDWARE", "type": "boolean", "default": false, "description": "使用硬件 CRC" },
+    { "key": "crc.use_software", "macro": "E2E_USE_CRC_SOFTWARE", "type": "boolean", "default": true, "description": "使用软件 CRC" },
+    { "key": "crc.table_optimized", "macro": "E2E_CRC_TABLE_OPTIMIZED", "type": "boolean", "default": true, "description": "CRC 查表优化" },
+    { "key": "limits.max_data_length_p01", "macro": "E2E_MAX_DATA_LENGTH_P01", "type": "integer", "default": 30, "min": 1, "description": "Profile 01 最大数据长度" },
+    { "key": "limits.max_data_length_p02", "macro": "E2E_MAX_DATA_LENGTH_P02", "type": "integer", "default": 256, "min": 1, "description": "Profile 02 最大数据长度" },
+    { "key": "limits.max_data_length_p04", "macro": "E2E_MAX_DATA_LENGTH_P04", "type": "integer", "default": 4096, "min": 1, "description": "Profile 04 最大数据长度" },
+    { "key": "limits.max_data_length_p05", "macro": "E2E_MAX_DATA_LENGTH_P05", "type": "integer", "default": 4096, "min": 1, "description": "Profile 05 最大数据长度" },
+    { "key": "limits.max_data_length_p06", "macro": "E2E_MAX_DATA_LENGTH_P06", "type": "integer", "default": 4096, "min": 1, "description": "Profile 06 最大数据长度" },
+    { "key": "limits.max_data_length_p07", "macro": "E2E_MAX_DATA_LENGTH_P07", "type": "integer", "default": 4096, "min": 1, "description": "Profile 07 最大数据长度" }
+  ]
+}

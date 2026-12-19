@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Ocu",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/mcal/ocu/include/Ocu_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/ocu_Cfg.h"
+    }
+  ],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "OCU_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "OCU_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "version.vendor_id", "macro": "OCU_CFG_VENDOR_ID", "type": "integer", "default": 1, "min": 0, "max": 65535, "description": "供应商 ID" },
+    { "key": "version.module_id", "macro": "OCU_CFG_MODULE_ID", "type": "integer", "default": 122, "min": 0, "max": 255, "description": "模块 ID" },
+    { "key": "version.ar_release_major", "macro": "OCU_CFG_AR_RELEASE_MAJOR_VERSION", "type": "integer", "default": 4, "min": 0, "max": 255, "description": "AUTOSAR 主版本号" },
+    { "key": "version.ar_release_minor", "macro": "OCU_CFG_AR_RELEASE_MINOR_VERSION", "type": "integer", "default": 4, "min": 0, "max": 255, "description": "AUTOSAR 次版本号" },
+    { "key": "version.ar_release_revision", "macro": "OCU_CFG_AR_RELEASE_REVISION_VERSION", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "AUTOSAR 修订号" },
+    { "key": "version.sw_major", "macro": "OCU_CFG_SW_MAJOR_VERSION", "type": "integer", "default": 1, "min": 0, "max": 255, "description": "软件主版本号" },
+    { "key": "version.sw_minor", "macro": "OCU_CFG_SW_MINOR_VERSION", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "软件次版本号" },
+    { "key": "version.sw_patch", "macro": "OCU_CFG_SW_PATCH_VERSION", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "软件补丁号" },
+    { "key": "variant.configuration", "macro": "OCU_CONFIGURATION_VARIANT", "type": "string", "default": "OCU_VARIANT_PRE_COMPILE", "description": "配置变体常量" },
+    { "key": "counts.channels", "macro": "OCU_NUM_CHANNELS", "type": "integer", "default": 4, "min": 1, "description": "OCU 通道数量" },
+    { "key": "limits.max_counter_value", "macro": "OCU_MAX_COUNTER_VALUE", "type": "integer", "default": 4294967295, "min": 1, "description": "比较计数器最大值" },
+    { "key": "features.de_init_api", "macro": "OCU_DE_INIT_API", "type": "boolean", "default": true, "description": "反初始化接口" },
+    { "key": "features.set_pin_state_api", "macro": "OCU_SET_PIN_STATE_API", "type": "boolean", "default": true, "description": "引脚状态设置接口" },
+    { "key": "features.set_pin_action_api", "macro": "OCU_SET_PIN_ACTION_API", "type": "boolean", "default": true, "description": "引脚动作设置接口" },
+    { "key": "features.set_threshold_api", "macro": "OCU_SET_THRESHOLD_API", "type": "boolean", "default": true, "description": "阈值设置接口" },
+    { "key": "features.notification", "macro": "OCU_NOTIFICATION_SUPPORTED", "type": "boolean", "default": true, "description": "通知回调支持" },
+    { "key": "hardware.counter_offset", "macro": "OCU_REG_COUNTER_OFFSET", "type": "integer", "default": 8, "min": 0, "description": "计数器寄存器偏移" },
+    { "key": "hardware.ctrl_interrupt_bit", "macro": "OCU_CTRL_INTERRUPT_BIT", "type": "integer", "default": 2, "min": 0, "max": 31, "description": "控制寄存器中断位位置" }
+  ]
+}

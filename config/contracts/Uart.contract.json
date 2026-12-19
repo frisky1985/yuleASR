@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Uart",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/mcal/uart/include/Uart_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/uart_Cfg.h"
+    }
+  ],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "UART_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "UART_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.channels", "macro": "UART_CHANNEL_COUNT", "type": "integer", "default": 4, "min": 1, "description": "UART 通道数量" },
+    { "key": "version.vendor_id", "macro": "UART_VENDOR_ID_CFG", "type": "integer", "default": 1, "min": 0, "max": 65535, "description": "供应商 ID" },
+    { "key": "version.module_id", "macro": "UART_MODULE_ID_CFG", "type": "integer", "default": 17, "min": 0, "max": 255, "description": "模块 ID" },
+    { "key": "version.sw_major", "macro": "UART_SW_MAJOR_VERSION_CFG", "type": "integer", "default": 1, "min": 0, "max": 255, "description": "软件主版本号" },
+    { "key": "version.sw_minor", "macro": "UART_SW_MINOR_VERSION_CFG", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "软件次版本号" },
+    { "key": "version.sw_patch", "macro": "UART_SW_PATCH_VERSION_CFG", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "软件补丁号" },
+    { "key": "features.multi_processor", "macro": "UART_MULTI_PROCESSOR_MODE", "type": "boolean", "default": false, "description": "多处理器模式" },
+    { "key": "features.dma", "macro": "UART_DMA_SUPPORT", "type": "boolean", "default": true, "description": "DMA 支持" },
+    { "key": "features.fifo", "macro": "UART_FIFO_SUPPORT", "type": "boolean", "default": true, "description": "FIFO 支持" },
+    { "key": "features.hw_handshake", "macro": "UART_HW_HANDSHAKE_SUPPORT", "type": "boolean", "default": true, "description": "硬件流控支持" },
+    { "key": "limits.tx_fifo_threshold", "macro": "UART_TX_FIFO_THRESHOLD", "type": "integer", "default": 8, "min": 0, "description": "发送 FIFO 触发水位" },
+    { "key": "limits.rx_fifo_threshold", "macro": "UART_RX_FIFO_THRESHOLD", "type": "integer", "default": 8, "min": 0, "description": "接收 FIFO 触发水位" },
+    { "key": "limits.dma_fifo_threshold", "macro": "UART_DMA_FIFO_THRESHOLD", "type": "integer", "default": 4, "min": 0, "description": "DMA 请求 FIFO 水位" },
+    { "key": "limits.fifo_depth", "macro": "UART_FIFO_DEPTH", "type": "integer", "default": 32, "min": 1, "description": "FIFO 深度" },
+    { "key": "timing.tx_timeout_ms", "macro": "UART_TX_TIMEOUT_MS", "type": "integer", "default": 1000, "min": 1, "description": "发送超时" },
+    { "key": "timing.rx_timeout_ms", "macro": "UART_RX_TIMEOUT_MS", "type": "integer", "default": 1000, "min": 1, "description": "接收超时" },
+    { "key": "interrupts.priority", "macro": "UART_IRQ_PRIORITY_LEVEL", "type": "integer", "default": 5, "min": 0, "max": 15, "description": "UART 中断优先级" },
+    { "key": "interrupts.tx_type", "macro": "UART_TX_IRQ_TYPE", "type": "integer", "default": 0, "min": 0, "max": 2, "description": "发送中断类型常量" },
+    { "key": "interrupts.rx_type", "macro": "UART_RX_IRQ_TYPE", "type": "integer", "default": 1, "min": 0, "max": 2, "description": "接收中断类型常量" },
+    { "key": "interrupts.error_type", "macro": "UART_ERROR_IRQ_TYPE", "type": "integer", "default": 2, "min": 0, "max": 2, "description": "错误中断类型常量" },
+    { "key": "hardware.ref_clock_hz", "macro": "UART_REF_CLOCK_HZ", "type": "integer", "default": 80000000, "min": 1, "description": "参考时钟频率" },
+    { "key": "service_ids.init", "macro": "UART_SERVICE_ID_INIT", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "服务 ID：初始化" },
+    { "key": "service_ids.get_version_info", "macro": "UART_SERVICE_ID_GETVERSIONINFO", "type": "integer", "default": 5, "min": 0, "max": 255, "description": "服务 ID：版本信息" },
+    { "key": "service_ids.enable_interrupt", "macro": "UART_SERVICE_ID_ENABLEINTERRUPT", "type": "integer", "default": 9, "min": 0, "max": 255, "description": "服务 ID：使能中断" },
+    { "key": "service_ids.disable_interrupt", "macro": "UART_SERVICE_ID_DISABLEINTERRUPT", "type": "integer", "default": 10, "min": 0, "max": 255, "description": "服务 ID：禁用中断" },
+    { "key": "service_ids.set_baudrate", "macro": "UART_SERVICE_ID_SETBAUDRATE", "type": "integer", "default": 14, "min": 0, "max": 255, "description": "服务 ID：设置波特率" }
+  ]
+}

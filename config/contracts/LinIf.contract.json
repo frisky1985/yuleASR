@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "0.1",
+  "module": "LinIf",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/linif/include/LinIf_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/linif_Cfg.h"
+    }
+  ],
+  "dependencies": ["Lin"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "LINIF_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "LINIF_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "limits.max_channels", "macro": "LINIF_MAX_CHANNELS", "type": "integer", "default": 2, "min": 1, "description": "LIN 通道数量上限" },
+    { "key": "limits.max_frames", "macro": "LINIF_MAX_FRAMES", "type": "integer", "default": 16, "min": 1, "description": "LIN 帧数量上限" },
+    { "key": "limits.max_frame_length", "macro": "LINIF_MAX_FRAME_LENGTH", "type": "integer", "default": 8, "min": 1, "max": 8, "description": "LIN 帧最大字节数" },
+    { "key": "limits.max_tx_pdus", "macro": "LINIF_MAX_TX_PDUS", "type": "integer", "default": 4, "min": 1, "description": "发送 PDU 数量上限" },
+    { "key": "limits.max_schedules", "macro": "LINIF_MAX_SCHEDULES", "type": "integer", "default": 8, "min": 1, "description": "调度表数量上限" },
+    { "key": "limits.max_schedule_entries", "macro": "LINIF_MAX_SCHEDULE_ENTRIES", "type": "integer", "default": 32, "min": 1, "description": "单调度表表项数量上限" },
+    { "key": "timing.main_function_period_ms", "macro": "LINIF_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 1, "min": 1, "description": "主函数周期" },
+    { "key": "frame_types.unconditional", "macro": "LINIF_FRAME_UNCONDITIONAL", "type": "integer", "default": 0, "min": 0, "max": 2, "description": "帧类型常量：无条件帧" },
+    { "key": "frame_types.event_triggered", "macro": "LINIF_FRAME_EVENT_TRIGGERED", "type": "integer", "default": 1, "min": 0, "max": 2, "description": "帧类型常量：事件触发帧" },
+    { "key": "frame_types.sporadic", "macro": "LINIF_FRAME_SPORADIC", "type": "integer", "default": 2, "min": 0, "max": 2, "description": "帧类型常量：零星帧" },
+    { "key": "schedule_types.null", "macro": "LINIF_SCHEDULE_NULL", "type": "integer", "default": 0, "min": 0, "max": 3, "description": "调度表类型常量：空调度表" },
+    { "key": "schedule_types.normal", "macro": "LINIF_SCHEDULE_NORMAL", "type": "integer", "default": 1, "min": 0, "max": 3, "description": "调度表类型常量：正常调度表" },
+    { "key": "schedule_types.diag_request", "macro": "LINIF_SCHEDULE_DIAG_REQUEST", "type": "integer", "default": 2, "min": 0, "max": 3, "description": "调度表类型常量：诊断请求调度表" },
+    { "key": "schedule_types.diag_response", "macro": "LINIF_SCHEDULE_DIAG_RESPONSE", "type": "integer", "default": 3, "min": 0, "max": 3, "description": "调度表类型常量：诊断响应调度表" }
+  ]
+}

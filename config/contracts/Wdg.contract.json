@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Wdg",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/mcal/wdg/include/Wdg_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/wdg_Cfg.h"
+    }
+  ],
+  "dependencies": ["WdgIf", "WdgM"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "WDG_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "WDG_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "timing.default_timeout_ms", "macro": "WDG_DEFAULT_TIMEOUT", "type": "integer", "default": 100, "min": 1, "description": "默认看门狗超时" },
+    { "key": "timing.fast_mode_timeout_ms", "macro": "WDG_FAST_MODE_TIMEOUT", "type": "integer", "default": 50, "min": 1, "description": "快速模式超时" },
+    { "key": "timing.fast_mode_timeout_pre_us", "macro": "WDG_FAST_MODE_TIMEOUT_PRE_US", "type": "integer", "default": 500, "min": 0, "description": "快速模式预超时时间" },
+    { "key": "timing.slow_mode_timeout_ms", "macro": "WDG_SLOW_MODE_TIMEOUT", "type": "integer", "default": 500, "min": 1, "description": "慢速模式超时" },
+    { "key": "timing.slow_mode_timeout_pre_us", "macro": "WDG_SLOW_MODE_TIMEOUT_PRE_US", "type": "integer", "default": 1000, "min": 0, "description": "慢速模式预超时时间" },
+    { "key": "limits.max_timeout_ms", "macro": "WDG_MAX_TIMEOUT", "type": "integer", "default": 1000, "min": 1, "description": "可配置超时上限" },
+    { "key": "limits.min_timeout_ms", "macro": "WDG_MIN_TIMEOUT", "type": "integer", "default": 1, "min": 1, "description": "可配置超时下限" },
+    { "key": "features.fast_mode_interrupt", "macro": "WDG_FAST_MODE_INTERRUPT", "type": "boolean", "default": true, "description": "快速模式中断支持" },
+    { "key": "features.slow_mode_interrupt", "macro": "WDG_SLOW_MODE_INTERRUPT", "type": "boolean", "default": true, "description": "慢速模式中断支持" },
+    { "key": "features.timeout_pre_warning", "macro": "WDG_TIMEOUT_PRE_WARNING", "type": "boolean", "default": true, "description": "超时预警告支持" },
+    { "key": "features.disable_allowed", "macro": "WDG_DISABLE_ALLOWED", "type": "boolean", "default": false, "description": "允许关闭看门狗" },
+    { "key": "features.validate_window_mode", "macro": "WDG_VALIDATE_WINDOW_MODE", "type": "boolean", "default": true, "description": "窗口模式校验" },
+    { "key": "features.pre_warning_callback", "macro": "WDG_PRE_WARNING_CALLBACK", "type": "boolean", "default": true, "description": "预警告回调支持" },
+    { "key": "window.fast_enabled", "macro": "WDG_FAST_MODE_WINDOW_ENABLED", "type": "boolean", "default": true, "description": "快速模式窗口使能" },
+    { "key": "window.fast_start", "macro": "WDG_FAST_MODE_WINDOW_START", "type": "integer", "default": 10, "min": 0, "description": "快速模式窗口起点" },
+    { "key": "window.fast_end", "macro": "WDG_FAST_MODE_WINDOW_END", "type": "integer", "default": 40, "min": 0, "description": "快速模式窗口终点" },
+    { "key": "window.slow_enabled", "macro": "WDG_SLOW_MODE_WINDOW_ENABLED", "type": "boolean", "default": true, "description": "慢速模式窗口使能" },
+    { "key": "window.slow_start", "macro": "WDG_SLOW_MODE_WINDOW_START", "type": "integer", "default": 100, "min": 0, "description": "慢速模式窗口起点" },
+    { "key": "window.slow_end", "macro": "WDG_SLOW_MODE_WINDOW_END", "type": "integer", "default": 400, "min": 0, "description": "慢速模式窗口终点" },
+    { "key": "prescalers.fast", "macro": "WDG_FAST_MODE_PRESCALER", "type": "string", "default": "WDG_PRESCALER_64", "description": "快速模式预分频常量" },
+    { "key": "prescalers.slow", "macro": "WDG_SLOW_MODE_PRESCALER", "type": "string", "default": "WDG_PRESCALER_128", "description": "慢速模式预分频常量" },
+    { "key": "defaults.initial_mode", "macro": "WDG_INITIAL_MODE", "type": "string", "default": "WDGIF_FAST_MODE", "description": "初始看门狗模式" },
+    { "key": "defaults.window_error_action", "macro": "WDG_WINDOW_ERROR_ACTION", "type": "string", "default": "WDG_WINDOW_ERROR_RESET", "description": "窗口错误处理动作" },
+    { "key": "hardware.base_address", "macro": "WDG_BASE_ADDRESS", "type": "integer", "default": 807927808, "min": 0, "description": "看门狗寄存器基地址" },
+    { "key": "hardware.clock_frequency_hz", "macro": "WDG_CLOCK_FREQUENCY_HZ", "type": "integer", "default": 32000, "min": 1, "description": "看门狗时钟频率" }
+  ]
+}

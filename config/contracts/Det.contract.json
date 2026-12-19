@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Det",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/det/include/Det_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/det_Cfg.h"
+    }
+  ],
+  "dependencies": ["Dem", "Dlt"],
+  "parameters": [
+    { "key": "general.version_info_api", "macro": "DET_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.enabled", "macro": "DET_ENABLED", "type": "boolean", "default": true, "description": "DET 总开关" },
+    { "key": "general.error_logging", "macro": "DET_ERROR_LOGGING_ENABLED", "type": "boolean", "default": true, "description": "错误日志记录使能" },
+    { "key": "general.freeze_on_error", "macro": "DET_FREEZE_ON_ERROR", "type": "boolean", "default": true, "description": "检测到错误后停机" },
+    { "key": "forwarding.to_dlt", "macro": "DET_FORWARD_TO_DLT", "type": "boolean", "default": false, "description": "错误转发到 Dlt" },
+    { "key": "forwarding.to_dem", "macro": "DET_FORWARD_TO_DEM", "type": "boolean", "default": true, "description": "错误转发到 Dem" },
+    { "key": "reporting.runtime_error", "macro": "DET_RUNTIME_ERROR_REPORTING", "type": "boolean", "default": true, "description": "运行时错误上报使能" },
+    { "key": "reporting.transient_fault", "macro": "DET_TRANSIENT_FAULT_REPORTING", "type": "boolean", "default": false, "description": "瞬态故障上报使能" },
+    { "key": "hooks.error_hooks", "macro": "DET_ERROR_HOOKS_ENABLED", "type": "boolean", "default": true, "description": "错误钩子使能" },
+    { "key": "hooks.runtime_error_callouts", "macro": "DET_RUNTIME_ERROR_CALLOUTS", "type": "boolean", "default": true, "description": "运行时错误回调使能" },
+    { "key": "hooks.transient_fault_callouts", "macro": "DET_TRANSIENT_FAULT_CALLOUTS", "type": "boolean", "default": true, "description": "瞬态故障回调使能" },
+    { "key": "hooks.error_hook_forward", "macro": "DET_ERROR_HOOK_FORWARD", "type": "boolean", "default": true, "description": "错误钩子转发给已注册钩子" },
+    { "key": "hooks.runtime_error_hook_forward", "macro": "DET_RUNTIME_ERROR_HOOK_FORWARD", "type": "boolean", "default": true, "description": "运行时错误钩子转发" },
+    { "key": "hooks.transient_fault_hook_forward", "macro": "DET_TRANSIENT_FAULT_HOOK_FORWARD", "type": "boolean", "default": true, "description": "瞬态故障钩子转发" },
+    { "key": "counts.max_error_hooks", "macro": "DET_MAX_ERROR_HOOKS", "type": "integer", "default": 4, "min": 1, "description": "错误钩子数量上限" },
+    { "key": "counts.max_runtime_callouts", "macro": "DET_MAX_RUNTIME_CALLOUTS", "type": "integer", "default": 2, "min": 1, "description": "运行时错误回调数量上限" },
+    { "key": "counts.max_transient_callouts", "macro": "DET_MAX_TRANSIENT_CALLOUTS", "type": "integer", "default": 2, "min": 1, "description": "瞬态故障回调数量上限" },
+    { "key": "counts.number_of_error_hooks", "macro": "DET_NUMBER_OF_ERROR_HOOKS", "type": "integer", "default": 1, "min": 0, "description": "已注册错误钩子数量" },
+    { "key": "counts.number_of_runtime_error_hooks", "macro": "DET_NUMBER_OF_RUNTIME_ERROR_HOOKS", "type": "integer", "default": 1, "min": 0, "description": "已注册运行时错误钩子数量" },
+    { "key": "counts.number_of_transient_fault_hooks", "macro": "DET_NUMBER_OF_TRANSIENT_FAULT_HOOKS", "type": "integer", "default": 1, "min": 0, "description": "已注册瞬态故障钩子数量" },
+    { "key": "limits.max_error_entries", "macro": "DET_MAX_ERROR_ENTRIES", "type": "integer", "default": 10, "min": 1, "description": "错误环形缓冲区条目数" },
+    { "key": "dem.event_id", "macro": "DET_DEM_EVENT_ID", "type": "string", "default": "DemConf_DemEventParameter_DetError", "description": "DET 错误对应的 Dem 事件符号" }
+  ]
+}

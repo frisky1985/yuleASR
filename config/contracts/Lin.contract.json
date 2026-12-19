@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Lin",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/mcal/lin/include/Lin_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/lin_Cfg.h"
+    }
+  ],
+  "dependencies": ["LinIf"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "LIN_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "LIN_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.max_channels", "macro": "LIN_MAX_CHANNELS", "type": "integer", "default": 2, "min": 1, "description": "LIN 通道数量" },
+    { "key": "baudrates.standard_9600", "macro": "LIN_BAUDRATE_9600", "type": "integer", "default": 9600, "min": 1, "description": "标准波特率常量：9600" },
+    { "key": "baudrates.standard_19200", "macro": "LIN_BAUDRATE_19200", "type": "integer", "default": 19200, "min": 1, "description": "标准波特率常量：19200" },
+    { "key": "baudrates.channel_0", "macro": "LIN_CH0_BAUDRATE", "type": "integer", "default": 19200, "min": 1, "description": "通道 0 波特率" },
+    { "key": "baudrates.channel_1", "macro": "LIN_CH1_BAUDRATE", "type": "integer", "default": 19200, "min": 1, "description": "通道 1 波特率" },
+    { "key": "timing.timeout_ms", "macro": "LIN_TIMEOUT", "type": "integer", "default": 100, "min": 1, "description": "帧传输超时" },
+    { "key": "timing.wakeup_timeout_ms", "macro": "LIN_WAKEUP_TIMEOUT", "type": "integer", "default": 50, "min": 1, "description": "唤醒信号超时" },
+    { "key": "features.wakeup", "macro": "LIN_WAKEUP_SUPPORT", "type": "boolean", "default": true, "description": "唤醒支持" },
+    { "key": "features.channel_0_wakeup", "macro": "LIN_CH0_WAKEUP_SUPPORT", "type": "boolean", "default": true, "description": "通道 0 唤醒支持" },
+    { "key": "limits.max_frame_length", "macro": "LIN_MAX_FRAME_LENGTH", "type": "integer", "default": 8, "min": 1, "max": 8, "description": "LIN 帧最大字节数" },
+    { "key": "limits.max_pid", "macro": "LIN_MAX_PID", "type": "integer", "default": 63, "min": 1, "max": 63, "description": "受保护标识符 PID 上限" }
+  ]
+}

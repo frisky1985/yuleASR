@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "0.1",
+  "module": "BswM",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/bswm/include/BswM_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/BswM_Cfg.h"
+    }
+  ],
+  "dependencies": ["EcuM", "ComM", "NvM"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "BSWM_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "BSWM_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.mode_request_ports", "macro": "BSWM_MAX_MODE_REQUEST_PORTS", "type": "integer", "default": 32, "min": 1, "description": "模式请求端口数量上限" },
+    { "key": "counts.expressions", "macro": "BSWM_MAX_EXPRESSIONS", "type": "integer", "default": 128, "min": 1, "description": "逻辑表达式数量上限" },
+    { "key": "counts.rules", "macro": "BSWM_MAX_RULES", "type": "integer", "default": 64, "min": 1, "description": "模式仲裁规则数量上限" },
+    { "key": "counts.actions", "macro": "BSWM_MAX_ACTIONS", "type": "integer", "default": 128, "min": 1, "description": "动作数量上限" },
+    { "key": "counts.action_lists", "macro": "BSWM_MAX_ACTION_LISTS", "type": "integer", "default": 32, "min": 1, "description": "动作列表数量上限" },
+    { "key": "mode_ids.startup", "macro": "BSWM_MODE_STARTUP", "type": "integer", "default": 0, "min": 0, "max": 15, "description": "模式常量：启动" },
+    { "key": "mode_ids.run", "macro": "BSWM_MODE_RUN", "type": "integer", "default": 1, "min": 0, "max": 15, "description": "模式常量：运行" },
+    { "key": "mode_ids.shutdown", "macro": "BSWM_MODE_SHUTDOWN", "type": "integer", "default": 2, "min": 0, "max": 15, "description": "模式常量：关机" },
+    { "key": "mode_ids.sleep", "macro": "BSWM_MODE_SLEEP", "type": "integer", "default": 3, "min": 0, "max": 15, "description": "模式常量：休眠" },
+    { "key": "mode_ids.wakeup", "macro": "BSWM_MODE_WAKEUP", "type": "integer", "default": 4, "min": 0, "max": 15, "description": "模式常量：唤醒" },
+    { "key": "ecum_state_ids.startup", "macro": "BSWM_ECUM_STATE_STARTUP", "type": "integer", "default": 16, "min": 0, "max": 255, "description": "EcuM 状态常量：启动" },
+    { "key": "ecum_state_ids.run", "macro": "BSWM_ECUM_STATE_RUN", "type": "integer", "default": 32, "min": 0, "max": 255, "description": "EcuM 状态常量：运行" },
+    { "key": "ecum_state_ids.shutdown", "macro": "BSWM_ECUM_STATE_SHUTDOWN", "type": "integer", "default": 48, "min": 0, "max": 255, "description": "EcuM 状态常量：关机" },
+    { "key": "ecum_state_ids.sleep", "macro": "BSWM_ECUM_STATE_SLEEP", "type": "integer", "default": 64, "min": 0, "max": 255, "description": "EcuM 状态常量：休眠" }
+  ]
+}

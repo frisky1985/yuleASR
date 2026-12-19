@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "0.1",
+  "module": "SchM",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/schm/include/SchM_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/schm_Cfg.h"
+    }
+  ],
+  "dependencies": ["Os"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "SCHM_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "SCHM_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "limits.max_tasks", "macro": "SCHM_MAX_TASKS", "type": "integer", "default": 32, "min": 1, "description": "可调度的 OS 任务数量上限" }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "0.1",
+  "module": "I2c",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/mcal/i2c/include/I2c_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/i2c_Cfg.h"
+    }
+  ],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "I2C_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "I2C_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.channels", "macro": "I2C_NUM_CHANNELS", "type": "integer", "default": 8, "min": 1, "description": "I2C 通道数量" },
+    { "key": "counts.hw_units", "macro": "I2C_NUM_HW_UNITS", "type": "integer", "default": 4, "min": 1, "description": "I2C 硬件单元数量" },
+    { "key": "counts.dma_channels", "macro": "I2C_NUM_DMA_CHANNELS", "type": "integer", "default": 8, "min": 0, "description": "DMA 通道数量" },
+    { "key": "interrupts.priority", "macro": "I2C_INTERRUPT_PRIORITY", "type": "integer", "default": 5, "min": 0, "max": 15, "description": "传输中断优先级" },
+    { "key": "interrupts.error_priority", "macro": "I2C_ERROR_INTERRUPT_PRIORITY", "type": "integer", "default": 4, "min": 0, "max": 15, "description": "错误中断优先级" },
+    { "key": "interrupts.dma_tx_priority", "macro": "I2C_DMA_TX_INTERRUPT_PRIORITY", "type": "integer", "default": 6, "min": 0, "max": 15, "description": "DMA 发送中断优先级" },
+    { "key": "interrupts.dma_rx_priority", "macro": "I2C_DMA_RX_INTERRUPT_PRIORITY", "type": "integer", "default": 6, "min": 0, "max": 15, "description": "DMA 接收中断优先级" },
+    { "key": "timeouts.bus_busy_ms", "macro": "I2C_BUS_BUSY_TIMEOUT_MS", "type": "integer", "default": 100, "min": 1, "description": "总线忙超时" },
+    { "key": "timeouts.transfer_ms", "macro": "I2C_TRANSFER_TIMEOUT_MS", "type": "integer", "default": 1000, "min": 1, "description": "单次传输超时" },
+    { "key": "timeouts.clock_stretch_ms", "macro": "I2C_CLOCK_STRETCH_TIMEOUT_MS", "type": "integer", "default": 50, "min": 1, "description": "时钟拉伸超时" },
+    { "key": "timeouts.smbus_ms", "macro": "I2C_SMBUS_TIMEOUT_MS", "type": "integer", "default": 35, "min": 1, "description": "SMBus 超时" },
+    { "key": "timing.main_function_period_ms", "macro": "I2C_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "features.interrupt", "macro": "I2C_INTERRUPT_SUPPORTED", "type": "boolean", "default": true, "description": "中断模式支持" },
+    { "key": "features.dma", "macro": "I2C_DMA_SUPPORTED", "type": "boolean", "default": true, "description": "DMA 支持" },
+    { "key": "features.address_10bit", "macro": "I2C_10BIT_ADDRESS_SUPPORTED", "type": "boolean", "default": true, "description": "10 位从机地址支持" },
+    { "key": "features.address_16bit", "macro": "I2C_16BIT_ADDRESS_SUPPORTED", "type": "boolean", "default": false, "description": "16 位寄存器地址支持" },
+    { "key": "features.smbus", "macro": "I2C_SMBUS_SUPPORTED", "type": "boolean", "default": true, "description": "SMBus 协议支持" },
+    { "key": "features.multi_master", "macro": "I2C_MULTI_MASTER_SUPPORTED", "type": "boolean", "default": true, "description": "多主模式支持" },
+    { "key": "features.clock_stretching", "macro": "I2C_CLOCK_STRETCHING_SUPPORTED", "type": "boolean", "default": true, "description": "时钟拉伸支持" },
+    { "key": "features.slave_mode", "macro": "I2C_SLAVE_MODE_SUPPORTED", "type": "boolean", "default": true, "description": "从机模式支持" },
+    { "key": "features.general_call", "macro": "I2C_GENERAL_CALL_SUPPORTED", "type": "boolean", "default": true, "description": "通用呼叫地址支持" },
+    { "key": "features.sw_reset_api", "macro": "I2C_SW_RESET_API", "type": "boolean", "default": true, "description": "软件复位接口" },
+    { "key": "hardware.peripheral_clock_hz", "macro": "I2C_PERIPHERAL_CLOCK_FREQ", "type": "integer", "default": 24000000, "min": 1, "description": "外设时钟频率" },
+    { "key": "hardware.standard_mode_hz", "macro": "I2C_STANDARD_MODE_FREQ", "type": "integer", "default": 100000, "min": 1, "description": "标准模式总线频率" },
+    { "key": "hardware.fast_mode_hz", "macro": "I2C_FAST_MODE_FREQ", "type": "integer", "default": 400000, "min": 1, "description": "快速模式总线频率" },
+    { "key": "hardware.fast_mode_plus_hz", "macro": "I2C_FAST_MODE_PLUS_FREQ", "type": "integer", "default": 1000000, "min": 1, "description": "快速模式+ 总线频率" }
+  ]
+}

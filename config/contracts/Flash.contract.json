@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Flash",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/mcal/flash/include/Flash_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/flash_Cfg.h"
+    }
+  ],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "FLASH_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "FLASH_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.runtime_error_detect", "macro": "FLASH_RUNTIME_ERROR_DETECT", "type": "boolean", "default": false, "description": "运行时错误检测" },
+    { "key": "version.vendor_id", "macro": "FLS_CFG_VENDOR_ID", "type": "integer", "default": 1, "min": 0, "max": 65535, "description": "供应商 ID" },
+    { "key": "version.module_id", "macro": "FLS_CFG_MODULE_ID", "type": "integer", "default": 92, "min": 0, "max": 255, "description": "模块 ID" },
+    { "key": "version.ar_release_major", "macro": "FLS_CFG_AR_MAJOR_VERSION", "type": "integer", "default": 4, "min": 0, "max": 255, "description": "AUTOSAR 主版本号" },
+    { "key": "version.ar_release_minor", "macro": "FLS_CFG_AR_MINOR_VERSION", "type": "integer", "default": 4, "min": 0, "max": 255, "description": "AUTOSAR 次版本号" },
+    { "key": "version.ar_release_patch", "macro": "FLS_CFG_AR_PATCH_VERSION", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "AUTOSAR 修订号" },
+    { "key": "version.sw_major", "macro": "FLS_CFG_SW_MAJOR_VERSION", "type": "integer", "default": 1, "min": 0, "max": 255, "description": "软件主版本号" },
+    { "key": "version.sw_minor", "macro": "FLS_CFG_SW_MINOR_VERSION", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "软件次版本号" },
+    { "key": "version.sw_patch", "macro": "FLS_CFG_SW_PATCH_VERSION", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "软件补丁号" },
+    { "key": "counts.configured_sectors", "macro": "FLS_NUM_OF_CONFIGURED_SECTORS", "type": "integer", "default": 8, "min": 1, "description": "已配置扇区数量" },
+    { "key": "counts.flash_banks", "macro": "FLS_NUM_OF_FLASH_BANKS", "type": "integer", "default": 2, "min": 1, "description": "Flash Bank 数量" },
+    { "key": "counts.sectors", "macro": "FLASH_NUM_OF_SECTORS", "type": "integer", "default": 8, "min": 1, "description": "扇区数量" },
+    { "key": "features.use_interrupts", "macro": "FLS_USE_INTERRUPTS", "type": "boolean", "default": false, "description": "中断模式支持" },
+    { "key": "features.timeout_supervision", "macro": "FLS_TIMEOUT_SUPERVISION_ENABLED", "type": "boolean", "default": true, "description": "超时监控使能" },
+    { "key": "features.cancel_api", "macro": "FLS_CANCEL_API", "type": "boolean", "default": true, "description": "取消作业接口" },
+    { "key": "features.set_mode_api", "macro": "FLS_SET_MODE_API", "type": "boolean", "default": true, "description": "模式设置接口" },
+    { "key": "features.compare_api", "macro": "FLS_COMPARE_API", "type": "boolean", "default": true, "description": "比较接口" },
+    { "key": "features.blank_check_api", "macro": "FLS_BLANK_CHECK_API", "type": "boolean", "default": true, "description": "空白检查接口" },
+    { "key": "features.runtime_config_api", "macro": "FLS_RUNTIME_CONFIG_API", "type": "boolean", "default": false, "description": "运行时配置接口" },
+    { "key": "timing.timeout_ms", "macro": "FLASH_TIMEOUT_MS", "type": "integer", "default": 1000, "min": 1, "description": "作业超时时间" },
+    { "key": "timing.max_erase_timeout_us", "macro": "FLS_MAX_ERASE_TIMEOUT_US", "type": "integer", "default": 10000000, "min": 1, "description": "最大擦除耗时" },
+    { "key": "timing.max_program_timeout_us", "macro": "FLS_MAX_PROGRAM_TIMEOUT_US", "type": "integer", "default": 100000, "min": 1, "description": "最大编程耗时" },
+    { "key": "geometry.bank1_base_address", "macro": "FLS_BANK1_BASE_ADDRESS", "type": "integer", "default": 134217728, "min": 0, "description": "Bank1 基地址" },
+    { "key": "geometry.bank2_base_address", "macro": "FLS_BANK2_BASE_ADDRESS", "type": "integer", "default": 135266304, "min": 0, "description": "Bank2 基地址" },
+    { "key": "geometry.total_size", "macro": "FLS_TOTAL_SIZE", "type": "integer", "default": 2097152, "min": 1, "description": "Flash 总容量" },
+    { "key": "geometry.bank_size", "macro": "FLS_BANK_SIZE", "type": "integer", "default": 1048576, "min": 1, "description": "单 Bank 容量" },
+    { "key": "sizes.sector_4kb", "macro": "FLS_SECTOR_SIZE_4KB_VALUE", "type": "integer", "default": 4096, "min": 1, "description": "4KB 扇区大小" },
+    { "key": "sizes.sector_32kb", "macro": "FLS_SECTOR_SIZE_32KB_VALUE", "type": "integer", "default": 32768, "min": 1, "description": "32KB 扇区大小" },
+    { "key": "sizes.sector_64kb", "macro": "FLS_SECTOR_SIZE_64KB_VALUE", "type": "integer", "default": 65536, "min": 1, "description": "64KB 扇区大小" },
+    { "key": "sizes.sector_128kb", "macro": "FLS_SECTOR_SIZE_128KB_VALUE", "type": "integer", "default": 131072, "min": 1, "description": "128KB 扇区大小" }
+  ]
+}

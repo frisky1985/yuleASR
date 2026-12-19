@@ -1694,7 +1694,7 @@
       }
     },
     "comM": {
-      "name": "comM",
+      "name": "ComM",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1703,7 +1703,7 @@
       }
     },
     "crc": {
-      "name": "crc",
+      "name": "Crc",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1721,7 +1721,7 @@
       }
     },
     "crypto": {
-      "name": "crypto",
+      "name": "Crypto",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1739,7 +1739,7 @@
       }
     },
     "det": {
-      "name": "det",
+      "name": "Det",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1796,7 +1796,7 @@
       }
     },
     "e2e": {
-      "name": "e2e",
+      "name": "E2E",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1805,7 +1805,7 @@
       }
     },
     "ea": {
-      "name": "ea",
+      "name": "Ea",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1823,7 +1823,7 @@
       }
     },
     "ecum": {
-      "name": "ecum",
+      "name": "EcuM",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1832,7 +1832,7 @@
       }
     },
     "eep": {
-      "name": "eep",
+      "name": "Eep",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1841,7 +1841,7 @@
       }
     },
     "eth": {
-      "name": "eth",
+      "name": "Eth",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1859,7 +1859,7 @@
       }
     },
     "ethif": {
-      "name": "ethif",
+      "name": "EthIf",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1895,7 +1895,7 @@
       }
     },
     "fee": {
-      "name": "fee",
+      "name": "Fee",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1913,7 +1913,7 @@
       }
     },
     "flash": {
-      "name": "flash",
+      "name": "Flash",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1922,7 +1922,7 @@
       }
     },
     "fls": {
-      "name": "fls",
+      "name": "Fls",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1940,7 +1940,7 @@
       }
     },
     "frif": {
-      "name": "frif",
+      "name": "FrIf",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1958,7 +1958,7 @@
       }
     },
     "i2c": {
-      "name": "i2c",
+      "name": "I2c",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1967,7 +1967,7 @@
       }
     },
     "icu": {
-      "name": "icu",
+      "name": "Icu",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2021,7 +2021,7 @@
       }
     },
     "lin": {
-      "name": "lin",
+      "name": "Lin",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2057,7 +2057,7 @@
       }
     },
     "linif": {
-      "name": "linif",
+      "name": "LinIf",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2102,7 +2102,7 @@
       }
     },
     "memif": {
-      "name": "memif",
+      "name": "MemIf",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2129,7 +2129,7 @@
       }
     },
     "ocu": {
-      "name": "ocu",
+      "name": "Ocu",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2184,7 +2184,7 @@
       }
     },
     "schm": {
-      "name": "schm",
+      "name": "SchM",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2301,7 +2301,7 @@
       }
     },
     "uart": {
-      "name": "uart",
+      "name": "Uart",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2319,7 +2319,7 @@
       }
     },
     "wdg": {
-      "name": "wdg",
+      "name": "Wdg",
       "enabled": true,
       "version": "1.0.0",
       "general": {

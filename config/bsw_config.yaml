@@ -824,14 +824,14 @@ modules:
       dev_error_detect: true
       version_info_api: true
   ComM:
-    name: comM
+    name: ComM
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   Crc:
-    name: crc
+    name: Crc
     enabled: true
     version: 1.0.0
     general:
@@ -845,7 +845,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   Crypto:
-    name: crypto
+    name: Crypto
     enabled: true
     version: 1.0.0
     general:
@@ -859,7 +859,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   Det:
-    name: det
+    name: Det
     enabled: true
     version: 1.0.0
     general:
@@ -894,14 +894,14 @@ modules:
       dev_error_detect: true
       version_info_api: true
   E2E:
-    name: e2e
+    name: E2E
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   Ea:
-    name: ea
+    name: Ea
     enabled: true
     version: 1.0.0
     general:
@@ -915,21 +915,21 @@ modules:
       dev_error_detect: true
       version_info_api: true
   EcuM:
-    name: ecum
+    name: EcuM
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   Eep:
-    name: eep
+    name: Eep
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   Eth:
-    name: eth
+    name: Eth
     enabled: true
     version: 1.0.0
     general:
@@ -943,7 +943,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   EthIf:
-    name: ethif
+    name: EthIf
     enabled: true
     version: 1.0.0
     general:
@@ -971,7 +971,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   Fee:
-    name: fee
+    name: Fee
     enabled: true
     version: 1.0.0
     general:
@@ -985,14 +985,14 @@ modules:
       dev_error_detect: true
       version_info_api: true
   Flash:
-    name: flash
+    name: Flash
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   Fls:
-    name: fls
+    name: Fls
     enabled: true
     version: 1.0.0
     general:
@@ -1006,7 +1006,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   FrIf:
-    name: frif
+    name: FrIf
     enabled: true
     version: 1.0.0
     general:
@@ -1020,14 +1020,14 @@ modules:
       dev_error_detect: true
       version_info_api: true
   I2c:
-    name: i2c
+    name: I2c
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   Icu:
-    name: icu
+    name: Icu
     enabled: true
     version: 1.0.0
     general:
@@ -1069,7 +1069,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   Lin:
-    name: lin
+    name: Lin
     enabled: true
     version: 1.0.0
     general:
@@ -1097,7 +1097,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   LinIf:
-    name: linif
+    name: LinIf
     enabled: true
     version: 1.0.0
     general:
@@ -1132,7 +1132,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   MemIf:
-    name: memif
+    name: MemIf
     enabled: true
     version: 1.0.0
     general:
@@ -1153,7 +1153,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   Ocu:
-    name: ocu
+    name: Ocu
     enabled: true
     version: 1.0.0
     general:
@@ -1181,7 +1181,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   SchM:
-    name: schm
+    name: SchM
     enabled: true
     version: 1.0.0
     general:
@@ -1272,7 +1272,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   Uart:
-    name: uart
+    name: Uart
     enabled: true
     version: 1.0.0
     general:
@@ -1286,7 +1286,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   Wdg:
-    name: wdg
+    name: Wdg
     enabled: true
     version: 1.0.0
     general:

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Icu",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/mcal/icu/include/Icu_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/icu_Cfg.h"
+    }
+  ],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "ICU_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "ICU_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.channels", "macro": "ICU_NUM_CHANNELS", "type": "integer", "default": 8, "min": 1, "description": "ICU 通道数量" },
+    { "key": "timing.main_function_period_ms", "macro": "ICU_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 1, "min": 1, "description": "主函数周期" },
+    { "key": "limits.max_edge_count", "macro": "ICU_MAX_EDGE_COUNT", "type": "integer", "default": 65535, "min": 1, "description": "边沿计数上限" },
+    { "key": "limits.timestamp_buffer_size", "macro": "ICU_TIMESTAMP_BUFFER_SIZE", "type": "integer", "default": 256, "min": 1, "description": "时间戳缓冲区条目数" },
+    { "key": "limits.default_buffer_size", "macro": "ICU_DEFAULT_BUFFER_SIZE", "type": "integer", "default": 16, "min": 1, "description": "默认捕获缓冲区条目数" },
+    { "key": "features.edge_count_api", "macro": "ICU_EDGE_COUNT_API", "type": "boolean", "default": true, "description": "边沿计数接口" },
+    { "key": "features.de_init_api", "macro": "ICU_DE_INIT_API", "type": "boolean", "default": true, "description": "反初始化接口" },
+    { "key": "features.set_mode_api", "macro": "ICU_SET_MODE_API", "type": "boolean", "default": true, "description": "模式设置接口" },
+    { "key": "features.disable_wakeup_api", "macro": "ICU_DISABLE_WAKEUP_API", "type": "boolean", "default": true, "description": "唤醒禁用接口" },
+    { "key": "features.enable_wakeup_api", "macro": "ICU_ENABLE_WAKEUP_API", "type": "boolean", "default": true, "description": "唤醒使能接口" },
+    { "key": "features.check_wakeup_api", "macro": "ICU_CHECK_WAKEUP_API", "type": "boolean", "default": true, "description": "唤醒检查接口" },
+    { "key": "features.timestamp_api", "macro": "ICU_TIMESTAMP_API", "type": "boolean", "default": true, "description": "时间戳接口" },
+    { "key": "features.signal_measurement_api", "macro": "ICU_SIGNAL_MEASUREMENT_API", "type": "boolean", "default": true, "description": "信号测量接口" },
+    { "key": "features.wakeup_functionality", "macro": "ICU_WAKEUP_FUNCTIONALITY_API", "type": "boolean", "default": false, "description": "唤醒功能支持" },
+    { "key": "features.report_wakeup_source", "macro": "ICU_REPORT_WAKEUP_SOURCE", "type": "boolean", "default": false, "description": "唤醒源上报支持" },
+    { "key": "defaults.mode", "macro": "ICU_DEFAULT_MODE", "type": "string", "default": "ICU_MODE_NORMAL", "description": "默认通道模式" },
+    { "key": "defaults.activation", "macro": "ICU_DEFAULT_ACTIVATION", "type": "string", "default": "ICU_RISING_EDGE", "description": "默认边沿触发方式" },
+    { "key": "hardware.clock_frequency_hz", "macro": "ICU_CLOCK_FREQUENCY_HZ", "type": "integer", "default": 24000000, "min": 1, "description": "ICU 计数器时钟频率" }
+  ]
+}

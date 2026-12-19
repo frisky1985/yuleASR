@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "0.1",
+  "module": "WdgM",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/wdgm/include/WdgM_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/WdgM_Cfg.h"
+    }
+  ],
+  "dependencies": ["Dem", "Wdg", "RamSafety"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "WDGM_CFG_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "WDGM_CFG_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "version.vendor_id", "macro": "WDGM_CFG_VENDOR_ID", "type": "integer", "default": 43, "min": 0, "max": 65535, "description": "供应商 ID" },
+    { "key": "version.ar_release_major", "macro": "WDGM_CFG_AR_RELEASE_MAJOR_VERSION", "type": "integer", "default": 4, "min": 0, "max": 255, "description": "AUTOSAR 主版本号" },
+    { "key": "version.ar_release_minor", "macro": "WDGM_CFG_AR_RELEASE_MINOR_VERSION", "type": "integer", "default": 7, "min": 0, "max": 255, "description": "AUTOSAR 次版本号" },
+    { "key": "version.ar_release_revision", "macro": "WDGM_CFG_AR_RELEASE_REVISION_VERSION", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "AUTOSAR 修订号" },
+    { "key": "version.sw_major", "macro": "WDGM_CFG_SW_MAJOR_VERSION", "type": "integer", "default": 1, "min": 0, "max": 255, "description": "软件主版本号" },
+    { "key": "version.sw_minor", "macro": "WDGM_CFG_SW_MINOR_VERSION", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "软件次版本号" },
+    { "key": "version.sw_patch", "macro": "WDGM_CFG_SW_PATCH_VERSION", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "软件补丁号" },
+    { "key": "window_watchdog.enabled", "macro": "WDGM_CFG_WWD_ENABLE", "type": "boolean", "default": true, "description": "窗口看门狗监督使能" },
+    { "key": "window_watchdog.trigger_period_ms", "macro": "WDGM_CFG_WWD_TRIGGER_PERIOD_MS", "type": "integer", "default": 50, "min": 1, "description": "窗口看门狗触发周期" },
+    { "key": "window_watchdog.timeout_ms", "macro": "WDGM_CFG_WWD_TIMEOUT_MS", "type": "integer", "default": 100, "min": 1, "description": "窗口看门狗超时时间" },
+    { "key": "window_watchdog.window_start_percent", "macro": "WDGM_CFG_WWD_WINDOW_START_PERCENT", "type": "integer", "default": 50, "min": 0, "max": 100, "description": "窗口起始位置（百分比）" },
+    { "key": "window_watchdog.window_end_percent", "macro": "WDGM_CFG_WWD_WINDOW_END_PERCENT", "type": "integer", "default": 100, "min": 0, "max": 100, "description": "窗口结束位置（百分比）" },
+    { "key": "internal_watchdog.enabled", "macro": "WDGM_CFG_IWD_ENABLE", "type": "boolean", "default": true, "description": "内部看门狗监督使能" },
+    { "key": "internal_watchdog.trigger_period_ms", "macro": "WDGM_CFG_IWD_TRIGGER_PERIOD_MS", "type": "integer", "default": 100, "min": 1, "description": "内部看门狗触发周期" },
+    { "key": "internal_watchdog.timeout_ms", "macro": "WDGM_CFG_IWD_TIMEOUT_MS", "type": "integer", "default": 200, "min": 1, "description": "内部看门狗超时时间" },
+    { "key": "supervision.cycle_ms", "macro": "WDGM_CFG_SUPERVISION_CYCLE_MS", "type": "integer", "default": 10, "min": 1, "description": "监督周期" },
+    { "key": "supervision.failure_threshold", "macro": "WDGM_CFG_FAILURE_THRESHOLD", "type": "integer", "default": 3, "min": 1, "description": "失效计数阈值" },
+    { "key": "supervision.max_supervised_entities", "macro": "WDGM_CFG_MAX_SUPERVISED_ENTITIES", "type": "integer", "default": 8, "min": 1, "description": "受监督实体数量上限" },
+    { "key": "integration.lockstep", "macro": "WDGM_CFG_LOCKSTEP_INTEGRATION", "type": "boolean", "default": true, "description": "锁步核监督集成" },
+    { "key": "integration.ram_safety", "macro": "WDGM_CFG_RAMSAFETY_INTEGRATION", "type": "boolean", "default": true, "description": "RAM 安全监督集成" },
+    { "key": "integration.dem", "macro": "WDGM_CFG_DEM_INTEGRATION", "type": "boolean", "default": true, "description": "Dem 事件上报集成" },
+    { "key": "sei_ids.main_cycle", "macro": "WDGM_SEID_MAIN_CYCLE", "type": "integer", "default": 1, "min": 0, "max": 255, "description": "监督实体：主循环" },
+    { "key": "sei_ids.communication", "macro": "WDGM_SEID_COMMUNICATION", "type": "integer", "default": 2, "min": 0, "max": 255, "description": "监督实体：通信" },
+    { "key": "sei_ids.diagnostics", "macro": "WDGM_SEID_DIAGNOSTICS", "type": "integer", "default": 3, "min": 0, "max": 255, "description": "监督实体：诊断" },
+    { "key": "sei_ids.storage", "macro": "WDGM_SEID_STORAGE", "type": "integer", "default": 4, "min": 0, "max": 255, "description": "监督实体：存储" },
+    { "key": "sei_ids.safety_monitor", "macro": "WDGM_SEID_SAFETY_MONITOR", "type": "integer", "default": 5, "min": 0, "max": 255, "description": "监督实体：安全监控" },
+    { "key": "sei_ids.lockstep", "macro": "WDGM_SEID_LOCKSTEP", "type": "integer", "default": 6, "min": 0, "max": 255, "description": "监督实体：锁步核" },
+    { "key": "sei_ids.ram_safety", "macro": "WDGM_SEID_RAMSAFETY", "type": "integer", "default": 7, "min": 0, "max": 255, "description": "监督实体：RAM 安全" },
+    { "key": "dem_events.supervision_expired", "macro": "WDGM_DEM_SUPERVISION_EXPIRED_EVENT_ID", "type": "integer", "default": 1, "min": 1, "description": "监督超时 Dem 事件 ID" },
+    { "key": "dem_events.set_mode_failed", "macro": "WDGM_DEM_SET_MODE_FAILED_EVENT_ID", "type": "integer", "default": 2, "min": 1, "description": "模式设置失败 Dem 事件 ID" },
+    { "key": "dem_events.lockstep_error", "macro": "WDGM_DEM_LOCKSTEP_ERROR_EVENT_ID", "type": "integer", "default": 3, "min": 1, "description": "锁步错误 Dem 事件 ID" },
+    { "key": "dem_events.ram_safety_error", "macro": "WDGM_DEM_RAMSAFETY_ERROR_EVENT_ID", "type": "integer", "default": 4, "min": 1, "description": "RAM 安全错误 Dem 事件 ID" }
+  ]
+}

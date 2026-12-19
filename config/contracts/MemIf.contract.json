@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "0.1",
+  "module": "MemIf",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/memif/include/MemIf_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/memif_Cfg.h"
+    }
+  ],
+  "dependencies": ["Fee", "Ea", "Eep"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "MEMIF_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "MEMIF_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.devices", "macro": "MEMIF_NUM_DEVICES", "type": "integer", "default": 2, "min": 1, "description": "挂接的存储设备数量" },
+    { "key": "underlying.eep", "macro": "MEMIF_UNDERLYING_EEP", "type": "integer", "default": 0, "min": 0, "description": "Eep 设备索引常量" },
+    { "key": "underlying.fee", "macro": "MEMIF_UNDERLYING_FEE", "type": "integer", "default": 1, "min": 0, "description": "Fee 设备索引常量" },
+    { "key": "underlying.ea", "macro": "MEMIF_UNDERLYING_EA", "type": "integer", "default": 2, "min": 0, "description": "Ea 设备索引常量" },
+    { "key": "limits.max_block_number", "macro": "MEMIF_MAX_BLOCK_NUMBER", "type": "integer", "default": 256, "min": 1, "description": "单设备最大块编号" },
+    { "key": "limits.max_block_size", "macro": "MEMIF_MAX_BLOCK_SIZE", "type": "integer", "default": 4096, "min": 1, "description": "单块最大字节数" },
+    { "key": "mode.default", "macro": "MEMIF_DEFAULT_MODE", "type": "string", "default": "MEMIF_MODE_FAST", "description": "默认处理模式：MEMIF_MODE_FAST / MEMIF_MODE_SLOW" }
+  ]
+}

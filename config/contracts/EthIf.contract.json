@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "0.1",
+  "module": "EthIf",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/ethif/include/EthIf_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/ethif_Cfg.h"
+    }
+  ],
+  "dependencies": ["Eth"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "ETHIF_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "ETHIF_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.controllers", "macro": "ETHIF_NUM_CONTROLLERS", "type": "integer", "default": 2, "min": 0, "description": "以太网控制器数量" },
+    { "key": "counts.frame_owners", "macro": "ETHIF_NUM_FRAME_OWNERS", "type": "integer", "default": 8, "min": 0, "description": "帧类型属主数量" },
+    { "key": "counts.vlans", "macro": "ETHIF_NUM_VLANS", "type": "integer", "default": 4, "min": 0, "description": "VLAN 数量" },
+    { "key": "counts.switch_ports", "macro": "ETHIF_NUM_SWITCH_PORTS", "type": "integer", "default": 4, "min": 0, "description": "交换机端口数量" },
+    { "key": "timing.main_function_period_ms", "macro": "ETHIF_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 5, "min": 1, "description": "主函数周期" },
+    { "key": "limits.mtu", "macro": "ETHIF_MTU_DEFAULT", "type": "integer", "default": 1500, "min": 1, "description": "默认最大传输单元" },
+    { "key": "limits.mtu_jumbo", "macro": "ETHIF_MTU_JUMBO", "type": "integer", "default": 9000, "min": 1, "description": "Jumbo 帧最大传输单元" },
+    { "key": "vlan_ids.default", "macro": "ETHIF_VLAN_ID_DEFAULT", "type": "integer", "default": 1, "min": 0, "max": 4095, "description": "默认 VLAN ID" },
+    { "key": "vlan_ids.diag", "macro": "ETHIF_VLAN_ID_DIAG", "type": "integer", "default": 100, "min": 0, "max": 4095, "description": "诊断 VLAN ID" },
+    { "key": "vlan_ids.adas", "macro": "ETHIF_VLAN_ID_ADAS", "type": "integer", "default": 200, "min": 0, "max": 4095, "description": "ADAS VLAN ID" },
+    { "key": "vlan_ids.infotainment", "macro": "ETHIF_VLAN_ID_INFOTAINMENT", "type": "integer", "default": 300, "min": 0, "max": 4095, "description": "信息娱乐 VLAN ID" },
+    { "key": "frame_types.ipv4", "macro": "ETHIF_FRAMETYPE_IPV4", "type": "integer", "default": 2048, "min": 0, "max": 65535, "description": "IPv4 EtherType" },
+    { "key": "frame_types.ipv6", "macro": "ETHIF_FRAMETYPE_IPV6", "type": "integer", "default": 34525, "min": 0, "max": 65535, "description": "IPv6 EtherType" },
+    { "key": "frame_types.arp", "macro": "ETHIF_FRAMETYPE_ARP", "type": "integer", "default": 2054, "min": 0, "max": 65535, "description": "ARP EtherType" },
+    { "key": "frame_types.vlan", "macro": "ETHIF_FRAMETYPE_VLAN", "type": "integer", "default": 33024, "min": 0, "max": 65535, "description": "VLAN Tag EtherType" },
+    { "key": "frame_types.someip", "macro": "ETHIF_FRAMETYPE_SOMEIP", "type": "integer", "default": 35040, "min": 0, "max": 65535, "description": "SOME/IP EtherType" },
+    { "key": "frame_types.tsn", "macro": "ETHIF_FRAMETYPE_TSN", "type": "integer", "default": 35063, "min": 0, "max": 65535, "description": "TSN EtherType" },
+    { "key": "features.time_sync", "macro": "ETHIF_TIME_SYNC_ENABLED", "type": "boolean", "default": true, "description": "时间同步使能" },
+    { "key": "features.gptp", "macro": "ETHIF_GPTP_SUPPORT", "type": "boolean", "default": true, "description": "gPTP 支持" },
+    { "key": "features.wakeup", "macro": "ETHIF_WAKEUP_SUPPORT", "type": "boolean", "default": true, "description": "网络唤醒支持" },
+    { "key": "features.switch", "macro": "ETHIF_SWITCH_SUPPORT", "type": "boolean", "default": true, "description": "以太网交换机支持" },
+    { "key": "apis.get_ctrl_idx", "macro": "ETHIF_GET_CTRL_IDX_API", "type": "boolean", "default": true, "description": "控制器索引查询接口" },
+    { "key": "apis.get_vlan_idx", "macro": "ETHIF_GET_VLAN_IDX_API", "type": "boolean", "default": true, "description": "VLAN 索引查询接口" },
+    { "key": "apis.enable_wakeup_mode", "macro": "ETHIF_ENABLE_WAKEUP_MODE_API", "type": "boolean", "default": true, "description": "唤醒模式设置接口" },
+    { "key": "apis.get_wakeup_mode", "macro": "ETHIF_GET_WAKEUP_MODE_API", "type": "boolean", "default": true, "description": "唤醒模式查询接口" },
+    { "key": "apis.get_and_reset_measurement_data", "macro": "ETHIF_GET_AND_RESET_MEASUREMENT_DATA_API", "type": "boolean", "default": true, "description": "测量数据读取并复位接口" },
+    { "key": "apis.get_current_time", "macro": "ETHIF_GET_CURRENT_TIME_API", "type": "boolean", "default": true, "description": "当前时间查询接口" },
+    { "key": "apis.enable_egress_timestamp", "macro": "ETHIF_ENABLE_EGRESS_TIMESTAMP_API", "type": "boolean", "default": true, "description": "出向时间戳使能接口" },
+    { "key": "apis.get_egress_timestamp", "macro": "ETHIF_GET_EGRESS_TIMESTAMP_API", "type": "boolean", "default": true, "description": "出向时间戳查询接口" },
+    { "key": "apis.get_ingress_timestamp", "macro": "ETHIF_GET_INGRESS_TIMESTAMP_API", "type": "boolean", "default": true, "description": "入向时间戳查询接口" }
+  ]
+}

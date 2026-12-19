@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Crc",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/crc/include/Crc_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/crc_Cfg.h"
+    }
+  ],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "CRC_DEV_ERROR_DETECT", "type": "boolean", "default": false, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "CRC_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "crc8.enabled", "macro": "CRC_8_MODE", "type": "boolean", "default": true, "description": "CRC8 算法使能" },
+    { "key": "crc8.polynomial", "macro": "CRC_8_POLYNOMIAL", "type": "integer", "default": 29, "min": 0, "max": 255, "description": "CRC8 生成多项式" },
+    { "key": "crc8.initial_value", "macro": "CRC_8_INITIAL_VALUE", "type": "integer", "default": 255, "min": 0, "max": 255, "description": "CRC8 初始值" },
+    { "key": "crc8.xor_out", "macro": "CRC_8_XOR_OUT", "type": "integer", "default": 255, "min": 0, "max": 255, "description": "CRC8 输出异或值" },
+    { "key": "crc8.table_mode", "macro": "CRC_8_TABLE_MODE", "type": "boolean", "default": true, "description": "CRC8 查表法使能" },
+    { "key": "crc8.table_size", "macro": "CRC_8_TABLE_SIZE", "type": "integer", "default": 256, "min": 1, "description": "CRC8 查表大小" },
+    { "key": "crc16.enabled", "macro": "CRC_16_MODE", "type": "boolean", "default": true, "description": "CRC16 算法使能" },
+    { "key": "crc16.polynomial", "macro": "CRC_16_POLYNOMIAL", "type": "integer", "default": 4129, "min": 0, "max": 65535, "description": "CRC16 生成多项式" },
+    { "key": "crc16.initial_value", "macro": "CRC_16_INITIAL_VALUE", "type": "integer", "default": 65535, "min": 0, "max": 65535, "description": "CRC16 初始值" },
+    { "key": "crc16.xor_out", "macro": "CRC_16_XOR_OUT", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "CRC16 输出异或值" },
+    { "key": "crc16.table_mode", "macro": "CRC_16_TABLE_MODE", "type": "boolean", "default": true, "description": "CRC16 查表法使能" },
+    { "key": "crc16.table_size", "macro": "CRC_16_TABLE_SIZE", "type": "integer", "default": 256, "min": 1, "description": "CRC16 查表大小" },
+    { "key": "crc32.enabled", "macro": "CRC_32_MODE", "type": "boolean", "default": true, "description": "CRC32 算法使能" },
+    { "key": "crc32.polynomial", "macro": "CRC_32_POLYNOMIAL", "type": "integer", "default": 79764919, "min": 0, "description": "CRC32 生成多项式" },
+    { "key": "crc32.initial_value", "macro": "CRC_32_INITIAL_VALUE", "type": "integer", "default": 4294967295, "min": 0, "description": "CRC32 初始值" },
+    { "key": "crc32.xor_out", "macro": "CRC_32_XOR_OUT", "type": "integer", "default": 4294967295, "min": 0, "description": "CRC32 输出异或值" },
+    { "key": "crc32.table_mode", "macro": "CRC_32_TABLE_MODE", "type": "boolean", "default": true, "description": "CRC32 查表法使能" },
+    { "key": "crc32.table_size", "macro": "CRC_32_TABLE_SIZE", "type": "integer", "default": 256, "min": 1, "description": "CRC32 查表大小" }
+  ]
+}

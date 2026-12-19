@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Fls",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/mcal/fls/include/Fls_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/fls_Cfg.h"
+    }
+  ],
+  "dependencies": ["MemIf"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "FLS_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "FLS_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.runtime_error_detect", "macro": "FLS_RUNTIME_ERROR_DETECT", "type": "boolean", "default": true, "description": "运行时错误检测" },
+    { "key": "counts.sectors", "macro": "FLS_NUM_OF_SECTORS", "type": "integer", "default": 4, "min": 1, "description": "配置的 Flash 扇区数量" },
+    { "key": "timing.main_function_period_ms", "macro": "FLS_MAIN_FUNCTION_PERIOD", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "timing.timeout_ms", "macro": "FLS_TIMEOUT_VALUE", "type": "integer", "default": 1000, "min": 1, "description": "作业超时时间" },
+    { "key": "notifications.job_end", "macro": "FLS_JOB_END_NOTIFICATION", "type": "boolean", "default": true, "description": "作业结束通知" },
+    { "key": "notifications.job_error", "macro": "FLS_JOB_ERROR_NOTIFICATION", "type": "boolean", "default": true, "description": "作业错误通知" },
+    { "key": "features.use_isr", "macro": "FLS_USE_ISR", "type": "boolean", "default": false, "description": "中断模式支持" },
+    { "key": "features.read_sync_api", "macro": "FLS_READ_SYNC_API", "type": "boolean", "default": false, "description": "同步读接口支持" },
+    { "key": "features.compare_api", "macro": "FLS_COMPARE_API", "type": "boolean", "default": true, "description": "比较接口支持" },
+    { "key": "features.cancel_api", "macro": "FLS_CANCEL_API", "type": "boolean", "default": true, "description": "取消作业接口支持" },
+    { "key": "features.set_mode_api", "macro": "FLS_SET_MODE_API", "type": "boolean", "default": true, "description": "模式设置接口支持" },
+    { "key": "geometry.total_size", "macro": "FLS_TOTAL_SIZE", "type": "integer", "default": 1048576, "min": 1, "description": "Flash 总容量" },
+    { "key": "geometry.base_address", "macro": "FLS_BASE_ADDRESS", "type": "integer", "default": 134217728, "min": 0, "description": "Flash 基地址" },
+    { "key": "limits.max_read_normal", "macro": "FLS_MAX_READ_NORMAL_MODE", "type": "integer", "default": 256, "min": 1, "description": "普通模式单次最大读取字节数" },
+    { "key": "limits.max_read_fast", "macro": "FLS_MAX_READ_FAST_MODE", "type": "integer", "default": 512, "min": 1, "description": "快速模式单次最大读取字节数" },
+    { "key": "limits.max_write_normal", "macro": "FLS_MAX_WRITE_NORMAL_MODE", "type": "integer", "default": 32, "min": 1, "description": "普通模式单次最大写入字节数" },
+    { "key": "limits.max_write_fast", "macro": "FLS_MAX_WRITE_FAST_MODE", "type": "integer", "default": 64, "min": 1, "description": "快速模式单次最大写入字节数" },
+    { "key": "errors.hw_param_pointer", "macro": "FLS_HW_E_PARAM_POINTER", "type": "integer", "default": 10, "min": 0, "max": 255, "description": "硬件层非法指针错误码" }
+  ]
+}

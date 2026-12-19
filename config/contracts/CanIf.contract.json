@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "0.1",
+  "module": "CanIf",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/canif/include/CanIf_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/canif_Cfg.h"
+    }
+  ],
+  "dependencies": ["Can"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "CANIF_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "CANIF_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.controllers", "macro": "CANIF_NUM_CONTROLLERS", "type": "integer", "default": 1, "min": 1, "description": "CAN 控制器数量" },
+    { "key": "counts.transceivers", "macro": "CANIF_NUM_TRANSCEIVERS", "type": "integer", "default": 1, "min": 0, "description": "CAN 收发器数量" },
+    { "key": "counts.tx_pdus", "macro": "CANIF_NUM_TX_PDUS", "type": "integer", "default": 4, "min": 0, "description": "发送 L-PDU 数量" },
+    { "key": "counts.rx_pdus", "macro": "CANIF_NUM_RX_PDUS", "type": "integer", "default": 4, "min": 0, "description": "接收 L-PDU 数量" },
+    { "key": "counts.hoh", "macro": "CANIF_HOH_CNT", "type": "integer", "default": 4, "min": 0, "description": "硬件对象句柄数量" },
+    { "key": "counts.hth", "macro": "CANIF_HTH_CNT", "type": "integer", "default": 2, "min": 0, "description": "硬件发送句柄数量" },
+    { "key": "counts.lpdu", "macro": "CANIF_LPDU_CNT", "type": "integer", "default": 8, "min": 0, "description": "L-PDU 总数" },
+    { "key": "counts.tx_lpdu", "macro": "CANIF_TX_LPDU_CNT", "type": "integer", "default": 4, "min": 0, "description": "发送 L-PDU 配置表长度" },
+    { "key": "counts.rx_lpdu", "macro": "CANIF_RX_LPDU_CNT", "type": "integer", "default": 4, "min": 0, "description": "接收 L-PDU 配置表长度" },
+    { "key": "baudrate.default_kbps", "macro": "CANIF_DEFAULT_BAUDRATE", "type": "integer", "default": 500, "min": 1, "description": "默认波特率（kbit/s）" },
+    { "key": "notifications.rx_indication", "macro": "CANIF_RX_INDICATION", "type": "boolean", "default": true, "description": "使能接收指示回调" },
+    { "key": "notifications.tx_confirmation", "macro": "CANIF_TX_CONFIRMATION", "type": "boolean", "default": true, "description": "使能发送确认回调" },
+    { "key": "features.transmit_cancellation", "macro": "CANIF_TRANSMIT_CANCELLATION", "type": "boolean", "default": false, "description": "发送取消支持" },
+    { "key": "features.wakeup_support", "macro": "CANIF_WAKEUP_SUPPORT", "type": "boolean", "default": true, "description": "总线唤醒支持" },
+    { "key": "errors.param_canid", "macro": "CANIF_E_PARAM_CANID", "type": "integer", "default": 1, "min": 0, "max": 255, "description": "非法 CAN ID 的 DET 错误码" },
+    { "key": "errors.param_dlc", "macro": "CANIF_E_PARAM_DLC", "type": "integer", "default": 2, "min": 0, "max": 255, "description": "非法 DLC 的 DET 错误码" }
+  ]
+}

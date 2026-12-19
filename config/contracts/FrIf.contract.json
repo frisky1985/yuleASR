@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "0.1",
+  "module": "FrIf",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/frif/include/FrIf_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/frif_Cfg.h"
+    }
+  ],
+  "dependencies": ["Fr"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "FRIF_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "FRIF_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.controllers", "macro": "FRIF_NUM_CONTROLLERS", "type": "integer", "default": 1, "min": 0, "description": "FlexRay 控制器数量" },
+    { "key": "counts.lpdus", "macro": "FRIF_NUM_LPDUS", "type": "integer", "default": 64, "min": 0, "description": "L-PDU 数量" },
+    { "key": "counts.clusters", "macro": "FRIF_NUM_CLUSTERS", "type": "integer", "default": 1, "min": 0, "description": "FlexRay 集群数量" },
+    { "key": "timing.main_function_period_ms", "macro": "FRIF_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 1, "min": 1, "description": "主函数周期" },
+    { "key": "features.get_wup_rx_status", "macro": "FRIF_GET_WUP_RX_STATUS_SUPPORT", "type": "boolean", "default": true, "description": "唤醒模式接收状态查询支持" },
+    { "key": "features.cluster_startup_active", "macro": "FRIF_CLST_STARTUP_ACTIVE", "type": "boolean", "default": true, "description": "集群启动唤醒支持" },
+    { "key": "features.cluster_wakeup_active", "macro": "FRIF_CLST_WAKEUP_ACTIVE", "type": "boolean", "default": true, "description": "集群唤醒支持" },
+    { "key": "features.get_sync_frame_list", "macro": "FRIF_GET_SYNC_FRAME_LIST_SUPPORT", "type": "boolean", "default": true, "description": "同步帧列表查询支持" },
+    { "key": "features.get_clock_correction", "macro": "FRIF_GET_CLOCK_CORRECTION_SUPPORT", "type": "boolean", "default": true, "description": "时钟校正查询支持" },
+    { "key": "features.wakeup", "macro": "FRIF_WAKEUP_SUPPORT", "type": "boolean", "default": true, "description": "唤醒支持" },
+    { "key": "features.coldstart", "macro": "FRIF_COLDSTART_SUPPORT", "type": "boolean", "default": true, "description": "冷启动支持" },
+    { "key": "coldstart.nodes", "macro": "FRIF_COLDSTART_NODES", "type": "integer", "default": 2, "min": 0, "description": "参与冷启动的节点数量" },
+    { "key": "wakeup.channel", "macro": "FRIF_WAKEUP_CHANNEL", "type": "integer", "default": 0, "min": 0, "description": "唤醒通道编号" },
+    { "key": "global_time.cycle", "macro": "FRIF_GD_CYCLE", "type": "integer", "default": 5000, "min": 1, "description": "通信周期（GD 单位）" },
+    { "key": "global_time.macrotick", "macro": "FRIF_GD_MACROTICK", "type": "integer", "default": 1, "min": 1, "description": "宏节拍时长（微秒）" },
+    { "key": "global_time.static_slot", "macro": "FRIF_GD_STATIC_SLOT", "type": "integer", "default": 61, "min": 1, "description": "静态槽时长（宏节拍数）" },
+    { "key": "global_time.number_of_static_slots", "macro": "FRIF_GD_NUMBER_OF_STATIC_SLOTS", "type": "integer", "default": 94, "min": 1, "description": "静态槽数量" },
+    { "key": "global_time.minislot", "macro": "FRIF_GD_MINISLOT", "type": "integer", "default": 7, "min": 1, "description": "微槽时长（宏节拍数）" },
+    { "key": "global_time.number_of_minislots", "macro": "FRIF_GD_NUMBER_OF_MINISLOTS", "type": "integer", "default": 129, "min": 1, "description": "微槽数量" },
+    { "key": "lpdu_ids.engine_status", "macro": "FRIF_LPDU_ENGINE_STATUS", "type": "integer", "default": 0, "min": 0, "description": "发动机状态 L-PDU 编号" },
+    { "key": "lpdu_ids.vehicle_speed", "macro": "FRIF_LPDU_VEHICLE_SPEED", "type": "integer", "default": 1, "min": 0, "description": "车速 L-PDU 编号" },
+    { "key": "lpdu_ids.steering_angle", "macro": "FRIF_LPDU_STEERING_ANGLE", "type": "integer", "default": 2, "min": 0, "description": "转向角 L-PDU 编号" },
+    { "key": "lpdu_ids.brake_status", "macro": "FRIF_LPDU_BRAKE_STATUS", "type": "integer", "default": 3, "min": 0, "description": "制动状态 L-PDU 编号" },
+    { "key": "limits.payload_length_max", "macro": "FRIF_PAYLOAD_LENGTH_MAX", "type": "integer", "default": 254, "min": 1, "description": "FlexRay 载荷最大字节数" },
+    { "key": "limits.payload_length_default", "macro": "FRIF_PAYLOAD_LENGTH_DEFAULT", "type": "integer", "default": 16, "min": 1, "description": "FlexRay 载荷默认字节数" }
+  ]
+}
