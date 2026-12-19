@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Nm",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/nm/include/Nm_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/nm_Cfg.h"
+    }
+  ],
+  "dependencies": ["ComM", "CanNm", "LinNm"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "NM_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "NM_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.node_count", "macro": "NM_NODE_COUNT", "type": "integer", "default": 4, "min": 1, "description": "网络节点数量" },
+    { "key": "counts.cluster_count", "macro": "NM_CLUSTER_COUNT", "type": "integer", "default": 2, "min": 1, "description": "网络簇数量" },
+    { "key": "counts.max_channels", "macro": "NM_MAX_CHANNELS", "type": "integer", "default": 8, "min": 1, "description": "网络通道容量上限" },
+    { "key": "timing.timeout_time_ms", "macro": "NM_TIMEOUT_TIME", "type": "integer", "default": 1000, "min": 1, "description": "NM 超时定时器（NM-Timeout）" },
+    { "key": "timing.main_function_period_ms", "macro": "NM_MAIN_FUNCTION_PERIOD", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "timing.repeat_message_time_ms", "macro": "NM_REPEAT_MESSAGE_TIME", "type": "integer", "default": 100, "min": 1, "description": "重复报文时间" },
+    { "key": "timing.wait_bus_sleep_time_ms", "macro": "NM_WAIT_BUS_SLEEP_TIME", "type": "integer", "default": 500, "min": 1, "description": "等待总线睡眠时间" },
+    { "key": "timing.remote_sleep_ind_time_ms", "macro": "NM_REMOTE_SLEEP_IND_TIME", "type": "integer", "default": 2000, "min": 1, "description": "远端睡眠指示判定时间" },
+    { "key": "features.car_wakeup_rx_enabled", "macro": "NM_CAR_WAKEUP_RX_ENABLED", "type": "boolean", "default": false, "description": "整车唤醒接收使能" },
+    { "key": "features.car_wakeup_tx_enabled", "macro": "NM_CAR_WAKEUP_TX_ENABLED", "type": "boolean", "default": false, "description": "整车唤醒发送使能" },
+    { "key": "features.coordinator_support_enabled", "macro": "NM_COORDINATOR_SUPPORT_ENABLED", "type": "boolean", "default": true, "description": "协调者（Coordinator）支持" },
+    { "key": "features.coordinator_sync_support", "macro": "NM_COORDINATOR_SYNC_SUPPORT", "type": "boolean", "default": true, "description": "协调者同步支持" },
+    { "key": "features.passive_mode_enabled", "macro": "NM_PASSIVE_MODE_ENABLED", "type": "boolean", "default": false, "description": "被动模式使能" },
+    { "key": "features.partial_networking_enabled", "macro": "NM_PARTIAL_NETWORKING_ENABLED", "type": "boolean", "default": false, "description": "部分网络（PN）使能" },
+    { "key": "features.pn_eira_calculation_enabled", "macro": "NM_PN_EIRA_CALCULATION_ENABLED", "type": "boolean", "default": false, "description": "PN EIRA 计算使能" },
+    { "key": "features.pn_era_calculation_enabled", "macro": "NM_PN_ERA_CALCULATION_ENABLED", "type": "boolean", "default": false, "description": "PN ERA 计算使能" },
+    { "key": "features.bus_synchronization_enabled", "macro": "NM_BUS_SYNCHRONIZATION_ENABLED", "type": "boolean", "default": false, "description": "总线同步使能" },
+    { "key": "features.comm_enabled", "macro": "NM_COMM_ENABLED", "type": "boolean", "default": true, "description": "与 ComM 联动使能" },
+    { "key": "node.node_id", "macro": "NM_NODE_ID", "type": "integer", "default": 1, "min": 0, "max": 255, "description": "本节点 NM 节点 ID" },
+    { "key": "notifications.state_change_ind_enabled", "macro": "NM_STATE_CHANGE_IND_ENABLED", "type": "boolean", "default": true, "description": "状态变化通知回调使能" },
+    { "key": "notifications.remote_sleep_ind_enabled", "macro": "NM_REMOTE_SLEEP_IND_ENABLED", "type": "boolean", "default": true, "description": "远端睡眠指示回调使能" }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "0.1",
+  "module": "CanSm",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/cansm/include/CanSm_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/cansm_Cfg.h"
+    }
+  ],
+  "dependencies": ["CanIf", "ComM", "CanTrcv"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "CANSM_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "CANSM_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.networks", "macro": "CANSM_NUM_NETWORKS", "type": "integer", "default": 2, "min": 1, "description": "CAN 网络数量" },
+    { "key": "counts.max_networks", "macro": "CANSM_MAX_NETWORKS", "type": "integer", "default": 4, "min": 1, "description": "CAN 网络容量上限" },
+    { "key": "baudrate.set_baudrate_api", "macro": "CANSM_SET_BAUDRATE_API", "type": "boolean", "default": true, "description": "CanSm_SetBaudrate 接口支持" },
+    { "key": "baudrate.get_baudrate_api", "macro": "CANSM_GET_BAUDRATE_API", "type": "boolean", "default": true, "description": "CanSm_GetBaudrate 接口支持" },
+    { "key": "baudrate.default_kbps", "macro": "CANSM_DEFAULT_BAUDRATE", "type": "integer", "default": 500, "min": 1, "description": "默认波特率（kbps）" },
+    { "key": "baudrate.steps.baud_125k", "macro": "CANSM_BAUDRATE_125K", "type": "integer", "default": 125, "min": 1, "description": "125 kbps 档位" },
+    { "key": "baudrate.steps.baud_250k", "macro": "CANSM_BAUDRATE_250K", "type": "integer", "default": 250, "min": 1, "description": "250 kbps 档位" },
+    { "key": "baudrate.steps.baud_500k", "macro": "CANSM_BAUDRATE_500K", "type": "integer", "default": 500, "min": 1, "description": "500 kbps 档位" },
+    { "key": "baudrate.steps.baud_1000k", "macro": "CANSM_BAUDRATE_1000K", "type": "integer", "default": 1000, "min": 1, "description": "1000 kbps 档位" },
+    { "key": "timing.mode_change_request_timeout_ms", "macro": "CANSM_MODE_CHANGE_REQUEST_TIMEOUT_MS", "type": "integer", "default": 100, "min": 1, "description": "模式切换请求超时" },
+    { "key": "timing.network0_main_function_period_ms", "macro": "CANSM_NETWORK0_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "网络 0 主函数周期" },
+    { "key": "timing.network1_main_function_period_ms", "macro": "CANSM_NETWORK1_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "网络 1 主函数周期" },
+    { "key": "busoff.check_enabled", "macro": "CANSM_BUSOFF_CHECK_ENABLED", "type": "boolean", "default": true, "description": "BusOff 检测使能" },
+    { "key": "busoff.recovery_l1_ms", "macro": "CANSM_BUSOFF_RECOVERY_L1_MS", "type": "integer", "default": 100, "min": 1, "description": "BusOff 恢复阶段 L1 时长" },
+    { "key": "busoff.recovery_l2_ms", "macro": "CANSM_BUSOFF_RECOVERY_L2_MS", "type": "integer", "default": 1000, "min": 1, "description": "BusOff 恢复阶段 L2 时长" },
+    { "key": "busoff.threshold", "macro": "CANSM_BUSOFF_THRESHOLD", "type": "integer", "default": 10, "min": 1, "description": "BusOff 判定阈值" },
+    { "key": "busoff.notification_enabled", "macro": "CANSM_BUSOFF_NOTIFICATION_ENABLED", "type": "boolean", "default": true, "description": "BusOff 通知回调使能" },
+    { "key": "busoff.network0_recovery_time_ms", "macro": "CANSM_NETWORK0_BUSOFF_RECOVERY_TIME_MS", "type": "integer", "default": 1000, "min": 1, "description": "网络 0 BusOff 恢复总时长" },
+    { "key": "busoff.network1_recovery_time_ms", "macro": "CANSM_NETWORK1_BUSOFF_RECOVERY_TIME_MS", "type": "integer", "default": 1000, "min": 1, "description": "网络 1 BusOff 恢复总时长" },
+    { "key": "busoff.network0_recovery_enabled", "macro": "CANSM_NETWORK0_BUSOFF_RECOVERY_ENABLED", "type": "boolean", "default": true, "description": "网络 0 BusOff 自动恢复使能" },
+    { "key": "busoff.network1_recovery_enabled", "macro": "CANSM_NETWORK1_BUSOFF_RECOVERY_ENABLED", "type": "boolean", "default": true, "description": "网络 1 BusOff 自动恢复使能" },
+    { "key": "transceiver.support", "macro": "CANSM_TRANSCEIVER_SUPPORT", "type": "boolean", "default": true, "description": "收发器支持使能" },
+    { "key": "transceiver.wakeup_validation_enabled", "macro": "CANSM_WAKEUP_VALIDATION_ENABLED", "type": "boolean", "default": true, "description": "唤醒有效性校验使能" },
+    { "key": "transceiver.network0_wakeup_support", "macro": "CANSM_NETWORK0_WAKEUP_SUPPORT", "type": "boolean", "default": true, "description": "网络 0 唤醒支持" },
+    { "key": "transceiver.network1_wakeup_support", "macro": "CANSM_NETWORK1_WAKEUP_SUPPORT", "type": "boolean", "default": true, "description": "网络 1 唤醒支持" },
+    { "key": "notifications.mode_change_enabled", "macro": "CANSM_MODE_CHANGE_NOTIFICATION_ENABLED", "type": "boolean", "default": true, "description": "模式切换通知回调使能" }
+  ]
+}

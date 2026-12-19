@@ -138,3 +138,26 @@ cd /workspace && bash config/tools/check_config_drift.sh
 cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project @yuletech/core
 cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-web
 ```
+
+## 六、分批对标记录
+
+按"每 3 个模块一批"推进契约覆盖，每批完成后与 TRESOS / DaVinci Configurator 就同一组模块做定点对标。
+
+### Batch 1 — SecOC / CanSm / Nm（安全通信与网络管理栈）
+
+本批新增：`SecOC`（30 参数）、`CanSm`（28 参数）、`Nm`（23 参数），共 81 个参数；累计 44 份契约 / 1067 参数 / 35 容器 / 12 引用 / 4 postBuild 参数。
+
+| 维度 | yuleASR（本批） | TRESOS | DaVinci Configurator |
+|:-----|:---------------|:-------|:---------------------|
+| 结构建模 | 契约以扁平参数路径建模（`general.*` / `counts.*` / `timing.*` / `busoff.*`）；SecOC 的 PDU 实例用 `*_PDU_ID_n` 宏表达，未建模为容器 | SecOC 有 `SecOCPdu` 容器与 `SecOCDataId`、`SecOCAuthInfoTxLength` 等标准参数，CanSm 有 `CanSMManagerNetwork` 容器 | 同属标准 ECUC 容器树，CanSm 网络/收发器为多实例容器并带引用到 CanIf/CanTrcv |
+| 引用与一致性 | 三个模块仅声明 `dependencies`（SecOC→Csm/PduR/NvM、CanSm→CanIf/ComM/CanTrcv、Nm→ComM/CanNm/LinNm），无跨模块引用句柄 | SecOC→Csm 作业引用、CanSm→CanIf 控制器/收发器引用由工具做强校验 | 跨模块引用由工程级模型保证（如 CanSm 网络自动带出 CanTrcv 通道） |
+| 变体 | 全部 `pre-compile`；SecOC 新鲜度持久化（`SECOC_NVM_BLOCK_FRESHNESS`）只能编译期固定 | 支持 pre-compile / link-time / post-build 三种（SecOC 新鲜度值可 post-build 配置） | 同左，且可按变体容器派生多套工程 |
+| 校验能力 | `check_contracts.py` 只做宏级默认值漂移比对：本批 81 个宏与 `*_Cfg.h` 字面量逐一相等，0 error；不做 PDU ID 取值域/重复性校验 | 参数级约束（范围、依赖、唯一性）在工具内建规则引擎中 | 参数依赖表达式 + 工程级一致性检查（如 PDU 引用悬空直接报错） |
+| 产物 | 每模块生成 3 个 ECUC C 文件（`Ecuc_X.c` / `_Lcfg.c` / `_PBcfg.c`）+ 1 个配置头；本批 9 个 .c 全部 `-Wall -Wextra -Werror` 通过，3 个 `*_Cfg.h` 可独立 include | 生成 ECUC ARXML + 模块配置头，ARXML 可直接交换到第三方工具 | 生成 ECUC ARXML + RTE + OS 配置，闭环到编译工程 |
+| 可用性 | CLI 一条命令按模块生成并可 `--check` 验证确定性；编辑器尚无 SecOC/CanSm/Nm 专属视图，PDU 列表只能手改 JSON | 图形化 + 命令行（TRESOS CLI）双通道，模块界面按标准参数分组 | 图形化成熟，参数树、搜索、批量赋值、差异对比齐备 |
+
+本批结论：
+
+1. **能力对齐点**：本批 3 个模块的"编译期参数空间"已 100% 契约化并与手写头零漂移，生成产物可编译，等效于 TRESOS 的 pre-compile 子集。
+2. **主要差距在实例层**：SecOC 的 `SecOCPdu`、CanSm 的 `CanSMManagerNetwork` 在标杆工具里都是多实例容器 + 跨模块引用，我们仍是 `_0.._3` 定长宏。收益最高的一步是把这三处改造成容器（`containers` + `references` 已支持，改造成本集中在模板与生成器）。
+3. **校验强度差距**：我们只保证"契约默认值 = 手写宏"，标杆还能校验 PDU ID 重复、引用悬空、波特率档位与控制器能力匹配。这类跨参数约束需要在契约里加 `constraints` 段。

@@ -1667,7 +1667,7 @@
       }
     },
     "cansm": {
-      "name": "cansm",
+      "name": "CanSm",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2120,7 +2120,7 @@
       }
     },
     "nm": {
-      "name": "nm",
+      "name": "Nm",
       "enabled": true,
       "version": "1.0.0",
       "general": {

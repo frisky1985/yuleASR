@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "0.1",
+  "module": "SecOC",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/secoc/include/SecOC_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/SecOC_Cfg.h"
+    }
+  ],
+  "dependencies": ["Csm", "PduR", "NvM"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "SECOC_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "SECOC_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.tx_pdus", "macro": "SECOC_NUM_TX_PDUS", "type": "integer", "default": 4, "min": 0, "description": "发送方向受保护 PDU 数量" },
+    { "key": "counts.rx_pdus", "macro": "SECOC_NUM_RX_PDUS", "type": "integer", "default": 4, "min": 0, "description": "接收方向受保护 PDU 数量" },
+    { "key": "counts.max_pdus", "macro": "SECOC_MAX_PDUS", "type": "integer", "default": 4, "min": 1, "description": "受保护 PDU 上限（编译期容量）" },
+    { "key": "counts.verification_retry_count", "macro": "SECOC_VERIFICATION_RETRY_COUNT", "type": "integer", "default": 3, "min": 0, "description": "验证重试次数" },
+    { "key": "timing.main_function_period_rx_ms", "macro": "SECOC_MAIN_FUNCTION_PERIOD_RX_MS", "type": "integer", "default": 10, "min": 1, "description": "接收主函数周期" },
+    { "key": "timing.main_function_period_tx_ms", "macro": "SECOC_MAIN_FUNCTION_PERIOD_TX_MS", "type": "integer", "default": 10, "min": 1, "description": "发送主函数周期" },
+    { "key": "timing.verification_timeout_ms", "macro": "SECOC_VERIFICATION_TIMEOUT_MS", "type": "integer", "default": 100, "min": 1, "description": "验证超时时间" },
+    { "key": "limits.max_pdu_length", "macro": "SECOC_MAX_PDU_LENGTH", "type": "integer", "default": 256, "min": 1, "description": "受保护 PDU 最大字节数" },
+    { "key": "limits.max_crypto_operations", "macro": "SECOC_MAX_CRYPTO_OPERATIONS", "type": "integer", "default": 4, "min": 1, "description": "并发加密操作上限" },
+    { "key": "crypto.auth_algorithm", "macro": "SECOC_AUTH_ALGORITHM", "type": "string", "default": "SECOC_HMAC_SHA256", "description": "认证算法选择" },
+    { "key": "crypto.auth_info_length", "macro": "SECOC_AUTH_INFO_LENGTH", "type": "integer", "default": 16, "min": 1, "description": "认证信息（截断后）长度" },
+    { "key": "crypto.auth_length_4", "macro": "SECOC_AUTH_LENGTH_4", "type": "integer", "default": 4, "min": 1, "description": "4 字节认证信息档位" },
+    { "key": "crypto.auth_length_8", "macro": "SECOC_AUTH_LENGTH_8", "type": "integer", "default": 8, "min": 1, "description": "8 字节认证信息档位" },
+    { "key": "crypto.csm_job_id_auth", "macro": "SECOC_CSM_JOB_ID_AUTH", "type": "string", "default": "CSM_JOB_ID_MAC_GENERATE_1", "description": "Csm MAC 生成作业" },
+    { "key": "crypto.csm_job_id_verify", "macro": "SECOC_CSM_JOB_ID_VERIFY", "type": "string", "default": "CSM_JOB_ID_MAC_VERIFY_1", "description": "Csm MAC 校验作业" },
+    { "key": "freshness.value_type", "macro": "SECOC_FRESHNESS_VALUE_TYPE", "type": "string", "default": "SECOC_COUNTER", "description": "新鲜度值类型（计数器/时间戳）" },
+    { "key": "freshness.value_length", "macro": "SECOC_FRESHNESS_VALUE_LENGTH", "type": "integer", "default": 32, "min": 1, "description": "新鲜度值长度" },
+    { "key": "freshness.value_tx_length", "macro": "SECOC_FRESHNESS_VALUE_TX_LENGTH", "type": "integer", "default": 16, "min": 1, "description": "发送报文携带的新鲜度长度" },
+    { "key": "freshness.value_length_3", "macro": "SECOC_FRESHNESS_LENGTH_3", "type": "integer", "default": 3, "min": 1, "description": "3 字节新鲜度档位" },
+    { "key": "freshness.value_length_4", "macro": "SECOC_FRESHNESS_LENGTH_4", "type": "integer", "default": 4, "min": 1, "description": "4 字节新鲜度档位" },
+    { "key": "freshness.max_value", "macro": "SECOC_MAX_FRESHNESS_VALUE", "type": "integer", "default": 4294967295, "min": 0, "description": "新鲜度计数器最大值" },
+    { "key": "freshness.reset_threshold", "macro": "SECOC_FRESHNESS_RESET_THRESHOLD", "type": "integer", "default": 4026531840, "min": 0, "description": "新鲜度回绕重置门限" },
+    { "key": "freshness.enable_sync", "macro": "SECOC_ENABLE_FRESHNESS_SYNC", "type": "boolean", "default": true, "description": "新鲜度同步使能" },
+    { "key": "freshness.enable_persistence", "macro": "SECOC_ENABLE_FRESHNESS_PERSISTENCE", "type": "boolean", "default": true, "description": "新鲜度掉电持久化使能" },
+    { "key": "freshness.nvm_block_id", "macro": "SECOC_NVM_BLOCK_FRESHNESS", "type": "integer", "default": 8, "min": 0, "max": 65535, "description": "新鲜度存储 NvM 块 ID" },
+    { "key": "limits.data_id_length", "macro": "SECOC_DATA_ID_LENGTH", "type": "integer", "default": 1, "min": 1, "description": "数据标识长度" },
+    { "key": "verification.override_status_allowed", "macro": "SECOC_OVERRIDE_STATUS_ALLOWED", "type": "boolean", "default": true, "description": "允许覆盖验证状态" },
+    { "key": "verification.default_status", "macro": "SECOC_DEFAULT_VERIFICATION_STATUS", "type": "string", "default": "SECOC_UNVERIFIED", "description": "上电默认验证状态" }
+  ]
+}

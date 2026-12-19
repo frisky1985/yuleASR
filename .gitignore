@@ -221,3 +221,6 @@ projects/
 
 # Local checkout of yuleASR-Configurator (integration workspace)
 .asrcfg/
+
+# pnpm local store (created by pnpm install in .asrcfg)
+.pnpm-store/
