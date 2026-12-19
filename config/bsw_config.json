@@ -1650,7 +1650,7 @@
     },
     "canNm": {
       "name": "canNm",
-      "enabled": true,
+      "enabled": false,
       "version": "1.0.0",
       "general": {
         "dev_error_detect": true,
@@ -2013,7 +2013,7 @@
     },
     "ldcom": {
       "name": "ldcom",
-      "enabled": true,
+      "enabled": false,
       "version": "1.0.0",
       "general": {
         "dev_error_detect": true,
@@ -2085,7 +2085,7 @@
     },
     "lntm": {
       "name": "lntm",
-      "enabled": true,
+      "enabled": false,
       "version": "1.0.0",
       "general": {
         "dev_error_detect": true,
@@ -2293,7 +2293,7 @@
     },
     "tm": {
       "name": "tm",
-      "enabled": true,
+      "enabled": false,
       "version": "1.0.0",
       "general": {
         "dev_error_detect": true,
