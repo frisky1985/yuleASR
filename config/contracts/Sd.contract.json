@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Sd",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/sd/include/Sd_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/sd_Cfg.h"
+    }
+  ],
+  "dependencies": ["SoAd", "SomeIp"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "SD_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "SD_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "timing.main_function_period_ms", "macro": "SD_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "timing.offer_cycle_ms", "macro": "SD_OFFER_CYCLE_TIME_MS", "type": "integer", "default": 2000, "min": 1, "description": "Offer 周期" },
+    { "key": "timing.find_cycle_ms", "macro": "SD_FIND_CYCLE_TIME_MS", "type": "integer", "default": 3000, "min": 1, "description": "Find 周期" },
+    { "key": "timing.initial_delay_ms", "macro": "SD_INITIAL_DELAY_MS", "type": "integer", "default": 500, "min": 0, "description": "首次发送前延时" },
+    { "key": "timing.ttl_default_s", "macro": "SD_TTL_DEFAULT_SEC", "type": "integer", "default": 5, "min": 1, "description": "默认 TTL（服务生命周期）" },
+    { "key": "counts.offered_services", "macro": "SD_MAX_OFFERED_SERVICES", "type": "integer", "default": 16, "min": 1, "description": "Offer 服务表容量" },
+    { "key": "counts.found_services", "macro": "SD_MAX_FOUND_SERVICES", "type": "integer", "default": 32, "min": 1, "description": "发现的远端服务表容量" },
+    { "key": "counts.subscriptions", "macro": "SD_MAX_SUBSCRIPTIONS", "type": "integer", "default": 16, "min": 1, "description": "事件组订阅表容量" },
+    { "key": "counts.event_groups", "macro": "SD_MAX_EVENT_GROUPS", "type": "integer", "default": 16, "min": 1, "description": "事件组表容量" },
+    { "key": "limits.max_message_length", "macro": "SD_MAX_SD_MSG_LENGTH", "type": "integer", "default": 1400, "min": 1, "description": "SD 报文最大长度" },
+    { "key": "someip.service_id", "macro": "SD_SOMEIP_SERVICE_ID", "type": "integer", "default": 65535, "min": 0, "max": 65535, "description": "SD 自身的 SOME/IP 服务 ID" },
+    { "key": "someip.method_id", "macro": "SD_SOMEIP_METHOD_ID", "type": "integer", "default": 33024, "min": 0, "max": 65535, "description": "SD 自身的 SOME/IP 方法 ID" },
+    { "key": "endpoint.multicast_address", "macro": "SD_MULTICAST_IPV4_ADDR", "type": "integer", "default": 4026531839, "min": 0, "description": "SD 多播 IPv4 地址（239.255.255.255）" },
+    { "key": "endpoint.multicast_port", "macro": "SD_MULTICAST_PORT", "type": "integer", "default": 30490, "min": 1, "max": 65535, "description": "SD 多播端口" },
+    { "key": "endpoint.unicast_port", "macro": "SD_UNICAST_PORT", "type": "integer", "default": 30491, "min": 1, "max": 65535, "description": "SD 单播端口" }
+  ]
+}

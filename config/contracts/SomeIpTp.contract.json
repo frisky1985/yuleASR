@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "0.1",
+  "module": "SomeIpTp",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/someiptp/include/SomeIpTp_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/someiptp_Cfg.h"
+    }
+  ],
+  "dependencies": ["PduR", "SoAd"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "SOMEIPTP_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "SOMEIPTP_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "buffer.rx_size", "macro": "SOMEIPTP_RX_BUFFER_SIZE", "type": "integer", "default": 65536, "min": 64, "description": "重组接收缓冲字节数" },
+    { "key": "buffer.tx_size", "macro": "SOMEIPTP_TX_BUFFER_SIZE", "type": "integer", "default": 65536, "min": 64, "description": "分段发送缓冲字节数" },
+    { "key": "timing.tx_timeout_ms", "macro": "SOMEIPTP_TX_TIMEOUT_MS", "type": "integer", "default": 1000, "min": 1, "description": "发送超时" },
+    { "key": "timing.rx_timeout_ms", "macro": "SOMEIPTP_RX_TIMEOUT_MS", "type": "integer", "default": 1000, "min": 1, "description": "接收重组超时" },
+    { "key": "timing.retransmit_timeout_ms", "macro": "SOMEIPTP_RETRANSMIT_TIMEOUT_MS", "type": "integer", "default": 500, "min": 1, "description": "重传超时" },
+    { "key": "timing.main_function_period_ms", "macro": "SOMEIPTP_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "counts.channels", "macro": "SOMEIPTP_NUMBER_OF_CHANNELS", "type": "integer", "default": 4, "min": 1, "description": "传输通道数量" },
+    { "key": "limits.max_pdu_length", "macro": "SOMEIPTP_MAX_PDU_LENGTH", "type": "integer", "default": 65536, "min": 1, "description": "可传输 PDU 最大长度" },
+    { "key": "limits.max_segment_size", "macro": "SOMEIPTP_MAX_SEGMENT_SIZE", "type": "integer", "default": 1392, "min": 1, "description": "单段最大字节数（以太网 MTU 内）" },
+    { "key": "limits.max_retries", "macro": "SOMEIPTP_MAX_RETRIES", "type": "integer", "default": 3, "min": 0, "description": "重传次数上限" }
+  ]
+}

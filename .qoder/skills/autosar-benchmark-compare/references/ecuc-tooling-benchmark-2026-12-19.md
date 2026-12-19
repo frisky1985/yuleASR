@@ -201,3 +201,22 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 1. **以太网栈是当前契约覆盖的最大空白**，本批一次性补齐 SoAd/TcpIp/DoIP 后，通信栈（Can→CanIf→CanTp→PduR→Com 与 Eth→EthIf→TcpIp→SoAd→DoIP）在契约层面已闭合。
 2. **新增了一道有实效的门禁**：本批的 `DOIP_ROUTING_ACTIVATION_CENTRAL_SECURITY` 缺陷用"纯 JSON 校验 + 生成成功"完全看不出来，只有"逐个 `*_Cfg.h` 独立 include 编译"才暴露。后续每批都应保留这道检查。
 3. **结构差距仍在连接/路由层**：SoAd 的连接组-连接-路由三级引用是标杆工具的核心价值，我们目前是编号常量。这是下一步容器化改造的首选目标（收益 > Csm 密钥容器化，因为涉及端口/IP 一致性）。
+
+### Batch 4 — Sd / SomeIp / SomeIpTp（SOME/IP 服务发现与传输）
+
+本批新增：`Sd`（17 参数）、`SomeIp`（61 参数）、`SomeIpTp`（12 参数），共 90 个参数；累计 53 份契约 / 1379 参数。
+
+| 维度 | yuleASR（本批） | TRESOS | DaVinci Configurator |
+|:-----|:---------------|:-------|:---------------------|
+| 结构建模 | SomeIp 把服务/方法/事件/字段/事件组全建成定长常量（`SOMEIP_SERVICE_ID_*`、`SOMEIP_METHOD_ID_*`、`SOMEIP_MAX_*_PER_SERVICE`）；Sd 只有容量与周期参数，服务实例表未建模 | SomeIp 有 `SomeIpServiceInterfaceDeployment`、`SomeIpMethodDeployment`、`SomeIpEventDeployment`、`SomeIpEventGroup` 容器层级；Sd 有 `SdInstanceTx`/`SdClientService` 容器并引用 SomeIp 部署 | 同标准容器树，服务接口→方法/事件→事件组→实例的引用链完整，支持从 ARXML 导入服务描述 |
+| 引用与一致性 | 无服务-方法-事件组的从属引用；`SOMEIP_NUM_CONFIGURED_METHODS=12` 与 `SOMEIP_MAX_METHODS_TOTAL=64` 之间的一致性靠人工保证 | 工具强制"方法必须挂在服务下、事件组必须引用存在的服务实例" | 引用完整性 + 服务 ID 冲突检测 |
+| 变体 | 全部 `pre-compile`；服务 ID、实例 ID 编译期固定 | 服务实例、事件组支持 post-build 变体（车型差异化订阅） | 同左，服务部署最常用 post-build |
+| 校验能力 | 90 个宏零漂移；对 17 个 `min/max` 约束（服务 ID/方法 ID ≤65535、端口范围等）逐个校验 | 参数范围 + 依赖 + 服务 ID 唯一性 | 参数依赖表达式 + 服务接口一致性检查 |
+| 产物 | 每模块 3 个 ECUC C 文件 + 1 配置头；本批 9 个 .c 及 6 个头文件在 `-Werror` 下通过 | ECUC ARXML + 模块头 | ECUC ARXML + RTE + SOME/IP 部署代码 |
+| 可用性 | CLI 生成；服务表只能手改 JSON，无可视化服务目录 | 图形界面可从 ARXML 批量导入服务部署 | 图形界面 + 服务目录视图，编辑体验最好 |
+
+本批结论：
+
+1. **SOME/IP 是本轮差距最大的一类模块**：标杆工具围绕"服务接口部署（ARXML 导入）"工作，我们仍是编号常量表。信息量上我们覆盖了协议参数（版本、会话、超时、缓冲、上限），但缺少"服务契约"这一层。
+2. **一致性风险已显性化**：`SOMEIP_NUM_CONFIGURED_*`（已配置）与 `SOMEIP_MAX_*`（容量）是两组独立常量，人工容易写反。契约里二者都在，但缺少"已配置 ≤ 容量"的跨参数约束——这是契约需要引入 `constraints` 段的第二个实证。
+3. **可以直接补的短板**：SomeIp 的 61 个参数里，服务 ID/方法 ID 常量有 20 余个，机器可读性已经具备，缺的只是把它们组织成容器。改造后即可支持"从 ARXML 导入服务接口"。

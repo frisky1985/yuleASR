@@ -2193,7 +2193,7 @@
       }
     },
     "sd": {
-      "name": "sd",
+      "name": "Sd",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2211,7 +2211,7 @@
       }
     },
     "someip": {
-      "name": "someip",
+      "name": "SomeIp",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2238,7 +2238,7 @@
       }
     },
     "someiptp": {
-      "name": "someiptp",
+      "name": "SomeIpTp",
       "enabled": true,
       "version": "1.0.0",
       "general": {
