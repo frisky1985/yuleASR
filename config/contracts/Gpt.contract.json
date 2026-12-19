@@ -124,5 +124,71 @@
       "min": 1,
       "description": "主函数周期（毫秒）"
     }
+  ],
+  "containers": [
+    {
+      "key": "gpt_channel",
+      "name": "GptChannel",
+      "multiplicity": "0..*",
+      "description": "通道配置，对应 Gpt_ChannelConfigType",
+      "parameters": [
+        {
+          "key": "channel_id",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 255,
+          "description": "通道编号（Gpt_ChannelType）"
+        },
+        {
+          "key": "base_address",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "定时器基地址"
+        },
+        {
+          "key": "channel_mode",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 7,
+          "description": "通道模式"
+        },
+        {
+          "key": "clock_prescaler",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "时钟预分频"
+        },
+        {
+          "key": "max_tick_value",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "最大计数值"
+        },
+        {
+          "key": "clock_frequency",
+          "type": "integer",
+          "default": 1000000,
+          "min": 0,
+          "description": "时钟频率（Hz）"
+        },
+        {
+          "key": "wakeup_support",
+          "type": "boolean",
+          "default": false,
+          "description": "唤醒支持"
+        },
+        {
+          "key": "notification_enabled",
+          "type": "boolean",
+          "default": false,
+          "description": "通知使能"
+        }
+      ]
+    }
   ]
 }

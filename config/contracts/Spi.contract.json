@@ -83,5 +83,139 @@
       "min": 1,
       "description": "SPI 硬件单元数量"
     }
+  ],
+  "containers": [
+    {
+      "key": "spi_channel",
+      "name": "SpiChannel",
+      "multiplicity": "0..*",
+      "description": "通道配置，对应 Spi_ChannelConfigType",
+      "parameters": [
+        {
+          "key": "channel_id",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 255,
+          "description": "通道编号"
+        },
+        {
+          "key": "data_mode",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 7,
+          "description": "数据模式"
+        },
+        {
+          "key": "clock_mode",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 7,
+          "description": "时钟模式"
+        },
+        {
+          "key": "baud_rate",
+          "type": "integer",
+          "default": 1000000,
+          "min": 1,
+          "description": "波特率（bit/s）"
+        },
+        {
+          "key": "lsb_first",
+          "type": "boolean",
+          "default": false,
+          "description": "LSB 优先"
+        },
+        {
+          "key": "dma_enabled",
+          "type": "boolean",
+          "default": false,
+          "description": "DMA 使能"
+        },
+        {
+          "key": "dma_tx_channel",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 255,
+          "description": "DMA 发送通道"
+        },
+        {
+          "key": "dma_rx_channel",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 255,
+          "description": "DMA 接收通道"
+        },
+        {
+          "key": "interrupt_enabled",
+          "type": "boolean",
+          "default": false,
+          "description": "中断使能"
+        },
+        {
+          "key": "interrupt_priority",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 255,
+          "description": "中断优先级"
+        }
+      ]
+    },
+    {
+      "key": "spi_external_device",
+      "name": "SpiExternalDevice",
+      "multiplicity": "0..*",
+      "description": "外部设备配置，对应 Spi_ExternalDeviceType",
+      "parameters": [
+        {
+          "key": "device_id",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 255,
+          "description": "设备编号"
+        },
+        {
+          "key": "channel_id",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 255,
+          "description": "关联通道"
+        },
+        {
+          "key": "chip_select_pin",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "片选引脚"
+        },
+        {
+          "key": "chip_select_active_low",
+          "type": "boolean",
+          "default": true,
+          "description": "片选低有效"
+        },
+        {
+          "key": "chip_select_delay",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "片选延时"
+        },
+        {
+          "key": "baud_rate",
+          "type": "integer",
+          "default": 1000000,
+          "min": 1,
+          "description": "设备波特率（bit/s）"
+        }
+      ]
+    }
   ]
 }

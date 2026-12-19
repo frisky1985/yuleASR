@@ -143,7 +143,7 @@ jobs:
           pnpm exec tsx scripts/generate-from-yuleasr.mjs \
             --yuleasr "$GITHUB_WORKSPACE" \
             --contracts "$GITHUB_WORKSPACE/config/contracts" \
-            --modules Can,Mcu,Port \
+            --modules Can,Mcu,Port,Dio,Adc,Spi,Gpt,Pwm \
             --out "$RUNNER_TEMP/ecuc" \
             --check
 

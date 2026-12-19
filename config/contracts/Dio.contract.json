@@ -59,5 +59,39 @@
       "min": 1,
       "description": "通道分组数量"
     }
+  ],
+  "containers": [
+    {
+      "key": "dio_channel_group",
+      "name": "DioChannelGroup",
+      "multiplicity": "0..*",
+      "description": "通道组配置，对应 Dio_ChannelGroupType",
+      "parameters": [
+        {
+          "key": "port",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 15,
+          "description": "所属端口"
+        },
+        {
+          "key": "offset",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 15,
+          "description": "组在端口内的起始位"
+        },
+        {
+          "key": "mask",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 65535,
+          "description": "通道组掩码"
+        }
+      ]
+    }
   ]
 }

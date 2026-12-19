@@ -101,5 +101,157 @@
       "min": 1,
       "description": "通道数量"
     }
+  ],
+  "containers": [
+    {
+      "key": "adc_group",
+      "name": "AdcGroup",
+      "multiplicity": "0..*",
+      "description": "转换组配置，对应 Adc_GroupConfigType",
+      "parameters": [
+        {
+          "key": "group_id",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 255,
+          "description": "组编号（Adc_GroupType）"
+        },
+        {
+          "key": "hw_unit",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 15,
+          "description": "硬件单元"
+        },
+        {
+          "key": "trigger_source",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 15,
+          "description": "触发源"
+        },
+        {
+          "key": "conversion_mode",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 15,
+          "description": "转换模式"
+        },
+        {
+          "key": "access_mode",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 7,
+          "description": "访问模式"
+        },
+        {
+          "key": "buffer_mode",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 7,
+          "description": "流缓冲模式"
+        },
+        {
+          "key": "num_samples",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 255,
+          "description": "采样数"
+        },
+        {
+          "key": "resolution",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 15,
+          "description": "分辨率"
+        },
+        {
+          "key": "group_notification",
+          "type": "boolean",
+          "default": false,
+          "description": "组转换完成通知使能"
+        }
+      ],
+      "containers": [
+        {
+          "key": "adc_channel",
+          "name": "AdcChannel",
+          "multiplicity": "0..*",
+          "description": "组内通道配置，对应 Adc_ChannelConfigType",
+          "parameters": [
+            {
+              "key": "channel_id",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "max": 255,
+              "description": "通道编号（Adc_ChannelType）"
+            },
+            {
+              "key": "sampling_time",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "max": 255,
+              "description": "采样时间"
+            },
+            {
+              "key": "channel_input",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "max": 255,
+              "description": "通道输入选择"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "adc_hw_unit",
+      "name": "AdcHWUnit",
+      "multiplicity": "0..*",
+      "description": "硬件单元配置，对应 Adc_HWUnitConfigType",
+      "parameters": [
+        {
+          "key": "hw_unit_id",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 15,
+          "description": "硬件单元编号"
+        },
+        {
+          "key": "base_address",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "寄存器基地址"
+        },
+        {
+          "key": "clock_frequency",
+          "type": "integer",
+          "default": 1000000,
+          "min": 0,
+          "description": "时钟频率（Hz）"
+        },
+        {
+          "key": "default_resolution",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 15,
+          "description": "默认分辨率"
+        }
+      ]
+    }
   ]
 }

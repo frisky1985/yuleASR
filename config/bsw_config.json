@@ -97,29 +97,55 @@
         "time_remaining_api": true,
         "enable_disable_notification_api": true
       },
-      "channels": [
+      "max_tick_value": 4294967295,
+      "num_channels": 4,
+      "containers": [
         {
-          "name": "CH0",
-          "id": 0,
-          "tick_frequency_hz": 1000
-        },
-        {
-          "name": "CH1",
-          "id": 1,
-          "tick_frequency_hz": 10000
-        },
-        {
-          "name": "CH2",
-          "id": 2,
-          "tick_frequency_hz": 100000
-        },
-        {
-          "name": "CH3",
-          "id": 3,
-          "tick_frequency_hz": 1000000
+          "name": "GptChannel",
+          "instances": [
+            {
+              "channel_id": 0,
+              "base_address": 0,
+              "channel_mode": 0,
+              "clock_prescaler": 1,
+              "max_tick_value": 4294967295,
+              "clock_frequency": 1000,
+              "wakeup_support": false,
+              "notification_enabled": true
+            },
+            {
+              "channel_id": 1,
+              "base_address": 0,
+              "channel_mode": 0,
+              "clock_prescaler": 1,
+              "max_tick_value": 4294967295,
+              "clock_frequency": 10000,
+              "wakeup_support": false,
+              "notification_enabled": true
+            },
+            {
+              "channel_id": 2,
+              "base_address": 0,
+              "channel_mode": 0,
+              "clock_prescaler": 1,
+              "max_tick_value": 4294967295,
+              "clock_frequency": 100000,
+              "wakeup_support": false,
+              "notification_enabled": true
+            },
+            {
+              "channel_id": 3,
+              "base_address": 0,
+              "channel_mode": 0,
+              "clock_prescaler": 1,
+              "max_tick_value": 4294967295,
+              "clock_frequency": 1000000,
+              "wakeup_support": false,
+              "notification_enabled": true
+            }
+          ]
         }
-      ],
-      "max_tick_value": "0xFFFFFFFFU"
+      ]
     },
     "CanIf": {
       "name": "CanIf",
@@ -1104,13 +1130,59 @@
       ]
     },
     "adc": {
-      "name": "adc",
+      "name": "Adc",
       "enabled": true,
       "version": "1.0.0",
       "general": {
         "dev_error_detect": true,
         "version_info_api": true
-      }
+      },
+      "containers": [
+        {
+          "name": "AdcGroup",
+          "instances": [
+            {
+              "group_id": 0,
+              "hw_unit": 0,
+              "trigger_source": 0,
+              "conversion_mode": 0,
+              "access_mode": 0,
+              "buffer_mode": 0,
+              "num_samples": 1,
+              "resolution": 12,
+              "group_notification": true,
+              "children": [
+                {
+                  "name": "AdcChannel",
+                  "instances": [
+                    {
+                      "channel_id": 0,
+                      "sampling_time": 10,
+                      "channel_input": 0
+                    },
+                    {
+                      "channel_id": 1,
+                      "sampling_time": 10,
+                      "channel_input": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "AdcHWUnit",
+          "instances": [
+            {
+              "hw_unit_id": 0,
+              "base_address": 1073741824,
+              "clock_frequency": 8000000,
+              "default_resolution": 12
+            }
+          ]
+        }
+      ]
     },
     "canNm": {
       "name": "canNm",
@@ -1212,13 +1284,25 @@
       }
     },
     "dio": {
-      "name": "dio",
+      "name": "Dio",
       "enabled": true,
       "version": "1.0.0",
       "general": {
         "dev_error_detect": true,
         "version_info_api": true
-      }
+      },
+      "containers": [
+        {
+          "name": "DioChannelGroup",
+          "instances": [
+            {
+              "port": 0,
+              "offset": 0,
+              "mask": 255
+            }
+          ]
+        }
+      ]
     },
     "dlt": {
       "name": "dlt",
@@ -1590,13 +1674,32 @@
       }
     },
     "pwm": {
-      "name": "pwm",
+      "name": "Pwm",
       "enabled": true,
       "version": "1.0.0",
       "general": {
         "dev_error_detect": true,
         "version_info_api": true
-      }
+      },
+      "containers": [
+        {
+          "name": "PwmChannel",
+          "instances": [
+            {
+              "channel_id": 0,
+              "base_address": 1073774592,
+              "channel_class": 0,
+              "default_period": 1000,
+              "default_duty_cycle": 500,
+              "idle_state": 0,
+              "polarity": 0,
+              "clock_source": 0,
+              "clock_prescaler": 1,
+              "notification_supported": false
+            }
+          ]
+        }
+      ]
     },
     "ramsafety": {
       "name": "ramsafety",

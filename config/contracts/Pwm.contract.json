@@ -87,5 +87,89 @@
       "min": 1,
       "description": "PWM 基准时钟频率"
     }
+  ],
+  "containers": [
+    {
+      "key": "pwm_channel",
+      "name": "PwmChannel",
+      "multiplicity": "0..*",
+      "description": "通道配置，对应 Pwm_ChannelConfigType",
+      "parameters": [
+        {
+          "key": "channel_id",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 255,
+          "description": "通道编号（Pwm_ChannelType）"
+        },
+        {
+          "key": "base_address",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "寄存器基地址"
+        },
+        {
+          "key": "channel_class",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 7,
+          "description": "通道类别"
+        },
+        {
+          "key": "default_period",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "默认周期"
+        },
+        {
+          "key": "default_duty_cycle",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "默认占空比"
+        },
+        {
+          "key": "idle_state",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 7,
+          "description": "空闲电平"
+        },
+        {
+          "key": "polarity",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 7,
+          "description": "极性"
+        },
+        {
+          "key": "clock_source",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 7,
+          "description": "时钟源"
+        },
+        {
+          "key": "clock_prescaler",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "时钟预分频"
+        },
+        {
+          "key": "notification_supported",
+          "type": "boolean",
+          "default": false,
+          "description": "通知支持"
+        }
+      ]
+    }
   ]
 }
