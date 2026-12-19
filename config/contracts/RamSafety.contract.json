@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "0.1",
+  "module": "RamSafety",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/ramsafety/include/RamSafety_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/ramsafety_Cfg.h"
+    }
+  ],
+  "dependencies": ["Det", "Dem"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "RAMSAFETY_CFG_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "RAMSAFETY_CFG_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.regions", "macro": "RAMSAFETY_CFG_NUM_REGIONS", "type": "integer", "default": 4, "min": 1, "description": "受监控 RAM 区域数量" },
+    { "key": "timing.startup_timeout_ms", "macro": "RAMSAFETY_CFG_STARTUP_TIMEOUT_MS", "type": "integer", "default": 5000, "min": 1, "description": "启动自检超时" },
+    { "key": "timing.runtime_period_ms", "macro": "RAMSAFETY_CFG_RUNTIME_PERIOD_MS", "type": "integer", "default": 100, "min": 1, "description": "运行时巡检周期" },
+    { "key": "features.hardware_ecc", "macro": "RAMSAFETY_CFG_HARDWARE_ECC", "type": "boolean", "default": true, "description": "硬件 ECC 检测使能" },
+    { "key": "features.crc_verification", "macro": "RAMSAFETY_CFG_CRC_VERIFICATION", "type": "boolean", "default": true, "description": "软件 CRC 巡检使能" },
+    { "key": "crc.polynomial", "macro": "RAMSAFETY_CFG_CRC_POLYNOMIAL", "type": "integer", "default": 79764919, "min": 0, "description": "CRC32 多项式（0x04C11DB7）" },
+    { "key": "crc.initial_value", "macro": "RAMSAFETY_CFG_CRC_INITIAL", "type": "integer", "default": 4294967295, "min": 0, "description": "CRC 初始值" },
+    { "key": "limits.max_regions_per_cycle", "macro": "RAMSAFETY_CFG_MAX_REGIONS_PER_CYCLE", "type": "integer", "default": 1, "min": 1, "description": "单周期最多巡检区域数" },
+    { "key": "limits.failure_threshold", "macro": "RAMSAFETY_CFG_FAILURE_THRESHOLD", "type": "integer", "default": 3, "min": 1, "description": "连续失败判定门限" },
+    { "key": "region.dtcm.base", "macro": "RAMSAFETY_ADDR_DTCM_BASE", "type": "integer", "default": 536870912, "min": 0, "description": "DTCM 起始地址" },
+    { "key": "region.dtcm.size", "macro": "RAMSAFETY_ADDR_DTCM_SIZE", "type": "integer", "default": 131072, "min": 1, "description": "DTCM 字节数" },
+    { "key": "region.sram.base", "macro": "RAMSAFETY_ADDR_SRAM_BASE", "type": "integer", "default": 541065216, "min": 0, "description": "SRAM 起始地址" },
+    { "key": "region.sram.size", "macro": "RAMSAFETY_ADDR_SRAM_SIZE", "type": "integer", "default": 262144, "min": 1, "description": "SRAM 字节数" },
+    { "key": "region.flexram.base", "macro": "RAMSAFETY_ADDR_FLEXRAM_BASE", "type": "integer", "default": 335544320, "min": 0, "description": "FlexRAM 起始地址" },
+    { "key": "region.flexram.size", "macro": "RAMSAFETY_ADDR_FLEXRAM_SIZE", "type": "integer", "default": 524288, "min": 1, "description": "FlexRAM 字节数" },
+    { "key": "region.stack.base", "macro": "RAMSAFETY_ADDR_STACK_BASE", "type": "integer", "default": 537001984, "min": 0, "description": "栈区起始地址" },
+    { "key": "region.stack.size", "macro": "RAMSAFETY_ADDR_STACK_SIZE", "type": "integer", "default": 32768, "min": 1, "description": "栈区字节数" }
+  ]
+}

@@ -220,3 +220,22 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 1. **SOME/IP 是本轮差距最大的一类模块**：标杆工具围绕"服务接口部署（ARXML 导入）"工作，我们仍是编号常量表。信息量上我们覆盖了协议参数（版本、会话、超时、缓冲、上限），但缺少"服务契约"这一层。
 2. **一致性风险已显性化**：`SOMEIP_NUM_CONFIGURED_*`（已配置）与 `SOMEIP_MAX_*`（容量）是两组独立常量，人工容易写反。契约里二者都在，但缺少"已配置 ≤ 容量"的跨参数约束——这是契约需要引入 `constraints` 段的第二个实证。
 3. **可以直接补的短板**：SomeIp 的 61 个参数里，服务 ID/方法 ID 常量有 20 余个，机器可读性已经具备，缺的只是把它们组织成容器。改造后即可支持"从 ARXML 导入服务接口"。
+
+### Batch 5 — KeyM / Mem / RamSafety（密钥、内存与 RAM 安全）
+
+本批新增：`KeyM`（43 参数）、`Mem`（18 参数）、`RamSafety`（19 参数），共 80 个参数；累计 56 份契约 / 1459 参数。
+
+| 维度 | yuleASR（本批） | TRESOS | DaVinci Configurator |
+|:-----|:---------------|:-------|:---------------------|
+| 结构建模 | KeyM 把 7 个密钥的"类型/长度/用途"展开成扁平宏（`KEYM_CFG_KEY_*_TYPE/LENGTH`），用途为位或表达式故未入契约；Mem 三池参数扁平；RamSafety 四个区域用 `ADDR_*_BASE/SIZE` 成对宏 | KeyM 有 `KeyMKey` 容器（含元素、用途、算法、Csm 作业引用）；Mem 有 `MemPool` 容器（每池独立属性）；RamSafety 类模块有 `RamSafetyRegion` 容器 | 同标准容器树，KeyM 密钥容器直接引用 Csm 作业与 NvM 块 |
+| 引用与一致性 | KeyM→Csm/NvM 仅声明依赖；`KEYM_CSM_JOB_ID_*` 与 Csm 契约里的 `CSM_JOB_ID_*_DEFAULT` 是两套独立编号（256/512/768… vs 1..8），跨模块无校验 | 密钥→作业为显式引用，工具可校验"作业存在且算法匹配" | 引用完整性 + 算法/长度匹配校验 |
+| 变体 | 全部 `pre-compile`；密钥长度与池大小编译期固定 | KeyM 密钥可 post-build（产线灌装）；Mem 池大小通常 link-time | 同左 |
+| 校验能力 | 80 个宏零漂移；Mem 的 `defrag_threshold` 带 0..100 范围约束，`magic_number` 以整数承载 4 字节魔数；RamSafety 地址/大小为纯整数，**无"base+size 不重叠/不越界"校验** | 参数范围 + 区域不重叠由工具或手写规则检查 | 参数依赖表达式可表达区域区间约束 |
+| 产物 | 每模块 3 个 ECUC C 文件 + 1 配置头；本批 9 个 .c 与 6 个头文件 `-Werror` 通过 | ECUC ARXML + 模块头 | ECUC ARXML + RTE + 链接脚本片段 |
+| 可用性 | CLI 生成；KeyM 密钥表只能改 JSON | 图形界面 + TRESOS CLI；密钥表支持表格编辑 | 图形界面成熟，密钥/证书表编辑体验最好 |
+
+本批结论：
+
+1. **发现一处跨模块编号冲突风险**：`KeyM` 的 Csm 作业 ID（256/257/512/513/768/1024/1280）与 `Csm` 契约的默认作业 ID（1..8）完全不同源。两份契约各自自洽，但工程里同时启用会撞车。这正是"仅声明 dependencies、无跨模块引用"结构的代价，也是把引用作用域扩到工程级的最强动机。
+2. **RamSafety 的地址模型暴露类型短板**：`base`/`size` 都是 `integer`，无法表达"必须 4KB 对齐""区域不得重叠"。标杆工具用参数依赖表达式解决；我们需要在契约里加 `constraints`（对齐、区间、互斥）。
+3. **Mem 是少数可以完全对齐标杆的模块**：三池参数与 TRESOS 的 `MemPool` 容器信息量等价，容器化成本低（3 个实例），可作为下一轮容器化改造的低风险起点。

@@ -2003,7 +2003,7 @@
       }
     },
     "keym": {
-      "name": "keym",
+      "name": "KeyM",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2093,7 +2093,7 @@
       }
     },
     "mem": {
-      "name": "mem",
+      "name": "Mem",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2166,7 +2166,7 @@
       ]
     },
     "ramsafety": {
-      "name": "ramsafety",
+      "name": "RamSafety",
       "enabled": true,
       "version": "1.0.0",
       "general": {

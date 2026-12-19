@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Mem",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/mem/include/Mem_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/mem_Cfg.h"
+    }
+  ],
+  "dependencies": ["Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "MEM_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "MEM_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.pools", "macro": "MEM_NUM_POOLS", "type": "integer", "default": 3, "min": 1, "description": "内存池数量" },
+    { "key": "timing.main_function_period_ms", "macro": "MEM_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "pool.default_index", "macro": "MEM_DEFAULT_POOL_INDEX", "type": "integer", "default": 0, "min": 0, "description": "默认内存池索引" },
+    { "key": "pool.fast.size", "macro": "MEM_FAST_POOL_SIZE", "type": "integer", "default": 4096, "min": 64, "description": "快速池总字节数" },
+    { "key": "pool.fast.max_block", "macro": "MEM_FAST_POOL_MAX_BLOCK", "type": "integer", "default": 256, "min": 1, "description": "快速池单块上限" },
+    { "key": "pool.standard.size", "macro": "MEM_STANDARD_POOL_SIZE", "type": "integer", "default": 16384, "min": 64, "description": "标准池总字节数" },
+    { "key": "pool.standard.max_block", "macro": "MEM_STANDARD_POOL_MAX_BLOCK", "type": "integer", "default": 2048, "min": 1, "description": "标准池单块上限" },
+    { "key": "pool.large.size", "macro": "MEM_LARGE_POOL_SIZE", "type": "integer", "default": 65536, "min": 64, "description": "大块池总字节数" },
+    { "key": "pool.large.max_block", "macro": "MEM_LARGE_POOL_MAX_BLOCK", "type": "integer", "default": 65536, "min": 1, "description": "大块池单块上限" },
+    { "key": "pool.min_block_size", "macro": "MEM_MIN_BLOCK_SIZE", "type": "integer", "default": 16, "min": 1, "description": "最小分配块字节数" },
+    { "key": "pool.default_alignment", "macro": "MEM_DEFAULT_ALIGNMENT", "type": "integer", "default": 4, "min": 1, "description": "默认对齐字节数" },
+    { "key": "limits.max_allocations", "macro": "MEM_MAX_ALLOCATIONS", "type": "integer", "default": 256, "min": 1, "description": "并发分配记录上限" },
+    { "key": "limits.defrag_threshold", "macro": "MEM_DEFRAG_THRESHOLD", "type": "integer", "default": 30, "min": 0, "max": 100, "description": "碎片整理触发水位（百分比）" },
+    { "key": "features.enable_checksum", "macro": "MEM_ENABLE_CHECKSUM", "type": "boolean", "default": true, "description": "内存池校验和使能" },
+    { "key": "features.enable_monitoring", "macro": "MEM_ENABLE_MONITORING", "type": "boolean", "default": true, "description": "内存使用监控使能" },
+    { "key": "magic_number", "macro": "MEM_MAGIC_NUMBER_CFG", "type": "integer", "default": 1296387361, "min": 0, "description": "内存池魔数（完整性校验）" }
+  ]
+}
