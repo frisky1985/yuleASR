@@ -17,7 +17,52 @@
         { "id": "can-hoh", "name": "CanNumHoh", "type": "integer", "value": 16 },
         { "id": "can-baudrate", "name": "CanBaudrate", "type": "integer", "value": 500000 }
       ],
-      "containers": []
+      "containers":       [
+        {
+          "name": "CanController",
+          "instances": [
+            {
+              "controller_id": 0,
+              "base_address": 1073741824,
+              "rx_processing": 0,
+              "tx_processing": 0,
+              "bus_off_processing": false,
+              "wakeup_processing": false,
+              "wakeup_support": false,
+              "default_baudrate_index": 0,
+              "children": [
+                {
+                  "name": "BaudrateConfig",
+                  "instances": [
+                    {
+                      "baud_rate": 500000,
+                      "prop_seg": 0,
+                      "phase_seg1": 0,
+                      "phase_seg2": 0,
+                      "sync_jump_width": 0,
+                      "prescaler": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "HardwareObject",
+                  "instances": [
+                    {
+                      "hoh": 0,
+                      "hoh_type": "CAN_HOH_TYPE_RECEIVE",
+                      "id_type": "CAN_ID_TYPE_STANDARD",
+                      "first_id": 256,
+                      "last_id": 511,
+                      "object_id": 0,
+                      "filtering": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "m-mcu",
@@ -35,7 +80,45 @@
         },
         { "id": "mcu-ram", "name": "McuNumRamSections", "type": "integer", "value": 1 }
       ],
-      "containers": []
+      "containers":       [
+        {
+          "name": "McuClockSettingConfig",
+          "instances": [
+            {
+              "pll_base_addr": 0,
+              "clock_source": 0,
+              "arm_div": 1,
+              "axi_div": 1,
+              "ahb_div": 2,
+              "children": [
+                {
+                  "name": "PllConfig",
+                  "instances": [
+                    {
+                      "pll_base_addr": 0,
+                      "prediv": 1,
+                      "multiplier": 40,
+                      "postdiv1": 2,
+                      "postdiv2": 2,
+                      "enable": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "McuRamSection",
+          "instances": [
+            {
+              "ram_base_addr": 536870912,
+              "ram_size": 4096,
+              "ram_default_value": 0
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "m-port",

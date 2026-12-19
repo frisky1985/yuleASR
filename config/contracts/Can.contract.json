@@ -54,5 +54,192 @@
       "default": [125000, 250000, 500000, 1000000],
       "description": "支持的波特率集合"
     }
+  ],
+  "containers": [
+    {
+      "key": "can_controller",
+      "name": "CanController",
+      "multiplicity": "0..*",
+      "description": "CAN 控制器配置容器，对应 Can_ControllerConfigType（容器不产生宏，只进 ECUC/ARXML）",
+      "parameters": [
+        {
+          "key": "controller_id",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 15,
+          "description": "控制器编号（Can_ControllerType）"
+        },
+        {
+          "key": "base_address",
+          "type": "integer",
+          "default": 0,
+          "description": "控制器寄存器基地址"
+        },
+        {
+          "key": "rx_processing",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 3,
+          "description": "接收处理方式（中断/轮询）"
+        },
+        {
+          "key": "tx_processing",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 3,
+          "description": "发送处理方式（中断/轮询）"
+        },
+        {
+          "key": "bus_off_processing",
+          "type": "boolean",
+          "default": false,
+          "description": "BusOff 处理使能"
+        },
+        {
+          "key": "wakeup_processing",
+          "type": "boolean",
+          "default": false,
+          "description": "唤醒处理使能"
+        },
+        {
+          "key": "wakeup_support",
+          "type": "boolean",
+          "default": false,
+          "description": "唤醒支持"
+        },
+        {
+          "key": "default_baudrate_index",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 15,
+          "description": "默认波特率配置索引"
+        }
+      ],
+      "containers": [
+        {
+          "key": "baudrate_config",
+          "name": "BaudrateConfig",
+          "multiplicity": "1..*",
+          "description": "控制器波特率配置（Can_BaudrateConfigType）",
+          "parameters": [
+            {
+              "key": "baud_rate",
+              "type": "integer",
+              "default": 500000,
+              "min": 1,
+              "description": "仲裁段波特率（bit/s）"
+            },
+            {
+              "key": "prop_seg",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "max": 255,
+              "description": "传播段"
+            },
+            {
+              "key": "phase_seg1",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "max": 255,
+              "description": "相位缓冲段 1"
+            },
+            {
+              "key": "phase_seg2",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "max": 255,
+              "description": "相位缓冲段 2"
+            },
+            {
+              "key": "sync_jump_width",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "max": 255,
+              "description": "同步跳转宽度"
+            },
+            {
+              "key": "prescaler",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "max": 1024,
+              "description": "波特率预分频"
+            }
+          ]
+        },
+        {
+          "key": "hardware_object",
+          "name": "HardwareObject",
+          "multiplicity": "0..*",
+          "description": "硬件对象/邮箱配置（Can_HardwareObjectType）",
+          "parameters": [
+            {
+              "key": "hoh",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "max": 255,
+              "description": "硬件对象句柄（Can_HwHandleType）"
+            },
+            {
+              "key": "hoh_type",
+              "type": "enum",
+              "default": "CAN_HOH_TYPE_RECEIVE",
+              "values": [
+                "CAN_HOH_TYPE_RECEIVE",
+                "CAN_HOH_TYPE_TRANSMIT"
+              ],
+              "description": "硬件对象方向（Can_HohTypeType）"
+            },
+            {
+              "key": "id_type",
+              "type": "enum",
+              "default": "CAN_ID_TYPE_STANDARD",
+              "values": [
+                "CAN_ID_TYPE_STANDARD",
+                "CAN_ID_TYPE_EXTENDED"
+              ],
+              "description": "标识符类型（Can_IdTypeType）"
+            },
+            {
+              "key": "first_id",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "description": "首个接受的 CAN ID"
+            },
+            {
+              "key": "last_id",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "description": "最后接受的 CAN ID"
+            },
+            {
+              "key": "object_id",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "max": 255,
+              "description": "对象编号"
+            },
+            {
+              "key": "filtering",
+              "type": "boolean",
+              "default": false,
+              "description": "硬件过滤使能"
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

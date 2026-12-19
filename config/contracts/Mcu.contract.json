@@ -92,5 +92,129 @@
       "min": 1,
       "description": "低功耗模式数量"
     }
+  ],
+  "containers": [
+    {
+      "key": "mcu_clock_setting",
+      "name": "McuClockSettingConfig",
+      "multiplicity": "0..*",
+      "description": "时钟配置容器，对应 Mcu_ClockConfigType（容器不产生宏，只进 ECUC/ARXML）",
+      "parameters": [
+        {
+          "key": "pll_base_addr",
+          "type": "integer",
+          "default": 0,
+          "description": "PLL 寄存器基地址"
+        },
+        {
+          "key": "clock_source",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 15,
+          "description": "时钟源选择"
+        },
+        {
+          "key": "arm_div",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "ARM 时钟分频"
+        },
+        {
+          "key": "axi_div",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "AXI 时钟分频"
+        },
+        {
+          "key": "ahb_div",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "AHB 时钟分频"
+        }
+      ],
+      "containers": [
+        {
+          "key": "pll_config",
+          "name": "PllConfig",
+          "multiplicity": "0..*",
+          "description": "PLL 分频/倍频配置（Mcu_PllConfigType）",
+          "parameters": [
+            {
+              "key": "pll_base_addr",
+              "type": "integer",
+              "default": 0,
+              "description": "PLL 寄存器基地址"
+            },
+            {
+              "key": "prediv",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "description": "预分频"
+            },
+            {
+              "key": "multiplier",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "description": "倍频系数"
+            },
+            {
+              "key": "postdiv1",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "description": "后分频 1"
+            },
+            {
+              "key": "postdiv2",
+              "type": "integer",
+              "default": 0,
+              "min": 0,
+              "description": "后分频 2"
+            },
+            {
+              "key": "enable",
+              "type": "boolean",
+              "default": false,
+              "description": "PLL 使能"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "mcu_ram_section",
+      "name": "McuRamSection",
+      "multiplicity": "0..*",
+      "description": "RAM 段配置容器，对应 Mcu_RamSectionType",
+      "parameters": [
+        {
+          "key": "ram_base_addr",
+          "type": "integer",
+          "default": 0,
+          "description": "RAM 段基地址"
+        },
+        {
+          "key": "ram_size",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "RAM 段大小（字节）"
+        },
+        {
+          "key": "ram_default_value",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 255,
+          "description": "RAM 默认填充值"
+        }
+      ]
+    }
   ]
 }
