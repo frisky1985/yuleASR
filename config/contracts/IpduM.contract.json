@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "0.1",
+  "module": "IpduM",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/ipdum/include/IpduM_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/ipdum_Cfg.h"
+    }
+  ],
+  "dependencies": ["PduR", "Com"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "IPDUM_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "IPDUM_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "counts.max_tx_mux_pdus", "macro": "IPDUM_MAX_TX_MUX_PDUS", "type": "integer", "default": 8, "min": 1, "description": "发送端多路复用 PDU 上限" },
+    { "key": "counts.max_rx_mux_pdus", "macro": "IPDUM_MAX_RX_MUX_PDUS", "type": "integer", "default": 8, "min": 1, "description": "接收端多路复用 PDU 上限" },
+    { "key": "counts.max_dynamic_parts_per_tx_pdu", "macro": "IPDUM_MAX_DYNAMIC_PARTS_PER_TX_PDU", "type": "integer", "default": 4, "min": 1, "description": "发送 PDU 动态段上限" },
+    { "key": "counts.max_dynamic_parts_per_rx_pdu", "macro": "IPDUM_MAX_DYNAMIC_PARTS_PER_RX_PDU", "type": "integer", "default": 4, "min": 1, "description": "接收 PDU 动态段上限" },
+    { "key": "counts.max_static_parts_per_rx_pdu", "macro": "IPDUM_MAX_STATIC_PARTS_PER_RX_PDU", "type": "integer", "default": 2, "min": 1, "description": "接收 PDU 静态段上限" },
+    { "key": "timing.main_function_period_ms", "macro": "IPDUM_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 10, "min": 1, "description": "主函数周期" },
+    { "key": "limits.max_pdu_length", "macro": "IPDUM_MAX_PDU_LENGTH", "type": "integer", "default": 64, "min": 1, "description": "多路复用 PDU 最大字节数" },
+    { "key": "selector.start_byte_default", "macro": "IPDUM_SELECTOR_START_BYTE_DEFAULT", "type": "integer", "default": 0, "min": 0, "description": "选择器字段默认起始字节" },
+    { "key": "selector.start_bit_default", "macro": "IPDUM_SELECTOR_START_BIT_DEFAULT", "type": "integer", "default": 0, "min": 0, "max": 7, "description": "选择器字段默认起始位" },
+    { "key": "selector.bit_length_default", "macro": "IPDUM_SELECTOR_BIT_LENGTH_DEFAULT", "type": "integer", "default": 8, "min": 1, "max": 32, "description": "选择器字段默认位宽" }
+  ]
+}

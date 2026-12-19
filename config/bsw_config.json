@@ -1658,7 +1658,7 @@
       }
     },
     "canm": {
-      "name": "canm",
+      "name": "CanNm",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -1976,7 +1976,7 @@
       }
     },
     "ipdum": {
-      "name": "ipdum",
+      "name": "IpduM",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2039,7 +2039,7 @@
       }
     },
     "linSM": {
-      "name": "linSM",
+      "name": "LinSM",
       "enabled": true,
       "version": "1.0.0",
       "general": {

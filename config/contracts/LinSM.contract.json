@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "0.1",
+  "module": "LinSM",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/linsm/include/LinSM_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/linSM_Cfg.h"
+    }
+  ],
+  "dependencies": ["ComM", "LinIf"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "LINSM_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "LINSM_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "timing.request_timeout_ms", "macro": "LINSM_REQUEST_TIMEOUT_MS", "type": "integer", "default": 100, "min": 1, "description": "请求超时（主函数周期基准）" },
+    { "key": "timing.confirmation_timeout_ms", "macro": "LINSM_CONFIRMATION_TIMEOUT_MS", "type": "integer", "default": 50, "min": 1, "description": "确认超时" },
+    { "key": "timing.main_function_period_ms", "macro": "LINSM_MAIN_FUNCTION_PERIOD_MS", "type": "integer", "default": 5, "min": 1, "description": "主函数周期" },
+    { "key": "timing.wakeup_timeout_ms", "macro": "LINSM_WAKEUP_TIMEOUT_MS", "type": "integer", "default": 50, "min": 1, "description": "唤醒超时" },
+    { "key": "timing.gotosleep_timeout_ms", "macro": "LINSM_GOTOSLEEP_TIMEOUT_MS", "type": "integer", "default": 100, "min": 1, "description": "睡眠切换超时" },
+    { "key": "counts.channels", "macro": "LINSM_NUMBER_OF_CHANNELS", "type": "integer", "default": 1, "min": 1, "description": "LIN 通道数量" },
+    { "key": "counts.schedules", "macro": "LINSM_NUMBER_OF_SCHEDULES", "type": "integer", "default": 4, "min": 1, "description": "调度表数量" },
+    { "key": "limits.max_schedule_switches", "macro": "LINSM_MAX_SCHEDULE_SWITCHES", "type": "integer", "default": 10, "min": 1, "description": "调度表切换次数上限" },
+    { "key": "schedule.initial", "macro": "LINSM_INITIAL_SCHEDULE", "type": "integer", "default": 1, "min": 0, "description": "初始化调度表索引" },
+    { "key": "mode.full_com", "macro": "LINSM_MODE_FULL_COM", "type": "integer", "default": 1, "min": 0, "description": "全通信模式编码" },
+    { "key": "mode.no_com", "macro": "LINSM_MODE_NO_COM", "type": "integer", "default": 0, "min": 0, "description": "无通信模式编码" },
+    { "key": "mode.silent_com", "macro": "LINSM_MODE_SILENT_COM", "type": "integer", "default": 2, "min": 0, "description": "静默通信模式编码" },
+    { "key": "features.wakeup_support", "macro": "LINSM_WAKEUP_SUPPORT", "type": "boolean", "default": true, "description": "唤醒支持使能" },
+    { "key": "features.communication_control_support", "macro": "LINSM_COMMUNICATION_CONTROL_SUPPORT", "type": "boolean", "default": true, "description": "通信控制支持使能" },
+    { "key": "features.slave_support", "macro": "LINSM_SLAVE_SUPPORT", "type": "boolean", "default": true, "description": "从节点角色支持" },
+    { "key": "features.master_node_support", "macro": "LINSM_MASTER_NODE_SUPPORT", "type": "boolean", "default": true, "description": "主节点角色支持" }
+  ]
+}

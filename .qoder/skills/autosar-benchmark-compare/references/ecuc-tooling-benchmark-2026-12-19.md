@@ -239,3 +239,22 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 1. **发现一处跨模块编号冲突风险**：`KeyM` 的 Csm 作业 ID（256/257/512/513/768/1024/1280）与 `Csm` 契约的默认作业 ID（1..8）完全不同源。两份契约各自自洽，但工程里同时启用会撞车。这正是"仅声明 dependencies、无跨模块引用"结构的代价，也是把引用作用域扩到工程级的最强动机。
 2. **RamSafety 的地址模型暴露类型短板**：`base`/`size` 都是 `integer`，无法表达"必须 4KB 对齐""区域不得重叠"。标杆工具用参数依赖表达式解决；我们需要在契约里加 `constraints`（对齐、区间、互斥）。
 3. **Mem 是少数可以完全对齐标杆的模块**：三池参数与 TRESOS 的 `MemPool` 容器信息量等价，容器化成本低（3 个实例），可作为下一轮容器化改造的低风险起点。
+
+### Batch 6 — CanNm / LinSM / IpduM（网络管理与 PDU 多路复用）
+
+本批新增：`CanNm`（40 参数）、`LinSM`（18 参数）、`IpduM`（12 参数），共 70 个参数；累计 59 份契约 / 1529 参数。
+
+| 维度 | yuleASR（本批） | TRESOS | DaVinci Configurator |
+|:-----|:---------------|:-------|:---------------------|
+| 结构建模 | CanNm 把 PDU 布局（`SRC_ADDR_POS`/`CBV_POS`/`USER_DATA_*`）建成扁平常量；LinSM 调度表只建容量与初始索引，调度表项未建模；IpduM 多路复用 PDU 用 `_0.._3` 定长索引宏 | CanNm 有 `CanNmChannelConfig`/`CanNmRxPdu`/`CanNmTxPdu` 容器；LinSM 有 `LinSMChannel` 与调度表引用；IpduM 有 `IpduMContainer` + `IpduMDynamicPart` 容器并带选择器字段属性 | 同标准容器树，IpduM 动态段与选择器位置为容器内参数，支持位级布局校验 |
+| 引用与一致性 | CanNm 的 `TX_PDU_ID`/`RX_PDU_ID` 是裸数字，与 CanIf 契约无关联；LinSM 调度表索引与 LinIf 调度表无引用 | PDU ID 引用 CanIf 的 HTH/HRH；调度表引用 LinIf 配置对象 | 引用完整性 + 调度表/PDU 存在性校验 |
+| 变体 | 全部 `pre-compile` | CanNm 通道参数支持 post-build（不同车型不同周期）；LinSM 调度表常 post-build | 同左 |
+| 校验能力 | 70 个宏零漂移；`SRC_ADDR_POS + CBV_POS + USER_DATA_POS + USER_DATA_LENGTH` 与 `PDU_LENGTH` 的加和关系**未被校验**（本应满足 1+1+6=8） | 布局参数由工具做溢出/越界检查 | 位级布局表达式校验 |
+| 产物 | 每模块 3 个 ECUC C 文件 + 1 配置头；本批 9 个 .c 与 6 个头文件 `-Werror` 通过 | ECUC ARXML + 模块头 | ECUC ARXML + RTE + 打包代码 |
+| 可用性 | CLI 生成；调度表与多路复用段只能手改 JSON | 图形界面 + 调度表表格编辑 | 图形界面成熟，IpduM 段布局可视化 |
+
+本批结论：
+
+1. **CanNm 有重复实现**：`src/bsw/ecual/canNm` 与 `src/bsw/services/canm` 各有一份 `CanNm_Cfg.h`（前者缺 `DEV_ERROR_DETECT` 等 4 个宏）。契约以 services 层为准，ecual 副本未纳入——这是仓内需要收敛的历史包袱，建议后续删除其一。
+2. **布局类参数缺约束是通病**：CanNm 的 `PDU_LENGTH = SRC_ADDR + CBV + USER_DATA` 这类加和关系，与 Batch 3 的端口一致性、Batch 5 的区域不重叠属于同一类问题——契约需要 `constraints` 段支持算术关系。
+3. **LinSM 是"参数少但语义强"的典型**：18 个参数就完整描述了模式机与超时，容器化收益低于 CanNm/IpduM；优先级应排在后面。
