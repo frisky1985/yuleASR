@@ -195,6 +195,10 @@
         },
         "description": {
           "type": "string"
+        },
+        "postBuild": {
+          "type": "boolean",
+          "description": "post-build 可修改（VariantPostBuild）。"
         }
       }
     },
