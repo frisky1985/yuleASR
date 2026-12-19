@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/frtp_Cfg.h"
+      "path": "config/generated/FrTp_Cfg.h"
     }
   ],
   "dependencies": ["FrIf", "PduR", "Det"],

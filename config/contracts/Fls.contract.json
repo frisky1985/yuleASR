@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/fls_Cfg.h"
+      "path": "config/generated/Fls_Cfg.h"
     }
   ],
   "dependencies": ["MemIf"],

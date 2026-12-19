@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/iohwab_Cfg.h"
+      "path": "config/generated/IoHwAb_Cfg.h"
     }
   ],
   "dependencies": ["Adc", "Dio", "Pwm", "Spi"],

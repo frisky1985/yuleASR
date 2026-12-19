@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/sd_Cfg.h"
+      "path": "config/generated/Sd_Cfg.h"
     }
   ],
   "dependencies": ["SoAd", "SomeIp"],

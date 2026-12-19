@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/memif_Cfg.h"
+      "path": "config/generated/MemIf_Cfg.h"
     }
   ],
   "dependencies": ["Fee", "Ea", "Eep"],

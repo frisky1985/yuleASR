@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/flash_Cfg.h"
+      "path": "config/generated/Flash_Cfg.h"
     }
   ],
   "parameters": [

@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/crc_Cfg.h"
+      "path": "config/generated/Crc_Cfg.h"
     }
   ],
   "parameters": [

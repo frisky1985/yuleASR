@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/cantsyn_Cfg.h"
+      "path": "config/generated/CanTSyn_Cfg.h"
     }
   ],
   "dependencies": ["CanIf", "StbM", "PduR"],

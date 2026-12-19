@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/stbm_Cfg.h"
+      "path": "config/generated/StbM_Cfg.h"
     }
   ],
   "dependencies": ["EthTSyn", "CanTSyn", "Det"],

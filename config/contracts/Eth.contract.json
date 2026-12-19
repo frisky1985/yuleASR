@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/eth_Cfg.h"
+      "path": "config/generated/Eth_Cfg.h"
     }
   ],
   "dependencies": ["EthIf"],

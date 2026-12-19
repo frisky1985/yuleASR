@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/ipdum_Cfg.h"
+      "path": "config/generated/IpduM_Cfg.h"
     }
   ],
   "dependencies": ["PduR", "Com"],

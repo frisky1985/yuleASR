@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/udpNm_Cfg.h"
+      "path": "config/generated/UdpNm_Cfg.h"
     }
   ],
   "dependencies": ["SoAd", "Nm", "ComM", "Det"],

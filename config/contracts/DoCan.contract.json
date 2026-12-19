@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/docan_Cfg.h"
+      "path": "config/generated/DoCan_Cfg.h"
     }
   ],
   "dependencies": ["Dcm", "CanTp", "PduR", "Det"],

@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/schm_Cfg.h"
+      "path": "config/generated/SchM_Cfg.h"
     }
   ],
   "dependencies": ["Os"],

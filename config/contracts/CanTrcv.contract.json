@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/cantrcv_Cfg.h"
+      "path": "config/generated/CanTrcv_Cfg.h"
     }
   ],
   "dependencies": ["Dio", "Spi", "EcuM"],

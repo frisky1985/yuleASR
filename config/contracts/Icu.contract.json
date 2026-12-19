@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/icu_Cfg.h"
+      "path": "config/generated/Icu_Cfg.h"
     }
   ],
   "parameters": [

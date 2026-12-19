@@ -24,11 +24,19 @@
 #define SPI_VERSION_INFO_API    STD_ON
 #define SPI_MAX_EXTERNAL_DEV    (16U)
 #define SPI_SERVICE_ID_GETVERSIONINFO    (9U)
+#define SPI_CHANNEL_BUFFERS_ALLOWED    (2U)
+#define SPI_INTERRUPTIBLE_SEQ_ALLOWED    STD_ON
+#define SPI_HW_STATUS_API    STD_ON
+#define SPI_CANCEL_API    STD_ON
 
 /*==================================================================================================
 *                                    Module Configuration Counts
 *================================================================================================*/
 #define SPI_CHANNEL_COUNT    (4U)
+#define SPI_NUM_CHANNELS    (4U)
+#define SPI_NUM_JOBS    (8U)
+#define SPI_NUM_SEQUENCES    (4U)
+#define SPI_NUM_HW_UNITS    (3U)
 
 /*==================================================================================================
 *                                    Processing Modes

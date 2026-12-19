@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/doIP_Cfg.h"
+      "path": "config/generated/DoIP_Cfg.h"
     }
   ],
   "dependencies": ["SoAd", "Dcm"],

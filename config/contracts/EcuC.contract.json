@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/ecuC_Cfg.h"
+      "path": "config/generated/EcuC_Cfg.h"
     }
   ],
   "dependencies": ["PduR", "Com", "Det"],

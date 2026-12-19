@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/crypto_Cfg.h"
+      "path": "config/generated/Crypto_Cfg.h"
     }
   ],
   "dependencies": ["CryIf", "Csm"],

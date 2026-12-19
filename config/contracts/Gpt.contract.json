@@ -4,11 +4,11 @@
   "moduleVersion": "1.0.0",
   "arRelease": "4.4.0",
   "variant": "pre-compile",
-  "defaultsSource": "config/input/mcal/Gpt_Cfg.h",
+  "defaultsSource": "src/bsw/mcal/gpt/include/Gpt_Cfg.h",
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/gpt_Cfg.h"
+      "path": "config/generated/Gpt_Cfg.h"
     }
   ],
   "dependencies": [

@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/dlt_Cfg.h"
+      "path": "config/generated/Dlt_Cfg.h"
     }
   ],
   "dependencies": ["Com", "Det"],

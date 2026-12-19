@@ -4,8 +4,8 @@
   "moduleVersion": "1.0.0",
   "arRelease": "4.4.0",
   "variant": "pre-compile",
-  "defaultsSource": "config/input/mcal/Mcu_Cfg.h",
-  "artifacts": [{ "kind": "header", "path": "config/generated/mcu_Cfg.h" }],
+  "defaultsSource": "src/bsw/mcal/mcu/include/Mcu_Cfg.h",
+  "artifacts": [{ "kind": "header", "path": "config/generated/Mcu_Cfg.h" }],
   "dependencies": [],
   "parameters": [
     {

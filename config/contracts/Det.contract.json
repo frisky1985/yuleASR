@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/det_Cfg.h"
+      "path": "config/generated/Det_Cfg.h"
     }
   ],
   "dependencies": ["Dem", "Dlt"],

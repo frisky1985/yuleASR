@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/mqtt_Cfg.h"
+      "path": "config/generated/Mqtt_Cfg.h"
     }
   ],
   "dependencies": ["TcpIp", "Tls", "Det"],

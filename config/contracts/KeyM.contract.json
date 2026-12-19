@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/keym_Cfg.h"
+      "path": "config/generated/KeyM_Cfg.h"
     }
   ],
   "dependencies": ["Csm", "NvM"],

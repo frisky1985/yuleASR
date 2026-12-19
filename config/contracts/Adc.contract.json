@@ -4,11 +4,11 @@
   "moduleVersion": "1.0.0",
   "arRelease": "4.4.0",
   "variant": "pre-compile",
-  "defaultsSource": "config/input/mcal/Adc_Cfg.h",
+  "defaultsSource": "src/bsw/mcal/adc/include/Adc_Cfg.h",
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/adc_Cfg.h"
+      "path": "config/generated/Adc_Cfg.h"
     }
   ],
   "parameters": [

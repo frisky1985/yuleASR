@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/fim_Cfg.h"
+      "path": "config/generated/FiM_Cfg.h"
     }
   ],
   "dependencies": ["Dem", "Rte", "Det"],

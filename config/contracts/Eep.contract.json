@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/eep_Cfg.h"
+      "path": "config/generated/Eep_Cfg.h"
     }
   ],
   "dependencies": ["MemIf"],

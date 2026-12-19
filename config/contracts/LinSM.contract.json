@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/linSM_Cfg.h"
+      "path": "config/generated/LinSM_Cfg.h"
     }
   ],
   "dependencies": ["ComM", "LinIf"],

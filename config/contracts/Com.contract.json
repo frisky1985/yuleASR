@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/com_Cfg.h"
+      "path": "config/generated/Com_Cfg.h"
     }
   ],
   "dependencies": ["PduR"],

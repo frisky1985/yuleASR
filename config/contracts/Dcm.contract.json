@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/dcm_Cfg.h"
+      "path": "config/generated/Dcm_Cfg.h"
     }
   ],
   "dependencies": [

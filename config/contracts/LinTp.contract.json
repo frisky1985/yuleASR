@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/linTp_Cfg.h"
+      "path": "config/generated/LinTp_Cfg.h"
     }
   ],
   "dependencies": ["LinIf", "PduR", "Det"],

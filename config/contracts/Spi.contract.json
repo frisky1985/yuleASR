@@ -4,11 +4,11 @@
   "moduleVersion": "1.0.0",
   "arRelease": "4.4.0",
   "variant": "pre-compile",
-  "defaultsSource": "config/input/mcal/Spi_Cfg.h",
+  "defaultsSource": "src/bsw/mcal/spi/include/Spi_Cfg.h",
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/spi_Cfg.h"
+      "path": "config/generated/Spi_Cfg.h"
     }
   ],
   "parameters": [
@@ -60,7 +60,7 @@
       "key": "channels",
       "macro": "SPI_NUM_CHANNELS",
       "type": "integer",
-      "default": 8,
+      "default": 4,
       "min": 1,
       "description": "通道数量"
     },
@@ -84,7 +84,7 @@
       "key": "hw_units",
       "macro": "SPI_NUM_HW_UNITS",
       "type": "integer",
-      "default": 4,
+      "default": 3,
       "min": 1,
       "description": "SPI 硬件单元数量"
     }

@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/someip_Cfg.h"
+      "path": "config/generated/SomeIp_Cfg.h"
     }
   ],
   "dependencies": ["SoAd", "SomeIpTp", "PduR"],

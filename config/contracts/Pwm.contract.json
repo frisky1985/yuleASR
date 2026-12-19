@@ -4,11 +4,11 @@
   "moduleVersion": "1.0.0",
   "arRelease": "4.4.0",
   "variant": "post-build",
-  "defaultsSource": "config/input/mcal/Pwm_Cfg.h",
+  "defaultsSource": "src/bsw/mcal/pwm/include/Pwm_Cfg.h",
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/pwm_Cfg.h"
+      "path": "config/generated/Pwm_Cfg.h"
     }
   ],
   "dependencies": [

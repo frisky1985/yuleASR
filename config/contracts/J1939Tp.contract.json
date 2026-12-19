@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/j1939tp_Cfg.h"
+      "path": "config/generated/J1939Tp_Cfg.h"
     }
   ],
   "dependencies": ["PduR", "CanIf", "J1939Nm", "Det"],

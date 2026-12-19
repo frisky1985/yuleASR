@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/wdgif_Cfg.h"
+      "path": "config/generated/WdgIf_Cfg.h"
     }
   ],
   "dependencies": ["Wdg", "WdgM"],

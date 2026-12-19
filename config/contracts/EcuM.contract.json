@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/ecum_Cfg.h"
+      "path": "config/generated/EcuM_Cfg.h"
     }
   ],
   "dependencies": ["BswM", "ComM", "NvM", "SchM", "WdgM"],

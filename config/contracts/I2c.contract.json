@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/i2c_Cfg.h"
+      "path": "config/generated/I2c_Cfg.h"
     }
   ],
   "parameters": [

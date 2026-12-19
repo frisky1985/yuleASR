@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/e2e_Cfg.h"
+      "path": "config/generated/E2E_Cfg.h"
     }
   ],
   "dependencies": ["Crc"],

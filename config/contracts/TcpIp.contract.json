@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/tcpip_Cfg.h"
+      "path": "config/generated/TcpIp_Cfg.h"
     }
   ],
   "dependencies": ["EthIf", "EthSM"],

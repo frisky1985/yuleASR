@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/srp_Cfg.h"
+      "path": "config/generated/Srp_Cfg.h"
     }
   ],
   "dependencies": ["EthIf", "Det"],

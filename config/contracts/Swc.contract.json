@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/swc_Cfg.h"
+      "path": "config/generated/Swc_Cfg.h"
     }
   ],
   "dependencies": ["Rte", "Det"],

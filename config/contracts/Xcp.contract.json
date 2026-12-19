@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/xcp_Cfg.h"
+      "path": "config/generated/Xcp_Cfg.h"
     }
   ],
   "dependencies": ["PduR", "Fls", "CanIf"],

@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/ramsafety_Cfg.h"
+      "path": "config/generated/RamSafety_Cfg.h"
     }
   ],
   "dependencies": ["Det", "Dem"],

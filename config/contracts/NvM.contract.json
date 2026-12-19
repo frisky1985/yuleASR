@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/nvm_Cfg.h"
+      "path": "config/generated/NvM_Cfg.h"
     }
   ],
   "dependencies": [

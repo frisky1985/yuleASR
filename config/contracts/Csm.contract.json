@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/csm_Cfg.h"
+      "path": "config/generated/Csm_Cfg.h"
     }
   ],
   "dependencies": ["CryIf", "Dem"],

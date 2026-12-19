@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/canif_Cfg.h"
+      "path": "config/generated/CanIf_Cfg.h"
     }
   ],
   "dependencies": ["Can"],

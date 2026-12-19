@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/frif_Cfg.h"
+      "path": "config/generated/FrIf_Cfg.h"
     }
   ],
   "dependencies": ["Fr"],

@@ -4,8 +4,8 @@
   "moduleVersion": "1.0.0",
   "arRelease": "4.4.0",
   "variant": "pre-compile",
-  "defaultsSource": "config/input/mcal/Port_Cfg.h",
-  "artifacts": [{ "kind": "header", "path": "config/generated/port_Cfg.h" }],
+  "defaultsSource": "src/bsw/mcal/port/include/Port_Cfg.h",
+  "artifacts": [{ "kind": "header", "path": "config/generated/Port_Cfg.h" }],
   "dependencies": [],
   "parameters": [
     {

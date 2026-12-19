@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/fee_Cfg.h"
+      "path": "config/generated/Fee_Cfg.h"
     }
   ],
   "dependencies": ["Fls", "MemIf"],

@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/nm_Cfg.h"
+      "path": "config/generated/Nm_Cfg.h"
     }
   ],
   "dependencies": ["ComM", "CanNm", "LinNm"],

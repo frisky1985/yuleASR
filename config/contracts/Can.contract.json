@@ -4,8 +4,8 @@
   "moduleVersion": "1.0.0",
   "arRelease": "4.4.0",
   "variant": "pre-compile",
-  "defaultsSource": "config/input/mcal/Can_Cfg.h",
-  "artifacts": [{ "kind": "header", "path": "config/generated/can_Cfg.h" }],
+  "defaultsSource": "src/bsw/mcal/can/include/Can_Cfg.h",
+  "artifacts": [{ "kind": "header", "path": "config/generated/Can_Cfg.h" }],
   "dependencies": ["Mcu"],
   "parameters": [
     {

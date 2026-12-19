@@ -8,7 +8,7 @@
   "artifacts": [
     {
       "kind": "header",
-      "path": "config/generated/mem_Cfg.h"
+      "path": "config/generated/Mem_Cfg.h"
     }
   ],
   "dependencies": ["Det"],
