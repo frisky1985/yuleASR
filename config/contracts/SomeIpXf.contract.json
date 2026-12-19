@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "0.1",
+  "module": "SomeIpXf",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/services/someipxf/include/SomeIpXf_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/someipxf_Cfg.h"
+    }
+  ],
+  "dependencies": ["SomeIp", "E2E", "Crc", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "SOMEIPXF_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "SOMEIPXF_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "protocol.protocol_version", "macro": "SOMEIPXF_PROTOCOL_VERSION", "type": "integer", "default": 1, "min": 0, "max": 255, "description": "SOME/IP 协议版本" },
+    { "key": "protocol.interface_version", "macro": "SOMEIPXF_INTERFACE_VERSION", "type": "integer", "default": 1, "min": 0, "max": 255, "description": "SOME/IP 接口版本" },
+    { "key": "protocol.big_endian", "macro": "SOMEIPXF_BIG_ENDIAN", "type": "boolean", "default": true, "description": "默认大端序" },
+    { "key": "protocol.little_endian", "macro": "SOMEIPXF_LITTLE_ENDIAN", "type": "boolean", "default": false, "description": "默认小端序" },
+    { "key": "counts.transformers", "macro": "SOMEIPXF_NUMBER_OF_TRANSFORMERS", "type": "integer", "default": 8, "min": 1, "description": "变换器数量" },
+    { "key": "counts.data_elements", "macro": "SOMEIPXF_NUMBER_OF_DATA_ELEMENTS", "type": "integer", "default": 32, "min": 1, "description": "数据元素数量" },
+    { "key": "buffers.max_buffer_size", "macro": "SOMEIPXF_MAX_BUFFER_SIZE", "type": "integer", "default": 1400, "min": 1, "description": "序列化缓冲区大小" },
+    { "key": "buffers.max_string_length", "macro": "SOMEIPXF_MAX_STRING_LENGTH", "type": "integer", "default": 256, "min": 1, "description": "字符串最大长度" },
+    { "key": "buffers.max_array_elements", "macro": "SOMEIPXF_MAX_ARRAY_ELEMENTS", "type": "integer", "default": 64, "min": 1, "description": "数组元素最大个数" },
+    { "key": "types.enable_boolean", "macro": "SOMEIPXF_ENABLE_BOOLEAN", "type": "boolean", "default": true, "description": "boolean 类型序列化使能" },
+    { "key": "types.enable_uint8", "macro": "SOMEIPXF_ENABLE_UINT8", "type": "boolean", "default": true, "description": "uint8 类型序列化使能" },
+    { "key": "types.enable_uint16", "macro": "SOMEIPXF_ENABLE_UINT16", "type": "boolean", "default": true, "description": "uint16 类型序列化使能" },
+    { "key": "types.enable_uint32", "macro": "SOMEIPXF_ENABLE_UINT32", "type": "boolean", "default": true, "description": "uint32 类型序列化使能" },
+    { "key": "types.enable_uint64", "macro": "SOMEIPXF_ENABLE_UINT64", "type": "boolean", "default": true, "description": "uint64 类型序列化使能" },
+    { "key": "types.enable_sint8", "macro": "SOMEIPXF_ENABLE_SINT8", "type": "boolean", "default": true, "description": "sint8 类型序列化使能" },
+    { "key": "types.enable_sint16", "macro": "SOMEIPXF_ENABLE_SINT16", "type": "boolean", "default": true, "description": "sint16 类型序列化使能" },
+    { "key": "types.enable_sint32", "macro": "SOMEIPXF_ENABLE_SINT32", "type": "boolean", "default": true, "description": "sint32 类型序列化使能" },
+    { "key": "types.enable_sint64", "macro": "SOMEIPXF_ENABLE_SINT64", "type": "boolean", "default": true, "description": "sint64 类型序列化使能" },
+    { "key": "types.enable_float32", "macro": "SOMEIPXF_ENABLE_FLOAT32", "type": "boolean", "default": true, "description": "float32 类型序列化使能" },
+    { "key": "types.enable_float64", "macro": "SOMEIPXF_ENABLE_FLOAT64", "type": "boolean", "default": true, "description": "float64 类型序列化使能" },
+    { "key": "types.enable_string", "macro": "SOMEIPXF_ENABLE_STRING", "type": "boolean", "default": true, "description": "string 类型序列化使能" },
+    { "key": "types.enable_array", "macro": "SOMEIPXF_ENABLE_ARRAY", "type": "boolean", "default": true, "description": "array 类型序列化使能" },
+    { "key": "types.enable_struct", "macro": "SOMEIPXF_ENABLE_STRUCT", "type": "boolean", "default": true, "description": "struct 类型序列化使能" },
+    { "key": "types.enable_union", "macro": "SOMEIPXF_ENABLE_UNION", "type": "boolean", "default": false, "description": "union 类型序列化使能" },
+    { "key": "e2e.enabled", "macro": "SOMEIPXF_E2E_ENABLED", "type": "boolean", "default": false, "description": "E2E 保护使能" },
+    { "key": "e2e.profile", "macro": "SOMEIPXF_E2E_PROFILE", "type": "integer", "default": 0, "min": 0, "description": "E2E 保护配置档编号" }
+  ]
+}

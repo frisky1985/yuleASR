@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "0.1",
+  "module": "SomeIpSd",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/someipsd/include/SomeIpSd_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/someipsd_Cfg.h"
+    }
+  ],
+  "dependencies": ["SomeIp", "SoAd", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "SOMEIPSD_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "SOMEIPSD_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "protocol.protocol_version", "macro": "SOMEIPSD_PROTOCOL_VERSION", "type": "integer", "default": 1, "min": 0, "max": 255, "description": "SOME/IP-SD 协议版本" },
+    { "key": "protocol.interface_version", "macro": "SOMEIPSD_INTERFACE_VERSION", "type": "integer", "default": 1, "min": 0, "max": 255, "description": "SOME/IP-SD 接口版本" },
+    { "key": "protocol.header_size", "macro": "SOMEIPSD_HEADER_SIZE", "type": "integer", "default": 12, "min": 12, "description": "SD 报文头长度" },
+    { "key": "protocol.entry_length", "macro": "SOMEIPSD_ENTRY_LENGTH", "type": "integer", "default": 16, "min": 16, "description": "SD 条目固定长度" },
+    { "key": "counts.max_services", "macro": "SOMEIPSD_MAX_SERVICES", "type": "integer", "default": 32, "min": 1, "description": "可公告服务上限" },
+    { "key": "counts.max_subscriptions", "macro": "SOMEIPSD_MAX_SUBSCRIPTIONS", "type": "integer", "default": 64, "min": 1, "description": "事件组订阅上限" },
+    { "key": "timing.initial_delay_min_ms", "macro": "SOMEIPSD_INITIAL_DELAY_MIN_MS", "type": "integer", "default": 100, "min": 0, "description": "初始等待随机延时下限" },
+    { "key": "timing.initial_delay_max_ms", "macro": "SOMEIPSD_INITIAL_DELAY_MAX_MS", "type": "integer", "default": 500, "min": 0, "description": "初始等待随机延时上限" },
+    { "key": "timing.cyclic_offer_delay_ms", "macro": "SOMEIPSD_CYCLIC_OFFER_DELAY_MS", "type": "integer", "default": 3000, "min": 1, "description": "周期 Offer 间隔" },
+    { "key": "repetition.max", "macro": "SOMEIPSD_REPETITIONS_MAX", "type": "integer", "default": 3, "min": 0, "description": "重复阶段最大次数" },
+    { "key": "multicast.ip", "macro": "SOMEIPSD_MULTICAST_IP", "type": "integer", "default": 4026466305, "min": 0, "description": "SD 组播 IPv4 地址（网络字节序）" },
+    { "key": "multicast.port", "macro": "SOMEIPSD_MULTICAST_PORT", "type": "integer", "default": 30490, "min": 1, "max": 65535, "description": "SD 组播端口" }
+  ]
+}

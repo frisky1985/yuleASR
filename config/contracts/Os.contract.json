@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Os",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/os/include/Os_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/Os_Cfg.h"
+    }
+  ],
+  "dependencies": ["Mcu", "Det"],
+  "parameters": [
+    { "key": "general.dev_error_detect", "macro": "OS_CFG_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "counts.tasks", "macro": "OS_TASK_COUNT", "type": "integer", "default": 9, "min": 1, "description": "任务数量" },
+    { "key": "counts.alarms", "macro": "OS_CFG_NUM_ALARMS", "type": "integer", "default": 8, "min": 0, "description": "报警（Alarm）数量" },
+    { "key": "counts.resources", "macro": "OS_CFG_NUM_RESOURCES", "type": "integer", "default": 4, "min": 0, "description": "资源（Resource）数量" },
+    { "key": "counts.main_counter_ticks_per_ms", "macro": "OS_CFG_MAIN_COUNTER_TICKS_PER_MS", "type": "integer", "default": 1, "min": 1, "description": "主计数器每毫秒滴答数" },
+    { "key": "counts.main_counter_max_allowed", "macro": "OS_CFG_MAIN_COUNTER_MAX_ALLOWED", "type": "integer", "default": 4294967295, "min": 1, "description": "主计数器最大值" },
+    { "key": "counts.main_counter_min_cycle", "macro": "OS_CFG_MAIN_COUNTER_MIN_CYCLE", "type": "integer", "default": 1, "min": 1, "description": "主计数器最小周期" },
+    { "key": "stacks.task_size", "macro": "OS_CFG_TASK_STACK_SIZE", "type": "integer", "default": 4096, "min": 128, "description": "任务栈大小（字节）" },
+    { "key": "stacks.isr_size", "macro": "OS_CFG_ISR_STACK_SIZE", "type": "integer", "default": 2048, "min": 128, "description": "中断栈大小（字节）" },
+    { "key": "features.uartsx_sender_task", "macro": "OS_CFG_UARTSX_SENDER_TASK", "type": "boolean", "default": true, "description": "UartSx 异步日志发送任务使能" },
+    { "key": "features.use_get_service_id", "macro": "OS_CFG_USE_GET_SERVICE_ID", "type": "boolean", "default": true, "description": "服务 ID 获取接口使能" },
+    { "key": "features.use_parameter_access", "macro": "OS_CFG_USE_PARAMETER_ACCESS", "type": "boolean", "default": true, "description": "参数访问校验使能" },
+    { "key": "features.protection_hook", "macro": "OS_CFG_PROTECTION_HOOK", "type": "boolean", "default": false, "description": "保护钩子使能" },
+    { "key": "features.stack_monitoring", "macro": "OS_CFG_STACK_MONITORING", "type": "boolean", "default": true, "description": "栈监控使能" },
+    { "key": "features.startup_hook", "macro": "OS_CFG_STARTUP_HOOK", "type": "boolean", "default": true, "description": "启动钩子使能" },
+    { "key": "features.shutdown_hook", "macro": "OS_CFG_SHUTDOWN_HOOK", "type": "boolean", "default": true, "description": "关闭钩子使能" },
+    { "key": "features.error_hook", "macro": "OS_CFG_ERROR_HOOK", "type": "boolean", "default": true, "description": "错误钩子使能" },
+    { "key": "features.pretask_hook", "macro": "OS_CFG_PRETASK_HOOK", "type": "boolean", "default": false, "description": "任务切换前钩子使能" },
+    { "key": "features.posttask_hook", "macro": "OS_CFG_POSTTASK_HOOK", "type": "boolean", "default": false, "description": "任务切换后钩子使能" },
+    { "key": "timing.alarm_period_10ms", "macro": "OS_ALARM_PERIOD_10MS", "type": "integer", "default": 10, "min": 1, "description": "10 ms 报警周期" },
+    { "key": "timing.alarm_period_50ms", "macro": "OS_ALARM_PERIOD_50MS", "type": "integer", "default": 50, "min": 1, "description": "50 ms 报警周期" },
+    { "key": "timing.alarm_period_100ms", "macro": "OS_ALARM_PERIOD_100MS", "type": "integer", "default": 100, "min": 1, "description": "100 ms 报警周期" }
+  ]
+}

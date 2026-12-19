@@ -415,3 +415,23 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 2. **但 65 个参数也暴露了它的天花板**：增加第 3 个通道要复制 19 个宏、改契约 19 行；而容器化后只需加一个实例。**参数数与实例数成正比，是扁平契约的结构性成本**。LinNm 应作为下一个容器化试点（`NmChannel`，multiplicity `1..*`）。
 3. **`LinTp` 的 `nsdu_count = 4` 与 `rx=2 / tx=2` 是三个独立数字**：它们之间必须满足 `nsdu_count == rx + tx`，但契约无法表达。这是 Batch 13 提出的"参数间约束"的又一实例，且这次是**简单的算术恒等式**，用 `constraints` 一行就能表达，收益/成本比极高。
 4. **`SomeIpIf` 只有 8 个参数，是"协议常量多、配置项少"的代表**：协议版本、头长度、报文上限都是标准常量。对标工具把真正的配置放在 `SomeIp` / `SoAd` 里（服务、端点、事件组），SomeIpIf 只是胶水层。这与 Batch 13 的 DoCan 同构：**胶水层不需要独立配置空间，需要的是引用**。
+
+### Batch 15 — SomeIpSd / SomeIpXf / Os（服务发现、序列化变换、操作系统）
+
+本批新增：`SomeIpSd`（14 参数）、`SomeIpXf`（28 参数）、`Os`（21 参数），共 63 个参数；累计 86 份契约 / 2199 参数。`Os` 是本轮最后一块核心基础模块，其契约暴露了**条件编译宏**无法被扁平契约表达的问题。
+
+| 维度 | yuleASR（本批） | TRESOS | DaVinci Configurator |
+|:-----|:---------------|:-------|:---------------------|
+| 结构建模 | `SomeIpSd` 是 14 个全局标量（组播地址、端口、Offer 时序），**服务与事件组不在契约里**；`SomeIpXf` 用 15 个 `types.enable_*` 开关表达类型支持；`Os` 只有任务/报警/资源的**数量**，任务表（优先级、调度策略、栈、事件掩码）在 `Os_Cfg.c` 里 | SomeIpSd 有 `SomeIpSdService` / `SomeIpSdEventGroup` 容器并引用 SomeIp 服务；SomeIpXf 有 `DataTransformer` 容器；Os 有 `OsTask` / `OsAlarm` / `OsResource` / `OsIsr` 完整容器树（含优先级、调度表、事件掩码、栈大小、Autostart） | 同标准，Os 容器树是工具的核心资产，支持调度可行性分析与优先级冲突检测 |
+| 引用与一致性 | `SomeIpSd` 与 SomeIp 服务无引用；`Os` 的 `OS_EVENT_*`（1/2/4/8/16）是位掩码常量，任务与事件的绑定完全在 C 表里 | SD 服务引用 SomeIp 服务定义；Os 任务引用事件、报警引用计数器与任务、资源引用任务 | 引用完整性 + 调度分析（优先级反转、CPU 占用） |
+| 变体 | 全部 `pre-compile` | Os 任务/报警参数支持 post-build（同一 ECU 不同调度配置）；SD 服务支持 post-build | 同左，Os 支持多调度表数据集 |
+| 校验能力 | 本批 63 个宏零漂移；`SomeIpSd` 的端口限 1..65535、`SomeIpXf` 的缓冲区/字符串/数组上限均被约束；**`Os` 无法校验"任务优先级唯一""报警周期可被主计数器整除""事件掩码位宽足够"** | Os 的调度可行性、优先级唯一性、计数器整除性是核心校验项 | 同左，并可做最坏响应时间分析 |
+| 产物 | 3 个配置头，`-Werror` 独立 include 通过 | ECUC ARXML + OS 配置 + RTE 任务映射 | ECUC ARXML + RTE + 调度分析报告 |
+| 可用性 | CLI；`Os` 的任务表需手改 `Os_Cfg.c` | 图形化调度编辑器 | 图形化成熟，与 RTE 任务映射联动 |
+
+本批结论：
+
+1. **`Os` 是"契约只能数个数、实现决定一切"的终极案例**：21 个参数里没有一个能描述"`OsTask_10ms` 的优先级是 3、周期 10 ms、能接收 CAN 事件"。任务表里 9 个任务的全部属性都在 `Os_Cfg.c` 的 C 结构体里。**对标工具的 Os 容器树是它最核心的竞争力**，我们与它的差距不是"少几个参数"，而是"整个任务模型没有配置化"。这是本轮对标中最本质的差距之一。
+2. **`Os_Cfg.h` 的条件编译使契约必须"挑一个分支"**：`OS_CFG_NUM_TASKS` 在 `#if OS_CFG_UARTSX_SENDER_TASK` 下有两个定义（9 / 8），漂移校验只能取到后一个。契约因此改用具名常量 `OS_TASK_COUNT`（9）。这说明**元模型缺少"条件默认值"表达力**：`default` 只能是单值，不能是 `if (uartsx_sender_task) 9 else 8`。建议给参数加 `defaultWhen`（条件默认值），这是与 Batch 13 的 `constraints` 同等重要的演进项。
+3. **`SomeIpXf` 的 15 个类型开关是"能力位图"的扁平化**：对标工具用一个 `DataTransformer` 容器 + 引用类型表来表达，我们用 15 个 boolean。能校验"是否开启"，但校验不了"开启 union 后缓冲区是否够用"。**能力开关之间的组合约束，是 `constraints` 的另一类诉求**。
+4. **`SomeIpSd` 的服务/事件组缺失与 Batch 14 的 SomeIpIf 同源**：SOME/IP 栈真正的配置空间在 `SomeIp`（服务、方法、事件组）里，SD/Xf/If 只是协议胶水。**本批三模块合计 63 参数，但没有任何一个能描述"有哪些服务"**——这印证了 Batch 13/14 的判断：胶水层需要引用，不需要独立配置空间。

@@ -2229,7 +2229,7 @@
       }
     },
     "someipsd": {
-      "name": "someipsd",
+      "name": "SomeIpSd",
       "enabled": true,
       "version": "1.0.0",
       "general": {
@@ -2247,7 +2247,7 @@
       }
     },
     "someipxf": {
-      "name": "someipxf",
+      "name": "SomeIpXf",
       "enabled": true,
       "version": "1.0.0",
       "general": {
