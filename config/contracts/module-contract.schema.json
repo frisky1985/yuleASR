@@ -15,12 +15,27 @@
   ],
   "additionalProperties": false,
   "properties": {
-    "schemaVersion": { "const": "0.1" },
-    "module": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
-    "moduleVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
-    "arRelease": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "schemaVersion": {
+      "const": "0.1"
+    },
+    "module": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9]*$"
+    },
+    "moduleVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "arRelease": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
     "variant": {
-      "enum": ["pre-compile", "link-time"],
+      "enum": [
+        "pre-compile",
+        "link-time",
+        "post-build"
+      ],
       "description": "pre-compile：生成宏头；link-time：生成 ECUC 配置对象。同一模块只允许一种。"
     },
     "defaultsSource": {
@@ -29,7 +44,10 @@
     },
     "dependencies": {
       "type": "array",
-      "items": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z0-9]*$"
+      },
       "description": "依赖的其它模块（仅声明，不替代跨模块引用校验）。"
     },
     "artifacts": {
@@ -37,30 +55,49 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["kind", "path"],
+        "required": [
+          "kind",
+          "path"
+        ],
         "additionalProperties": false,
         "properties": {
-          "kind": { "enum": ["header", "source"] },
-          "path": { "type": "string" }
+          "kind": {
+            "enum": [
+              "header",
+              "source"
+            ]
+          },
+          "path": {
+            "type": "string"
+          }
         }
       }
     },
     "parameters": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/parameter" }
+      "items": {
+        "$ref": "#/$defs/parameter"
+      }
     },
     "containers": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/container" },
+      "items": {
+        "$ref": "#/$defs/container"
+      },
       "description": "ECUC 容器（对应 AUTOSAR ECUC-PARAM-CONF-CONTAINER-DEF）；容器不产生宏，只进 ECUC/ARXML。"
     }
   },
   "$defs": {
     "container": {
       "type": "object",
-      "required": ["key", "name", "multiplicity", "parameters"],
+      "required": [
+        "key",
+        "name",
+        "multiplicity",
+        "parameters"
+      ],
       "additionalProperties": false,
       "properties": {
         "key": {
@@ -78,24 +115,46 @@
           "pattern": "^([01]\\.\\.(\\*|[1-9][0-9]*)|[1-9][0-9]*)$",
           "description": "实例数量约束：0..* / 0..n / m..n / n。"
         },
-        "description": { "type": "string" },
+        "description": {
+          "type": "string"
+        },
         "parameters": {
           "type": "array",
           "minItems": 1,
-          "items": { "$ref": "#/$defs/parameter" },
+          "items": {
+            "$ref": "#/$defs/parameter"
+          },
           "description": "容器内参数；key 为容器内相对小写路径。"
         },
         "containers": {
           "type": "array",
           "minItems": 1,
-          "items": { "$ref": "#/$defs/container" },
+          "items": {
+            "$ref": "#/$defs/container"
+          },
           "description": "子容器（SUB-CONTAINERS）。"
+        },
+        "choice": {
+          "type": "boolean",
+          "description": "CHOICE 容器：实例最多设置一个参数。"
+        },
+        "references": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/reference"
+          },
+          "description": "引用参数（ECUC-REFERENCE-DEF）：指向同模块内其它容器实例。"
         }
       }
     },
     "parameter": {
       "type": "object",
-      "required": ["key", "type", "default"],
+      "required": [
+        "key",
+        "type",
+        "default"
+      ],
       "additionalProperties": false,
       "properties": {
         "key": {
@@ -108,13 +167,64 @@
           "pattern": "^[A-Z][A-Z0-9_]*$",
           "description": "pre-compile 变体对应的宏名，用于与手写头比对。"
         },
-        "type": { "enum": ["boolean", "integer", "string", "enum", "array"] },
+        "type": {
+          "enum": [
+            "boolean",
+            "integer",
+            "string",
+            "enum",
+            "array"
+          ]
+        },
         "default": {},
-        "min": { "type": "number" },
-        "max": { "type": "number" },
-        "values": { "type": "array" },
-        "items": { "enum": ["boolean", "integer", "string"] },
-        "description": { "type": "string" }
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "values": {
+          "type": "array"
+        },
+        "items": {
+          "enum": [
+            "boolean",
+            "integer",
+            "string"
+          ]
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "required": [
+        "key",
+        "target",
+        "multiplicity"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "工程配置中的引用键，如 adc_group_definition。"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9]*$",
+          "description": "目标容器定义名。"
+        },
+        "multiplicity": {
+          "type": "string",
+          "pattern": "^([01]\\.\\.(\\*|[1-9][0-9]*)|[1-9][0-9]*)$",
+          "description": "引用数量约束。"
+        },
+        "description": {
+          "type": "string"
+        }
       }
     }
   }

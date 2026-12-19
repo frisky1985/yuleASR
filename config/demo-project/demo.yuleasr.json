@@ -206,6 +206,10 @@
               "group_id": 0,
               "hw_unit": 0,
               "group_notification": true,
+              "adc_group_definition": [
+                "AdcGroup.0.AdcChannel.0",
+                "AdcGroup.0.AdcChannel.1"
+              ],
               "children": [
                 {
                   "name": "AdcChannel",
@@ -282,7 +286,15 @@
               "baud_rate": 1000000
             }
           ]
-        }
+        },
+      {
+        "name": "SpiChipSelect",
+        "instances": [
+          {
+            "chip_select_pin": 10
+          }
+        ]
+      }
       ]
     },
     {

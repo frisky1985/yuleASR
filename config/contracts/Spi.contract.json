@@ -5,7 +5,12 @@
   "arRelease": "4.4.0",
   "variant": "pre-compile",
   "defaultsSource": "config/input/mcal/Spi_Cfg.h",
-  "artifacts": [{ "kind": "header", "path": "config/generated/spi_Cfg.h" }],
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/spi_Cfg.h"
+    }
+  ],
   "parameters": [
     {
       "key": "general.dev_error_detect",
@@ -214,6 +219,28 @@
           "default": 1000000,
           "min": 1,
           "description": "设备波特率（bit/s）"
+        }
+      ]
+    },
+    {
+      "key": "spi_chip_select",
+      "name": "SpiChipSelect",
+      "multiplicity": "0..1",
+      "choice": true,
+      "description": "片选方式（CHOICE 容器）：软件片选引脚与硬件片选互斥",
+      "parameters": [
+        {
+          "key": "chip_select_pin",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "软件片选引脚"
+        },
+        {
+          "key": "hardware_chip_select",
+          "type": "boolean",
+          "default": false,
+          "description": "硬件片选使能"
         }
       ]
     }

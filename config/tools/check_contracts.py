@@ -182,7 +182,13 @@ def check_parameter_list(parameters, field, add):
             add("error", "E_ARRAY_ITEMS", subfield, "type=array 时必须提供 items")
 
 
-def check_container_tree(containers, field, add):
+def collect_container_names(containers, names):
+    for container in containers:
+        names.add(container["name"])
+        collect_container_names(container.get("containers", []), names)
+
+
+def check_container_tree(containers, field, add, all_names=None):
     """容器树校验：同级 key/name 唯一；容器内参数只做结构校验。
 
     容器不产生宏（对应 ECUC 配置对象），因此容器参数不参与 defaultsSource 的
@@ -209,8 +215,26 @@ def check_container_tree(containers, field, add):
                     f"{subfield}.parameters[{parameter_index}].macro",
                     f"容器参数 {parameter['key']} 的 macro 不参与生成",
                 )
+        if "choice" in container and not isinstance(container["choice"], bool):
+            add("error", "E_CHOICE_TYPE", f"{subfield}.choice", "choice 必须是布尔值")
+
+        seen_refs = set()
+        for ref_index, reference in enumerate(container.get("references", [])):
+            ref_field = f"{subfield}.references[{ref_index}]"
+            key = reference["key"]
+            if key in seen_refs:
+                add("error", "E_DUPLICATE_REFERENCE", ref_field, f"引用 key 重复: {key}")
+            seen_refs.add(key)
+            if all_names is not None and reference["target"] not in all_names:
+                add(
+                    "error",
+                    "E_REFERENCE_TARGET",
+                    f"{ref_field}.target",
+                    f"引用了未声明的容器 {reference['target']}",
+                )
+
         check_parameter_list(container["parameters"], f"{subfield}.parameters", add)
-        check_container_tree(container.get("containers", []), f"{subfield}.containers", add)
+        check_container_tree(container.get("containers", []), f"{subfield}.containers", add, all_names)
 
 
 def check_contract(path, schema, root, issues):
@@ -233,7 +257,9 @@ def check_contract(path, schema, root, issues):
         add("error", "E_MODULE_NAME", "module", f"module={contract['module']} 与文件名不一致")
 
     check_parameter_list(contract["parameters"], "parameters", add)
-    check_container_tree(contract.get("containers", []), "containers", add)
+    container_names = set()
+    collect_container_names(contract.get("containers", []), container_names)
+    check_container_tree(contract.get("containers", []), "containers", add, container_names)
 
     source = contract.get("defaultsSource")
     if not source:

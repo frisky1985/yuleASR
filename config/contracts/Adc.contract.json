@@ -5,7 +5,12 @@
   "arRelease": "4.4.0",
   "variant": "pre-compile",
   "defaultsSource": "config/input/mcal/Adc_Cfg.h",
-  "artifacts": [{ "kind": "header", "path": "config/generated/adc_Cfg.h" }],
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/adc_Cfg.h"
+    }
+  ],
   "parameters": [
     {
       "key": "general.dev_error_detect",
@@ -212,6 +217,14 @@
               "description": "通道输入选择"
             }
           ]
+        }
+      ],
+      "references": [
+        {
+          "key": "adc_group_definition",
+          "target": "AdcChannel",
+          "multiplicity": "1..*",
+          "description": "组内参与的通道（ECUC-REFERENCE-DEF），引用 AdcChannel 实例"
         }
       ]
     },

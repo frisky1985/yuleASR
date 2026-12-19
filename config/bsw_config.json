@@ -82,7 +82,17 @@
       "channels": 4,
       "jobs": 8,
       "sequences": 4,
-      "hw_units": 3
+      "hw_units": 3,
+      "containers": [
+        {
+          "name": "SpiChipSelect",
+          "instances": [
+            {
+              "chip_select_pin": 10
+            }
+          ]
+        }
+      ]
     },
     "Gpt": {
       "name": "Gpt",
@@ -1189,6 +1199,10 @@
                     }
                   ]
                 }
+              ],
+              "adc_group_definition": [
+                "AdcGroup.0.AdcChannel.0",
+                "AdcGroup.0.AdcChannel.1"
               ]
             }
           ]
