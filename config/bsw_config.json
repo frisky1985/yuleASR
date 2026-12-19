@@ -145,6 +145,28 @@
             }
           ]
         }
+      ],
+      "channels": [
+        {
+          "name": "CH0",
+          "id": 0,
+          "tick_frequency_hz": 1000
+        },
+        {
+          "name": "CH1",
+          "id": 1,
+          "tick_frequency_hz": 10000
+        },
+        {
+          "name": "CH2",
+          "id": 2,
+          "tick_frequency_hz": 100000
+        },
+        {
+          "name": "CH3",
+          "id": 3,
+          "tick_frequency_hz": 1000000
+        }
       ]
     },
     "CanIf": {

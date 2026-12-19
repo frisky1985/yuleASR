@@ -549,7 +549,7 @@
           "description": "Channels configuration"
         },
         "max_tick_value": {
-          "type": "string",
+          "type": ["string", "integer"],
           "description": "Configuration for max tick value"
         }
       }

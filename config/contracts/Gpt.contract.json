@@ -5,8 +5,15 @@
   "arRelease": "4.4.0",
   "variant": "pre-compile",
   "defaultsSource": "config/input/mcal/Gpt_Cfg.h",
-  "artifacts": [{ "kind": "header", "path": "config/generated/gpt_Cfg.h" }],
-  "dependencies": ["Mcu"],
+  "artifacts": [
+    {
+      "kind": "header",
+      "path": "config/generated/gpt_Cfg.h"
+    }
+  ],
+  "dependencies": [
+    "Mcu"
+  ],
   "parameters": [
     {
       "key": "general.dev_error_detect",
@@ -93,12 +100,12 @@
       "description": "预定义 100us/32bit 定时器"
     },
     {
-      "key": "channels",
+      "key": "num_channels",
       "macro": "GPT_NUM_CHANNELS",
       "type": "integer",
       "default": 8,
       "min": 1,
-      "description": "定时器通道数量"
+      "description": "通道数量（与 GptChannel 容器实例数一致）"
     },
     {
       "key": "clock_frequency_hz",
