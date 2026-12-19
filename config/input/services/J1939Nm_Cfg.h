@@ -50,30 +50,30 @@
 /*==================================================================================================
 *                                    NAME FIELD MASKS
 ==================================================================================================*/
-#define J1939NM_NAME_IDENTITY_NUMBER_MASK   (0x00000000001FFFFFULL) /*!< Identity Number (21 bits) */
-#define J1939NM_NAME_MANUFACTURER_CODE_MASK (0x00000007FFE00000ULL) /*!< Manufacturer Code (11 bits) */
-#define J1939NM_NAME_ECU_INSTANCE_MASK      (0x0000003800000000ULL) /*!< ECU Instance (3 bits) */
-#define J1939NM_NAME_FUNCTION_INSTANCE_MASK (0x000007C000000000ULL) /*!< Function Instance (5 bits) */
-#define J1939NM_NAME_FUNCTION_MASK          (0x0007F80000000000ULL) /*!< Function (8 bits) */
-#define J1939NM_NAME_RESERVED_MASK          (0x0008000000000000ULL) /*!< Reserved (1 bit) */
-#define J1939NM_NAME_VEHICLE_SYSTEM_MASK    (0x07F0000000000000ULL) /*!< Vehicle System (7 bits) */
-#define J1939NM_NAME_VEHICLE_SYSTEM_INSTANCE_MASK (0x7800000000000000ULL) /*!< Vehicle System Instance (4 bits) */
-#define J1939NM_NAME_INDUSTRY_GROUP_MASK    (0x8000000000000000ULL) /*!< Industry Group (3 bits) - partially overlaps */
-#define J1939NM_NAME_ARBITRARY_ADDRESS_CAPABLE_MASK (0x8000000000000000ULL) /*!< Arbitrary Address Capable (1 bit) */
+#define J1939NM_NAME_IDENTITY_NUMBER_MASK (0x00000000001FFFFFULL) /*!< Identity Number (21 bits) */
+#define J1939NM_NAME_MANUFACTURER_CODE_MASK (0x00000000FFE00000ULL) /*!< Manufacturer Code (11 bits) */
+#define J1939NM_NAME_ECU_INSTANCE_MASK (0x0000000700000000ULL) /*!< Ecu Instance (3 bits) */
+#define J1939NM_NAME_FUNCTION_INSTANCE_MASK (0x000000F800000000ULL) /*!< Function Instance (5 bits) */
+#define J1939NM_NAME_FUNCTION_MASK (0x0000FF0000000000ULL) /*!< Function (8 bits) */
+#define J1939NM_NAME_RESERVED_MASK (0x0001000000000000ULL) /*!< Reserved (1 bits) */
+#define J1939NM_NAME_VEHICLE_SYSTEM_MASK (0x001E000000000000ULL) /*!< Vehicle System (4 bits) */
+#define J1939NM_NAME_VEHICLE_SYSTEM_INSTANCE_MASK (0x01E0000000000000ULL) /*!< Vehicle System Instance (4 bits) */
+#define J1939NM_NAME_INDUSTRY_GROUP_MASK (0x0E00000000000000ULL) /*!< Industry Group (3 bits) */
+#define J1939NM_NAME_ARBITRARY_ADDRESS_CAPABLE_MASK (0x1000000000000000ULL) /*!< Arbitrary Address Capable (1 bits) */
 
 /*==================================================================================================
 *                                    NAME FIELD SHIFTS
 ==================================================================================================*/
-#define J1939NM_NAME_IDENTITY_NUMBER_SHIFT  (0U)
+#define J1939NM_NAME_IDENTITY_NUMBER_SHIFT (0U)
 #define J1939NM_NAME_MANUFACTURER_CODE_SHIFT (21U)
-#define J1939NM_NAME_ECU_INSTANCE_SHIFT     (32U)
+#define J1939NM_NAME_ECU_INSTANCE_SHIFT (32U)
 #define J1939NM_NAME_FUNCTION_INSTANCE_SHIFT (35U)
-#define J1939NM_NAME_FUNCTION_SHIFT         (40U)
-#define J1939NM_NAME_RESERVED_SHIFT         (48U)
-#define J1939NM_NAME_VEHICLE_SYSTEM_SHIFT   (49U)
-#define J1939NM_NAME_VEHICLE_SYSTEM_INSTANCE_SHIFT (56U)
-#define J1939NM_NAME_INDUSTRY_GROUP_SHIFT   (60U)
-#define J1939NM_NAME_ARBITRARY_ADDRESS_CAPABLE_SHIFT (63U)
+#define J1939NM_NAME_FUNCTION_SHIFT (40U)
+#define J1939NM_NAME_RESERVED_SHIFT (48U)
+#define J1939NM_NAME_VEHICLE_SYSTEM_SHIFT (49U)
+#define J1939NM_NAME_VEHICLE_SYSTEM_INSTANCE_SHIFT (53U)
+#define J1939NM_NAME_INDUSTRY_GROUP_SHIFT (57U)
+#define J1939NM_NAME_ARBITRARY_ADDRESS_CAPABLE_SHIFT (60U)
 
 /*==================================================================================================
 *                                    DEFAULT NAME CONFIGURATION

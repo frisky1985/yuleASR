@@ -23,7 +23,7 @@
     { "key": "general.error_hook", "macro": "OS_CFG_ERROR_HOOK", "type": "boolean", "default": true, "description": "错误钩子使能" },
     { "key": "general.pretask_hook", "macro": "OS_CFG_PRETASK_HOOK", "type": "boolean", "default": false, "description": "任务切换前钩子使能" },
     { "key": "general.posttask_hook", "macro": "OS_CFG_POSTTASK_HOOK", "type": "boolean", "default": false, "description": "任务切换后钩子使能" },
-    { "key": "counts.tasks", "macro": "OS_CFG_NUM_TASKS", "type": "integer", "default": 8, "min": 1, "description": "任务数量" },
+    { "key": "counts.tasks", "macro": "OS_CFG_NUM_TASKS", "type": "integer", "default": 9, "min": 1, "description": "任务数量（含 UartSx 发送任务；头文件 #if 生效分支为 9）" },
     { "key": "counts.alarms", "type": "integer", "default": 6, "min": 0, "description": "报警（Alarm）数量" },
     { "key": "counts.resources", "macro": "OS_CFG_NUM_RESOURCES", "type": "integer", "default": 4, "min": 0, "description": "资源（Resource）数量" },
     { "key": "counts.task_count_reserved", "type": "integer", "default": 8, "min": 1, "description": "任务表预留槽位数" },
@@ -43,6 +43,7 @@
       "key": "tasks",
       "name": "OsTask",
       "multiplicity": "0..*",
+      "unique": ["id"],
       "description": "任务表：名称与任务 ID（优先级/调度策略尚未配置化）",
       "parameters": [
         { "key": "name", "type": "string", "default": "Init", "description": "任务名称" },
@@ -53,6 +54,7 @@
       "key": "task_priorities",
       "name": "OsTaskPriority",
       "multiplicity": "0..*",
+      "unique": ["name"],
       "description": "任务优先级枚举表",
       "parameters": [
         { "key": "name", "type": "string", "default": "IDLE", "description": "优先级名称" },
@@ -63,6 +65,7 @@
       "key": "alarms",
       "name": "OsAlarm",
       "multiplicity": "0..*",
+      "unique": ["id"],
       "description": "报警表：名称与报警 ID",
       "parameters": [
         { "key": "name", "type": "string", "default": "BswM_MainFunction", "description": "报警名称" },
@@ -73,6 +76,7 @@
       "key": "alarm_periods",
       "name": "OsAlarmPeriod",
       "multiplicity": "0..*",
+      "unique": ["name"],
       "description": "报警周期表",
       "parameters": [
         { "key": "name", "type": "string", "default": "10MS", "description": "周期名称" },
@@ -83,6 +87,7 @@
       "key": "resources",
       "name": "OsResource",
       "multiplicity": "0..*",
+      "unique": ["id"],
       "description": "资源表：名称与资源 ID",
       "parameters": [
         { "key": "name", "type": "string", "default": "CanController", "description": "资源名称" },
@@ -93,6 +98,7 @@
       "key": "events",
       "name": "OsEvent",
       "multiplicity": "0..*",
+      "unique": ["mask"],
       "description": "事件表：名称与事件掩码",
       "parameters": [
         { "key": "name", "type": "string", "default": "INIT_COMPLETE", "description": "事件名称" },

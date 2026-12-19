@@ -36,10 +36,11 @@
     { "key": "name.manufacturer_code", "macro": "J1939NM_DEFAULT_MANUFACTURER_CODE", "type": "integer", "default": 2001, "min": 0, "description": "NAME 制造商代码" , "bitfield": { "group": "name", "offset": 21, "width": 11 } },
     { "key": "name.ecu_instance", "macro": "J1939NM_DEFAULT_ECU_INSTANCE", "type": "integer", "default": 0, "min": 0, "description": "NAME ECU 实例号" , "bitfield": { "group": "name", "offset": 32, "width": 3 } },
     { "key": "name.function_instance", "macro": "J1939NM_DEFAULT_FUNCTION_INSTANCE", "type": "integer", "default": 0, "min": 0, "description": "NAME 功能实例号" , "bitfield": { "group": "name", "offset": 35, "width": 5 } },
+    { "key": "name.reserved", "type": "integer", "default": 0, "min": 0, "max": 1, "description": "NAME 保留位（必须为 0，无对应宏）", "bitfield": { "group": "name", "offset": 48, "width": 1 } },
     { "key": "name.function", "macro": "J1939NM_DEFAULT_FUNCTION", "type": "integer", "default": 0, "min": 0, "description": "NAME 功能代码" , "bitfield": { "group": "name", "offset": 40, "width": 8 } },
     { "key": "name.vehicle_system", "macro": "J1939NM_DEFAULT_VEHICLE_SYSTEM", "type": "integer", "default": 0, "min": 0, "description": "NAME 车辆系统代码" , "bitfield": { "group": "name", "offset": 49, "width": 4 } },
-    { "key": "name.vehicle_system_instance", "macro": "J1939NM_DEFAULT_VEHICLE_SYSTEM_INSTANCE", "type": "integer", "default": 0, "min": 0, "description": "NAME 车辆系统实例号" , "bitfield": { "group": "name", "offset": 56, "width": 4 } },
-    { "key": "name.industry_group", "macro": "J1939NM_DEFAULT_INDUSTRY_GROUP", "type": "integer", "default": 0, "min": 0, "description": "NAME 行业组代码" , "bitfield": { "group": "name", "offset": 60, "width": 3 } },
+    { "key": "name.vehicle_system_instance", "macro": "J1939NM_DEFAULT_VEHICLE_SYSTEM_INSTANCE", "type": "integer", "default": 0, "min": 0, "description": "NAME 车辆系统实例号" , "bitfield": { "group": "name", "offset": 53, "width": 4 } },
+    { "key": "name.industry_group", "macro": "J1939NM_DEFAULT_INDUSTRY_GROUP", "type": "integer", "default": 0, "min": 0, "description": "NAME 行业组代码" , "bitfield": { "group": "name", "offset": 57, "width": 3 } },
     { "key": "name.arbitrary_address_capable", "macro": "J1939NM_DEFAULT_ARBITRARY_ADDRESS_CAPABLE", "type": "boolean", "default": true, "description": "NAME 支持任意地址声明（单位标志，不参与位宽校验）" }
   ]
 }

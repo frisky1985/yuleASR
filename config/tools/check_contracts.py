@@ -129,7 +129,9 @@ def validate_node(value, spec, schema, path, add):
 # ---------------------------------------------------------------------------
 
 def parse_defines(header_path):
+    """解析宏定义；同名宏出现多次时保留首个定义（对应 #if 的生效分支）。"""
     defines = {}
+    duplicates = {}
     for line in header_path.read_text(encoding="utf-8").splitlines():
         line = TRAILING_COMMENT_RE.sub("", line)
         match = DEFINE_RE.match(line)
@@ -137,8 +139,11 @@ def parse_defines(header_path):
             continue
         name, raw = match.group(1), match.group(2).strip()
         if raw.startswith("(") or raw:
-            defines[name] = raw
-    return defines
+            if name in defines and defines[name] != raw:
+                duplicates.setdefault(name, [defines[name]]).append(raw)
+                continue
+            defines.setdefault(name, raw)
+    return defines, duplicates
 
 
 def normalize_scalar(raw):
@@ -217,6 +222,16 @@ def check_container_tree(containers, field, add, all_names=None):
                 )
         if "choice" in container and not isinstance(container["choice"], bool):
             add("error", "E_CHOICE_TYPE", f"{subfield}.choice", "choice 必须是布尔值")
+
+        parameter_keys = {parameter["key"] for parameter in container["parameters"]}
+        for unique_index, unique_key in enumerate(container.get("unique", [])):
+            if unique_key not in parameter_keys:
+                add(
+                    "error",
+                    "E_UNIQUE_REF",
+                    f"{subfield}.unique[{unique_index}]",
+                    f"unique 引用了容器内不存在的参数 {unique_key}",
+                )
 
         seen_refs = set()
         for ref_index, reference in enumerate(container.get("references", [])):
@@ -403,7 +418,14 @@ def check_contract(path, schema, root, issues):
         add("error", "E_SOURCE_MISSING", "defaultsSource", f"找不到手写配置头: {source}")
         return
 
-    defines = parse_defines(header_path)
+    defines, duplicates = parse_defines(header_path)
+    for name, values in sorted(duplicates.items()):
+        add(
+            "warning",
+            "W_MULTIDEF_MACRO",
+            "defaultsSource",
+            f"{name} 在 {source} 中有多个定义 {values}，仅比对首个定义",
+        )
     for index, parameter in enumerate(contract["parameters"]):
         macro = parameter.get("macro")
         if not macro:

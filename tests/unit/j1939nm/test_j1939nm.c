@@ -327,6 +327,43 @@ static void test_J1939Nm_RxIndication_AddressClaimed(void **state) {
     /* Verify no crash - actual behavior depends on NAME comparison */
 }
 
+/* NAME 位域布局：每个字段的 mask 必须与 shift/width 自洽，且位段互不重叠（J1939-81） */
+static void test_J1939Nm_NameBitfieldLayout(void **state) {
+    (void)state;
+    struct {
+        uint64 mask;
+        uint8 shift;
+        uint8 width;
+    } fields[] = {
+        { J1939NM_NAME_IDENTITY_NUMBER_MASK, J1939NM_NAME_IDENTITY_NUMBER_SHIFT, 21U },
+        { J1939NM_NAME_MANUFACTURER_CODE_MASK, J1939NM_NAME_MANUFACTURER_CODE_SHIFT, 11U },
+        { J1939NM_NAME_ECU_INSTANCE_MASK, J1939NM_NAME_ECU_INSTANCE_SHIFT, 3U },
+        { J1939NM_NAME_FUNCTION_INSTANCE_MASK, J1939NM_NAME_FUNCTION_INSTANCE_SHIFT, 5U },
+        { J1939NM_NAME_FUNCTION_MASK, J1939NM_NAME_FUNCTION_SHIFT, 8U },
+        { J1939NM_NAME_RESERVED_MASK, J1939NM_NAME_RESERVED_SHIFT, 1U },
+        { J1939NM_NAME_VEHICLE_SYSTEM_MASK, J1939NM_NAME_VEHICLE_SYSTEM_SHIFT, 4U },
+        { J1939NM_NAME_VEHICLE_SYSTEM_INSTANCE_MASK, J1939NM_NAME_VEHICLE_SYSTEM_INSTANCE_SHIFT, 4U },
+        { J1939NM_NAME_INDUSTRY_GROUP_MASK, J1939NM_NAME_INDUSTRY_GROUP_SHIFT, 3U },
+        { J1939NM_NAME_ARBITRARY_ADDRESS_CAPABLE_MASK, J1939NM_NAME_ARBITRARY_ADDRESS_CAPABLE_SHIFT, 1U },
+    };
+    uint64 occupied = 0ULL;
+    size_t index;
+
+    for (index = 0U; index < (sizeof(fields) / sizeof(fields[0])); index++) {
+        uint64 expected = ((1ULL << fields[index].width) - 1ULL) << fields[index].shift;
+        assert_int_equal((LargestIntegralType)fields[index].mask, (LargestIntegralType)expected);
+        assert_int_equal((LargestIntegralType)(occupied & fields[index].mask), 0);
+        occupied |= fields[index].mask;
+    }
+
+    /* 10 个字段应连续覆盖 bit 0..60，bit 61..63 保留 */
+    assert_int_equal((LargestIntegralType)occupied, (LargestIntegralType)((1ULL << 61) - 1ULL));
+    assert_int_equal((LargestIntegralType)((J1939NM_DEFAULT_IDENTITY_NUMBER << J1939NM_NAME_IDENTITY_NUMBER_SHIFT) &
+                                            ~J1939NM_NAME_IDENTITY_NUMBER_MASK), 0);
+    assert_int_equal((LargestIntegralType)((J1939NM_DEFAULT_MANUFACTURER_CODE << J1939NM_NAME_MANUFACTURER_CODE_SHIFT) &
+                                            ~J1939NM_NAME_MANUFACTURER_CODE_MASK), 0);
+}
+
 /* Test Suite */
 int main(void) {
     const struct CMUnitTest tests[] = {
@@ -342,6 +379,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_J1939Nm_BusOffHandling, setup, teardown),
         cmocka_unit_test_setup_teardown(test_J1939Nm_MainFunction, setup, teardown),
         cmocka_unit_test_setup_teardown(test_J1939Nm_RxIndication_AddressClaimed, setup, teardown),
+        cmocka_unit_test(test_J1939Nm_NameBitfieldLayout),
     };
     
     return cmocka_run_group_tests(tests, NULL, NULL);

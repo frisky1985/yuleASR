@@ -138,6 +138,15 @@
           "type": "boolean",
           "description": "CHOICE 容器：实例最多设置一个参数。"
         },
+        "unique": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+          },
+          "description": "实例唯一性：同容器内这些参数的值不得重复（如节点 ID、任务 ID）。"
+        },
         "references": {
           "type": "array",
           "minItems": 1,

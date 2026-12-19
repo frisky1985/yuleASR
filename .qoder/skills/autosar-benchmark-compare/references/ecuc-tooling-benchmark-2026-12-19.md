@@ -591,3 +591,59 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 | 6 | 条件默认值（`OS_CFG_NUM_TASKS` 双分支） | 契约取到 8，实际 ON 分支为 9 | 解析器按 `#if` 分支求值，或统一为单一常量宏 | 是（生成器） |
 
 **结论**：第一轮把"配置空间"描述完整（88 份 / 2260 参数），第二轮把"校验与生成链路"打通（约束、位域、容器、全工程、ARXML、双向单测）。剩余 6 项中，#1、#4、#5、#6 需要动 BSW 实现或生成器，#2、#3 属工具链能力，**都不再是"契约没写"的问题**——契约侧的边际收益已经耗尽。
+
+## 九、第三轮（Loop 20–22）：把"工具发现的缺陷"真正修掉
+
+第二轮的价值是"工具能发现问题"，第三轮验证"发现问题后能闭环修复"。
+
+### 9.1 Loop 20 — 修复 J1939 NAME 位段（工具发现的第一个实现缺陷）
+
+| 项 | 修复前 | 修复后 |
+|:---|:-------|:-------|
+| Vehicle System Instance | shift **56**（应为 53） | shift **53**，mask `0x01E0000000000000` |
+| Industry Group | shift **60**（应为 57），mask 与 AAC 相同 | shift **57**，mask `0x0E00000000000000` |
+| Arbitrary Address Capable | shift **63**（应为 60） | shift **60**，mask `0x1000000000000000` |
+| 掩码字面量 | 十进制（超过 2^53 后精度丢失，mask 全错） | 十六进制 `ULL`，与 shift/width 严格自洽 |
+| 覆盖 | 位段空洞 `[48,53,54,55]` | 10 个字段连续覆盖 bit 0..60，bit 61..63 保留 |
+| 门禁 | `W_BITFIELD_GAP` 告警 | 告警消失；契约新增 `name.reserved`（offset 48/w1）显式声明保留位 |
+
+配套加了回归测试 `test_J1939Nm_NameBitfieldLayout`（cmocka）：逐字段断言 `mask == ((1<<width)-1)<<shift`、位段互不重叠、总覆盖 `0x1FFF...`、默认值不越位。**修复前该测试会失败，修复后通过**——工具链从"发现"走到"防回归"。
+
+### 9.2 Loop 21 — 容器级唯一性（`unique`）
+
+- 元模型：容器新增 `"unique": ["<参数>"]`；契约校验 `E_UNIQUE_REF`（引用必须存在于容器参数中）。
+- 消费端：实例解析时按 key 建立指纹表，重复即 `E_UNIQUE_VIOLATED`，并指出冲突的两个实例路径。
+- 落地：`Os` 的 6 张表全部声明唯一性（tasks/alarms/resources → `id`；task_priorities/alarm_periods → `name`；events → `mask`）。
+- 反向验证：Python 侧 `E_UNIQUE_REF` 命中；TS 侧新增用例（同 id 报错、不同 id 通过），core 测试 **1043 通过**。
+
+对标结论：`unique` 把 Batch 17 的"4 通道 6 条 `ne`"从"手工展开"变为"一条声明"，与 TRESOS/DaVinci 的容器唯一性约束对齐。
+
+### 9.3 Loop 22 — 条件分支语义 + 一处真实配置错误
+
+`OS_CFG_NUM_TASKS` 在 `#if (OS_CFG_UARTSX_SENDER_TASK == STD_ON)` 下有两个定义（9 / 8）。原实现取"最后一次出现"，等价于永远取 `#else` 分支——**与生效配置相反**。
+
+- 校验器改为**首定义生效**（与 `#if` 首分支一致），并对同名多定义给出 `W_MULTIDEF_MACRO`（列出全部取值），避免静默选错。
+- 契约 `counts.tasks` 由 8 修正为 **9**（含 UartSx 发送任务），工程配置 `counts.tasks`/`task_count_reserved` 同步为 9。
+- 全仓扫描确认：**只有 Os 一个模块存在同名多定义**，其余 `#ifndef` 守卫型宏不受影响。
+
+同时暴露一个更深的问题：`config/templates/Os_Cfg.h.j2` 产出的是 `OS_NUM_OF_TASKS`，而 `src/bsw/os/include/Os_Cfg.h` 用的是 `OS_CFG_NUM_TASKS` / `OS_TASK_COUNT`——**同一模块存在三套命名（手写头 / 模板产物 / 工程配置）且互不相等**。这不是 Os 独有：J1939Nm 的模板产出 `J1939NM_NUM_OF_NODES`，源码头是 `J1939NM_NUMBER_OF_NODES`。**"生成头与源码头同源"已成为比契约更高优先级的架构债**，列入 9.4 第 1 项。
+
+### 9.4 第三轮后的剩余清单
+
+| # | 问题 | 本轮状态 | 下一步 |
+|:--|:-----|:---------|:-------|
+| 1 | **`src/**/*_Cfg.h` 与 `config/generated/*_Cfg.h` 命名/内容分裂**（Os、J1939Nm 已确认） | 新发现，已定性 | 建立"生成头 → 源码头"单向同步（或让源码 include 生成头），并加一致性门禁；这是唯一会阻塞"单一真源"的问题 |
+| 2 | `EcuC` 只有容量、无 PDU/信号真源 | 未动 | 架构级改造 |
+| 3 | `OsTask` 容器缺优先级/调度/事件绑定 | 未动 | 需改 `Os_Cfg.c` 读表 |
+| 4 | ARXML `DEFINITION-REF` 非标准绝对路径 | 未动 | 需 ECUC 定义基线 |
+| 5 | 参数间约束只在默认值求值 | 设计如此 | 工程取值由消费端二次校验（已实现） |
+
+### 9.5 本轮验证
+
+| 检查项 | 结果 |
+|:-------|:-----|
+| 契约 | 88 份 / **0 error** / 1 warning（`W_MULTIDEF_MACRO`，Os 条件分支，已明示） |
+| 位域覆盖 | `W_BITFIELD_GAP` 消失，0..60 连续覆盖 |
+| 漂移 | 92 个生成头零漂移 |
+| C 测试 | `J1939Nm_UnitTest` 通过（含新增位域布局用例）；全量 ctest 见下 |
+| 消费端 | Os/J1939Nm/UdpNm/EthSwt 生成 20 文件、编译 12 个 `.c` 通过；core 单测 1043 通过 |
