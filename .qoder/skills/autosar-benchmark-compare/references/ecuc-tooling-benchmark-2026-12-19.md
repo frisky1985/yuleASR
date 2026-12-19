@@ -551,5 +551,43 @@ cd /workspace/.asrcfg/yuleASR-Configurator && npx vitest run --project yuleasr-w
 
 1. **"能生成"和"全工程能生成"是两个能力等级**。批量契约化做完后，全工程生成仍被 4 个历史重复键阻断——这类问题只有跑全量才会暴露。**门禁必须包含"全工程生成"，而不是抽样模块。**
 2. **隐式对象数组是务实的兼容层，但也说明工程格式尚未规范化**：对标工具只有一种输入（ARXML 容器树）。我们同时支持 `containers` 与对象数组，短期降低迁移成本，长期应收敛为单一格式。
-3. **ARXML 目前只是"结构可解析"，还不是"标准可导入"**：缺 `DEFINITION-REF`（指向 AUTOSAR 标准 ECUC 参数定义），第三方工具无法据此还原参数语义。**这是与 TRESOS/DaVinci 互操作的最后一道坎**，也是下一步最有价值的工作。
+3. **ARXML 的 `DEFINITION-REF` 已存在，但路径不是标准绝对路径**：实测导出 2750 处 `DEFINITION-REF`，形如 `/4.4.0/Mcu/Mcu`、`/general_dev_error_detect`，而 AUTOSAR 要求 `/AUTOSAR/EcucDefs/<Module>/<Container>/<Param>`。结构可解析、可被本仓的 `arxml-import` 回读，但**第三方工具无法据此对齐标准定义**。修正路径本身是机械工作，真正的难点是参数名要与标准 short-name 对齐（我们的 key 是 snake_case，标准是 PascalCase 且带模块前缀语义），因此**在没有 ECUC 定义文件基线前，不宜宣称"标准可导入"**。
 4. **禁用而非删除遗留键，是有意的取舍**：删除会连带影响历史工具链（`tools/yuleasr-configurator/schemas` 仍以 `canNm`/`lntm` 为 `const`），禁用则保持向后兼容且让全工程生成转绿。**技术债被显式标记，而不是被隐藏。**
+
+## 八、第二轮收口（Loop 17–19）：从"契约齐"到"链路通"
+
+第二轮不再增加契约数量（88 份已覆盖全部独立配置空间），只解决**工具链自身的结构性问题**。
+
+### 8.1 三批改动
+
+| 批次 | 主题 | 关键改动 | 对标意义 |
+|:-----|:-----|:---------|:---------|
+| 17 | 元模型补能力 | `constraints`（lt/le/gt/ge/ne/eq/multiple_of/sum_equals）+ `bitfield`（group/offset/width）；12 个模块落 32 条约束、9 个位域参数 | 从"只能约束单值"到"能约束参数关系与位段布局" |
+| 18 | 生成链路收口 | 对象数组按容器校验；4 个遗留重复模块禁用；ARXML 全量导出 | 从"抽样模块能生成"到"全工程一条命令生成" |
+| 19 | 回归与账本 | 三轮全量回归 + 本文档修订（纠正 DEFINITION-REF 判断） | 证据化，而非结论化 |
+
+### 8.2 最终验证矩阵
+
+| 检查项 | 命令 | 结果 |
+|:-------|:-----|:-----|
+| 契约一致性 | `python3 config/tools/check_contracts.py` | 88 份 / **0 error** / 1 warning（J1939 NAME 位段空洞，已定位到实现缺陷） |
+| 约束/位域反向验证 | 构造 3 个违规样本 | `E_CONSTRAINT_VIOLATED`、`E_BITFIELD_RANGE`、`E_DEFAULT_DRIFT` 全部命中 |
+| 配置漂移 | `bash config/tools/check_config_drift.sh` | 92 个生成头 **零漂移** |
+| 全工程生成 | `generate-from-yuleasr.mjs`（无 `--modules`） | 88 模块 → **440 个文件** + 668 KB ARXML |
+| ARXML 结构 | XML 解析 + 元素计数 | 88 module / 79 container / 1680 数值 / 100 文本 / 15 引用 / 2750 `DEFINITION-REF` |
+| C 编译 | `gcc -std=c99 -Wall -Wextra -Werror` | **264 个 `.c` + 176 个头文件** 全通过 |
+| 消费端单测 | `pnpm test`（core / web） | core **1042** / web **340** 通过 |
+| 平台单测 | `make test`（ctest） | **241/241** 通过 |
+
+### 8.3 剩余问题清单（按可执行性排序）
+
+| # | 问题 | 现状 | 下一步 | 是否需要改实现 |
+|:--|:-----|:-----|:-------|:---------------|
+| 1 | `J1939NM_NAME_VEHICLE_SYSTEM_INSTANCE_SHIFT` 为 56，标准应为 53 | 已由 `W_BITFIELD_GAP` 捕获 | 改 3 个宏（shift/mask）+ 补位域单元测试 | 是（BSW 代码） |
+| 2 | 实例唯一性用 `ne` 手工展开（UdpNm 4 通道 6 条） | 可表达但不可扩展 | 容器加 `"unique": ["<param>"]`，消费端统一校验 | 否（元模型 + 消费端） |
+| 3 | ARXML `DEFINITION-REF` 非标准绝对路径 | 已导出 2750 处，路径为 `/general_dev_error_detect` 形式 | 需先有 ECUC 定义基线，再对齐 `/AUTOSAR/EcucDefs/...` | 否（但需标准定义输入） |
+| 4 | `Os` 任务表只有 `name/id`，无优先级/调度/事件绑定 | 容器可承接，字段缺失 | 扩 `OsTask` 容器参数 + `Os_Cfg.c` 读表 | 是（BSW + 契约） |
+| 5 | `EcuC` 只有容量，无 PDU/信号真源 | 根因级问题 | 以 EcuC 容器承载 PDU/信号，其它模块改为引用 | 是（架构级） |
+| 6 | 条件默认值（`OS_CFG_NUM_TASKS` 双分支） | 契约取到 8，实际 ON 分支为 9 | 解析器按 `#if` 分支求值，或统一为单一常量宏 | 是（生成器） |
+
+**结论**：第一轮把"配置空间"描述完整（88 份 / 2260 参数），第二轮把"校验与生成链路"打通（约束、位域、容器、全工程、ARXML、双向单测）。剩余 6 项中，#1、#4、#5、#6 需要动 BSW 实现或生成器，#2、#3 属工具链能力，**都不再是"契约没写"的问题**——契约侧的边际收益已经耗尽。
