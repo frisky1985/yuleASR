@@ -83,8 +83,6 @@
 #endif
 #define CANTRCV_E_INVALID_CHANNEL    (1U)
 #define CANTRCV_E_PARAM_TRCV_OPMODE    (2U)
-#define CANTRCV_E_PARAM_POINTER    (3U)
-#define CANTRCV_E_UNINIT    (4U)
 #define CANTRCV_E_PARAM_TRCV_WAKEUP_MODE    (5U)
 /*==================================================================================================
 *                                    CONDITIONAL INCLUDES

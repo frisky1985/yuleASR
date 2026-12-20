@@ -958,3 +958,101 @@ CI 新增 `Compile generated artifacts (strict)` 与 `Report legacy config/input
 2. `Crypto/Csm/Dem/WdgM` 四个 `*_Cfg.c` 配置化。
 3. Os 事件表容器化 + 掩码分配校验。
 4. EcuC 的 PDU/信号真源。
+
+---
+
+## 十五、第九轮：15 处宏冲突的 SWS 归属裁决（2026-12-20）
+
+### 15.1 裁决口径
+
+不再"逐值查 PDF 定谁对"，而是用 SWS 的**结构属性**判定归属——SWS 把参数分为
+"配置参数（ECUC 模型，工具生成）"与"规范常量（API 常量表，实现方固定）"两类，
+后者不作为 `*_Cfg.h` 的配置项存在。据此确立三条：
+
+| 判定依据 | 结论 |
+|:---------|:-----|
+| 常量属于 SWS 的 **API 常量表**（错误码 `*_E_*`、服务 ID `*_SID_*`、KeyElement ID、唤醒源掩码） | 只在 `<Mod>.h` / `<Mod>_Types.h` 定义，**禁止出现在 `*_Cfg.h`**，也**禁止作为契约参数** |
+| 常量取值随 ECU 派生（设备数、通道数、周期、使能开关） | 属于配置参数，只在 `*_Cfg.h` 定义 |
+| 两侧都有、且取值不同 | 一律以 API/Types 头为唯一真源；配置头的重复定义视为缺陷删除（不重编号、不重算取值） |
+
+这一口径对 15 处全部适用：它们都是"错误码 / KeyElement ID / 唤醒源掩码被写进了配置头"，
+正好违反第十二节 12.3 第 3 条。
+
+### 15.2 逐条裁决表
+
+| # | 模块 | 宏 | 配置头取值 | API 头取值 | 保留方 | 依据 |
+|:--|:-----|:---|:-----------|:-----------|:-------|:-----|
+| 1 | CanTrcv | `CANTRCV_E_PARAM_POINTER` | `(3U)` | `0x02u`（`CanTrcv.h`） | API 头 | DET 错误码是 SWS API 常量 |
+| 2 | CanTrcv | `CANTRCV_E_UNINIT` | `(4U)` | `0x11u`（`CanTrcv.h`） | API 头 | 同上 |
+| 3 | Crypto | `CRYPTO_KEY_ELEMENT_SALT` | `(7U)`（`Crypto_Cfg.h`） | `(2U)`（`Crypto_Types.h`） | Types 头 | KeyElement ID 是 SWS 常量表 |
+| 4 | Crypto | `CRYPTO_KEY_ELEMENT_SEED` | `(6U)`（`Crypto_Cfg.h`） | `(3U)`（`Crypto_Types.h`） | Types 头 | 同上 |
+| 5 | Crypto | `CRYPTO_E_SMALL_BUFFER` | `0x07U`（`Crypto.h`） | `0x02U`（`Crypto_Types.h`） | Types 头 | 错误码归 Types，API 头已 `#include` 它 |
+| 6 | Crypto | `CRYPTO_E_QUEUE_FULL` | `0x09U`（`Crypto.h`） | `0x04U`（`Crypto_Types.h`） | Types 头 | 同上 |
+| 7 | Crypto | `CRYPTO_E_JOB_CANCELED` | `0x0AU`（`Crypto.h`） | `0x05U`（`Crypto_Types.h`） | Types 头 | 同上 |
+| 8 | Crypto | `CRYPTO_E_NOT_SUPPORTED` | `0x08U`（`Crypto.h`） | `0x09U`（`Crypto_Types.h`） | Types 头 | 同上 |
+| 9 | EcuM | `ECUM_WKSOURCE_LIN` | `(1024U)` | `0x00000800u`（`EcuM.h`） | API 头 | 唤醒源是位掩码常量表 |
+| 10 | EcuM | `ECUM_WKSOURCE_ETH` | `(2048U)` | `0x00008000u` | API 头 | 同上 |
+| 11 | EcuM | `ECUM_WKSOURCE_FLEXRAY` | `(4096U)` | `0x00020000u` | API 头 | 同上 |
+| 12 | EcuM | `ECUM_WKSOURCE_GPIO` | `(8192U)` | `0x00200000u` | API 头 | 同上 |
+| 13 | EcuM | `ECUM_WKSOURCE_SPI` | `(16384U)` | `0x00080000u` | API 头 | 同上 |
+| 14 | EcuM | `ECUM_WKSOURCE_I2C` | `(32768U)` | `0x00100000u` | API 头 | 同上 |
+| 15 | EcuM | `ECUM_WKSOURCE_ADC` | `(65536U)` | `0x00400000u` | API 头 | 同上 |
+
+EcuM 这 7 处最能说明"顺序编号"的危害：配置头按 1024→65536 递推排位，
+其中 `LIN=1024` 恰好**落进 `CAN3`（0x400）的位上**，与 API 头定义的位布局直接相撞——
+不是"值不同"，而是**语义占用了别人的位**。
+
+### 15.3 修复动作
+
+| 层 | 动作 |
+|:---|:-----|
+| 交付头 | `CanTrcv_Cfg.h` 删 2 个 `*_E_*`；`Crypto_Cfg.h` 删 2 个 `KEY_ELEMENT_*`；`Crypto.h` 删 4 个 `CRYPTO_E_*`；`EcuM_Cfg.h` 删 18 个 `ECUM_WKSOURCE_*` `#ifndef` 块 |
+| 模板 | `CanTrcv_Cfg.h.j2` / `Crypto_Cfg.h.j2` / `EcuM_Cfg.h.j2` 同步删除，防止下次生成回填 |
+| 契约 | `EcuM.contract.json` 删除全部 18 个 `ECUM_WKSOURCE_*` 参数（67 → 49 参数），使"契约参数 ⊆ 可配置量" |
+| 残留清理 | 首轮删值时遗留 6 个空壳 `#ifndef X` / `#endif`（`Crypto`），由"配置漂移"门禁在第 2 步直接捕获，已清干净 |
+
+空壳块被漂移门禁抓到的过程本身是有效证据：**生成物与提交物必须字节一致**这条约束，
+连带把"模板改了一半"的中间态也拦住了。
+
+### 15.4 门禁转 strict + 闭环脚本证据化
+
+| 项 | 之前 | 现在 |
+|:---|:-----|:-----|
+| `check_macro_conflicts.py` | report-only（17 处未清零） | **`--strict`，0 冲突**；CI 同步改名 `... (strict)` |
+| `check_legacy_include.py` | report-only | `--strict`（上一轮已清零，本轮固化） |
+| `verify_all.sh` 第 8 步 | `make test >/dev/null 2>&1 && echo` —— 失败无任何证据，曾出现"脚本报 FAIL、单独跑 exit=0"的不可解释差异 | 改为保留 `${TMPDIR}/verify_all_ctest.log`，成功打印 `100% tests passed, 0 tests failed out of 241`，失败回显日志尾部 20 行 |
+
+第 8 步的调整是**可观测性修复**而非结果修饰：门禁失败时必须给出可复现证据，
+否则"FAIL"本身不可信。
+
+### 15.5 本轮闭环（8/8）
+
+| 步骤 | 结果 |
+|:-----|:-----|
+| 契约校验 | 88 份 / 0 error / 1 warning |
+| 配置漂移 | 零漂移（含 6 处空壳块清理） |
+| 生成产物 | 94 份成功 |
+| 同源 strict | 90 项全同源 / 0 分歧 |
+| 生成 `.c` 严格编译 | 2 个 / 0 失败（`-Wall -Wextra -Werror`） |
+| legacy 渗透 strict | 0 |
+| 宏冲突 strict | **105 模块 / 0 冲突**（17 → 0） |
+| ctest | 241/241 |
+
+### 15.6 与标杆对照
+
+| 维度 | yuleASR（本轮后） | TRESOS / DaVinci |
+|:-----|:------------------|:-----------------|
+| 规范常量归属 | 错误码/位掩码/KeyElement 只在 API/Types 头，配置头零重复，且有 strict 门禁守护 | 常量模板与配置模板物理分离，天然不重复 |
+| 常量漂移防护 | "配置头写了不该写的常量"→ 门禁直接失败 | 元模型不允许把常量建成配置参数 |
+| 掩码冲突检测 | 归一化（去括号/强转/后缀/STD_ON）后跨文件比对，可发现"位被占用"类错误 | 依赖工具自身的位分配校验 |
+| 门禁可观测性 | 每步失败都留日志与计数，CI 与本机同口径 | 图形化报告 |
+
+仍未对齐标杆的一处：**位掩码分配没有"唯一性证明"**（本轮只是消除了重复定义，
+没有断言"任意两个唤醒源/事件掩码不重叠"）。这需要把位表变成容器 + 分配校验，列入下一轮第 2 项。
+
+### 15.7 下一轮候选
+
+1. `Crypto/Csm/Dem/WdgM` 四个 `*_Cfg.c` 配置化（含函数指针表与 debug 变体）。
+2. Os 事件表容器化 + **掩码位重叠校验**（与 EcuM 唤醒源位表共用一个校验器）。
+3. EcuC 的 PDU/信号真源（跨模块引用检查前提）。
+4. 把 `verify_all.sh` 的 8 步结果输出为 CI 可读的 JSON 摘要（便于趋势化）。

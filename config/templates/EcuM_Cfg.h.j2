@@ -49,60 +49,6 @@
 #define ECUM_MAX_WAKEUP_SOURCES    ({{ module.counts.max_wakeup_sources | default(32) }}U)
 #define ECUM_MULTI_CORE_SUPPORT    {% if module.features.multi_core | default(false) %}STD_ON{% else %}STD_OFF{% endif %}
 #define ECUM_FAST_STARTUP_MODE    {% if module.features.fast_startup | default(false) %}STD_ON{% else %}STD_OFF{% endif %}
-#ifndef ECUM_WKSOURCE_POWER
-#define ECUM_WKSOURCE_POWER    ({{ module.wakeup_source_ids.power | default(1) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_RESET
-#define ECUM_WKSOURCE_RESET    ({{ module.wakeup_source_ids.reset | default(2) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_INTERNAL_RESET
-#define ECUM_WKSOURCE_INTERNAL_RESET    ({{ module.wakeup_source_ids.internal_reset | default(4) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_INTERNAL_WDG
-#define ECUM_WKSOURCE_INTERNAL_WDG    ({{ module.wakeup_source_ids.internal_wdg | default(8) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_EXTERNAL_WDG
-#define ECUM_WKSOURCE_EXTERNAL_WDG    ({{ module.wakeup_source_ids.external_wdg | default(16) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_TIMER
-#define ECUM_WKSOURCE_TIMER    ({{ module.wakeup_source_ids.timer | default(32) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_CAN
-#define ECUM_WKSOURCE_CAN    ({{ module.wakeup_source_ids.can | default(64) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_CAN0
-#define ECUM_WKSOURCE_CAN0    ({{ module.wakeup_source_ids.can0 | default(64) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_CAN1
-#define ECUM_WKSOURCE_CAN1    ({{ module.wakeup_source_ids.can1 | default(128) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_CAN2
-#define ECUM_WKSOURCE_CAN2    ({{ module.wakeup_source_ids.can2 | default(256) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_CAN3
-#define ECUM_WKSOURCE_CAN3    ({{ module.wakeup_source_ids.can3 | default(512) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_LIN
-#define ECUM_WKSOURCE_LIN    ({{ module.wakeup_source_ids.lin | default(1024) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_ETH
-#define ECUM_WKSOURCE_ETH    ({{ module.wakeup_source_ids.eth | default(2048) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_FLEXRAY
-#define ECUM_WKSOURCE_FLEXRAY    ({{ module.wakeup_source_ids.flexray | default(4096) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_GPIO
-#define ECUM_WKSOURCE_GPIO    ({{ module.wakeup_source_ids.gpio | default(8192) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_SPI
-#define ECUM_WKSOURCE_SPI    ({{ module.wakeup_source_ids.spi | default(16384) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_I2C
-#define ECUM_WKSOURCE_I2C    ({{ module.wakeup_source_ids.i2c | default(32768) }}U)
-#endif
-#ifndef ECUM_WKSOURCE_ADC
-#define ECUM_WKSOURCE_ADC    ({{ module.wakeup_source_ids.adc | default(65536) }}U)
-#endif
 #define ECUM_CONFIGURED_WAKEUP_SOURCES    \
 (ECUM_WKSOURCE_POWER | ECUM_WKSOURCE_RESET | ECUM_WKSOURCE_TIMER | \
 ECUM_WKSOURCE_CAN | ECUM_WKSOURCE_CAN0 | ECUM_WKSOURCE_GPIO)

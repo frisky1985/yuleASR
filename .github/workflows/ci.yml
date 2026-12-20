@@ -87,12 +87,12 @@ jobs:
 
       - name: Report legacy config/input include usage
         # report-only：统计测试构建仍在 include 路径中引用重构前目录的情况。
-        run: python3 config/tools/check_legacy_include.py
+        run: python3 config/tools/check_legacy_include.py --strict
 
-      - name: Check delivered header macro conflicts
-        # 同一模块内 <Mod>.h 与 <Mod>_Cfg.h 对同一宏给出不同取值时报警：
-        # 行为取决于 include 顺序（曾据此发现 MemIf 设备数与 OS_TASK_COUNT 不一致）。
-        run: python3 config/tools/check_macro_conflicts.py
+      - name: Check delivered header macro conflicts (strict)
+        # 同一模块内 <Mod>.h 与 <Mod>_Cfg.h 对同一宏给出不同取值即失败：
+        # 宏含义随 include 顺序变化属于隐性风险，SWS 常量必须在 API 头唯一定义。
+        run: python3 config/tools/check_macro_conflicts.py --strict
 
       - name: Traceability evidence gate
         # WP4: 需求→实现映射必须指向真实 C 源码, 禁止 Python 脚本/测试文件

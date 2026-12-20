@@ -37,11 +37,24 @@ run "生成配置产物" python3 config/tools/generate_bsw_config.py --output "$
 run "同源门禁（生成头/源 ↔ 编译输入，strict）" \
   python3 config/tools/check_header_sync.py --generated-dir "$OUT" --strict
 run "编译生成产物（-Wall -Wextra -Werror）" bash config/tools/compile_generated.sh "$OUT"
-run "遗留输入目录渗透检查（report-only）" python3 config/tools/check_legacy_include.py
-run "交付头宏冲突检查（report-only）" python3 config/tools/check_macro_conflicts.py
+run "遗留输入目录渗透检查（strict）" python3 config/tools/check_legacy_include.py --strict
+run "交付头宏冲突检查（strict）" python3 config/tools/check_macro_conflicts.py --strict
 
 if [ "$FAST" -eq 0 ]; then
-  run "单元测试（ctest）" bash -c 'make test >/dev/null 2>&1 && echo "ctest: all passed"'
+  CTEST_LOG="${TMPDIR:-/tmp}/verify_all_ctest.log"
+  # 保留 ctest 日志并在失败时回显尾部，避免 "FAIL 但无证据" 的误判排查成本。
+  run_ctest() {
+    make test >"$CTEST_LOG" 2>&1
+    local rc=$?
+    if [ "$rc" -eq 0 ]; then
+      grep -E 'tests passed|tests failed' "$CTEST_LOG" | tail -1
+    else
+      printf 'ctest 失败（exit=%d），完整日志：%s\n' "$rc" "$CTEST_LOG"
+      tail -20 "$CTEST_LOG"
+    fi
+    return "$rc"
+  }
+  run "单元测试（ctest）" run_ctest
 fi
 
 printf '\n============================================\n'
