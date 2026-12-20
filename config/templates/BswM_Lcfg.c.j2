@@ -1,0 +1,55 @@
+/**
+ * @file BswM_Lcfg.c
+ * @brief BswM Configuration Tables — window controller ECU arbitration rules
+ *
+ * Default (pre-compile) configuration. Mode arbitration policy:
+ *  - RUN entry:    EcuM RUN && ComM RUN requested        -> switch to RUN
+ *  - SLEEP entry:  NM SLEEP requested, cleared -> RUN    -> switch to SLEEP / RUN
+ *  - Shutdown:     EcuM SHUTDOWN requested               -> switch to SHUTDOWN
+ * Integrators extend the action lists with user callouts as needed.
+ */
+/* @req SWS_BswM_00001 @req SWS_BswM_00002 @req SWS_BswM_00010 */
+
+#include "BswM.h"
+#include "BswM_Cfg.h"
+
+/* Mode Request Ports: 0 EcuM, 1 ComM, 2 NM feed the existing arbitration
+ * rules; 3..15 are the notification-fed ports of the联动回调族 (raw module
+ * state semantics). The first three entries keep their legacy indices. */
+static const BswM_ModeRequestPortType BswM_ModeRequestPorts[BSWM_MAX_MODE_REQUEST_PORTS] = {
+{% for port in module.mode_request_ports %}    /* {{ "%2d" | format(port.id) }} */ {{ port.symbol }}{{ "," if not loop.last }}
+{% endfor %}};
+
+/* Condition expressions */
+static const BswM_ExpressionConfigType BswM_Expressions[BSWM_MAX_EXPRESSIONS] = {
+{% for expr in module.expressions %}    /* {{ expr.id }} */ { {{ expr.type }}, {{ (expr.port | ecuc_index) if expr.port else 0 }}U, {{ (expr.compare ~ ",") | pad26 }}{{ (expr.left | ecuc_index) if expr.left else 0 }}U, {{ (expr.right | ecuc_index) if expr.right else 0 }}U }{{ "," if not loop.last }}
+{% endfor %}};
+{# 动作项按 BswM_ActionType 全字段初始化：Kind 固定为 BSWM_ACTION_CALLBACK，扩展载荷（Enable/Initialize/IpduGroupVector）保持零值，避免 -Wextra 的 missing-field-initializers 告警。 #}
+/* Action lists */
+{% for array in module.action_list_arrays %}static const BswM_ActionType {{ array.name }}[] = {
+{% for action in array.actions %}    { {{ action.callback }}, {{ action.parameter }}, BSWM_ACTION_CALLBACK, FALSE, FALSE, { 0U } }{{ "," if not loop.last }}
+{% endfor %}};
+
+{% endfor %}/* Rules (Priority: 0 = highest, evaluated first; Shutdown preempts)
+ * Field order: RuleId, ConditionIndex, TrueList, FalseList, InitialState,
+ * IsEnabled, Priority */
+static const BswM_RuleType BswM_Rules[BSWM_MAX_RULES] = {
+{% for rule in module.rules %}    /* {{ rule.comment }} */
+    { {{ rule.id }}U, {{ rule.condition | ecuc_index }}U, {{ rule.true_list | ecuc_index }}U, {{ (rule.false_list | ecuc_index) ~ "U" if rule.false_list else "BSWM_ACTION_LIST_NONE" }}, {{ rule.initial_state }}, {{ "TRUE" if rule.enabled else "FALSE" }}, {{ rule.priority }}U }{{ "," if not loop.last }}
+{% endfor %}};
+
+static const BswM_ActionListType BswM_ActionLists[BSWM_MAX_ACTION_LISTS] = {
+{% for entry in module.action_lists %}    { {{ (module.action_list_arrays[entry.array | ecuc_index].actions | length) }}U, {{ module.action_list_arrays[entry.array | ecuc_index].name }} }{{ "," if not loop.last }}
+{% endfor %}};
+
+/* Configuration */
+const BswM_ConfigType BswM_Config = {
+    .NumModeRequestPorts = {{ module.mode_request_ports | length }}U,
+    .ModeRequestPorts    = BswM_ModeRequestPorts,
+    .NumExpressions      = {{ module.expressions | length }}U,
+    .Expressions         = BswM_Expressions,
+    .NumRules            = {{ module.rules | length }}U,
+    .Rules               = BswM_Rules,
+    .NumActionLists      = {{ module.action_lists | length }}U,
+    .ActionLists         = BswM_ActionLists
+};

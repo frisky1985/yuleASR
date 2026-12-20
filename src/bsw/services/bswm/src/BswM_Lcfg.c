@@ -47,15 +47,15 @@ static const BswM_ExpressionConfigType BswM_Expressions[BSWM_MAX_EXPRESSIONS] = 
 
 /* Action lists */
 static const BswM_ActionType BswM_ActionListRun[] = {
-    { BswM_ActionSwitchMode, BSWM_MODE_VALUE_RUN }
+    { BswM_ActionSwitchMode, BSWM_MODE_VALUE_RUN, BSWM_ACTION_CALLBACK, FALSE, FALSE, { 0U } }
 };
 
 static const BswM_ActionType BswM_ActionListSleep[] = {
-    { BswM_ActionSwitchMode, BSWM_MODE_VALUE_SLEEP }
+    { BswM_ActionSwitchMode, BSWM_MODE_VALUE_SLEEP, BSWM_ACTION_CALLBACK, FALSE, FALSE, { 0U } }
 };
 
 static const BswM_ActionType BswM_ActionListShutdown[] = {
-    { BswM_ActionSwitchMode, BSWM_MODE_VALUE_SHUTDOWN }
+    { BswM_ActionSwitchMode, BSWM_MODE_VALUE_SHUTDOWN, BSWM_ACTION_CALLBACK, FALSE, FALSE, { 0U } }
 };
 
 /* Rules (Priority: 0 = highest, evaluated first; Shutdown preempts)

@@ -129,8 +129,12 @@ def discover_templates(templates_dir: Path) -> List[Path]:
 
 
 def module_name_from_template(tpl_path: Path) -> str:
-    """BswM_Cfg.h.j2 -> BswM ; Can_Cfg.h.j2 -> Can."""
-    return tpl_path.name.split("_Cfg")[0]
+    """BswM_Cfg.h.j2 -> BswM ; Os_Cfg.c.j2 -> Os ; BswM_Lcfg.c.j2 -> BswM."""
+    stem = tpl_path.name.split(".")[0]
+    for suffix in ("_Lcfg", "_Cfg"):
+        if stem.endswith(suffix):
+            return stem[: -len(suffix)]
+    return stem
 
 
 def display_path(path: Path) -> str:
@@ -180,6 +184,19 @@ def build_environment(templates_dir: Path):
     
     for width in range(10, 61):
         env.filters[f"pad{width}"] = _pad(width)
+
+    def _ecuc_index(reference):
+        """ECUC 绝对引用 -> 实例索引：'BswMExpression.3' -> 3.
+
+        配置中的容器引用是 `<容器名>.<索引>`；生成 C 表时只需要末段索引，
+        容器名与索引的合法性由 check_config_instances.py 负责。
+        """
+        tail = str(reference).rsplit(".", 1)[-1]
+        if not tail.isdigit():
+            raise ValueError(f"ECUC 引用缺少数字索引: {reference!r}")
+        return int(tail)
+
+    env.filters["ecuc_index"] = _ecuc_index
 
     return env
 

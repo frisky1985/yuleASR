@@ -37,7 +37,11 @@ def load_json(path: Path) -> Any:
 
 
 def module_name_from_template(path: Path) -> str:
-    return path.name.split("_Cfg")[0].split(".")[0]
+    stem = path.name.split(".")[0]
+    for suffix in ("_Lcfg", "_Cfg"):
+        if stem.endswith(suffix):
+            return stem[: -len(suffix)]
+    return stem
 
 
 def config_leaves(node: Any, prefix: str = "", out: Optional[Set[str]] = None) -> Set[str]:
@@ -191,7 +195,13 @@ def audit() -> Dict[str, Any]:
         except ValueError:
             continue
 
-    templates = [p for p in sorted(TEMPLATES.glob("*.j2")) if "_Cfg" in p.name]
+    # 配置模板既包含宏头（*_Cfg.h.j2），也包含链接期表（*_Lcfg.c.j2）；
+    # 两者都消费 module.* 路径，漏掉后者会把整段配置误判为死配置。
+    templates = [
+        p
+        for p in sorted(TEMPLATES.glob("*.j2"))
+        if "_Cfg" in p.name or "_Lcfg" in p.name
+    ]
     tpl_modules = sorted({module_name_from_template(p) for p in templates})
     no_contract = [m for m in tpl_modules if m not in contracts]
 
@@ -257,6 +267,9 @@ def audit() -> Dict[str, Any]:
             declared.add(f"{mod}.{base}")
             for parameter in container.get("parameters", []):
                 declared.add(f"{mod}.{base}.{parameter['key']}")
+            # 引用字段与参数同属容器可配置面：模板读取它们时不算"未声明"
+            for reference in container.get("references", []):
+                declared.add(f"{mod}.{base}.{reference['key']}")
             for child in container.get("containers", []):
                 declare_container(child, f"{base}.")
 
@@ -275,11 +288,18 @@ def audit() -> Dict[str, Any]:
         path
         for path in referenced
         if not (
-            path in declared
-            or any(key.startswith(path + ".") for key in declared)
+            path in declared            or any(key.startswith(path + ".") for key in declared)
             or any(path.startswith(key + ".") for key in declared)
         )
     )
+    # 死配置分级：契约已建模（数据结构合法，生成器待接线）vs 野键（三处真源不一致）
+    dead_declared = [
+        path
+        for path in dead
+        if path in declared or any(key.startswith(path + ".") for key in declared)
+    ]
+    dead_wild = [path for path in dead if path not in dead_declared]
+
     delivered = {p.name for p in SRC.rglob("include/*_Cfg.h")}
 
     return {
@@ -289,6 +309,8 @@ def audit() -> Dict[str, Any]:
         "referenced_paths": len(referenced),
         "undeclared": undeclared,
         "dead_config": sorted(dead),
+        "dead_declared": sorted(dead_declared),
+        "dead_wild": sorted(dead_wild),
         "missing_config": sorted(missing),
         "missing_hard": sorted(missing_hard),
         "numeric_params": numeric,
@@ -318,7 +340,7 @@ def main() -> int:
     rows: List[Tuple[str, str, int]] = [
         ("契约覆盖", f"模板 {data['templates']} / 契约 {data['contracts']}", len(data["no_contract"])),
         ("参数声明", f"模板读取 {data['referenced_paths']} 条 module 路径", len(data["undeclared"])),
-        ("死配置", "配置键无模板消费", len(data["dead_config"])),
+        ("死配置", f"野键 {len(data['dead_wild'])} / 契约已建模待接线 {len(data['dead_declared'])}", len(data["dead_wild"])),
         (
             "必填缺失",
             f"读取无 default 兜底、配置无此键 {len(data['missing_hard'])} / 可选缺失 {len(data['missing_config'])}",
@@ -350,7 +372,8 @@ def main() -> int:
         for label, items in (
             ("无契约的模板", data["no_contract"]),
             ("模板已读但契约未声明", data["undeclared"]),
-            ("死配置键（写了不生效）", data["dead_config"]),
+            ("死配置：野键（配置有、契约无、生成不用）", data["dead_wild"]),
+            ("死配置：契约已建模、生成器待接线", data["dead_declared"]),
             ("模板读取但配置缺失", data["missing_config"]),
             ("未被契约覆盖的 *_Cfg.h", data["uncovered_headers"]),
         ):

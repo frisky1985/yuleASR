@@ -9,6 +9,11 @@
     {
       "kind": "header",
       "path": "config/generated/BswM_Cfg.h"
+    },
+    {
+      "kind": "source",
+      "path": "config/generated/BswM_Lcfg.c",
+      "implementation": "src/bsw/services/bswm/src/BswM_Lcfg.c"
     }
   ],
   "dependencies": ["EcuM", "ComM", "NvM"],
@@ -29,5 +34,89 @@
     { "key": "ecum_state_ids.run", "macro": "BSWM_ECUM_STATE_RUN", "type": "integer", "default": 32, "min": 0, "max": 255, "description": "EcuM 状态常量：运行" },
     { "key": "ecum_state_ids.shutdown", "macro": "BSWM_ECUM_STATE_SHUTDOWN", "type": "integer", "default": 48, "min": 0, "max": 255, "description": "EcuM 状态常量：关机" },
     { "key": "ecum_state_ids.sleep", "macro": "BSWM_ECUM_STATE_SLEEP", "type": "integer", "default": 64, "min": 0, "max": 255, "description": "EcuM 状态常量：休眠" }
+  ],
+  "containers": [
+    {
+      "key": "mode_request_ports",
+      "name": "BswMModeRequestPort",
+      "multiplicity": "1..*",
+      "unique": ["id"],
+      "description": "模式请求端口：数组下标即 BswM_ModeRequestPorts[] 索引，同时是表达式 PortIndex 的取值域",
+      "parameters": [
+        { "key": "id", "type": "integer", "default": 0, "min": 0, "max": 31, "description": "端口索引（连续，从 0 起）" },
+        { "key": "symbol", "type": "string", "default": "BSWM_ECUM_REQUEST", "description": "SwCompositionId 符号（BswM.h）" }
+      ]
+    },
+    {
+      "key": "expressions",
+      "name": "BswMExpression",
+      "multiplicity": "0..*",
+      "unique": ["id"],
+      "description": "条件表达式表（扁平索引引用）：叶子节点用 port+compare，逻辑节点用 left+right",
+      "parameters": [
+        { "key": "id", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "表达式索引（规则 ConditionIndex 的取值域）" },
+        { "key": "type", "type": "enum", "default": "BSWM_EXPR_MODE_EQUALS", "values": ["BSWM_EXPR_MODE_EQUALS", "BSWM_EXPR_MODE_NOT_EQUALS", "BSWM_EXPR_LOGICAL_AND", "BSWM_EXPR_LOGICAL_OR", "BSWM_EXPR_LOGICAL_NOT"], "description": "ExpressionType" },
+        { "key": "compare", "type": "string", "default": "BSWM_MODE_VALUE_OFF", "description": "CompareValue 符号；逻辑节点的该字段不参与求值，保留 BSWM_MODE_VALUE_OFF 作为中性字面量" }
+      ],
+      "references": [
+        { "key": "port", "target": "BswMModeRequestPort", "multiplicity": "0..1", "description": "叶子节点的 PortIndex；逻辑节点不设置" },
+        { "key": "left", "target": "BswMExpression", "multiplicity": "0..1", "description": "逻辑节点 LeftIndex" },
+        { "key": "right", "target": "BswMExpression", "multiplicity": "0..1", "description": "逻辑节点 RightIndex（NOT 不设置）" }
+      ]
+    },
+    {
+      "key": "rules",
+      "name": "BswMRule",
+      "multiplicity": "0..*",
+      "unique": ["id"],
+      "description": "仲裁规则：条件表达式 + 真/假动作列表，Priority 决定同周期求值顺序",
+      "parameters": [
+        { "key": "id", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "RuleId（同 Id 即数组下标）" },
+        { "key": "initial_state", "type": "enum", "default": "BSWM_RULE_STATE_FALSE", "values": ["BSWM_RULE_STATE_FALSE", "BSWM_RULE_STATE_TRUE"], "description": "InitialState" },
+        { "key": "enabled", "type": "boolean", "default": true, "description": "IsEnabled" },
+        { "key": "priority", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "0 = 最高优先级，先求值" },
+        { "key": "comment", "type": "string", "default": "", "description": "规则语义说明，随生成物写入 C 注释" }
+      ],
+      "references": [
+        { "key": "condition", "target": "BswMExpression", "multiplicity": "1", "description": "ConditionIndex" },
+        { "key": "true_list", "target": "BswMActionList", "multiplicity": "0..1", "description": "TrueActionListIndex；未配置时生成 BSWM_ACTION_LIST_NONE" },
+        { "key": "false_list", "target": "BswMActionList", "multiplicity": "0..1", "description": "FalseActionListIndex；未配置时生成 BSWM_ACTION_LIST_NONE" }
+      ]
+    },
+    {
+      "key": "action_lists",
+      "name": "BswMActionList",
+      "multiplicity": "0..*",
+      "unique": ["id"],
+      "description": "动作列表索引表：多个索引可复用同一静态数组（如 0 与 2 都指向 BswM_ActionListRun）",
+      "parameters": [
+        { "key": "id", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "动作列表索引（规则 True/FalseList 的取值域）" }
+      ],
+      "references": [
+        { "key": "array", "target": "BswMActionListArray", "multiplicity": "1", "description": "复用的静态动作数组" }
+      ]
+    },
+    {
+      "key": "action_list_arrays",
+      "name": "BswMActionListArray",
+      "multiplicity": "0..*",
+      "unique": ["name"],
+      "description": "静态动作数组定义（每个数组名只定义一次，供多个索引复用）",
+      "parameters": [
+        { "key": "name", "type": "string", "default": "BswM_ActionListRun", "description": "C 静态数组符号名" }
+      ],
+      "containers": [
+        {
+          "key": "actions",
+          "name": "BswMAction",
+          "multiplicity": "1..*",
+          "unique": ["callback", "parameter"],
+          "parameters": [
+            { "key": "callback", "type": "string", "default": "BswM_ActionSwitchMode", "description": "BswM_ActionType.Callback" },
+            { "key": "parameter", "type": "string", "default": "BSWM_MODE_VALUE_RUN", "description": "BswM_ActionType.Parameter（Kind 取默认 BSWM_ACTION_CALLBACK）" }
+          ]
+        }
+      ]
+    }
   ]
 }

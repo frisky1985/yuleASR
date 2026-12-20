@@ -1336,3 +1336,144 @@ EcuM 的 4 个别名组（`CAN`/`CAN0`、`LIN`/`LIN0`、`ETH`/`ETH0`、`FLEXRAY`
 2. BswM 规则拓扑产品裁决后，再生成 `BswM_Lcfg.c`（含表达式/动作列表引用校验）。
 3. Can/CanIf/IoHwAb 的特性开关按 SWS 确认是否应生成宏，避免"配置有、代码无"。
 4. 审计矩阵输出 JSON 并记录每轮差值，形成趋势门禁。
+
+## 十九、第十三轮：Com 树统一 + BswM 规则拓扑裁决（2026-12-20）
+
+对应第十八节 18.6 的前两项。本轮不改任何模块的运行期行为，只改"配置怎么表示、
+由谁生成、如何被门禁证明"。
+
+### 19.1 Com PDU/信号树统一：一种表示、可递归校验
+
+`Com.containers` 此前是"一条 JSON 记录描述整个模块"的扁平结构，与其它 9 个模块的
+契约键容器写法不一致，也无法表达 `ComIPdu → ComSignal` 的从属关系。本轮把 10 个
+模块统一为**契约键容器 + 子容器嵌套**：
+
+| 模块 | 容器（数量） |
+|:-----|:-------------|
+| Adc | `adc_group`、`adc_hw_unit`（2） |
+| Com | `com_ipdu`、`com_ipdu_group`、`com_gw_mapping`（3） |
+| Dcm | `dcm_protocol`、`dcm_session`、`dcm_security_level`、`dcm_did`、`dcm_routine`（5） |
+| Dem | `dem_operation_cycle`、`dem_dtc`、`dem_freeze_frame`、`dem_event`（4） |
+| Dio / Gpt / Pwm / NvM | `dio_channel_group`、`gpt_channel`、`pwm_channel`、`nvm_block`（各 1） |
+| PduR | `pdur_routing_path`、`pdur_routing_path_group`（2） |
+| Spi | `spi_channel`、`spi_chip_select`、`spi_sequence`（3） |
+
+Com 的最终形状：
+
+```json
+"com_ipdu": [
+  { "pdu_id": 0, "direction": 0, "length": 8, "tx_mode": 0,
+    "com_signal": [ { "signal_id": 0, "bit_position": 0, ... },
+                    { "signal_id": 1, "bit_position": 8, ... } ] },
+  { "pdu_id": 1, "direction": 1, "length": 8, "tx_mode": 1,
+    "com_signal": [ { "signal_id": 2, ... } ] }
+],
+"com_ipdu_group": [ { "group_id": 0, "enabled": true, "ipdus": ["ComIPdu.0", "ComIPdu.1"] } ],
+"com_gw_mapping": [ { "mapping_id": 0, "source": "ComIPdu.0.ComSignal.0",
+                      "destination": "ComIPdu.0.ComSignal.1" } ]
+```
+
+引用语义同时定死：配置里的引用一律是**绝对路径** `"<容器名>.<索引>[.<子容器名>.<索引>…]"`，
+末段容器名必须等于契约 `references[].target`，`multiplicity` 以 `*` 结尾才是列表。
+
+门禁 `check_config_instances.py` 因此重写为递归校验：嵌套容器逐层套用 `unique` /
+`multiplicity`，引用逐段解析并要求目标实例真实存在。首版规则（"引用首段必须是顶层
+容器"）误报 9 处——`AdcGroup.0.AdcChannel.0` 这类以父容器开头的绝对路径、以及
+`Com.com_gw_mapping.source` 这类单值引用都被判错；改为"逐段解析 + 按 multiplicity
+区分单值/列表 + 末段等于 target"后 58 个声明容器（60 个实例化检查点）、33 条引用全部通过。
+
+### 19.2 BswM 规则拓扑裁决：以交付代码为唯一拓扑
+
+第十八节留下的 4 项死配置（`mode_request_ports`/`expressions`/`rules`/`action_lists`）
+根因不是"没接线"，而是**配置与 `BswM_Lcfg.c` 描述了两套不同仲裁策略**：配置只有
+5 个端口、4 条符号表达式、3 条单动作列表；代码是 16 个端口、6 条索引表达式、
+3 条带 `Priority` 的规则、4 个索引复用 3 个静态数组。
+
+裁决原则：**代码拓扑为准**（241 项单元测试覆盖该拓扑），把配置改写成同一拓扑，再由
+模板生成该文件，以"生成物 = 交付源"作为等价证明；不保留第二套拓扑。旧符号 → 新拓扑
+映射只作为记录留在本节，不再进入配置：
+
+| 旧配置符号 | 新拓扑 | 语义 |
+|:-----------|:-------|:-----|
+| `RULE_INIT_TO_RUN` | `rules[0]`：cond `BswMExpression.3`，true `BswMActionList.0`，prio 1 | EcuM RUN ∧ ComM RUN → RUN |
+| `RULE_COMM_SILENT` | `rules[1]`：cond `BswMExpression.4`，true `1`，false `2`，prio 2 | NM SLEEP → SLEEP，撤销 → RUN |
+| `RULE_RUN_TO_SHUTDOWN` | `rules[2]`：cond `BswMExpression.5`，true `3`，prio 0 | EcuM SHUTDOWN → SHUTDOWN（最高优先） |
+| `AL_ENTER_RUN` | `action_lists[0]` → `BswM_ActionListRun` | 切 RUN |
+| `AL_COMM_SILENT` | `action_lists[1]` → `BswM_ActionListSleep` | 切 SLEEP |
+| `AL_SHUTDOWN` | `action_lists[3]` → `BswM_ActionListShutdown` | 切 SHUTDOWN |
+| （无对应） | `action_lists[2]` → 复用 `BswM_ActionListRun` | 规则 1 撤销时回 RUN |
+
+表达式表按代码固化：`0/1` = EcuM STARTUP / RUN，`2` = ComM RUN，`3` = AND(1,2)，
+`4` = NM SLEEP，`5` = EcuM SHUTDOWN；叶子节点用 `port` + `compare`，逻辑节点用
+`left` + `right`，均写成绝对引用交由门禁校验。
+
+契约新增 5 个容器（`BswMModeRequestPort`、`BswMExpression`、`BswMRule`、
+`BswMActionList`、`BswMActionListArray` + 嵌套 `BswMAction`），并为 `BswM` 增加
+`source` artifact（`config/generated/BswM_Lcfg.c` ↔ `src/bsw/services/bswm/src/BswM_Lcfg.c`）。
+"多个索引复用同一数组"用 `action_lists[].array → BswMActionListArray.<i>` 表达，
+数组只定义一次，避免同一组动作出现两份真源。
+
+生成侧新增 `config/templates/BswM_Lcfg.c.j2`，生成结果与交付源**逐字节一致**。为此改了两处
+通用能力：模板名到模块名的映射支持 `*_Lcfg.c.j2`；新增 `ecuc_index` 过滤器把
+`"BswMExpression.3"` 转成 C 表里的 `3U`。审计器同步修正两处漏报——`*_Lcfg` 模板此前
+未被纳入扫描（否则 5 个 BswM 容器会被误判死配置）、契约 `references` 此前未计入
+"已声明"（引用字段被误判未声明）。
+
+唯一一处交付源码改动：动作项补齐 `BswM_ActionType` 全字段
+（`BSWM_ACTION_CALLBACK, FALSE, FALSE, { 0U }`），消除 `-Wextra` 的
+`missing-field-initializers`，取值与原来的零初始化完全等价。
+
+### 19.3 指标变化
+
+| 维度 | 十八节末 | 本轮 | 说明 |
+|:-----|:---------|:-----|:-----|
+| 契约覆盖 | 91/91 | 91/91 | 新增 1 个 `_Lcfg` 模板并被计入 |
+| 死配置 | 58 | **35（野键）/ 32（已建模待接线）** | 拆树后按容器计数，需分级看 |
+| 容器唯一性 | 52/52 | **58/58** | BswM 6 个容器全带 `unique` |
+| 引用校验 | 15 | **33** | 新增 Com 组/网关、BswM 表达式/规则/数组引用 |
+| 源级同源 | 2 | **3** | BswM 成为第三个"生成即交付"的 C 源 |
+| 合计未对齐 | 58 | **35** | 仅野键计入差距 |
+
+死配置的计数口径要说明白：树统一把原来的"每模块 1 条"拆成"每容器 1 条"，
+总额从 58 涨到 71；本轮新增"野键（配置有、契约无、生成不用）"与"契约已建模待接线"
+两级后为 39/32，BswM 接线后为 **35/32**。野键 35 项集中在 Can/CanIf/Com 特性开关、
+IoHwAb 通道、Det/Dlt 开关，属第十八节 18.6 第 3 项的范畴。
+
+### 19.4 证据
+
+- `verify_all.sh` 11/11 全绿：契约 91 份 0 error（1 处既有 warning：`OS_CFG_NUM_TASKS`
+  在 `Os_Cfg.h` 中重复定义）、漂移 0、生成 91 份、91 份契约同源 0 分歧（含 3 个 C 源）、
+  编译 3 个 `.c` 严格通过、宏冲突 0、位表 0、
+  容器 58 声明 / 60 实例化检查点 / 33 引用 0 违规、ctest 241/241；
+- 反向证据（`check_config_instances.py`，逐项 exit=1）：
+  - `rules[0].condition = "BswMExpression.9"` → `索引 9 超出 BswMExpression 的实例数 6`；
+  - 两个端口同 `id` → `unique=id 重复 —— {id=0} 同时出现在实例 [0] 与 [1]`；
+  - `rules[0].true_list = "BswMExpression.0"` → `末段为 BswMExpression，契约声明目标 BswMActionList`；
+  - 删掉一个动作数组 → `引用 BswMActionListArray.2 的索引 2 超出实例数 2`；
+- 反向证据（漂移）：把 `rules[0].priority` 改为 9 后
+  `generate_bsw_config.py --diff` 报 `config/generated/BswM_Lcfg.c differs from committed version`，
+  恢复后无漂移；
+- 等价证据：`diff config/generated/BswM_Lcfg.c src/bsw/services/bswm/src/BswM_Lcfg.c` 为空，
+  且 ctest 241/241 未变。
+
+### 19.5 发现但未裁决：Com 配置与实现仍不一致
+
+统一树形表示**不改变**配置里的数值，因此暴露出一个待裁决事实：
+
+| 项 | 配置（`com_ipdu`） | 实现（`Com_Lcfg.c`） |
+|:---|:-------------------|:---------------------|
+| IPDU 数 | 2（`pdu_id` 0/1） | 1（`NumIPdus = 1`） |
+| 信号数 | 3（`signal_id` 0/1/2） | 2（`NumSignals = 2`） |
+| 信号 1 起始位 | `bit_position = 8` | `BitPosition = 9` |
+
+这不是门禁能自动判定的错误——两边各自自洽，差别是"设计意图 vs 交付实现"。本轮按
+"不改模块配置语义"的要求只记录、不改数值；生成 Com PDU/信号表前必须先做同类裁决
+（以代码为准改写配置，或确认配置代表目标设计后改代码），否则会像 BswM 一样生成出
+第二套拓扑。
+
+### 19.6 下一轮候选
+
+1. Com PDU/信号表：先裁决 19.5 的 2 IPDU/3 信号 vs 1 IPDU/2 信号，再生成 `Com_Lcfg.c` 表。
+2. Can/CanIf/IoHwAb 的 35 项野键：按 SWS 逐项确认"该生成宏 / 该进 ARXML / 该删除"。
+3. 审计矩阵输出 JSON 并记录每轮差值，把"野键数不得上升"变成趋势门禁。
+4. `EcuM`/`Os` 之外的第三个 Lcfg 已就位，可评估其余 `*_Lcfg.c` 的生成覆盖优先级。

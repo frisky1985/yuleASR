@@ -82,52 +82,36 @@
       "jobs": 8,
       "sequences": 4,
       "hw_units": 3,
-      "containers": [
+      "spi_channel": [
         {
-          "name": "SpiChannel",
-          "instances": [
-            {
-              "channel_id": 0,
-              "data_mode": 0,
-              "clock_mode": 0,
-              "baud_rate": 1000000,
-              "lsb_first": false,
-              "dma_enabled": false,
-              "dma_tx_channel": 0,
-              "dma_rx_channel": 0,
-              "interrupt_enabled": true,
-              "interrupt_priority": 1
-            }
-          ]
-        },
+          "channel_id": 0,
+          "data_mode": 0,
+          "clock_mode": 0,
+          "baud_rate": 1000000,
+          "lsb_first": false,
+          "dma_enabled": false,
+          "dma_tx_channel": 0,
+          "dma_rx_channel": 0,
+          "interrupt_enabled": true,
+          "interrupt_priority": 1
+        }
+      ],
+      "spi_chip_select": [
         {
-          "name": "SpiChipSelect",
-          "instances": [
-            {
-              "chip_select_pin": 10
-            }
-          ]
-        },
+          "chip_select_pin": 10
+        }
+      ],
+      "spi_sequence": [
         {
-          "name": "SpiSequence",
-          "instances": [
+          "sequence_id": 0,
+          "sequence_end_notification": true,
+          "spi_job": [
             {
-              "sequence_id": 0,
-              "sequence_end_notification": true,
-              "children": [
-                {
-                  "name": "SpiJob",
-                  "instances": [
-                    {
-                      "job_id": 0,
-                      "priority": 1,
-                      "job_end_notification": false,
-                      "channel_assignment": [
-                        "SpiChannel.0"
-                      ]
-                    }
-                  ]
-                }
+              "job_id": 0,
+              "priority": 1,
+              "job_end_notification": false,
+              "channel_assignment": [
+                "SpiChannel.0"
               ]
             }
           ]
@@ -149,53 +133,6 @@
       },
       "max_tick_value": 4294967295,
       "num_channels": 8,
-      "containers": [
-        {
-          "name": "GptChannel",
-          "instances": [
-            {
-              "channel_id": 0,
-              "base_address": 0,
-              "channel_mode": 0,
-              "clock_prescaler": 1,
-              "max_tick_value": 4294967295,
-              "clock_frequency": 1000,
-              "wakeup_support": false,
-              "notification_enabled": true
-            },
-            {
-              "channel_id": 1,
-              "base_address": 0,
-              "channel_mode": 0,
-              "clock_prescaler": 1,
-              "max_tick_value": 4294967295,
-              "clock_frequency": 10000,
-              "wakeup_support": false,
-              "notification_enabled": true
-            },
-            {
-              "channel_id": 2,
-              "base_address": 0,
-              "channel_mode": 0,
-              "clock_prescaler": 1,
-              "max_tick_value": 4294967295,
-              "clock_frequency": 100000,
-              "wakeup_support": false,
-              "notification_enabled": true
-            },
-            {
-              "channel_id": 3,
-              "base_address": 0,
-              "channel_mode": 0,
-              "clock_prescaler": 1,
-              "max_tick_value": 4294967295,
-              "clock_frequency": 1000000,
-              "wakeup_support": false,
-              "notification_enabled": true
-            }
-          ]
-        }
-      ],
       "channels": [
         {
           "name": "CH0",
@@ -216,6 +153,48 @@
           "name": "CH3",
           "id": 3,
           "tick_frequency_hz": 1000000
+        }
+      ],
+      "gpt_channel": [
+        {
+          "channel_id": 0,
+          "base_address": 0,
+          "channel_mode": 0,
+          "clock_prescaler": 1,
+          "max_tick_value": 4294967295,
+          "clock_frequency": 1000,
+          "wakeup_support": false,
+          "notification_enabled": true
+        },
+        {
+          "channel_id": 1,
+          "base_address": 0,
+          "channel_mode": 0,
+          "clock_prescaler": 1,
+          "max_tick_value": 4294967295,
+          "clock_frequency": 10000,
+          "wakeup_support": false,
+          "notification_enabled": true
+        },
+        {
+          "channel_id": 2,
+          "base_address": 0,
+          "channel_mode": 0,
+          "clock_prescaler": 1,
+          "max_tick_value": 4294967295,
+          "clock_frequency": 100000,
+          "wakeup_support": false,
+          "notification_enabled": true
+        },
+        {
+          "channel_id": 3,
+          "base_address": 0,
+          "channel_mode": 0,
+          "clock_prescaler": 1,
+          "max_tick_value": 4294967295,
+          "clock_frequency": 1000000,
+          "wakeup_support": false,
+          "notification_enabled": true
         }
       ]
     },
@@ -299,90 +278,6 @@
         "first_timeout_factor": 10,
         "timeout_factor": 100
       },
-      "containers": [
-        {
-          "name": "ComIPdu",
-          "instances": [
-            {
-              "pdu_id": 0,
-              "direction": 0,
-              "length": 8,
-              "tx_mode": 0,
-              "children": [
-                {
-                  "name": "ComSignal",
-                  "instances": [
-                    {
-                      "signal_id": 0,
-                      "bit_position": 0,
-                      "bit_size": 8,
-                      "signal_type": 1,
-                      "byte_order": 0,
-                      "init_value": 0,
-                      "update_bit": false
-                    },
-                    {
-                      "signal_id": 1,
-                      "bit_position": 8,
-                      "bit_size": 16,
-                      "signal_type": 1,
-                      "byte_order": 0,
-                      "init_value": 0,
-                      "update_bit": false
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "pdu_id": 1,
-              "direction": 1,
-              "length": 8,
-              "tx_mode": 1,
-              "children": [
-                {
-                  "name": "ComSignal",
-                  "instances": [
-                    {
-                      "signal_id": 2,
-                      "bit_position": 0,
-                      "bit_size": 8,
-                      "signal_type": 1,
-                      "byte_order": 0,
-                      "init_value": 0,
-                      "update_bit": true
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "ComIPduGroup",
-          "instances": [
-            {
-              "group_id": 0,
-              "enabled": true,
-              "ipdus": [
-                "ComIPdu.0",
-                "ComIPdu.1"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "ComGwMapping",
-          "instances": [
-            {
-              "mapping_id": 0,
-              "gateway_mode": 0,
-              "source": "ComIPdu.0.ComSignal.0",
-              "destination": "ComIPdu.0.ComSignal.1"
-            }
-          ]
-        }
-      ],
       "counts": {
         "ipdu_groups": 16,
         "ipdus": 64,
@@ -391,7 +286,70 @@
       },
       "limits": {
         "max_ipdu_buffer_size": 128
-      }
+      },
+      "com_ipdu": [
+        {
+          "pdu_id": 0,
+          "direction": 0,
+          "length": 8,
+          "tx_mode": 0,
+          "com_signal": [
+            {
+              "signal_id": 0,
+              "bit_position": 0,
+              "bit_size": 8,
+              "signal_type": 1,
+              "byte_order": 0,
+              "init_value": 0,
+              "update_bit": false
+            },
+            {
+              "signal_id": 1,
+              "bit_position": 8,
+              "bit_size": 16,
+              "signal_type": 1,
+              "byte_order": 0,
+              "init_value": 0,
+              "update_bit": false
+            }
+          ]
+        },
+        {
+          "pdu_id": 1,
+          "direction": 1,
+          "length": 8,
+          "tx_mode": 1,
+          "com_signal": [
+            {
+              "signal_id": 2,
+              "bit_position": 0,
+              "bit_size": 8,
+              "signal_type": 1,
+              "byte_order": 0,
+              "init_value": 0,
+              "update_bit": true
+            }
+          ]
+        }
+      ],
+      "com_ipdu_group": [
+        {
+          "group_id": 0,
+          "enabled": true,
+          "ipdus": [
+            "ComIPdu.0",
+            "ComIPdu.1"
+          ]
+        }
+      ],
+      "com_gw_mapping": [
+        {
+          "mapping_id": 0,
+          "gateway_mode": 0,
+          "source": "ComIPdu.0.ComSignal.0",
+          "destination": "ComIPdu.0.ComSignal.1"
+        }
+      ]
     },
     "PduR": {
       "name": "PduR",
@@ -402,81 +360,6 @@
         "version_info_api": true,
         "gateway_operation_enabled": true
       },
-      "containers": [
-        {
-          "name": "PduRRoutingPath",
-          "instances": [
-            {
-              "path_id": 0,
-              "source_pdu_id": 0,
-              "source_module": 100,
-              "children": [
-                {
-                  "name": "PduRDestPdu",
-                  "instances": [
-                    {
-                      "dest_pdu_id": 3,
-                      "dest_module": 60,
-                      "transmit_mode": 0,
-                      "tp_gateway": false
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "path_id": 1,
-              "source_pdu_id": 3,
-              "source_module": 60,
-              "children": [
-                {
-                  "name": "PduRDestPdu",
-                  "instances": [
-                    {
-                      "dest_pdu_id": 0,
-                      "dest_module": 100,
-                      "transmit_mode": 0,
-                      "tp_gateway": false
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "path_id": 2,
-              "source_pdu_id": 6,
-              "source_module": 41,
-              "children": [
-                {
-                  "name": "PduRDestPdu",
-                  "instances": [
-                    {
-                      "dest_pdu_id": 6,
-                      "dest_module": 61,
-                      "transmit_mode": 1,
-                      "tp_gateway": true
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "PduRRoutingPathGroup",
-          "instances": [
-            {
-              "group_id": 0,
-              "enabled": true,
-              "routing_paths": [
-                "PduRRoutingPath.0",
-                "PduRRoutingPath.1",
-                "PduRRoutingPath.2"
-              ]
-            }
-          ]
-        }
-      ],
       "counts": {
         "routing_paths": 16,
         "routing_path_groups": 4
@@ -487,7 +370,59 @@
       },
       "timing": {
         "main_function_period_ms": 10
-      }
+      },
+      "pdur_routing_path": [
+        {
+          "path_id": 0,
+          "source_pdu_id": 0,
+          "source_module": 100,
+          "pdur_dest_pdu": [
+            {
+              "dest_pdu_id": 3,
+              "dest_module": 60,
+              "transmit_mode": 0,
+              "tp_gateway": false
+            }
+          ]
+        },
+        {
+          "path_id": 1,
+          "source_pdu_id": 3,
+          "source_module": 60,
+          "pdur_dest_pdu": [
+            {
+              "dest_pdu_id": 0,
+              "dest_module": 100,
+              "transmit_mode": 0,
+              "tp_gateway": false
+            }
+          ]
+        },
+        {
+          "path_id": 2,
+          "source_pdu_id": 6,
+          "source_module": 41,
+          "pdur_dest_pdu": [
+            {
+              "dest_pdu_id": 6,
+              "dest_module": 61,
+              "transmit_mode": 1,
+              "tp_gateway": true
+            }
+          ]
+        }
+      ],
+      "pdur_routing_path_group": [
+        {
+          "group_id": 0,
+          "enabled": true,
+          "routing_paths": [
+            "PduRRoutingPath.0",
+            "PduRRoutingPath.1",
+            "PduRRoutingPath.2"
+          ]
+        }
+      ]
     },
     "NvM": {
       "name": "NvM",
@@ -510,49 +445,6 @@
         "use_crc_comp_mechanism": true,
         "multi_block_callback": false
       },
-      "containers": [
-        {
-          "name": "NvMBlock",
-          "instances": [
-            {
-              "block_id": 1,
-              "block_size": 64,
-              "dataset_index": 0,
-              "management_type": 0,
-              "priority": 1,
-              "write_protection": false,
-              "crc_enabled": true,
-              "ram_block_crc": true,
-              "immediate_data": false,
-              "resistant_to_changed_software": false
-            },
-            {
-              "block_id": 2,
-              "block_size": 256,
-              "dataset_index": 0,
-              "management_type": 0,
-              "priority": 2,
-              "write_protection": false,
-              "crc_enabled": true,
-              "ram_block_crc": true,
-              "immediate_data": false,
-              "resistant_to_changed_software": true
-            },
-            {
-              "block_id": 3,
-              "block_size": 512,
-              "dataset_index": 0,
-              "management_type": 0,
-              "priority": 1,
-              "write_protection": false,
-              "crc_enabled": true,
-              "ram_block_crc": true,
-              "immediate_data": true,
-              "resistant_to_changed_software": false
-            }
-          ]
-        }
-      ],
       "counts": {
         "nvram_blocks": 32,
         "datasets": 8,
@@ -568,7 +460,45 @@
       "queues": {
         "standard_job_queue_size": 16,
         "immediate_job_queue_size": 4
-      }
+      },
+      "nvm_block": [
+        {
+          "block_id": 1,
+          "block_size": 64,
+          "dataset_index": 0,
+          "management_type": 0,
+          "priority": 1,
+          "write_protection": false,
+          "crc_enabled": true,
+          "ram_block_crc": true,
+          "immediate_data": false,
+          "resistant_to_changed_software": false
+        },
+        {
+          "block_id": 2,
+          "block_size": 256,
+          "dataset_index": 0,
+          "management_type": 0,
+          "priority": 2,
+          "write_protection": false,
+          "crc_enabled": true,
+          "ram_block_crc": true,
+          "immediate_data": false,
+          "resistant_to_changed_software": true
+        },
+        {
+          "block_id": 3,
+          "block_size": 512,
+          "dataset_index": 0,
+          "management_type": 0,
+          "priority": 1,
+          "write_protection": false,
+          "crc_enabled": true,
+          "ram_block_crc": true,
+          "immediate_data": true,
+          "resistant_to_changed_software": false
+        }
+      ]
     },
     "BswM": {
       "name": "BswM",
@@ -580,109 +510,46 @@
       },
       "limits": {},
       "mode_request_ports": [
-        {
-          "name": "ECUM",
-          "id": 0,
-          "source": "EcuM"
-        },
-        {
-          "name": "COM",
-          "id": 1,
-          "source": "Com"
-        },
-        {
-          "name": "CANSM",
-          "id": 2,
-          "source": "CanSM"
-        },
-        {
-          "name": "DEM",
-          "id": 3,
-          "source": "Dem"
-        },
-        {
-          "name": "NVM",
-          "id": 4,
-          "source": "NvM"
-        }
+        { "id": 0, "symbol": "BSWM_ECUM_REQUEST" },
+        { "id": 1, "symbol": "BSWM_COMM_REQUEST" },
+        { "id": 2, "symbol": "BSWM_NM_REQUEST" },
+        { "id": 3, "symbol": "BSWM_DCM_REQUEST" },
+        { "id": 4, "symbol": "BSWM_CANSM_REQUEST" },
+        { "id": 5, "symbol": "BSWM_ETHSM_REQUEST" },
+        { "id": 6, "symbol": "BSWM_FRSM_REQUEST" },
+        { "id": 7, "symbol": "BSWM_LINSM_REQUEST" },
+        { "id": 8, "symbol": "BSWM_COMM_PNC_REQUEST" },
+        { "id": 9, "symbol": "BSWM_ECUM_REQUESTED" },
+        { "id": 10, "symbol": "BSWM_PARTITION_REQUEST" },
+        { "id": 11, "symbol": "BSWM_ETHIF_REQUEST" },
+        { "id": 12, "symbol": "BSWM_NM_CARWAKEUP_REQUEST" },
+        { "id": 13, "symbol": "BSWM_DCM_APPUPDATED_REQUEST" },
+        { "id": 14, "symbol": "BSWM_LINSM_SCHEDULE_REQUEST" },
+        { "id": 15, "symbol": "BSWM_LINTP_REQUEST" }
       ],
       "expressions": [
-        {
-          "name": "EXPR_STARTUP_DONE",
-          "id": 0,
-          "term_count": 1
-        },
-        {
-          "name": "EXPR_RUN_ACTIVE",
-          "id": 1,
-          "term_count": 2
-        },
-        {
-          "name": "EXPR_SHUTDOWN_REQ",
-          "id": 2,
-          "term_count": 1
-        },
-        {
-          "name": "EXPR_COMM_SILENT",
-          "id": 3,
-          "term_count": 2
-        }
+        { "id": 0, "type": "BSWM_EXPR_MODE_EQUALS", "port": "BswMModeRequestPort.0", "compare": "BSWM_MODE_VALUE_STARTUP", "left": null, "right": null },
+        { "id": 1, "type": "BSWM_EXPR_MODE_EQUALS", "port": "BswMModeRequestPort.0", "compare": "BSWM_MODE_VALUE_RUN", "left": null, "right": null },
+        { "id": 2, "type": "BSWM_EXPR_MODE_EQUALS", "port": "BswMModeRequestPort.1", "compare": "BSWM_MODE_VALUE_RUN", "left": null, "right": null },
+        { "id": 3, "type": "BSWM_EXPR_LOGICAL_AND", "port": null, "compare": "BSWM_MODE_VALUE_OFF", "left": "BswMExpression.1", "right": "BswMExpression.2" },
+        { "id": 4, "type": "BSWM_EXPR_MODE_EQUALS", "port": "BswMModeRequestPort.2", "compare": "BSWM_MODE_VALUE_SLEEP", "left": null, "right": null },
+        { "id": 5, "type": "BSWM_EXPR_MODE_EQUALS", "port": "BswMModeRequestPort.0", "compare": "BSWM_MODE_VALUE_SHUTDOWN", "left": null, "right": null }
       ],
       "rules": [
-        {
-          "name": "RULE_INIT_TO_RUN",
-          "id": 0,
-          "expression": "EXPR_STARTUP_DONE",
-          "action_list": "AL_ENTER_RUN"
-        },
-        {
-          "name": "RULE_RUN_TO_SHUTDOWN",
-          "id": 1,
-          "expression": "EXPR_SHUTDOWN_REQ",
-          "action_list": "AL_SHUTDOWN"
-        },
-        {
-          "name": "RULE_COMM_SILENT",
-          "id": 2,
-          "expression": "EXPR_COMM_SILENT",
-          "action_list": "AL_COMM_SILENT"
-        }
+        { "id": 0, "condition": "BswMExpression.3", "true_list": "BswMActionList.0", "false_list": null, "initial_state": "BSWM_RULE_STATE_FALSE", "enabled": true, "priority": 1, "comment": "RunEntry: EcuM RUN && ComM RUN -> RUN" },
+        { "id": 1, "condition": "BswMExpression.4", "true_list": "BswMActionList.1", "false_list": "BswMActionList.2", "initial_state": "BSWM_RULE_STATE_FALSE", "enabled": true, "priority": 2, "comment": "SleepEntry: NM SLEEP -> SLEEP, cleared -> RUN" },
+        { "id": 2, "condition": "BswMExpression.5", "true_list": "BswMActionList.3", "false_list": null, "initial_state": "BSWM_RULE_STATE_FALSE", "enabled": true, "priority": 0, "comment": "Shutdown: EcuM SHUTDOWN -> SHUTDOWN (highest priority)" }
+      ],
+      "action_list_arrays": [
+        { "name": "BswM_ActionListRun", "actions": [ { "callback": "BswM_ActionSwitchMode", "parameter": "BSWM_MODE_VALUE_RUN" } ] },
+        { "name": "BswM_ActionListSleep", "actions": [ { "callback": "BswM_ActionSwitchMode", "parameter": "BSWM_MODE_VALUE_SLEEP" } ] },
+        { "name": "BswM_ActionListShutdown", "actions": [ { "callback": "BswM_ActionSwitchMode", "parameter": "BSWM_MODE_VALUE_SHUTDOWN" } ] }
       ],
       "action_lists": [
-        {
-          "name": "AL_ENTER_RUN",
-          "id": 0,
-          "actions": [
-            {
-              "type": "BSWM_ACTION_COM_IPDU_GROUP_START",
-              "target": "COM_IPDU_GROUP_0"
-            },
-            {
-              "type": "BSWM_ACTION_USER_CALLOUT",
-              "target": "BswM_UserEnterRun"
-            }
-          ]
-        },
-        {
-          "name": "AL_SHUTDOWN",
-          "id": 1,
-          "actions": [
-            {
-              "type": "BSWM_ACTION_ECUM_GO_DOWN",
-              "target": "BSWM_ECUM_STATE_SHUTDOWN"
-            }
-          ]
-        },
-        {
-          "name": "AL_COMM_SILENT",
-          "id": 2,
-          "actions": [
-            {
-              "type": "BSWM_ACTION_COM_IPDU_GROUP_STOP",
-              "target": "COM_IPDU_GROUP_0"
-            }
-          ]
-        }
+        { "id": 0, "array": "BswMActionListArray.0" },
+        { "id": 1, "array": "BswMActionListArray.1" },
+        { "id": 2, "array": "BswMActionListArray.0" },
+        { "id": 3, "array": "BswMActionListArray.2" }
       ],
       "counts": {
         "mode_request_ports": 32,
@@ -964,115 +831,98 @@
           "timeout_ms": 5000
         }
       ],
-      "containers": [
+      "dcm_protocol": [
         {
-          "name": "DcmProtocol",
-          "instances": [
-            {
-              "protocol_id": 1,
-              "protocol_type": 1,
-              "rx_pdu_id": 0,
-              "tx_pdu_id": 1,
-              "buffer_size": 4095,
-              "sessions": [
-                "DcmSession.0",
-                "DcmSession.2",
-                "DcmSession.3"
-              ],
-              "security_levels": [
-                "DcmSecurityLevel.0",
-                "DcmSecurityLevel.1"
-              ]
-            }
+          "protocol_id": 1,
+          "protocol_type": 1,
+          "rx_pdu_id": 0,
+          "tx_pdu_id": 1,
+          "buffer_size": 4095,
+          "sessions": [
+            "DcmSession.0",
+            "DcmSession.2",
+            "DcmSession.3"
+          ],
+          "security_levels": [
+            "DcmSecurityLevel.0",
+            "DcmSecurityLevel.1"
+          ]
+        }
+      ],
+      "dcm_session": [
+        {
+          "session_id": 1,
+          "alias": "DCM_DEFAULT_SESSION",
+          "p2_server_max": 50,
+          "p2_star_server_max": 5000
+        },
+        {
+          "session_id": 2,
+          "alias": "DCM_PROGRAMMING_SESSION",
+          "p2_server_max": 50,
+          "p2_star_server_max": 5000
+        },
+        {
+          "session_id": 3,
+          "alias": "DCM_EXTENDED_DIAGNOSTIC_SESSION",
+          "p2_server_max": 50,
+          "p2_star_server_max": 5000
+        },
+        {
+          "session_id": 4,
+          "alias": "DCM_SAFETY_SYSTEM_DIAGNOSTIC_SESSION",
+          "p2_server_max": 50,
+          "p2_star_server_max": 5000
+        }
+      ],
+      "dcm_security_level": [
+        {
+          "level_id": 0,
+          "seed_size": 0,
+          "key_size": 0,
+          "max_attempts": 3,
+          "delay_time_ms": 10000
+        },
+        {
+          "level_id": 1,
+          "seed_size": 4,
+          "key_size": 4,
+          "max_attempts": 3,
+          "delay_time_ms": 10000
+        },
+        {
+          "level_id": 2,
+          "seed_size": 4,
+          "key_size": 4,
+          "max_attempts": 3,
+          "delay_time_ms": 10000
+        }
+      ],
+      "dcm_did": [
+        {
+          "did": 61840,
+          "data_length": 17,
+          "read_supported": true,
+          "write_supported": false,
+          "security_levels": [
+            "DcmSecurityLevel.1"
           ]
         },
         {
-          "name": "DcmSession",
-          "instances": [
-            {
-              "session_id": 1,
-              "alias": "DCM_DEFAULT_SESSION",
-              "p2_server_max": 50,
-              "p2_star_server_max": 5000
-            },
-            {
-              "session_id": 2,
-              "alias": "DCM_PROGRAMMING_SESSION",
-              "p2_server_max": 50,
-              "p2_star_server_max": 5000
-            },
-            {
-              "session_id": 3,
-              "alias": "DCM_EXTENDED_DIAGNOSTIC_SESSION",
-              "p2_server_max": 50,
-              "p2_star_server_max": 5000
-            },
-            {
-              "session_id": 4,
-              "alias": "DCM_SAFETY_SYSTEM_DIAGNOSTIC_SESSION",
-              "p2_server_max": 50,
-              "p2_star_server_max": 5000
-            }
+          "did": 61841,
+          "data_length": 4,
+          "read_supported": true,
+          "write_supported": false,
+          "security_levels": [
+            "DcmSecurityLevel.0"
           ]
-        },
+        }
+      ],
+      "dcm_routine": [
         {
-          "name": "DcmSecurityLevel",
-          "instances": [
-            {
-              "level_id": 0,
-              "seed_size": 0,
-              "key_size": 0,
-              "max_attempts": 3,
-              "delay_time_ms": 10000
-            },
-            {
-              "level_id": 1,
-              "seed_size": 4,
-              "key_size": 4,
-              "max_attempts": 3,
-              "delay_time_ms": 10000
-            },
-            {
-              "level_id": 2,
-              "seed_size": 4,
-              "key_size": 4,
-              "max_attempts": 3,
-              "delay_time_ms": 10000
-            }
-          ]
-        },
-        {
-          "name": "DcmDid",
-          "instances": [
-            {
-              "did": 61840,
-              "data_length": 17,
-              "read_supported": true,
-              "write_supported": false,
-              "security_levels": [
-                "DcmSecurityLevel.1"
-              ]
-            },
-            {
-              "did": 61841,
-              "data_length": 4,
-              "read_supported": true,
-              "write_supported": false,
-              "security_levels": [
-                "DcmSecurityLevel.0"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "DcmRoutine",
-          "instances": [
-            {
-              "routine_id": 514,
-              "data_length": 0,
-              "control_type": 1
-            }
-          ]
+          "routine_id": 514,
+          "data_length": 0,
+          "control_type": 1
         }
       ]
     },
@@ -1153,72 +1003,6 @@
         "nvm_storage_enabled": true,
         "nvm_immediate_storage_threshold": 2
       },
-      "containers": [
-        {
-          "name": "DemOperationCycle",
-          "instances": [
-            {
-              "cycle_id": 0,
-              "cycle_type": 0,
-              "autostart": true
-            }
-          ]
-        },
-        {
-          "name": "DemDtc",
-          "instances": [
-            {
-              "dtc_number": 1,
-              "priority": 1,
-              "functional_unit": 0,
-              "severity": 2,
-              "immediate_nv_storage": true
-            },
-            {
-              "dtc_number": 2,
-              "priority": 2,
-              "functional_unit": 0,
-              "severity": 1
-            }
-          ]
-        },
-        {
-          "name": "DemFreezeFrame",
-          "instances": [
-            {
-              "record_number": 0,
-              "max_dids": 16,
-              "max_size": 256
-            }
-          ]
-        },
-        {
-          "name": "DemEvent",
-          "instances": [
-            {
-              "event_id": 1,
-              "priority": 1,
-              "debounce_algorithm": 0,
-              "failed_threshold": 127,
-              "passed_threshold": -128,
-              "aging_allowed": true,
-              "aging_threshold": 40,
-              "operation_cycle": "DemOperationCycle.0",
-              "dtc": "DemDtc.0",
-              "freeze_frame": "DemFreezeFrame.0"
-            },
-            {
-              "event_id": 2,
-              "priority": 2,
-              "debounce_algorithm": 1,
-              "failed_threshold": 100,
-              "passed_threshold": 100,
-              "operation_cycle": "DemOperationCycle.0",
-              "dtc": "DemDtc.1"
-            }
-          ]
-        }
-      ],
       "indicators": [
         {
           "name": "MIL",
@@ -1273,6 +1057,58 @@
         {
           "name": "OTHER",
           "id": 4
+        }
+      ],
+      "dem_operation_cycle": [
+        {
+          "cycle_id": 0,
+          "cycle_type": 0,
+          "autostart": true
+        }
+      ],
+      "dem_dtc": [
+        {
+          "dtc_number": 1,
+          "priority": 1,
+          "functional_unit": 0,
+          "severity": 2,
+          "immediate_nv_storage": true
+        },
+        {
+          "dtc_number": 2,
+          "priority": 2,
+          "functional_unit": 0,
+          "severity": 1
+        }
+      ],
+      "dem_freeze_frame": [
+        {
+          "record_number": 0,
+          "max_dids": 16,
+          "max_size": 256
+        }
+      ],
+      "dem_event": [
+        {
+          "event_id": 1,
+          "priority": 1,
+          "debounce_algorithm": 0,
+          "failed_threshold": 127,
+          "passed_threshold": -128,
+          "aging_allowed": true,
+          "aging_threshold": 40,
+          "operation_cycle": "DemOperationCycle.0",
+          "dtc": "DemDtc.0",
+          "freeze_frame": "DemFreezeFrame.0"
+        },
+        {
+          "event_id": 2,
+          "priority": 2,
+          "debounce_algorithm": 1,
+          "failed_threshold": 100,
+          "passed_threshold": 100,
+          "operation_cycle": "DemOperationCycle.0",
+          "dtc": "DemDtc.1"
         }
       ]
     },
@@ -1663,54 +1499,41 @@
         "dev_error_detect": true,
         "version_info_api": true
       },
-      "containers": [
+      "adc_group": [
         {
-          "name": "AdcGroup",
-          "instances": [
+          "group_id": 0,
+          "hw_unit": 0,
+          "trigger_source": 0,
+          "conversion_mode": 0,
+          "access_mode": 0,
+          "buffer_mode": 0,
+          "num_samples": 1,
+          "resolution": 12,
+          "group_notification": true,
+          "adc_group_definition": [
+            "AdcGroup.0.AdcChannel.0",
+            "AdcGroup.0.AdcChannel.1"
+          ],
+          "adc_channel": [
             {
-              "group_id": 0,
-              "hw_unit": 0,
-              "trigger_source": 0,
-              "conversion_mode": 0,
-              "access_mode": 0,
-              "buffer_mode": 0,
-              "num_samples": 1,
-              "resolution": 12,
-              "group_notification": true,
-              "children": [
-                {
-                  "name": "AdcChannel",
-                  "instances": [
-                    {
-                      "channel_id": 0,
-                      "sampling_time": 10,
-                      "channel_input": 0
-                    },
-                    {
-                      "channel_id": 1,
-                      "sampling_time": 10,
-                      "channel_input": 1
-                    }
-                  ]
-                }
-              ],
-              "adc_group_definition": [
-                "AdcGroup.0.AdcChannel.0",
-                "AdcGroup.0.AdcChannel.1"
-              ]
+              "channel_id": 0,
+              "sampling_time": 10,
+              "channel_input": 0
+            },
+            {
+              "channel_id": 1,
+              "sampling_time": 10,
+              "channel_input": 1
             }
           ]
-        },
+        }
+      ],
+      "adc_hw_unit": [
         {
-          "name": "AdcHWUnit",
-          "instances": [
-            {
-              "hw_unit_id": 0,
-              "base_address": 1073741824,
-              "clock_frequency": 8000000,
-              "default_resolution": 12
-            }
-          ]
+          "hw_unit_id": 0,
+          "base_address": 1073741824,
+          "clock_frequency": 8000000,
+          "default_resolution": 12
         }
       ]
     },
@@ -1812,16 +1635,11 @@
         "dev_error_detect": true,
         "version_info_api": true
       },
-      "containers": [
+      "dio_channel_group": [
         {
-          "name": "DioChannelGroup",
-          "instances": [
-            {
-              "port": 0,
-              "offset": 0,
-              "mask": 255
-            }
-          ]
+          "port": 0,
+          "offset": 0,
+          "mask": 255
         }
       ]
     },
@@ -2184,23 +2002,18 @@
         "dev_error_detect": true,
         "version_info_api": true
       },
-      "containers": [
+      "pwm_channel": [
         {
-          "name": "PwmChannel",
-          "instances": [
-            {
-              "channel_id": 0,
-              "base_address": 1073774592,
-              "channel_class": 0,
-              "default_period": 1000,
-              "default_duty_cycle": 500,
-              "idle_state": 0,
-              "polarity": 0,
-              "clock_source": 0,
-              "clock_prescaler": 1,
-              "notification_supported": false
-            }
-          ]
+          "channel_id": 0,
+          "base_address": 1073774592,
+          "channel_class": 0,
+          "default_period": 1000,
+          "default_duty_cycle": 500,
+          "idle_state": 0,
+          "polarity": 0,
+          "clock_source": 0,
+          "clock_prescaler": 1,
+          "notification_supported": false
         }
       ]
     },

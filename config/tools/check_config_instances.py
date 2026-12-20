@@ -1,19 +1,17 @@
 #!/usr/bin/env python3
-"""配置实例唯一性 / 多重性校验。
+"""配置实例唯一性 / 多重性 / 引用完整性校验。
 
-契约里的容器声明了 `unique`（哪些字段共同标识一个实例）与 `multiplicity`
-（允许的实例个数），但实例数据在 `config/bsw_config.json` 中。此前这两半
-没有校验器：`unique` 只是注释，重复 id 不会有人发现——而 ECUC 工具
-（TRESOS / DaVinci）在编辑期就会拒绝重复的容器短名/id。
+契约声明了容器的 `unique`（实例标识字段）、`multiplicity`（实例数量）与
+`references`（跨容器引用），实例数据在 `config/bsw_config.json`。此前只校验
+顶层容器的 unique/multiplicity —— 嵌套容器（如 ComIPdu 下的 ComSignal）和
+引用（如 IPDU 组引用 `ComIPdu.0`）都没有校验器。
 
-本工具把两半接起来：
-  1. 契约声明了 `unique` 的容器，配置实例里这些字段必须存在；
-  2. 同一容器内 `unique` 组合不得重复；
-  3. `multiplicity` 下界（`1..*` 等）必须满足；
-  4. 实例必须是列表（对象形式的容器树暂不支持，单独计数并提示）。
-
-嵌套容器（父容器内再声明容器）在配置侧目前是 `*.containers` 树形表示，
-与实例列表不同构，暂只统计不判定，避免误报。
+本工具按契约递归校验：
+  1. `unique` 字段存在且组合不重复；
+  2. `multiplicity` 下界满足；
+  3. 嵌套容器实例挂在父实例的容器键下，递归套用 1、2；
+  4. `references` 的取值是 `"<目标容器名>.<索引>[.<子容器名>.<索引>...]"`，
+     目标容器与索引必须真实存在（ECUC-REFERENCE 完整性）。
 
 退出码：0 通过；1 存在违规；2 环境错误。
 """
@@ -22,11 +20,13 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACTS = ROOT / "config" / "contracts"
 CONFIG = ROOT / "config" / "bsw_config.json"
+
+INDEX_RE = re.compile(r"^\d+$")
 
 
 def load_json(path: Path) -> Any:
@@ -39,71 +39,191 @@ def load_json(path: Path) -> Any:
 
 
 def min_instances(multiplicity: str) -> int:
-    """'0..*' → 0，'1..*' → 1，'0..1' → 0。"""
     lower = multiplicity.split("..")[0].strip()
-    return int(lower) if re.fullmatch(r"\d+", lower) else 0
+    return int(lower) if INDEX_RE.match(lower) else 0
 
 
-def main() -> int:
-    config = load_json(CONFIG).get("modules", {})
-    errors: List[str] = []
-    checked = containers = nested_skipped = 0
+class Checker:
+    def __init__(self, config: Dict[str, Any], contracts: Dict[str, Dict[str, Any]]):
+        self.config = config
+        self.contracts = contracts
+        self.errors: List[str] = []
+        self.stats = {"containers": 0, "unique": 0, "references": 0}
 
-    for path in sorted(CONTRACTS.glob("*.contract.json")):
-        contract = load_json(path)
-        module = contract.get("module", "")
-        node = config.get(module, {})
-        for container in contract.get("containers", []):
-            if container.get("containers"):
-                nested_skipped += 1
-            key = container.get("key", "")
-            unique = container.get("unique") or []
-            instances = node.get(key)
-            if instances is None:
-                instances = []
-            if not isinstance(instances, list):
-                errors.append(f"{module}.{key}: 实例应为列表，实际是 {type(instances).__name__}")
-                continue
-            containers += 1
-            lower = min_instances(str(container.get("multiplicity", "0..*")))
-            if len(instances) < lower:
-                errors.append(
-                    f"{module}.{key}: multiplicity={container.get('multiplicity')} 要求至少 "
-                    f"{lower} 个实例，配置只有 {len(instances)} 个"
-                )
-            if not unique:
-                continue
-            checked += 1
+    def run(self) -> None:
+        for module, contract in sorted(self.contracts.items()):
+            node = self.config.get(module, {})
+            for container in contract.get("containers", []):
+                instances = node.get(container["key"]) or []
+                self.check_container(module, container, instances, f"{module}.{container['key']}")
+
+    # -- 容器 -------------------------------------------------------------
+    def check_container(
+        self,
+        module: str,
+        container: Dict[str, Any],
+        instances: Any,
+        where: str,
+        siblings: Optional[List[Dict[str, Any]]] = None,
+    ) -> None:
+        self.stats["containers"] += 1
+        if not isinstance(instances, list):
+            self.errors.append(f"{where}: 实例应为列表，实际是 {type(instances).__name__}")
+            return
+
+        lower = min_instances(str(container.get("multiplicity", "0..*")))
+        if len(instances) < lower:
+            self.errors.append(
+                f"{where}: multiplicity={container.get('multiplicity')} 要求至少 {lower} 个实例，"
+                f"实际 {len(instances)} 个"
+            )
+
+        unique = container.get("unique") or []
+        if unique:
+            self.stats["unique"] += 1
             seen: Dict[tuple, int] = {}
             for index, instance in enumerate(instances):
                 if not isinstance(instance, dict):
-                    errors.append(f"{module}.{key}[{index}]: 实例应为对象")
+                    self.errors.append(f"{where}[{index}]: 实例应为对象")
                     continue
                 missing = [field for field in unique if field not in instance]
                 if missing:
-                    errors.append(
-                        f"{module}.{key}[{index}]: 缺少 unique 字段 {', '.join(missing)}"
-                    )
+                    self.errors.append(f"{where}[{index}]: 缺少 unique 字段 {', '.join(missing)}")
                     continue
                 ident = tuple(instance[field] for field in unique)
                 label = "{" + ", ".join(f"{f}={instance[f]!r}" for f in unique) + "}"
                 if ident in seen:
-                    errors.append(
-                        f"{module}.{key}: unique={'+'.join(unique)} 重复 —— {label} "
+                    self.errors.append(
+                        f"{where}: unique={'+'.join(unique)} 重复 —— {label} "
                         f"同时出现在实例 [{seen[ident]}] 与 [{index}]"
                     )
                 else:
                     seen[ident] = index
 
-    print(f"契约容器              : {containers}")
-    print(f"带 unique 校验的容器  : {checked}")
-    print(f"嵌套容器（暂不判定）  : {nested_skipped}")
-    if errors:
-        print(f"\n实例违规 {len(errors)} 处：")
-        for error in errors:
+        for instance in instances:
+            if isinstance(instance, dict):
+                self.check_references(module, container, instance, where, instances)
+
+        for child in container.get("containers", []):
+            child_instances: List[Any] = []
+            for index, instance in enumerate(instances):
+                if not isinstance(instance, dict):
+                    continue
+                value = instance.get(child["key"]) or []
+                if not isinstance(value, list):
+                    self.errors.append(
+                        f"{where}[{index}].{child['key']}: 实例应为列表，"
+                        f"实际是 {type(value).__name__}"
+                    )
+                    continue
+                child_instances.append(value)
+                self.check_container(
+                    module, child, value, f"{where}[{index}].{child['key']}"
+                )
+
+    # -- 引用 -------------------------------------------------------------
+    def check_references(
+        self,
+        module: str,
+        container: Dict[str, Any],
+        instance: Dict[str, Any],
+        where: str,
+        instances: List[Any],
+    ) -> None:
+        for reference in container.get("references", []):
+            field = reference["key"]
+            if field not in instance or instance[field] is None:
+                continue
+            value = instance[field]
+            multiplicity = str(reference.get("multiplicity", "1"))
+            self.stats["references"] += 1
+            if multiplicity.endswith("*"):
+                if not isinstance(value, list):
+                    self.errors.append(f"{where}.{field}: multiplicity={multiplicity}，引用应为列表")
+                    continue
+                values = value
+            else:
+                if isinstance(value, list):
+                    self.errors.append(f"{where}.{field}: multiplicity={multiplicity}，引用应为单值")
+                    continue
+                values = [value]
+            for item in values:
+                self.resolve_reference(module, reference, item, f"{where}.{field}")
+
+    def resolve_reference(
+        self,
+        module: str,
+        reference: Dict[str, Any],
+        value: Any,
+        where: str,
+    ) -> None:
+        """校验绝对引用 `<容器名>.<索引>[.<子容器名>.<索引>...]` 的每一段真实存在。
+
+        末段容器名必须等于契约声明的 target（ECUC-REFERENCE 完整性）。
+        """
+        text = str(value)
+        parts = text.split(".")
+        contract = self.contracts.get(module, {})
+        top = {c["name"]: c for c in contract.get("containers", [])}
+        if len(parts) < 2 or not INDEX_RE.match(parts[1]):
+            self.errors.append(f"{where}: 引用 {text} 格式应为 <容器名>.<索引>")
+            return
+        current = top.get(parts[0])
+        if current is None:
+            self.errors.append(f"{where}: 引用 {text} 的首段 {parts[0]} 不是已声明容器")
+            return
+        node: Any = self.config.get(module, {})
+        position = 0
+        while position + 1 < len(parts):
+            name, index = parts[position], parts[position + 1]
+            if name != current["name"]:
+                self.errors.append(f"{where}: 引用 {text} 指向 {name}，应为 {current['name']}")
+                return
+            instances = node.get(current["key"]) or []
+            if int(index) >= len(instances):
+                self.errors.append(
+                    f"{where}: 引用 {text} 的索引 {index} 超出 {current['name']} 的实例数 {len(instances)}"
+                )
+                return
+            child_name = parts[position + 2] if position + 2 < len(parts) else None
+            if child_name is None:
+                break
+            child = next((c for c in current.get("containers", []) if c["name"] == child_name), None)
+            if child is None:
+                self.errors.append(f"{where}: 引用 {text} 中的 {current['name']} 没有子容器 {child_name}")
+                return
+            instance = instances[int(index)]
+            if not isinstance(instance, dict):
+                self.errors.append(f"{where}: 引用 {text} 的目标实例不是对象")
+                return
+            node = instance
+            current = child
+            position += 2
+        if current["name"] != reference["target"] and current.get("key") != reference["target"]:
+            self.errors.append(
+                f"{where}: 引用 {text} 末段为 {current['name']}，契约声明目标 {reference['target']}"
+            )
+
+
+def main() -> int:
+    config = load_json(CONFIG).get("modules", {})
+    contracts = {}
+    for path in sorted(CONTRACTS.glob("*.contract.json")):
+        contract = load_json(path)
+        contracts[contract.get("module", path.stem.split(".")[0])] = contract
+
+    checker = Checker(config, contracts)
+    checker.run()
+
+    print(f"契约容器              : {checker.stats['containers']}")
+    print(f"带 unique 校验的容器  : {checker.stats['unique']}")
+    print(f"引用字段校验          : {checker.stats['references']}")
+    if checker.errors:
+        print(f"\n实例违规 {len(checker.errors)} 处：")
+        for error in checker.errors:
             print(f"  - {error}")
         return 1
-    print("\n结论：容器实例唯一性与多重性满足契约")
+    print("\n结论：容器实例唯一性、多重性与引用完整性满足契约")
     return 0
 
 
