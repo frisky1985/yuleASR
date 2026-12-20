@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "0.1",
+  "description": "位掩码表登记册：声明哪些宏属于同一张位表、哪些是显式别名（同一 bit 的两种写法），供 check_mask_tables.py 做位分配唯一性证明。",
+  "tables": [
+    {
+      "name": "EcuM 唤醒源掩码",
+      "file": "src/bsw/services/ecum/include/EcuM.h",
+      "prefix": "ECUM_WKSOURCE_",
+      "width": 32,
+      "zero": ["ECUM_WKSOURCE_NONE"],
+      "allOnes": ["ECUM_WKSOURCE_ALL_SOURCES"],
+      "aliases": [
+        ["ECUM_WKSOURCE_CAN", "ECUM_WKSOURCE_CAN0"],
+        ["ECUM_WKSOURCE_LIN", "ECUM_WKSOURCE_LIN0"],
+        ["ECUM_WKSOURCE_ETH", "ECUM_WKSOURCE_ETH0"],
+        ["ECUM_WKSOURCE_FLEXRAY", "ECUM_WKSOURCE_FLEXRAY0", "ECUM_WKSOURCE_FR"]
+      ],
+      "rationale": "同一 bit 的多名称是 SWS 允许的别名（无编号写法与 <名称>0 同义）；除别名组外任何两个名字共用同一 bit 即为分配错误。"
+    },
+    {
+      "name": "Os 事件掩码",
+      "file": "src/bsw/os/include/Os_Cfg.h",
+      "prefix": "OS_EVENT_",
+      "width": 32,
+      "aliases": [],
+      "contract": {
+        "contractFile": "config/contracts/Os.contract.json",
+        "configFile": "config/bsw_config.json",
+        "module": "Os",
+        "container": "events",
+        "nameField": "name",
+        "valueField": "mask",
+        "namePattern": "OS_EVENT_{name}"
+      },
+      "rationale": "事件掩码由 config/bsw_config.json 的 Os.events 容器生成，必须与契约双向一致且互不重叠。"
+    }
+  ]
+}

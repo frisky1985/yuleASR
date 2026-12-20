@@ -101,12 +101,8 @@
 #define OsRes_NvMBlock    (1U)
 #define OsRes_ComBuffer    (2U)
 #define OsRes_Diagnostic    (3U)
-#define OS_EVENT_INIT_COMPLETE    (1U)
-#define OS_EVENT_CAN_MESSAGE_RECEIVED    (2U)
-#define OS_EVENT_NVM_WRITE_COMPLETE    (4U)
-#define OS_EVENT_DIAGNOSTIC_REQUEST    (8U)
-#define OS_EVENT_MODE_SWITCH    (16U)
-#define OS_CFG_TASK_STACK_SIZE    ({{ module.stacks.task_stack_size | default(4096) }}U)
+{% for ev in module.events | default([], true) %}#define OS_EVENT_{{ ev.name }}    ({{ ev.mask }}U)
+{% endfor %}#define OS_CFG_TASK_STACK_SIZE    ({{ module.stacks.task_stack_size | default(4096) }}U)
 #define OS_CFG_ISR_STACK_SIZE    ({{ module.stacks.isr_stack_size | default(2048) }}U)
 
 #endif /* OS_CFG_H */

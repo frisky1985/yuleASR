@@ -39,6 +39,7 @@ run "同源门禁（生成头/源 ↔ 编译输入，strict）" \
 run "编译生成产物（-Wall -Wextra -Werror）" bash config/tools/compile_generated.sh "$OUT"
 run "遗留输入目录渗透检查（strict）" python3 config/tools/check_legacy_include.py --strict
 run "交付头宏冲突检查（strict）" python3 config/tools/check_macro_conflicts.py --strict
+run "位表分配唯一性（EcuM 唤醒源 / Os 事件）" python3 config/tools/check_mask_tables.py
 
 if [ "$FAST" -eq 0 ]; then
   CTEST_LOG="${TMPDIR:-/tmp}/verify_all_ctest.log"

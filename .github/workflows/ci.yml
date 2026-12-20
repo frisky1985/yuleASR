@@ -94,6 +94,11 @@ jobs:
         # 宏含义随 include 顺序变化属于隐性风险，SWS 常量必须在 API 头唯一定义。
         run: python3 config/tools/check_macro_conflicts.py --strict
 
+      - name: Check bit-mask allocation uniqueness
+        # 位表登记册（config/mask_tables.json）逐表证明：宏名互不相同但抢同一 bit
+        # 这类错误（EcuM 唤醒源曾用 1024 递推压到 CAN3 位上）只能靠位分配校验发现。
+        run: python3 config/tools/check_mask_tables.py
+
       - name: Traceability evidence gate
         # WP4: 需求→实现映射必须指向真实 C 源码, 禁止 Python 脚本/测试文件
         # 充当实现; has_code/has_test 标志必须与数据一致; 单文件承接 >20 条需求拦截。
