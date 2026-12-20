@@ -415,6 +415,7 @@
       "key": "dcm_protocol",
       "name": "DcmProtocol",
       "multiplicity": "0..*",
+      "unique": ["protocol_id"],
       "description": "诊断协议配置，绑定会话与安全等级",
       "parameters": [
         {
@@ -480,6 +481,7 @@
       "key": "dcm_session",
       "name": "DcmSession",
       "multiplicity": "0..*",
+      "unique": ["session_id"],
       "description": "诊断会话配置",
       "parameters": [
         {
@@ -516,6 +518,7 @@
       "key": "dcm_security_level",
       "name": "DcmSecurityLevel",
       "multiplicity": "0..*",
+      "unique": ["level_id"],
       "description": "安全等级配置",
       "parameters": [
         {
@@ -560,6 +563,7 @@
       "key": "dcm_did",
       "name": "DcmDid",
       "multiplicity": "0..*",
+      "unique": ["did"],
       "description": "数据标识符（DID）配置",
       "parameters": [
         {
@@ -604,6 +608,7 @@
       "key": "dcm_routine",
       "name": "DcmRoutine",
       "multiplicity": "0..*",
+      "unique": ["routine_id"],
       "description": "例程（RoutineControl）配置",
       "parameters": [
         {

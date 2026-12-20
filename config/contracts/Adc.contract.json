@@ -112,6 +112,7 @@
       "key": "adc_group",
       "name": "AdcGroup",
       "multiplicity": "0..*",
+      "unique": ["group_id"],
       "description": "转换组配置，对应 Adc_GroupConfigType",
       "parameters": [
         {
@@ -232,6 +233,7 @@
       "key": "adc_hw_unit",
       "name": "AdcHWUnit",
       "multiplicity": "0..*",
+      "unique": ["hw_unit_id"],
       "description": "硬件单元配置，对应 Adc_HWUnitConfigType",
       "parameters": [
         {

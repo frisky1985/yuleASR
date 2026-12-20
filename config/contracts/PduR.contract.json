@@ -45,6 +45,7 @@
       "key": "pdur_routing_path",
       "name": "PduRRoutingPath",
       "multiplicity": "0..*",
+      "unique": ["path_id"],
       "description": "路由路径配置，对应 PduR_RoutingPathConfigType；子容器 PduRDestPdu 描述该路径下的目的 PDU",
       "parameters": [
         { "key": "path_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "路由路径编号（PduR_PathIdType）" },
@@ -70,6 +71,7 @@
       "key": "pdur_routing_path_group",
       "name": "PduRRoutingPathGroup",
       "multiplicity": "0..*",
+      "unique": ["group_id"],
       "description": "路由路径组配置，对应 PduR_RoutingPathGroupConfigType；通过引用聚合 PduRRoutingPath 实例",
       "parameters": [
         { "key": "group_id", "type": "integer", "default": 0, "min": 0, "max": 3, "description": "路由路径组编号（PduR_RoutingPathGroupIdType）" },

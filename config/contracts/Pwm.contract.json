@@ -100,6 +100,7 @@
       "key": "pwm_channel",
       "name": "PwmChannel",
       "multiplicity": "0..*",
+      "unique": ["channel_id"],
       "description": "通道配置，对应 Pwm_ChannelConfigType",
       "parameters": [
         {

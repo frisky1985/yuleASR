@@ -44,6 +44,7 @@
       "key": "port_pin",
       "name": "PortPin",
       "multiplicity": "0..*",
+      "unique": ["pin_id"],
       "description": "引脚配置容器，对应 Port_PinConfigType（容器不产生宏，只进 ECUC/ARXML）",
       "parameters": [
         {

@@ -71,6 +71,7 @@
       "key": "nvm_block",
       "name": "NvMBlock",
       "multiplicity": "0..*",
+      "unique": ["block_id"],
       "description": "NVRAM 块配置，对应 NvM_BlockDescriptorType（link-time 生成 ECUC 配置对象）",
       "parameters": [
         { "key": "block_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "块标识（NvM_BlockIdType）" },

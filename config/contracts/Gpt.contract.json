@@ -137,6 +137,7 @@
       "key": "gpt_channel",
       "name": "GptChannel",
       "multiplicity": "0..*",
+      "unique": ["channel_id"],
       "description": "通道配置，对应 Gpt_ChannelConfigType",
       "parameters": [
         {

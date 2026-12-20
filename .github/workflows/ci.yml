@@ -99,6 +99,11 @@ jobs:
         # 这类错误（EcuM 唤醒源曾用 1024 递推压到 CAN3 位上）只能靠位分配校验发现。
         run: python3 config/tools/check_mask_tables.py
 
+      - name: Check container instance uniqueness
+        # 契约声明 unique，实例在 bsw_config.json；两者此前没有校验器，
+        # 重复 id 不会有人发现（ECUC 工具在编辑期即拒绝）。
+        run: python3 config/tools/check_config_instances.py
+
       - name: Traceability evidence gate
         # WP4: 需求→实现映射必须指向真实 C 源码, 禁止 Python 脚本/测试文件
         # 充当实现; has_code/has_test 标志必须与数据一致; 单文件承接 >20 条需求拦截。

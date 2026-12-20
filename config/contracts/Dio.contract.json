@@ -65,6 +65,7 @@
       "key": "dio_channel_group",
       "name": "DioChannelGroup",
       "multiplicity": "0..*",
+      "unique": ["port", "offset"],
       "description": "通道组配置，对应 Dio_ChannelGroupType",
       "parameters": [
         {

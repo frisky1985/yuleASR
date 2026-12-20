@@ -94,6 +94,7 @@
       "key": "spi_channel",
       "name": "SpiChannel",
       "multiplicity": "0..*",
+      "unique": ["channel_id"],
       "description": "通道配置，对应 Spi_ChannelConfigType",
       "parameters": [
         {
@@ -175,6 +176,7 @@
       "key": "spi_external_device",
       "name": "SpiExternalDevice",
       "multiplicity": "0..*",
+      "unique": ["device_id"],
       "description": "外部设备配置，对应 Spi_ExternalDeviceType",
       "parameters": [
         {
@@ -226,6 +228,7 @@
       "key": "spi_chip_select",
       "name": "SpiChipSelect",
       "multiplicity": "0..1",
+      "unique": ["chip_select_pin"],
       "choice": true,
       "description": "片选方式（CHOICE 容器）：软件片选引脚与硬件片选互斥",
       "parameters": [
@@ -248,6 +251,7 @@
       "key": "spi_sequence",
       "name": "SpiSequence",
       "multiplicity": "0..*",
+      "unique": ["sequence_id"],
       "description": "SPI 传输序列，对应 Spi_SequenceType（AUTOSAR SpiSequence）",
       "parameters": [
         {

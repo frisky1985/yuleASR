@@ -1651,7 +1651,7 @@
         }
       ]
     },
-    "adc": {
+    "Adc": {
       "name": "Adc",
       "enabled": true,
       "version": "1.0.0",
@@ -1710,16 +1710,7 @@
         }
       ]
     },
-    "canNm": {
-      "name": "canNm",
-      "enabled": false,
-      "version": "1.0.0",
-      "general": {
-        "dev_error_detect": true,
-        "version_info_api": true
-      }
-    },
-    "canm": {
+    "CanNm": {
       "name": "CanNm",
       "enabled": true,
       "version": "1.0.0",
@@ -1728,7 +1719,7 @@
         "version_info_api": true
       }
     },
-    "cansm": {
+    "CanSm": {
       "name": "CanSm",
       "enabled": true,
       "version": "1.0.0",
@@ -1737,7 +1728,7 @@
         "version_info_api": true
       }
     },
-    "cantrcv": {
+    "CanTrcv": {
       "name": "CanTrcv",
       "enabled": true,
       "version": "1.0.0",
@@ -1746,7 +1737,7 @@
         "version_info_api": true
       }
     },
-    "cantsyn": {
+    "CanTSyn": {
       "name": "CanTSyn",
       "enabled": true,
       "version": "1.0.0",
@@ -1755,7 +1746,7 @@
         "version_info_api": true
       }
     },
-    "comM": {
+    "ComM": {
       "name": "ComM",
       "enabled": true,
       "version": "1.0.0",
@@ -1764,7 +1755,7 @@
         "version_info_api": true
       }
     },
-    "crc": {
+    "Crc": {
       "name": "Crc",
       "enabled": true,
       "version": "1.0.0",
@@ -1773,7 +1764,7 @@
         "version_info_api": true
       }
     },
-    "cryif": {
+    "CryIf": {
       "name": "CryIf",
       "enabled": true,
       "version": "1.0.0",
@@ -1782,7 +1773,7 @@
         "version_info_api": true
       }
     },
-    "crypto": {
+    "Crypto": {
       "name": "Crypto",
       "enabled": true,
       "version": "1.0.0",
@@ -1791,7 +1782,7 @@
         "version_info_api": true
       }
     },
-    "csm": {
+    "Csm": {
       "name": "Csm",
       "enabled": true,
       "version": "1.0.0",
@@ -1800,7 +1791,7 @@
         "version_info_api": true
       }
     },
-    "det": {
+    "Det": {
       "name": "Det",
       "enabled": true,
       "version": "1.0.0",
@@ -1809,7 +1800,7 @@
         "version_info_api": true
       }
     },
-    "dio": {
+    "Dio": {
       "name": "Dio",
       "enabled": true,
       "version": "1.0.0",
@@ -1830,7 +1821,7 @@
         }
       ]
     },
-    "dlt": {
+    "Dlt": {
       "name": "Dlt",
       "enabled": true,
       "version": "1.0.0",
@@ -1839,7 +1830,7 @@
         "version_info_api": true
       }
     },
-    "doIP": {
+    "DoIP": {
       "name": "DoIP",
       "enabled": true,
       "version": "1.0.0",
@@ -1848,7 +1839,7 @@
         "version_info_api": true
       }
     },
-    "docan": {
+    "DoCan": {
       "name": "DoCan",
       "enabled": true,
       "version": "1.0.0",
@@ -1857,7 +1848,7 @@
         "version_info_api": true
       }
     },
-    "e2e": {
+    "E2E": {
       "name": "E2E",
       "enabled": true,
       "version": "1.0.0",
@@ -1866,7 +1857,7 @@
         "version_info_api": true
       }
     },
-    "ea": {
+    "Ea": {
       "name": "Ea",
       "enabled": true,
       "version": "1.0.0",
@@ -1875,7 +1866,7 @@
         "version_info_api": true
       }
     },
-    "ecuC": {
+    "EcuC": {
       "name": "EcuC",
       "enabled": true,
       "version": "1.0.0",
@@ -1884,7 +1875,7 @@
         "version_info_api": true
       }
     },
-    "ecum": {
+    "EcuM": {
       "name": "EcuM",
       "enabled": true,
       "version": "1.0.0",
@@ -1893,7 +1884,7 @@
         "version_info_api": true
       }
     },
-    "eep": {
+    "Eep": {
       "name": "Eep",
       "enabled": true,
       "version": "1.0.0",
@@ -1902,7 +1893,7 @@
         "version_info_api": true
       }
     },
-    "eth": {
+    "Eth": {
       "name": "Eth",
       "enabled": true,
       "version": "1.0.0",
@@ -1911,7 +1902,7 @@
         "version_info_api": true
       }
     },
-    "ethSm": {
+    "EthSM": {
       "name": "EthSM",
       "enabled": true,
       "version": "1.0.0",
@@ -1920,7 +1911,7 @@
         "version_info_api": true
       }
     },
-    "ethif": {
+    "EthIf": {
       "name": "EthIf",
       "enabled": true,
       "version": "1.0.0",
@@ -1929,7 +1920,7 @@
         "version_info_api": true
       }
     },
-    "ethswt": {
+    "EthSwt": {
       "name": "EthSwt",
       "enabled": true,
       "version": "1.0.0",
@@ -1938,7 +1929,7 @@
         "version_info_api": true
       }
     },
-    "ethtrcv": {
+    "EthTrcv": {
       "name": "EthTrcv",
       "enabled": true,
       "version": "1.0.0",
@@ -1947,7 +1938,7 @@
         "version_info_api": true
       }
     },
-    "ethtsyn": {
+    "EthTSyn": {
       "name": "EthTSyn",
       "enabled": true,
       "version": "1.0.0",
@@ -1956,7 +1947,7 @@
         "version_info_api": true
       }
     },
-    "fee": {
+    "Fee": {
       "name": "Fee",
       "enabled": true,
       "version": "1.0.0",
@@ -1965,7 +1956,7 @@
         "version_info_api": true
       }
     },
-    "fim": {
+    "FiM": {
       "name": "FiM",
       "enabled": true,
       "version": "1.0.0",
@@ -1974,7 +1965,7 @@
         "version_info_api": true
       }
     },
-    "flash": {
+    "Flash": {
       "name": "Flash",
       "enabled": true,
       "version": "1.0.0",
@@ -1983,7 +1974,7 @@
         "version_info_api": true
       }
     },
-    "fls": {
+    "Fls": {
       "name": "Fls",
       "enabled": true,
       "version": "1.0.0",
@@ -1992,7 +1983,7 @@
         "version_info_api": true
       }
     },
-    "flstst": {
+    "FlStSt": {
       "name": "FlStSt",
       "enabled": true,
       "version": "1.0.0",
@@ -2001,7 +1992,7 @@
         "version_info_api": true
       }
     },
-    "frif": {
+    "FrIf": {
       "name": "FrIf",
       "enabled": true,
       "version": "1.0.0",
@@ -2010,7 +2001,7 @@
         "version_info_api": true
       }
     },
-    "frtp": {
+    "FrTp": {
       "name": "FrTp",
       "enabled": true,
       "version": "1.0.0",
@@ -2019,7 +2010,7 @@
         "version_info_api": true
       }
     },
-    "i2c": {
+    "I2c": {
       "name": "I2c",
       "enabled": true,
       "version": "1.0.0",
@@ -2028,7 +2019,7 @@
         "version_info_api": true
       }
     },
-    "icu": {
+    "Icu": {
       "name": "Icu",
       "enabled": true,
       "version": "1.0.0",
@@ -2037,7 +2028,7 @@
         "version_info_api": true
       }
     },
-    "ipdum": {
+    "IpduM": {
       "name": "IpduM",
       "enabled": true,
       "version": "1.0.0",
@@ -2046,7 +2037,7 @@
         "version_info_api": true
       }
     },
-    "j1939nm": {
+    "J1939Nm": {
       "name": "J1939Nm",
       "enabled": true,
       "version": "1.0.0",
@@ -2055,7 +2046,7 @@
         "version_info_api": true
       }
     },
-    "j1939tp": {
+    "J1939Tp": {
       "name": "J1939Tp",
       "enabled": true,
       "version": "1.0.0",
@@ -2064,7 +2055,7 @@
         "version_info_api": true
       }
     },
-    "keym": {
+    "KeyM": {
       "name": "KeyM",
       "enabled": true,
       "version": "1.0.0",
@@ -2073,16 +2064,7 @@
         "version_info_api": true
       }
     },
-    "ldcom": {
-      "name": "ldcom",
-      "enabled": false,
-      "version": "1.0.0",
-      "general": {
-        "dev_error_detect": true,
-        "version_info_api": true
-      }
-    },
-    "lin": {
+    "Lin": {
       "name": "Lin",
       "enabled": true,
       "version": "1.0.0",
@@ -2091,7 +2073,7 @@
         "version_info_api": true
       }
     },
-    "linNm": {
+    "LinNm": {
       "name": "LinNm",
       "enabled": true,
       "version": "1.0.0",
@@ -2100,7 +2082,7 @@
         "version_info_api": true
       }
     },
-    "linSM": {
+    "LinSM": {
       "name": "LinSM",
       "enabled": true,
       "version": "1.0.0",
@@ -2109,7 +2091,7 @@
         "version_info_api": true
       }
     },
-    "linTp": {
+    "LinTp": {
       "name": "LinTp",
       "enabled": true,
       "version": "1.0.0",
@@ -2118,7 +2100,7 @@
         "version_info_api": true
       }
     },
-    "linif": {
+    "LinIf": {
       "name": "LinIf",
       "enabled": true,
       "version": "1.0.0",
@@ -2127,7 +2109,7 @@
         "version_info_api": true
       }
     },
-    "linm": {
+    "LinM": {
       "name": "LinM",
       "enabled": true,
       "version": "1.0.0",
@@ -2136,7 +2118,7 @@
         "version_info_api": true
       }
     },
-    "lintrcv": {
+    "LinTrcv": {
       "name": "LinTrcv",
       "enabled": true,
       "version": "1.0.0",
@@ -2145,16 +2127,7 @@
         "version_info_api": true
       }
     },
-    "lntm": {
-      "name": "lntm",
-      "enabled": false,
-      "version": "1.0.0",
-      "general": {
-        "dev_error_detect": true,
-        "version_info_api": true
-      }
-    },
-    "mem": {
+    "Mem": {
       "name": "Mem",
       "enabled": true,
       "version": "1.0.0",
@@ -2163,7 +2136,7 @@
         "version_info_api": true
       }
     },
-    "memif": {
+    "MemIf": {
       "name": "MemIf",
       "enabled": true,
       "version": "1.0.0",
@@ -2172,7 +2145,7 @@
         "version_info_api": true
       }
     },
-    "mqtt": {
+    "Mqtt": {
       "name": "Mqtt",
       "enabled": true,
       "version": "1.0.0",
@@ -2181,7 +2154,7 @@
         "version_info_api": true
       }
     },
-    "nm": {
+    "Nm": {
       "name": "Nm",
       "enabled": true,
       "version": "1.0.0",
@@ -2190,7 +2163,7 @@
         "version_info_api": true
       }
     },
-    "ocu": {
+    "Ocu": {
       "name": "Ocu",
       "enabled": true,
       "version": "1.0.0",
@@ -2199,7 +2172,7 @@
         "version_info_api": true
       }
     },
-    "pwm": {
+    "Pwm": {
       "name": "Pwm",
       "enabled": true,
       "version": "1.0.0",
@@ -2227,7 +2200,7 @@
         }
       ]
     },
-    "ramsafety": {
+    "RamSafety": {
       "name": "RamSafety",
       "enabled": true,
       "version": "1.0.0",
@@ -2242,7 +2215,7 @@
         { "memory": "STACK", "note": "低优先级，仅启动时检查（被使用中）", "priority": 100, "startup_test": true, "runtime_test": false, "ecc_enabled": true, "crc_seed": "0x12345678" }
       ]
     },
-    "ramtst": {
+    "RamTst": {
       "name": "RamTst",
       "enabled": true,
       "version": "1.0.0",
@@ -2251,7 +2224,7 @@
         "version_info_api": true
       }
     },
-    "schm": {
+    "SchM": {
       "name": "SchM",
       "enabled": true,
       "version": "1.0.0",
@@ -2260,7 +2233,7 @@
         "version_info_api": true
       }
     },
-    "sd": {
+    "Sd": {
       "name": "Sd",
       "enabled": true,
       "version": "1.0.0",
@@ -2269,7 +2242,7 @@
         "version_info_api": true
       }
     },
-    "soad": {
+    "SoAd": {
       "name": "SoAd",
       "enabled": true,
       "version": "1.0.0",
@@ -2278,7 +2251,7 @@
         "version_info_api": true
       }
     },
-    "someip": {
+    "SomeIp": {
       "name": "SomeIp",
       "enabled": true,
       "version": "1.0.0",
@@ -2287,7 +2260,7 @@
         "version_info_api": true
       }
     },
-    "someipif": {
+    "SomeIpIf": {
       "name": "SomeIpIf",
       "enabled": true,
       "version": "1.0.0",
@@ -2296,7 +2269,7 @@
         "version_info_api": true
       }
     },
-    "someipsd": {
+    "SomeIpSd": {
       "name": "SomeIpSd",
       "enabled": true,
       "version": "1.0.0",
@@ -2305,7 +2278,7 @@
         "version_info_api": true
       }
     },
-    "someiptp": {
+    "SomeIpTp": {
       "name": "SomeIpTp",
       "enabled": true,
       "version": "1.0.0",
@@ -2314,7 +2287,7 @@
         "version_info_api": true
       }
     },
-    "someipxf": {
+    "SomeIpXf": {
       "name": "SomeIpXf",
       "enabled": true,
       "version": "1.0.0",
@@ -2323,7 +2296,7 @@
         "version_info_api": true
       }
     },
-    "srp": {
+    "Srp": {
       "name": "Srp",
       "enabled": true,
       "version": "1.0.0",
@@ -2332,7 +2305,7 @@
         "version_info_api": true
       }
     },
-    "stbm": {
+    "StbM": {
       "name": "StbM",
       "enabled": true,
       "version": "1.0.0",
@@ -2341,7 +2314,7 @@
         "version_info_api": true
       }
     },
-    "swc": {
+    "Swc": {
       "name": "Swc",
       "enabled": true,
       "version": "1.0.0",
@@ -2350,7 +2323,7 @@
         "version_info_api": true
       }
     },
-    "tcpip": {
+    "TcpIp": {
       "name": "TcpIp",
       "enabled": true,
       "version": "1.0.0",
@@ -2359,16 +2332,7 @@
         "version_info_api": true
       }
     },
-    "tm": {
-      "name": "tm",
-      "enabled": false,
-      "version": "1.0.0",
-      "general": {
-        "dev_error_detect": true,
-        "version_info_api": true
-      }
-    },
-    "uart": {
+    "Uart": {
       "name": "Uart",
       "enabled": true,
       "version": "1.0.0",
@@ -2377,7 +2341,7 @@
         "version_info_api": true
       }
     },
-    "udpNm": {
+    "UdpNm": {
       "name": "UdpNm",
       "enabled": true,
       "version": "1.0.0",
@@ -2386,7 +2350,7 @@
         "version_info_api": true
       }
     },
-    "wdg": {
+    "Wdg": {
       "name": "Wdg",
       "enabled": true,
       "version": "1.0.0",
@@ -2395,7 +2359,7 @@
         "version_info_api": true
       }
     },
-    "wdgif": {
+    "WdgIf": {
       "name": "WdgIf",
       "enabled": true,
       "version": "1.0.0",
@@ -2404,7 +2368,7 @@
         "version_info_api": true
       }
     },
-    "xcp": {
+    "Xcp": {
       "name": "Xcp",
       "enabled": true,
       "version": "1.0.0",

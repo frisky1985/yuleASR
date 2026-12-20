@@ -80,6 +80,7 @@
       "key": "dem_operation_cycle",
       "name": "DemOperationCycle",
       "multiplicity": "0..*",
+      "unique": ["cycle_id"],
       "description": "事件操作循环",
       "parameters": [
         { "key": "cycle_id", "type": "integer", "default": 0, "min": 0, "max": 255 },
@@ -91,6 +92,7 @@
       "key": "dem_dtc",
       "name": "DemDtc",
       "multiplicity": "0..*",
+      "unique": ["dtc_number"],
       "description": "诊断故障码配置",
       "parameters": [
         { "key": "dtc_number", "type": "integer", "default": 1, "min": 1, "max": 16777215 },
@@ -104,6 +106,7 @@
       "key": "dem_freeze_frame",
       "name": "DemFreezeFrame",
       "multiplicity": "0..*",
+      "unique": ["record_number"],
       "description": "冻结帧记录配置",
       "parameters": [
         { "key": "record_number", "type": "integer", "default": 0, "min": 0, "max": 255 },
@@ -115,6 +118,7 @@
       "key": "dem_event",
       "name": "DemEvent",
       "multiplicity": "0..*",
+      "unique": ["event_id"],
       "description": "诊断事件及其 DTC、操作循环和冻结帧引用",
       "parameters": [
         { "key": "event_id", "type": "integer", "default": 1, "min": 1, "max": 65535 },

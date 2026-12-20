@@ -37,6 +37,7 @@
       "key": "com_ipdu",
       "name": "ComIPdu",
       "multiplicity": "0..*",
+      "unique": ["pdu_id"],
       "description": "IPDU 配置，对应 Com_IPduConfigType；子容器 ComSignal 描述该 IPDU 内的信号布局",
       "parameters": [
         { "key": "pdu_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "IPDU 编号（Com_IPduIdType）" },
@@ -66,6 +67,7 @@
       "key": "com_ipdu_group",
       "name": "ComIPduGroup",
       "multiplicity": "0..*",
+      "unique": ["group_id"],
       "description": "IPDU 组配置，对应 Com_IPduGroupConfigType；通过引用聚合 ComIPdu 实例",
       "parameters": [
         { "key": "group_id", "type": "integer", "default": 0, "min": 0, "max": 15, "description": "IPDU 组编号（Com_IpduGroupIdType）" },
@@ -79,6 +81,7 @@
       "key": "com_gw_mapping",
       "name": "ComGwMapping",
       "multiplicity": "0..*",
+      "unique": ["mapping_id"],
       "description": "信号网关映射，对应 Com_GwMappingConfigType；源信号与目的信号之间做网关转发",
       "parameters": [
         { "key": "mapping_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "网关映射编号" },
