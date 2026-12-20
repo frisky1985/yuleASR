@@ -811,3 +811,78 @@ core 1043 + web 340 测试通过（3 个断言旧路径的用例已改为标准�
 2. 其它模块的 `*_Cfg.c`（Can/CanIf/Com/NvM 等实例表）尚未纳入 `implementation` 机制。
 3. ARXML 参数短名与 AUTOSAR 标准名的对齐（需 ECUC 定义基线）。
 4. EcuC 的 PDU/信号真源（跨模块引用检查的前提）。
+
+---
+
+## 十三、第七轮：Os 全表配置化 + 第二个 C 源样板 + 一键闭环（2026-12-20）
+
+### 13.1 Os 三张表全部由配置驱动
+
+| 表 | 之前 | 现在 |
+|:---|:-----|:-----|
+| `Os_TaskConfigs` | 已配置化（第六轮） | 保持，补 `condition`（UartSx 任务 `#if` 保护） |
+| `Os_AlarmConfigs` | 静态文本 | `OsAlarm` 容器新增 `period/note/label`，由 `module.alarms` 生成 |
+| `Os_ResourceConfigs` | 静态文本 | `OsResource` 容器新增 `is_ceiling/ceiling_priority/label`，由 `module.resources` 生成 |
+
+`Os_Cfg.c` 与生成物**逐字节一致**；报警周期改配置即可生效（实测 `NvM_MainFunction` 100MS→50MS，生成 `OS_ALARM_PERIOD_50MS`，门禁 exit 1，恢复后 exit 0）。
+
+### 13.2 严格编译发现一个真实缺陷
+
+用 `-Wall -Wextra -Werror` 独立编译生成 `.c` 时，`Os_ResourceConfigType`（7 字段）的初始化表只写了 6 个，
+`error: missing initializer for field 'OriginalPriority'`。**测试构建（cmocka，告警级别未覆盖该诊断）一直没发现**。
+已补 `OriginalPriority` 初始化并同步模板——这是"生成产物必须独立严格编译"这条门禁的直接收益。
+
+### 13.3 第二个 C 源样板：RamSafety
+
+`RamSafety_Cfg.c` 的 4 个受监控内存区（DTCM/SRAM/FLEXRAM/STACK）改为 `RamSafetyRegion` 容器生成，
+字段含 `memory/priority/startup_test/runtime_test/ecc_enabled/crc_seed/note`；`memory` 通过 `RAMSAFETY_ADDR_<memory>_BASE/SIZE` 派生地址宏。
+结果：源文件与生成物逐字节一致，ctest 241/241 通过。
+
+过程中修掉一个**生成器的静默退化**：`module_name_from_template` 只按配置键查找，
+模板名 `RamSafety_Cfg.c.j2` 与配置键 `ramsafety` 大小写不一致时会拿到空节点，所有可配置项静默回落默认值。
+已改为"配置键 → 模块 `name` 字段 → 忽略大小写"三级解析。
+
+### 13.4 一键闭环 + CI 强化
+
+新增 `config/tools/verify_all.sh`（7 步，任一失败即非 0）：
+
+| # | 步骤 | 结果 |
+|:--|:-----|:-----|
+| 1 | 契约校验（88 份 ↔ defaultsSource） | 0 error / 1 warning |
+| 2 | 配置漂移 | 零漂移 |
+| 3 | 生成产物 | 94 文件 |
+| 4 | 同源门禁 strict | **90 项全同源**（88 头 + Os_Cfg.c + RamSafety_Cfg.c） |
+| 5 | 生成产物严格编译 | 2 个 `.c` 零失败；92 头中 4 个无法独立包含（参考项） |
+| 6 | 遗留输入渗透统计 | 见 13.5 |
+| 7 | ctest | 241/241 |
+
+CI 新增 `Compile generated artifacts (strict)` 与 `Report legacy config/input include usage` 两步。
+
+### 13.5 新发现的系统性问题：legacy `config/input/` 仍在测试包含路径
+
+| 指标 | 数值 |
+|:-----|:-----|
+| 测试构建文件总数 | 112 |
+| include 路径中仍引用 `config/input` | **39** |
+| `config/input` 下遗留 `*_Cfg.h` | **102** |
+| 与交付头同名（可被遮蔽） | **99** |
+
+编译 `RamSafety` 测试时出现的 `"RAMSAFETY_ADDR_STACK_SIZE" redefined` 告警就是证据：**同一编译单元同时看到了遗留头与交付头**。
+含义很直接：这 39 个测试目录里的单测通过，不能证明交付头正确——它们可能编译在遗留头上。
+已作为 report-only 门禁固定下来（`check_legacy_include.py`），下一步应逐个摘除 `config/input/*` 的 include 路径并确认测试仍通过。
+
+### 13.6 与标杆的对照更新
+
+| 维度 | yuleASR 现状 | TRESOS / DaVinci |
+|:-----|:-------------|:-----------------|
+| 配置→C 源生成 | 2/6 个 `*_Cfg.c` 已配置化（Os 全部三表、RamSafety 区域表），并有字节级门禁 | 全部 BSW 配置表均由配置生成 |
+| 配置→头生成 | 88/88 同源 + strict CI | 同 |
+| 一键闭环 | `verify_all.sh` 7 步 + CI 双门禁 | 图形化一键生成 + 内置校验 |
+| 遗留目录风险 | 39/112 测试构建仍引用 legacy 头（**已量化**） | 无此问题（单一工程模型） |
+
+### 13.7 下一轮候选（按风险从低到高）
+
+1. **摘除遗留 include 路径**：39 个测试 CMakeLists 逐个去掉 `config/input`，跑通后删除或封存 `config/input/`（**最高价值，因为影响测试可信度**）。
+2. `Crypto/Csm/Dem/WdgM` 四个 `*_Cfg.c` 配置化（结构更复杂，含函数指针表与 debug 变体）。
+3. Os 事件表（`OS_EVENT_*`）从宏升级为容器 + 事件掩码分配校验。
+4. EcuC 的 PDU/信号真源（跨模块引用检查前提）。

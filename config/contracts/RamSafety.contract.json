@@ -9,6 +9,11 @@
     {
       "kind": "header",
       "path": "config/generated/RamSafety_Cfg.h"
+    },
+    {
+      "kind": "source",
+      "path": "config/generated/RamSafety_Cfg.c",
+      "implementation": "src/bsw/services/ramsafety/src/RamSafety_Cfg.c"
     }
   ],
   "dependencies": ["Det", "Dem"],
@@ -32,5 +37,23 @@
     { "key": "region.flexram.size", "macro": "RAMSAFETY_ADDR_FLEXRAM_SIZE", "type": "integer", "default": 524288, "min": 1, "description": "FlexRAM 字节数" },
     { "key": "region.stack.base", "macro": "RAMSAFETY_ADDR_STACK_BASE", "type": "integer", "default": 537001984, "min": 0, "description": "栈区起始地址" },
     { "key": "region.stack.size", "macro": "RAMSAFETY_ADDR_STACK_SIZE", "type": "integer", "default": 32768, "min": 1, "description": "栈区字节数" }
+  ],
+  "containers": [
+    {
+      "key": "regions",
+      "name": "RamSafetyRegion",
+      "multiplicity": "1..*",
+      "unique": ["memory"],
+      "description": "受监控 RAM 区域表，驱动 RamSafety_Cfg.c 区域配置生成",
+      "parameters": [
+        { "key": "memory", "type": "string", "default": "DTCM", "description": "内存区标识（DTCM/SRAM/FLEXRAM/STACK），对应 RAMSAFETY_ADDR_<memory>_BASE/SIZE" },
+        { "key": "priority", "type": "integer", "default": 255, "min": 0, "max": 255, "description": "检测优先级（越大越先测）" },
+        { "key": "startup_test", "type": "boolean", "default": true, "description": "启动时是否检测" },
+        { "key": "runtime_test", "type": "boolean", "default": true, "description": "运行期是否检测" },
+        { "key": "ecc_enabled", "type": "boolean", "default": true, "description": "是否启用硬件 ECC" },
+        { "key": "crc_seed", "type": "string", "default": "0xFFFFFFFF", "description": "该区域 CRC 初值（十六进制字面量）" },
+        { "key": "note", "type": "string", "default": "", "description": "可选：区域用途说明（生成到表项注释）" }
+      ]
+    }
   ]
 }

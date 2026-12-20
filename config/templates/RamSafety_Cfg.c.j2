@@ -1,0 +1,79 @@
+/*==================================================================================================
+* Project              : YuleTech AutoSAR BSW
+* Platform             : NXP i.MX8M Mini
+* Dependencies         : ...
+*
+* Copyright (c) 2026 Shanghai Yule Electronics Technology Co., Ltd.
+* All rights reserved.
+*
+* SPDX-License-Identifier: MIT
+*
+*================================================================================================*/
+/* @req SWS_RamSafety_00001 @req SWS_RamSafety_00002 @req SWS_RamSafety_00003 */
+
+
+/**
+ * @file RamSafety_Cfg.c
+ * @brief RamSafety模块配置实现
+ *
+ * 针对S32K312平台的RAM安全检查配置数据
+ *
+ * @ASIL-D Safety Level
+ * @author yuleASR Team
+ * @version 1.0.0
+ */
+
+/*==================================================================================================
+*                                       包含头文件
+==================================================================================================*/
+#include "RamSafety_Cfg.h"
+
+/*==================================================================================================
+*                                       配置数据实现
+==================================================================================================*/
+#define RAMSAFETY_START_SEC_CONFIG_DATA_UNSPECIFIED
+#include "RamSafety_MemMap.h"
+
+/**
+ * @brief RAM区域配置数组
+ * @ASIL-D: Safety-critical memory region configuration
+ */
+const RamSafety_RegionType RamSafety_RegionConfig[RAMSAFETY_CFG_NUM_REGIONS] =
+{
+{% for region in module.regions %}    /* 区域{{ loop.index0 }}: {{ region.memory }} - {{ region.note or ("优先级 " ~ region.priority) }} */
+    {
+        .startAddress = RAMSAFETY_ADDR_{{ region.memory }}_BASE,
+        .size = RAMSAFETY_ADDR_{{ region.memory }}_SIZE,
+        .priority = {{ region.priority }}U,
+        .startupTest = {{ 'TRUE' if region.startup_test else 'FALSE' }},
+        .runtimeTest = {{ 'TRUE' if region.runtime_test else 'FALSE' }},
+        .eccEnabled = {{ 'TRUE' if region.ecc_enabled else 'FALSE' }},
+        .crcSeed = {{ region.crc_seed }}U
+    }{{ "," if not loop.last else "" }}{{ "\n" if not loop.last else "" }}
+{% endfor %}};
+/**
+ * @brief RamSafety主配置结构
+ */
+const RamSafety_ConfigType RamSafety_Config =
+{
+    .regions = RamSafety_RegionConfig,
+    .numRegions = RAMSAFETY_CFG_NUM_REGIONS,
+    .runtimePeriodMs = RAMSAFETY_CFG_RUNTIME_PERIOD_MS,
+    .useHardwareEcc = RAMSAFETY_CFG_HARDWARE_ECC,
+    .maxRuntimeRegionsPerCycle = RAMSAFETY_CFG_MAX_REGIONS_PER_CYCLE
+};
+
+/**
+ * @brief 调试配置 (减少检查范围，加快启动速度)
+ */
+const RamSafety_ConfigType RamSafety_ConfigDebug =
+{
+    .regions = RamSafety_RegionConfig,
+    .numRegions = 1U,                        /* 只检查DTCM */
+    .runtimePeriodMs = 50U,                  /* 更快的运行时周期 */
+    .useHardwareEcc = RAMSAFETY_CFG_HARDWARE_ECC,
+    .maxRuntimeRegionsPerCycle = 1U
+};
+
+#define RAMSAFETY_STOP_SEC_CONFIG_DATA_UNSPECIFIED
+#include "RamSafety_MemMap.h"

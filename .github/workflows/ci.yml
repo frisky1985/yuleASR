@@ -80,6 +80,15 @@ jobs:
           python3 config/tools/generate_bsw_config.py --output "$RUNNER_TEMP/bsw_hdrs" --no-rte -q
           python3 config/tools/check_header_sync.py --generated-dir "$RUNNER_TEMP/bsw_hdrs" --strict
 
+      - name: Compile generated artifacts (strict)
+        # 生成产物必须能独立编译：.c 在 -Wall -Wextra -Werror 下失败即拦截
+        # （曾据此发现 Os 资源表缺少 OriginalPriority 初始化）。
+        run: bash config/tools/compile_generated.sh "$RUNNER_TEMP/bsw_hdrs"
+
+      - name: Report legacy config/input include usage
+        # report-only：统计测试构建仍在 include 路径中引用重构前目录的情况。
+        run: python3 config/tools/check_legacy_include.py
+
       - name: Traceability evidence gate
         # WP4: 需求→实现映射必须指向真实 C 源码, 禁止 Python 脚本/测试文件
         # 充当实现; has_code/has_test 标志必须与数据一致; 单文件承接 >20 条需求拦截。

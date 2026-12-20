@@ -96,98 +96,20 @@ STATIC Os_TaskConfigType Os_TaskConfigs[OS_CFG_NUM_TASKS] =
 
 STATIC Os_AlarmConfigType Os_AlarmConfigs[OS_CFG_NUM_ALARMS] =
 {
-    /* Alarm 0: BswM_MainFunction - 10ms */
+{% for alarm in module.alarms %}    /* Alarm {{ alarm.id }}: {{ alarm.label or alarm.name }} - {{ (alarm.period | default('10MS')) | lower }}
+{%- if alarm.note %}
+     * {{ alarm.note }}
+{%- endif %} */
     {
-        /* AlarmID           */ OsAlarm_BswM_MainFunction,
-        /* Increment         */ OS_ALARM_PERIOD_10MS,
-        /* Cycle             */ OS_ALARM_PERIOD_10MS,
+        /* AlarmID           */ OsAlarm_{{ alarm.name }},
+        /* Increment         */ OS_ALARM_PERIOD_{{ alarm.period | default('10MS') }},
+        /* Cycle             */ OS_ALARM_PERIOD_{{ alarm.period | default('10MS') }},
         /* ExpiryTick        */ 0U,
         /* State             */ OS_ALARM_UNUSED,
-        /* Callback          */ OsAlarm_BswM_MainFunction_Callback,
+        /* Callback          */ OsAlarm_{{ alarm.name }}_Callback,
         /* FreeRTOS_Timer    */ NULL_PTR
-    },
-
-    /* Alarm 1: Com_MainFunctionRx/Tx - 10ms */
-    {
-        /* AlarmID           */ OsAlarm_Com_MainFunction,
-        /* Increment         */ OS_ALARM_PERIOD_10MS,
-        /* Cycle             */ OS_ALARM_PERIOD_10MS,
-        /* ExpiryTick        */ 0U,
-        /* State             */ OS_ALARM_UNUSED,
-        /* Callback          */ OsAlarm_Com_MainFunction_Callback,
-        /* FreeRTOS_Timer    */ NULL_PTR
-    },
-
-    /* Alarm 2: CanIf_MainFunction - 10ms */
-    {
-        /* AlarmID           */ OsAlarm_CanIf_MainFunction,
-        /* Increment         */ OS_ALARM_PERIOD_10MS,
-        /* Cycle             */ OS_ALARM_PERIOD_10MS,
-        /* ExpiryTick        */ 0U,
-        /* State             */ OS_ALARM_UNUSED,
-        /* Callback          */ OsAlarm_CanIf_MainFunction_Callback,
-        /* FreeRTOS_Timer    */ NULL_PTR
-    },
-
-    /* Alarm 3: Dcm_MainFunction - 10ms */
-    {
-        /* AlarmID           */ OsAlarm_Dcm_MainFunction,
-        /* Increment         */ OS_ALARM_PERIOD_10MS,
-        /* Cycle             */ OS_ALARM_PERIOD_10MS,
-        /* ExpiryTick        */ 0U,
-        /* State             */ OS_ALARM_UNUSED,
-        /* Callback          */ OsAlarm_Dcm_MainFunction_Callback,
-        /* FreeRTOS_Timer    */ NULL_PTR
-    },
-
-    /* Alarm 4: NvM_MainFunction - 100ms */
-    {
-        /* AlarmID           */ OsAlarm_NvM_MainFunction,
-        /* Increment         */ OS_ALARM_PERIOD_100MS,
-        /* Cycle             */ OS_ALARM_PERIOD_100MS,
-        /* ExpiryTick        */ 0U,
-        /* State             */ OS_ALARM_UNUSED,
-        /* Callback          */ OsAlarm_NvM_MainFunction_Callback,
-        /* FreeRTOS_Timer    */ NULL_PTR
-    },
-
-    /* Alarm 5: Dem_MainFunction - 100ms */
-    {
-        /* AlarmID           */ OsAlarm_Dem_MainFunction,
-        /* Increment         */ OS_ALARM_PERIOD_100MS,
-        /* Cycle             */ OS_ALARM_PERIOD_100MS,
-        /* ExpiryTick        */ 0U,
-        /* State             */ OS_ALARM_UNUSED,
-        /* Callback          */ OsAlarm_Dem_MainFunction_Callback,
-        /* FreeRTOS_Timer    */ NULL_PTR
-    },
-
-    /* Alarm 6: MemIf_MainFunction - 10ms
-     * Drives the memory abstraction stack (MemIf -> Fee) asynchronously.
-     * Never waits: each call only advances the Fee job state machine. */
-    {
-        /* AlarmID           */ OsAlarm_MemIf_MainFunction,
-        /* Increment         */ OS_ALARM_PERIOD_10MS,
-        /* Cycle             */ OS_ALARM_PERIOD_10MS,
-        /* ExpiryTick        */ 0U,
-        /* State             */ OS_ALARM_UNUSED,
-        /* Callback          */ OsAlarm_MemIf_MainFunction_Callback,
-        /* FreeRTOS_Timer    */ NULL_PTR
-    },
-
-    /* Alarm 7: Fls_MainFunction - 10ms
-     * Advances the flash driver job state machine (bounded work per call).
-     * Must be scheduled independently of Fee; otherwise Fee jobs hang. */
-    {
-        /* AlarmID           */ OsAlarm_Fls_MainFunction,
-        /* Increment         */ OS_ALARM_PERIOD_10MS,
-        /* Cycle             */ OS_ALARM_PERIOD_10MS,
-        /* ExpiryTick        */ 0U,
-        /* State             */ OS_ALARM_UNUSED,
-        /* Callback          */ OsAlarm_Fls_MainFunction_Callback,
-        /* FreeRTOS_Timer    */ NULL_PTR
-    }
-};
+    }{{ "," if not loop.last else "" }}{{ "\n" if not loop.last else "" }}
+{% endfor %}};
 
 #define OS_STOP_SEC_CONFIG_DATA_UNSPECIFIED
 #include "MemMap.h"
@@ -200,46 +122,17 @@ STATIC Os_AlarmConfigType Os_AlarmConfigs[OS_CFG_NUM_ALARMS] =
 
 STATIC Os_ResourceConfigType Os_ResourceConfigs[OS_CFG_NUM_RESOURCES] =
 {
-    /* Resource 0: CAN Controller */
+{% for resource in module.resources %}    /* Resource {{ resource.id }}: {{ resource.label or resource.name }} */
     {
-        /* ResID             */ OsRes_CanController,
+        /* ResID             */ OsRes_{{ resource.name }},
         /* FreeRTOS_Mutex    */ NULL_PTR,
         /* OwnerTask         */ 0U,
         /* NestCount         */ 0U,
-        /* IsCeilingPriority */ FALSE,
-        /* CeilingPriority   */ 0U
-    },
-
-    /* Resource 1: NvM Block */
-    {
-        /* ResID             */ OsRes_NvMBlock,
-        /* FreeRTOS_Mutex    */ NULL_PTR,
-        /* OwnerTask         */ 0U,
-        /* NestCount         */ 0U,
-        /* IsCeilingPriority */ FALSE,
-        /* CeilingPriority   */ 0U
-    },
-
-    /* Resource 2: COM Buffer */
-    {
-        /* ResID             */ OsRes_ComBuffer,
-        /* FreeRTOS_Mutex    */ NULL_PTR,
-        /* OwnerTask         */ 0U,
-        /* NestCount         */ 0U,
-        /* IsCeilingPriority */ FALSE,
-        /* CeilingPriority   */ 0U
-    },
-
-    /* Resource 3: Diagnostic */
-    {
-        /* ResID             */ OsRes_Diagnostic,
-        /* FreeRTOS_Mutex    */ NULL_PTR,
-        /* OwnerTask         */ 0U,
-        /* NestCount         */ 0U,
-        /* IsCeilingPriority */ FALSE,
-        /* CeilingPriority   */ 0U
-    }
-};
+        /* IsCeilingPriority */ {{ 'TRUE' if resource.is_ceiling | default(false) else 'FALSE' }},
+        /* CeilingPriority   */ {{ resource.ceiling_priority | default(0) }}U,
+        /* OriginalPriority  */ 0U
+    }{{ "," if not loop.last else "" }}{{ "\n" if not loop.last else "" }}
+{% endfor %}};
 
 #define OS_STOP_SEC_CONFIG_DATA_UNSPECIFIED
 #include "MemMap.h"

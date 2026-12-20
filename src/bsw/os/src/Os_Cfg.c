@@ -284,7 +284,8 @@ STATIC Os_ResourceConfigType Os_ResourceConfigs[OS_CFG_NUM_RESOURCES] =
         /* OwnerTask         */ 0U,
         /* NestCount         */ 0U,
         /* IsCeilingPriority */ FALSE,
-        /* CeilingPriority   */ 0U
+        /* CeilingPriority   */ 0U,
+        /* OriginalPriority  */ 0U
     },
 
     /* Resource 1: NvM Block */
@@ -294,7 +295,8 @@ STATIC Os_ResourceConfigType Os_ResourceConfigs[OS_CFG_NUM_RESOURCES] =
         /* OwnerTask         */ 0U,
         /* NestCount         */ 0U,
         /* IsCeilingPriority */ FALSE,
-        /* CeilingPriority   */ 0U
+        /* CeilingPriority   */ 0U,
+        /* OriginalPriority  */ 0U
     },
 
     /* Resource 2: COM Buffer */
@@ -304,7 +306,8 @@ STATIC Os_ResourceConfigType Os_ResourceConfigs[OS_CFG_NUM_RESOURCES] =
         /* OwnerTask         */ 0U,
         /* NestCount         */ 0U,
         /* IsCeilingPriority */ FALSE,
-        /* CeilingPriority   */ 0U
+        /* CeilingPriority   */ 0U,
+        /* OriginalPriority  */ 0U
     },
 
     /* Resource 3: Diagnostic */
@@ -314,7 +317,8 @@ STATIC Os_ResourceConfigType Os_ResourceConfigs[OS_CFG_NUM_RESOURCES] =
         /* OwnerTask         */ 0U,
         /* NestCount         */ 0U,
         /* IsCeilingPriority */ FALSE,
-        /* CeilingPriority   */ 0U
+        /* CeilingPriority   */ 0U,
+        /* OriginalPriority  */ 0U
     }
 };
 

@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# 一键闭环校验：契约 → 漂移 → 头/源同源 → 生成 → 编译 → 单元测试
+#
+# 用法：
+#   bash config/tools/verify_all.sh            # 全量
+#   bash config/tools/verify_all.sh --fast     # 跳过单元测试
+#
+# 任一步失败即退出非 0，用于 CI 与本地提交前自查。
+set -uo pipefail
+
+cd "$(dirname "$0")/../.." || exit 1
+ROOT="$(pwd)"
+OUT="${TMPDIR:-/tmp}/verify_all_generated"
+FAST=0
+[ "${1:-}" = "--fast" ] && FAST=1
+
+step=0
+fail=0
+
+run() {
+  local name="$1"; shift
+  step=$((step + 1))
+  printf '\n=== [%d] %s ===\n' "$step" "$name"
+  if "$@"; then
+    printf '   -> OK\n'
+  else
+    printf '   -> FAIL\n'
+    fail=1
+  fi
+}
+
+run "契约校验（88 份契约 ↔ defaultsSource）" python3 config/tools/check_contracts.py
+run "配置漂移（bsw_config → 生成头）" bash config/tools/check_config_drift.sh
+
+rm -rf "$OUT"
+run "生成配置产物" python3 config/tools/generate_bsw_config.py --output "$OUT" --no-rte -q
+run "同源门禁（生成头/源 ↔ 编译输入，strict）" \
+  python3 config/tools/check_header_sync.py --generated-dir "$OUT" --strict
+run "编译生成产物（-Wall -Wextra -Werror）" bash config/tools/compile_generated.sh "$OUT"
+run "遗留输入目录渗透检查（report-only）" python3 config/tools/check_legacy_include.py
+
+if [ "$FAST" -eq 0 ]; then
+  run "单元测试（ctest）" bash -c 'make test >/dev/null 2>&1 && echo "ctest: all passed"'
+fi
+
+printf '\n============================================\n'
+if [ "$fail" -eq 0 ]; then
+  printf '闭环校验通过（%d 步）\n' "$step"
+else
+  printf '闭环校验失败（%d 步中至少一步失败）\n' "$step"
+fi
+printf '============================================\n'
+exit "$fail"

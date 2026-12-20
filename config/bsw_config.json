@@ -1543,35 +1543,46 @@
       "alarms": [
         {
           "name": "BswM_MainFunction",
-          "id": 0
+          "id": 0,
+          "period": "10MS"
         },
         {
           "name": "Com_MainFunction",
-          "id": 1
+          "id": 1,
+          "period": "10MS",
+          "label": "Com_MainFunctionRx/Tx"
         },
         {
           "name": "CanIf_MainFunction",
-          "id": 2
+          "id": 2,
+          "period": "10MS"
         },
         {
           "name": "Dcm_MainFunction",
-          "id": 3
+          "id": 3,
+          "period": "10MS"
         },
         {
           "name": "NvM_MainFunction",
-          "id": 4
+          "id": 4,
+          "period": "100MS"
         },
         {
           "name": "Dem_MainFunction",
-          "id": 5
+          "id": 5,
+          "period": "100MS"
         },
         {
           "name": "MemIf_MainFunction",
-          "id": 6
+          "id": 6,
+          "period": "10MS",
+          "note": "Drives the memory abstraction stack (MemIf -> Fee) asynchronously.\n     * Never waits: each call only advances the Fee job state machine."
         },
         {
           "name": "Fls_MainFunction",
-          "id": 7
+          "id": 7,
+          "period": "10MS",
+          "note": "Advances the flash driver job state machine (bounded work per call).\n     * Must be scheduled independently of Fee; otherwise Fee jobs hang."
         }
       ],
       "alarm_periods": [
@@ -1591,19 +1602,30 @@
       "resources": [
         {
           "name": "CanController",
-          "id": 0
+          "id": 0,
+          "label": "CAN Controller",
+          "is_ceiling": false,
+          "ceiling_priority": 0
         },
         {
           "name": "NvMBlock",
-          "id": 1
+          "id": 1,
+          "label": "NvM Block",
+          "is_ceiling": false,
+          "ceiling_priority": 0
         },
         {
           "name": "ComBuffer",
-          "id": 2
+          "id": 2,
+          "label": "COM Buffer",
+          "is_ceiling": false,
+          "ceiling_priority": 0
         },
         {
           "name": "Diagnostic",
-          "id": 3
+          "id": 3,
+          "is_ceiling": false,
+          "ceiling_priority": 0
         }
       ],
       "events": [
@@ -2212,7 +2234,13 @@
       "general": {
         "dev_error_detect": true,
         "version_info_api": true
-      }
+      },
+      "regions": [
+        { "memory": "DTCM", "note": "高优先级，启动和运行时都检查", "priority": 255, "startup_test": true, "runtime_test": true, "ecc_enabled": true, "crc_seed": "0xFFFFFFFF" },
+        { "memory": "SRAM", "note": "中等优先级，启动检查", "priority": 200, "startup_test": true, "runtime_test": true, "ecc_enabled": true, "crc_seed": "0xA55A3CC3" },
+        { "memory": "FLEXRAM", "note": "中等优先级，运行时检查", "priority": 150, "startup_test": true, "runtime_test": true, "ecc_enabled": true, "crc_seed": "0x5AA5C33C" },
+        { "memory": "STACK", "note": "低优先级，仅启动时检查（被使用中）", "priority": 100, "startup_test": true, "runtime_test": false, "ecc_enabled": true, "crc_seed": "0x12345678" }
+      ]
     },
     "ramtst": {
       "name": "RamTst",

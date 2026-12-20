@@ -184,10 +184,29 @@ def build_environment(templates_dir: Path):
     return env
 
 
+def resolve_module_node(cfg: Dict[str, Any], template_name: str) -> Dict[str, Any]:
+    """按模板名解析模块节点：先按配置键，再按模块 name 字段，最后忽略大小写。
+
+    模板文件名（RamSafety_Cfg.c.j2）与配置键（ramsafety）大小写不一致时，
+    直接按键查找会静默退化为空节点，使所有可配置项回落到默认值。
+    """
+    modules = cfg.get("modules", {})
+    if template_name in modules:
+        return modules[template_name]
+    for node in modules.values():
+        if isinstance(node, dict) and node.get("name") == template_name:
+            return node
+    lowered = template_name.lower()
+    for key, node in modules.items():
+        if key.lower() == lowered and isinstance(node, dict):
+            return node
+    return {}
+
+
 def render_template(env, tpl_path: Path, cfg: Dict[str, Any]) -> str:
     """Render one template against the unified configuration document."""
     module_name = module_name_from_template(tpl_path)
-    module_node = cfg.get("modules", {}).get(module_name, {})
+    module_node = resolve_module_node(cfg, module_name)
     context = {
         "module": module_node,
         "cfg": cfg,

@@ -78,7 +78,10 @@
       "description": "报警表：名称与报警 ID",
       "parameters": [
         { "key": "name", "type": "string", "default": "BswM_MainFunction", "description": "报警名称" },
-        { "key": "id", "type": "integer", "default": 0, "min": 0, "description": "报警 ID" }
+        { "key": "id", "type": "integer", "default": 0, "min": 0, "description": "报警 ID" },
+        { "key": "period", "type": "string", "default": "10MS", "description": "报警周期名，必须存在于 alarm_periods" },
+        { "key": "note", "type": "string", "default": "", "description": "可选：生成到表项的说明注释" },
+        { "key": "label", "type": "string", "default": "", "description": "可选：表项注释的显示名（缺省用 name）" }
       ]
     },
     {
@@ -100,7 +103,10 @@
       "description": "资源表：名称与资源 ID",
       "parameters": [
         { "key": "name", "type": "string", "default": "CanController", "description": "资源名称" },
-        { "key": "id", "type": "integer", "default": 0, "min": 0, "description": "资源 ID" }
+        { "key": "id", "type": "integer", "default": 0, "min": 0, "description": "资源 ID" },
+        { "key": "is_ceiling", "type": "boolean", "default": false, "description": "是否使用优先级天花板协议" },
+        { "key": "ceiling_priority", "type": "integer", "default": 0, "min": 0, "max": 5, "description": "天花板优先级（1..5，0 表示未使用）" },
+        { "key": "label", "type": "string", "default": "", "description": "可选：表项注释的显示名（缺省用 name）" }
       ]
     },
     {
