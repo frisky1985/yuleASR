@@ -134,6 +134,28 @@
         { "key": "dtc", "target": "DemDtc", "multiplicity": "0..1" },
         { "key": "freeze_frame", "target": "DemFreezeFrame", "multiplicity": "0..1" }
       ]
+    },
+    {
+      "key": "indicators",
+      "name": "DemIndicatorId",
+      "multiplicity": "0..*",
+      "unique": ["id"],
+      "description": "指示器 ID 表：生成 DEM_INDICATOR_<name> 与数量宏",
+      "parameters": [
+        { "key": "name", "type": "string", "default": "MIL" },
+        { "key": "id", "type": "integer", "default": 0, "min": 0, "max": 255 }
+      ]
+    },
+    {
+      "key": "operation_cycles",
+      "name": "DemOperationCycleId",
+      "multiplicity": "0..*",
+      "unique": ["id"],
+      "description": "操作循环 ID 表：生成 DEM_OPCYC_<name> 与数量宏",
+      "parameters": [
+        { "key": "name", "type": "string", "default": "POWER" },
+        { "key": "id", "type": "integer", "default": 0, "min": 0, "max": 255 }
+      ]
     }
   ]
 }

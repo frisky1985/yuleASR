@@ -34,13 +34,13 @@
 /*==================================================================================================
 *                                    Other Configuration
 *================================================================================================*/
-#define WDGM_CFG_VENDOR_ID    ({{ module.version.vendor_id | default(43) }}U)
-#define WDGM_CFG_AR_RELEASE_MAJOR_VERSION    ({{ module.version.ar_release_major | default(4) }}U)
-#define WDGM_CFG_AR_RELEASE_MINOR_VERSION    ({{ module.version.ar_release_minor | default(7) }}U)
-#define WDGM_CFG_AR_RELEASE_REVISION_VERSION    ({{ module.version.ar_release_revision | default(0) }}U)
-#define WDGM_CFG_SW_MAJOR_VERSION    ({{ module.version.sw_major | default(1) }}U)
-#define WDGM_CFG_SW_MINOR_VERSION    ({{ module.version.sw_minor | default(0) }}U)
-#define WDGM_CFG_SW_PATCH_VERSION    ({{ module.version.sw_patch | default(0) }}U)
+#define WDGM_CFG_VENDOR_ID    ({{ module.general.vendor_id | default(43) }}U)
+#define WDGM_CFG_AR_RELEASE_MAJOR_VERSION    ({{ module.general.ar_release_major_version | default(4) }}U)
+#define WDGM_CFG_AR_RELEASE_MINOR_VERSION    ({{ module.general.ar_release_minor_version | default(7) }}U)
+#define WDGM_CFG_AR_RELEASE_REVISION_VERSION    ({{ module.general.ar_release_revision_version | default(0) }}U)
+#define WDGM_CFG_SW_MAJOR_VERSION    ({{ module.general.sw_major_version | default(1) }}U)
+#define WDGM_CFG_SW_MINOR_VERSION    ({{ module.general.sw_minor_version | default(0) }}U)
+#define WDGM_CFG_SW_PATCH_VERSION    ({{ module.general.sw_patch_version | default(0) }}U)
 #define WDGM_CFG_WWD_ENABLE    {% if module.window_watchdog.enabled | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
 #define WDGM_CFG_IWD_ENABLE    {% if module.internal_watchdog.enabled | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
 #define WDGM_CFG_SUPERVISION_CYCLE_MS    ({{ module.supervision.cycle_ms | default(10) }}U)
@@ -51,14 +51,8 @@
 #define WDGM_CFG_DEM_INTEGRATION    {% if module.integration.dem | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
 #define WDGM_CFG_WWD_WINDOW_START_PERCENT    ({{ module.window_watchdog.window_start_percent | default(50) }}U)
 #define WDGM_CFG_WWD_WINDOW_END_PERCENT    ({{ module.window_watchdog.window_end_percent | default(100) }}U)
-#define WDGM_SEID_MAIN_CYCLE    ({{ module.sei_ids.main_cycle | default(1) }}U)
-#define WDGM_SEID_COMMUNICATION    ({{ module.sei_ids.communication | default(2) }}U)
-#define WDGM_SEID_DIAGNOSTICS    ({{ module.sei_ids.diagnostics | default(3) }}U)
-#define WDGM_SEID_STORAGE    ({{ module.sei_ids.storage | default(4) }}U)
-#define WDGM_SEID_SAFETY_MONITOR    ({{ module.sei_ids.safety_monitor | default(5) }}U)
-#define WDGM_SEID_LOCKSTEP    ({{ module.sei_ids.lockstep | default(6) }}U)
-#define WDGM_SEID_RAMSAFETY    ({{ module.sei_ids.ram_safety | default(7) }}U)
-#define WDGM_DEM_SUPERVISION_EXPIRED_EVENT_ID    ({{ module.dem_events.supervision_expired | default(1) }}U)
+{% for entity in module.supervised_entities %}#define WDGM_SEID_{{ entity.name }}    ({{ entity.id }}U)
+{% endfor %}#define WDGM_DEM_SUPERVISION_EXPIRED_EVENT_ID    ({{ module.dem_events.supervision_expired | default(1) }}U)
 #define WDGM_DEM_SET_MODE_FAILED_EVENT_ID    ({{ module.dem_events.set_mode_failed | default(2) }}U)
 #define WDGM_DEM_LOCKSTEP_ERROR_EVENT_ID    ({{ module.dem_events.lockstep_error | default(3) }}U)
 #define WDGM_DEM_RAMSAFETY_ERROR_EVENT_ID    ({{ module.dem_events.ram_safety_error | default(4) }}U)

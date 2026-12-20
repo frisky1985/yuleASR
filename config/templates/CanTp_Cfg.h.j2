@@ -22,22 +22,16 @@
 /*==================================================================================================
 *                                    Module Configuration Counts
 *================================================================================================*/
-#define CANTP_NUM_CHANNELS    ({{ module.counts.channels | default(2) }}U)
-#define CANTP_NUM_TX_NSDU    ({{ module.counts.tx_nsdu | default(4) }}U)
-#define CANTP_NUM_RX_NSDU    ({{ module.counts.rx_nsdu | default(4) }}U)
+#define CANTP_NUM_CHANNELS    ({{ module.channels | length }}U)
+#define CANTP_NUM_TX_NSDU    ({{ module.tx_nsdu | length }}U)
+#define CANTP_NUM_RX_NSDU    ({{ module.rx_nsdu | length }}U)
 
 /*==================================================================================================
 *                                    Hardware Object Handles
 *================================================================================================*/
-#define CANTP_TX_DIAG_PHYSICAL    ({{ module.pdu_ids.tx_diag_physical | default(0) }}U)
-#define CANTP_TX_DIAG_FUNCTIONAL    ({{ module.pdu_ids.tx_diag_functional | default(1) }}U)
-#define CANTP_TX_UDS_PHYSICAL    ({{ module.pdu_ids.tx_uds_physical | default(2) }}U)
-#define CANTP_TX_UDS_FUNCTIONAL    ({{ module.pdu_ids.tx_uds_functional | default(3) }}U)
-#define CANTP_RX_DIAG_PHYSICAL    ({{ module.pdu_ids.rx_diag_physical | default(0) }}U)
-#define CANTP_RX_DIAG_FUNCTIONAL    ({{ module.pdu_ids.rx_diag_functional | default(1) }}U)
-#define CANTP_RX_UDS_PHYSICAL    ({{ module.pdu_ids.rx_uds_physical | default(2) }}U)
-#define CANTP_RX_UDS_FUNCTIONAL    ({{ module.pdu_ids.rx_uds_functional | default(3) }}U)
-#define CANTP_TX_ADDRESS    ({{ module.addressing.tx_address | default(0) }}U)
+{% for pdu in module.tx_nsdu %}#define CANTP_TX_{{ pdu.name }}    ({{ pdu.id }}U)
+{% endfor %}{% for pdu in module.rx_nsdu %}#define CANTP_RX_{{ pdu.name }}    ({{ pdu.id }}U)
+{% endfor %}#define CANTP_TX_ADDRESS    ({{ module.addressing.tx_address | default(0) }}U)
 #define CANTP_RX_ADDRESS    ({{ module.addressing.rx_address | default(0) }}U)
 #define CANTP_CANIF_TX_PDU_ID    ({{ module.pdu_ids.canif_tx_pdu | default(0) }}U)
 #define CANTP_CANIF_RX_PDU_ID    ({{ module.pdu_ids.canif_rx_pdu | default(0) }}U)
@@ -68,7 +62,7 @@
 #define CANTP_BS_DEFAULT    ({{ module.timing.bs | default(8) }}U)
 #define CANTP_STMIN_DEFAULT    ({{ module.timing.stmin_ms | default(20) }}U)
 #define CANTP_WFT_MAX_DEFAULT    ({{ module.timing.wft_max | default(8) }}U)
-#define CANTP_ADDRESSING_FORMAT    CANTP_STANDARD
+#define CANTP_ADDRESSING_FORMAT    {{ module.addressing.format | default("CANTP_STANDARD") }}
 #define CANTP_MAX_MESSAGE_LENGTH    ({{ module.limits.max_message_length | default(4095) }}U)
 #define CANTP_CANFD_MAX_MESSAGE_LENGTH    ({{ module.limits.canfd_max_message_length | default(4095) }}U)
 #define CANTP_CHANNEL_BUFFER_SIZE    ({{ module.limits.channel_buffer_size | default(64) }}U)

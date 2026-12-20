@@ -29,8 +29,8 @@
 /*==================================================================================================
 *                                    Other Configuration
 *================================================================================================*/
-#define PORT_SET_PIN_DIRECTION_API    STD_ON
-#define PORT_SET_PIN_MODE_API    STD_ON
+#define PORT_SET_PIN_DIRECTION_API    {% if module.general.set_pin_direction_api | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
+#define PORT_SET_PIN_MODE_API    {% if module.general.set_pin_mode_api | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
 #define PORT_DE_INIT_API    STD_ON
 #define PORT_A    (0U)
 #define PORT_B    (1U)

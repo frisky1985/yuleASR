@@ -125,6 +125,7 @@
           "key": "baudrate_config",
           "name": "BaudrateConfig",
           "multiplicity": "1..*",
+          "unique": ["baud_rate"],
           "description": "控制器波特率配置（Can_BaudrateConfigType）",
           "parameters": [
             {
@@ -180,6 +181,7 @@
           "key": "hardware_object",
           "name": "HardwareObject",
           "multiplicity": "0..*",
+          "unique": ["hoh"],
           "description": "硬件对象/邮箱配置（Can_HardwareObjectType）",
           "parameters": [
             {

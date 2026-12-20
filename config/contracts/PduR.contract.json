@@ -57,6 +57,7 @@
           "key": "pdur_dest_pdu",
           "name": "PduRDestPdu",
           "multiplicity": "0..*",
+          "unique": ["dest_pdu_id"],
           "description": "路由路径的目的 PDU 配置，对应 PduR_DestPduConfigType",
           "parameters": [
             { "key": "dest_pdu_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "目的 PDU 句柄（PduR_PduIdType）" },

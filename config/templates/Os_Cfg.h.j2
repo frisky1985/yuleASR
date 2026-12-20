@@ -63,10 +63,8 @@
 /*==================================================================================================
 *                                    Timing Configuration
 *================================================================================================*/
-#define OS_ALARM_PERIOD_10MS    ({{ module.timing.alarm_period_10ms | default(10) }}U)
-#define OS_ALARM_PERIOD_50MS    ({{ module.timing.alarm_period_50ms | default(50) }}U)
-#define OS_ALARM_PERIOD_100MS    ({{ module.timing.alarm_period_100ms | default(100) }}U)
-
+{% for period in module.alarm_periods %}#define OS_ALARM_PERIOD_{{ period.name }}    ({{ period.value }}U)
+{% endfor %}
 /*==================================================================================================
 *                                    Other Configuration
 *================================================================================================*/
@@ -85,12 +83,8 @@
 #define OsTask_100ms    (3U)
 #define OsTask_Background    (4U)
 #define OsTask_Diagnostic    (7U)
-#define OS_TASK_PRIORITY_IDLE    (1U)
-#define OS_TASK_PRIORITY_LOW    (2U)
-#define OS_TASK_PRIORITY_NORMAL    (3U)
-#define OS_TASK_PRIORITY_HIGH    (4U)
-#define OS_TASK_PRIORITY_CRITICAL    (5U)
-#define OsAlarm_BswM_MainFunction    (0U)
+{% for priority in module.task_priorities %}#define OS_TASK_PRIORITY_{{ priority.name }}    ({{ priority.value }}U)
+{% endfor %}#define OsAlarm_BswM_MainFunction    (0U)
 #define OsAlarm_Com_MainFunction    (1U)
 #define OsAlarm_CanIf_MainFunction    (2U)
 #define OsAlarm_Dcm_MainFunction    (3U)

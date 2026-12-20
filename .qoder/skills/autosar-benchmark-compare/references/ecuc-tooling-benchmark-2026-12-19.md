@@ -1252,3 +1252,87 @@ EcuM 的 4 个别名组（`CAN`/`CAN0`、`LIN`/`LIN0`、`ETH`/`ETH0`、`FLEXRAY`
 2. `BswM.rules/expressions/action_lists` → 生成 BswM 规则表（含引用完整性校验）。
 3. `Com.ipdus`/`Adc.containers` 等 ARXML 树与契约 `containers` 统一表示（EcuC 真源）。
 4. 审计矩阵输出 JSON 并做趋势化（每轮差值）。
+
+---
+
+## 十八、第十二轮：配置归位与容器表接线 —— 168 → 58（2026-12-20）
+
+### 18.1 先修审计器自身的漏报
+
+继续接线前发现 `Os.tasks/events` 明明已被 `Os_Cfg.c/.h` 消费，却仍列为死配置。
+原因是 AST 遍历没有记录 `{% for x in module.<container> %}` 的可迭代对象，
+也不能穿透 `| default(...)`，且没有解析循环变量。修正后：
+
+- `for/set` 表达式本身计为配置读取点；
+- `Filter` 链可穿透，循环变量字段映射到容器参数；
+- 容器实例字段允许按实例省略，不再把 `OsTask.condition/note` 误报为必填缺失；
+- 契约声明集合纳入容器参数与嵌套容器，避免"模板已读、契约已声明"被误报。
+
+同时把嵌套容器纳入 `unique` 统计，补齐 7 个嵌套容器（通道、HOH、信号、
+目标 PDU、Job 等）的唯一性声明。审计口径从 42 个容器变为 52 个，52/52 有 `unique`。
+
+### 18.2 配置键归位：55 项零生成漂移
+
+第一批不碰模板，只把配置移到模板/契约实际读取的路径：
+
+| 模块 | 归位内容 | 结果 |
+|:-----|:---------|:-----|
+| CanTp | `general.features`、`addressing`、`pdu_ids`、超时默认值等 16 项 | 死配置 20 → 4 |
+| NvM | 块数、数据集、重试、队列、周期 8 项 | 9 → 1 |
+| BswM | `limits → counts`、模式/EcuM 状态列表转 ID map | 11 → 4 |
+| PduR | 路由数、组数、FIFO、目的地、周期 5 项 | 6 → 1 |
+| SecOC | 认证长度、Data ID、加密并发、覆盖状态 4 项 | 19 → 15 |
+| WdgM | 独立看门狗拆成内部/窗口两组、Dem/Lockstep 集成 | 14 → 8 |
+| CanIf | PDU/控制器/HOH/波特率归位 | 12 → 6 |
+| Com | IPDU/信号/组/缓冲容量归位 | 15 → 11 |
+
+其中两处不是简单改名，而是**配置与已编译实现冲突**，按交付代码归一：
+
+- CanIf 原配置写 `tx/rx_pdus=16`、`controllers=2`，但 `CanIf_Lcfg.c` 只有
+  4 个 Tx、4 个 Rx、1 个控制器；归一到 4/4/1，未生成 16 项数组造成越界。
+- Com 原值是条目数（32 IPDU/64 信号），宏是编译期容量（64/256）；按当前交付容量归一。
+
+### 18.3 容器与硬编码宏接线：再减 47 项
+
+以下改造都以"生成物与交付头逐宏一致"为门禁，不以"模板看起来对了"为结论：
+
+| 模块 | 新接线的配置 | 生成结果 |
+|:-----|:-------------|:---------|
+| Os | `alarm_periods`、`task_priorities` | 周期/优先级宏由容器生成 |
+| CanTp | `channels`、`tx_nsdu`、`rx_nsdu`、`addressing.format` | 数量与 `CANTP_TX/RX_<name>` 由表生成 |
+| SecOC | 6 个版本号、算法/CSM Job/Freshness/状态别名、Tx/Rx PDU ID 表 | 15 项死配置清零 |
+| WdgM | 版本参数改读 `general.*`、`supervised_entities` | `WDGM_SEID_*` 由实体表生成 |
+| Dcm | 协议、会话、安全等级、会话超时 4 张生成视图 | ID/别名/超时宏由表生成 |
+| Dem | `indicators`、`operation_cycles`、debounce 两阈值 | 指示器/操作循环 ID 与数量由表生成 |
+| Mcu / Port / Swc / Can | `init_clock/no_pll`、Pin API、版本 API、HOH 去重 | 6 项 |
+
+`Dcm` 接线时门禁抓到一次真实错误：直接 `DCM_SEC_LEVEL_{{ level.name }}`
+会生成 `DCM_SEC_LEVEL_LEVEL_1`，`check_header_sync` 报告缺少
+`DCM_SEC_LEVEL_1/2`；改为剥离 `LEVEL_` 前缀后恢复 90/90 同源。说明"同名同源"
+门禁能发现循环生成时的命名偏差，而不只是取值偏差。
+
+### 18.4 残余 58 项
+
+| 类别 | 数量 | 构成 |
+|:-----|-----:|:-----|
+| ARXML 结构化容器树 | 10 | `Adc/Com/Dcm/Dem/Dio/Gpt/NvM/PduR/Pwm/Spi.containers`，待 EcuC 真源统一 |
+| 代码尚无对应配置表/宏 | 44 | Com 10、IoHwAb 9、Dem post-build 6、Can/CanIf 特性开关、Mcu 3 等 |
+| 配置与实现语义不一致，需产品裁决 | 4 | BswM 规则/表达式/动作列表/请求端口（与 `BswM_Lcfg.c` 现行规则不同） |
+
+没有为了清零而把 BswM 的配置强行生成到现行代码：两者规则拓扑不同，
+强行接线会改变模式仲裁行为，超出配置工程的安全边界。
+
+### 18.5 闭环与证据
+
+- 八维审计只剩"死配置 58"，其余七维均为 0；
+- 生成 90 份、漂移 0、同源 90/90、宏冲突 0、位表 0、容器实例 45/45；
+- ctest 241/241，`verify_all.sh` 11/11 全绿；
+- 反向证据：临时把 `CanTp.tx_nsdu[0].id` 改为 9，生成宏随即变为
+  `CANTP_TX_DIAG_PHYSICAL (9U)`，恢复后同源重新通过。
+
+### 18.6 下一轮候选
+
+1. Com 的 IPDU/信号 ARXML 树与 `Com.containers` 统一，并生成 PDU/信号表。
+2. BswM 规则拓扑产品裁决后，再生成 `BswM_Lcfg.c`（含表达式/动作列表引用校验）。
+3. Can/CanIf/IoHwAb 的特性开关按 SWS 确认是否应生成宏，避免"配置有、代码无"。
+4. 审计矩阵输出 JSON 并记录每轮差值，形成趋势门禁。

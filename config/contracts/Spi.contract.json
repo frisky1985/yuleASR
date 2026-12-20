@@ -274,6 +274,7 @@
           "key": "spi_job",
           "name": "SpiJob",
           "multiplicity": "0..*",
+          "unique": ["job_id"],
           "description": "序列内作业（SpiJob）",
           "parameters": [
             {

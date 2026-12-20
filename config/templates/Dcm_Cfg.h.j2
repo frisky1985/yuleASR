@@ -26,8 +26,8 @@
 #define DCM_NUM_CONNECTIONS    ({{ module.counts.connections | default(4) }}U)
 #define DCM_NUM_RX_PDU_IDS    ({{ module.counts.rx_pdu_ids | default(4) }}U)
 #define DCM_NUM_TX_PDU_IDS    ({{ module.counts.tx_pdu_ids | default(4) }}U)
-#define DCM_NUM_SESSIONS    ({{ module.counts.sessions | default(4) }}U)
-#define DCM_NUM_SECURITY_LEVELS    ({{ module.counts.security_levels | default(3) }}U)
+#define DCM_NUM_SESSIONS    ({{ module.sessions | length }}U)
+#define DCM_NUM_SECURITY_LEVELS    ({{ module.security_levels | length }}U)
 #define DCM_NUM_SERVICES    ({{ module.counts.services | default(16) }}U)
 #define DCM_OBD_NUM_PIDS    ({{ module.counts.obd_pids | default(32) }}U)
 #define DCM_NUM_ROUTINES    ({{ module.counts.routines | default(8) }}U)
@@ -43,29 +43,18 @@
 /*==================================================================================================
 *                                    Timing Configuration
 *================================================================================================*/
-#define DCM_SESSION_DEFAULT_TIMEOUT    ({{ module.timing.session_default_timeout_ms | default(5000) }}U)
-#define DCM_SESSION_PROGRAMMING_TIMEOUT    ({{ module.timing.session_programming_timeout_ms | default(5000) }}U)
-#define DCM_SESSION_EXTENDED_TIMEOUT    ({{ module.timing.session_extended_timeout_ms | default(5000) }}U)
-#define DCM_SESSION_SAFETY_TIMEOUT    ({{ module.timing.session_safety_timeout_ms | default(5000) }}U)
-#define DCM_MAIN_FUNCTION_PERIOD_MS    ({{ module.timing.main_function_period_ms | default(10) }}U)
+{% for session in module.session_timeouts %}#define DCM_SESSION_{{ session.name }}_TIMEOUT    ({{ session.timeout_ms }}U)
+{% endfor %}#define DCM_MAIN_FUNCTION_PERIOD_MS    ({{ module.timing.main_function_period_ms | default(10) }}U)
 
 /*==================================================================================================
 *                                    Other Configuration
 *================================================================================================*/
 #define DCM_RESPOND_ALL_REQUEST    {% if module.general.respond_all_request | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
 #define DCM_TASK_TIME    {% if module.general.task_time | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
-#define DCM_PROTOCOL_OBD_ON_CAN    ({{ module.protocol_code.obd_on_can | default(0) }}U)
-#define DCM_PROTOCOL_UDS_ON_CAN    ({{ module.protocol_code.uds_on_can | default(1) }}U)
-#define DCM_PROTOCOL_UDS_ON_FLEXRAY    ({{ module.protocol_code.uds_on_flexray | default(2) }}U)
-#define DCM_PROTOCOL_UDS_ON_IP    ({{ module.protocol_code.uds_on_ip | default(3) }}U)
-#define DCM_SESSION_DEFAULT    DCM_DEFAULT_SESSION
-#define DCM_SESSION_PROGRAMMING    DCM_PROGRAMMING_SESSION
-#define DCM_SESSION_EXTENDED    DCM_EXTENDED_DIAGNOSTIC_SESSION
-#define DCM_SESSION_SAFETY    DCM_SAFETY_SYSTEM_DIAGNOSTIC_SESSION
-#define DCM_SEC_LEVEL_LOCKED    ({{ module.security.level_locked | default(0) }}U)
-#define DCM_SEC_LEVEL_1    ({{ module.security.level_1 | default(1) }}U)
-#define DCM_SEC_LEVEL_2    ({{ module.security.level_2 | default(2) }}U)
-#define DCM_SECURITY_MAX_ATTEMPTS    ({{ module.security.max_attempts | default(3) }}U)
+{% for protocol in module.protocols %}#define DCM_PROTOCOL_{{ protocol.name }}    ({{ protocol.id }}U)
+{% endfor %}{% for session in module.sessions %}#define DCM_SESSION_{{ session.name }}    {{ session.alias }}
+{% endfor %}{% for level in module.security_levels %}#define DCM_SEC_LEVEL_{{ level.name | replace("LEVEL_", "") }}    ({{ level.id }}U)
+{% endfor %}#define DCM_SECURITY_MAX_ATTEMPTS    ({{ module.security.max_attempts | default(3) }}U)
 #define DCM_SECURITY_DELAY_TIME_MS    ({{ module.security.delay_time_ms | default(10000) }}U)
 #define DCM_BUFFER_SIZE    ({{ module.buffers.buffer_size | default(4095) }}U)
 #define DCM_MAX_REQUEST_SIZE    ({{ module.buffers.max_request_size | default(4095) }}U)

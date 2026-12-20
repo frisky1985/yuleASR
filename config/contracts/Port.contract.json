@@ -23,6 +23,20 @@
       "description": "版本信息接口"
     },
     {
+      "key": "general.set_pin_direction_api",
+      "macro": "PORT_SET_PIN_DIRECTION_API",
+      "type": "boolean",
+      "default": true,
+      "description": "运行时设置引脚方向接口"
+    },
+    {
+      "key": "general.set_pin_mode_api",
+      "macro": "PORT_SET_PIN_MODE_API",
+      "type": "boolean",
+      "default": true,
+      "description": "运行时设置引脚模式接口"
+    },
+    {
       "key": "ports",
       "macro": "PORT_NUM_PORTS",
       "type": "integer",

@@ -69,6 +69,8 @@ def chain_of(node: Any) -> List[str]:
         elif kind == "Getitem" and isinstance(getattr(node, "arg", None), str):
             parts.append(node.arg)
             node = node.node
+        elif kind == "Filter":
+            node = node.node
         else:
             return []
     return list(reversed(parts))
@@ -77,8 +79,14 @@ def chain_of(node: Any) -> List[str]:
 def target_names(target: Any) -> List[str]:
     if isinstance(target, str):
         return [target]
-    if type(target).__name__ == "Tuple":
-        return [item for item in target.items if isinstance(item, str)]
+    kind = type(target).__name__
+    if kind == "Name":
+        return [target.name]
+    if kind == "Tuple":
+        names: List[str] = []
+        for item in target.items:
+            names.extend(target_names(item))
+        return names
     return []
 
 
@@ -122,6 +130,8 @@ def template_paths(path: Path) -> Tuple[Set[str], Set[str]]:
         if kind in ("For", "Set"):
             expression = node.iter if kind == "For" else node.expr
             base = resolve(expression, scope)
+            if base.startswith("module."):
+                paths.add(base[len("module."):])
             inner = dict(scope)
             if base:
                 for name in target_names(node.target):
@@ -156,9 +166,9 @@ def lookup(node: Any, segments: List[str]) -> str:
     if not segments:
         return "ok"
     if isinstance(node, list):
-        if not node:
-            return "missing"
-        return lookup(node[0], segments)
+        # 容器实例字段允许按实例省略（如 OsTask.condition/note），
+        # 是否必填由容器参数约束决定，不按首个实例推断配置缺失。
+        return "container"
     if isinstance(node, dict):
         head = segments[0]
         if head in node:
@@ -238,10 +248,20 @@ def audit() -> Dict[str, Any]:
                 numeric += 1
                 if any(key in parameter for key in ("min", "max", "constraints")):
                     constrained += 1
-        for container in contract.get("containers", []):
+        def declare_container(container, prefix=""):
+            nonlocal containers, with_unique
             containers += 1
             if container.get("unique"):
                 with_unique += 1
+            base = f"{prefix}{container['key']}"
+            declared.add(f"{mod}.{base}")
+            for parameter in container.get("parameters", []):
+                declared.add(f"{mod}.{base}.{parameter['key']}")
+            for child in container.get("containers", []):
+                declare_container(child, f"{base}.")
+
+        for container in contract.get("containers", []):
+            declare_container(container)
         for artifact in contract.get("artifacts", []):
             if artifact.get("kind") in ("header", "manual-header"):
                 header_artifacts += 1

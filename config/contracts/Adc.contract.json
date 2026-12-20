@@ -191,6 +191,7 @@
           "key": "adc_channel",
           "name": "AdcChannel",
           "multiplicity": "0..*",
+          "unique": ["channel_id"],
           "description": "组内通道配置，对应 Adc_ChannelConfigType",
           "parameters": [
             {

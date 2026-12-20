@@ -37,6 +37,13 @@
       "description": "时钟初始化接口"
     },
     {
+      "key": "general.no_pll",
+      "macro": "MCU_NO_PLL",
+      "type": "boolean",
+      "default": false,
+      "description": "禁用 PLL 时钟路径"
+    },
+    {
       "key": "clock.xtal_frequency_hz",
       "macro": "MCU_XTAL_FREQUENCY_HZ",
       "type": "integer",
@@ -142,6 +149,7 @@
           "key": "pll_config",
           "name": "PllConfig",
           "multiplicity": "0..*",
+          "unique": ["pll_base_addr"],
           "description": "PLL 分频/倍频配置（Mcu_PllConfigType）",
           "parameters": [
             {

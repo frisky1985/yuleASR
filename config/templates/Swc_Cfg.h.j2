@@ -21,7 +21,7 @@
 *                                    General Configuration
 *================================================================================================*/
 #define SWC_DEV_ERROR_DETECT    {% if module.general.dev_error_detect | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
-#define SWC_VERSION_INFO_API    STD_ON
+#define SWC_VERSION_INFO_API    {% if module.general.version_info_api | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
 
 /*==================================================================================================
 *                                    Module Configuration Counts

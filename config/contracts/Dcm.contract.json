@@ -639,6 +639,51 @@
           "description": "1=START, 2=STOP, 3=REQUEST_RESULTS"
         }
       ]
+    },
+    {
+      "key": "protocols",
+      "name": "DcmProtocolId",
+      "multiplicity": "0..*",
+      "unique": ["id"],
+      "description": "协议 ID 宏生成视图，区别于 ARXML 的 dcm_protocol 容器",
+      "parameters": [
+        { "key": "name", "type": "string", "default": "OBD_ON_CAN" },
+        { "key": "id", "type": "integer", "default": 0, "min": 0 }
+      ]
+    },
+    {
+      "key": "sessions",
+      "name": "DcmSessionId",
+      "multiplicity": "0..*",
+      "unique": ["id"],
+      "description": "会话 ID 与别名宏生成视图",
+      "parameters": [
+        { "key": "name", "type": "string", "default": "DEFAULT" },
+        { "key": "id", "type": "integer", "default": 0, "min": 0 },
+        { "key": "alias", "type": "string", "default": "DCM_DEFAULT_SESSION" }
+      ]
+    },
+    {
+      "key": "security_levels",
+      "name": "DcmSecurityLevelId",
+      "multiplicity": "0..*",
+      "unique": ["id"],
+      "description": "安全等级 ID 宏生成视图",
+      "parameters": [
+        { "key": "name", "type": "string", "default": "LOCKED" },
+        { "key": "id", "type": "integer", "default": 0, "min": 0 }
+      ]
+    },
+    {
+      "key": "session_timeouts",
+      "name": "DcmSessionTimeout",
+      "multiplicity": "0..*",
+      "unique": ["name"],
+      "description": "会话超时宏生成视图",
+      "parameters": [
+        { "key": "name", "type": "string", "default": "DEFAULT" },
+        { "key": "timeout_ms", "type": "integer", "default": 5000, "min": 1 }
+      ]
     }
   ]
 }

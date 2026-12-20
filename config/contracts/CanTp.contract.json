@@ -55,5 +55,52 @@
     { "key": "limits.channel_buffer_size", "macro": "CANTP_CHANNEL_BUFFER_SIZE", "type": "integer", "default": 64, "min": 1, "description": "单通道接收缓冲区字节数" },
     { "key": "limits.can_frame_length", "macro": "CANTP_CAN_FRAME_LENGTH", "type": "integer", "default": 8, "min": 1, "max": 64, "description": "单帧 CAN 报文长度" },
     { "key": "limits.invalid_channel_id", "macro": "CANTP_INVALID_CHANNEL_ID", "type": "integer", "default": 255, "min": 0, "max": 255, "description": "无效通道编号常量" }
+  ],
+  "containers": [
+    {
+      "key": "channels",
+      "name": "CanTpChannel",
+      "multiplicity": "0..*",
+      "unique": ["id"],
+      "description": "CanTp 通道表：生成数量宏与通道 ID",
+      "parameters": [
+        { "key": "name", "type": "string", "default": "DIAG", "description": "通道名称" },
+        { "key": "id", "type": "integer", "default": 0, "min": 0, "description": "通道 ID" },
+        { "key": "addressing_mode", "type": "string", "default": "STANDARD", "description": "寻址模式" },
+        { "key": "max_payload", "type": "integer", "default": 4095, "min": 1, "description": "最大有效载荷" }
+      ]
+    },
+    {
+      "key": "tx_nsdu",
+      "name": "CanTpTxNsdu",
+      "multiplicity": "0..*",
+      "unique": ["id"],
+      "description": "发送 NSDU 表：生成 CANTP_TX_<name> 与数量宏",
+      "parameters": [
+        { "key": "name", "type": "string", "default": "DIAG_PHYSICAL", "description": "NSDU 名称" },
+        { "key": "id", "type": "integer", "default": 0, "min": 0, "description": "NSDU ID" },
+        { "key": "channel_id", "type": "integer", "default": 0, "min": 0, "description": "关联通道 ID" },
+        { "key": "ta_type", "type": "string", "default": "PHYSICAL", "description": "目标地址类型" },
+        { "key": "bs", "type": "integer", "default": 8, "min": 0, "max": 255, "description": "块大小" },
+        { "key": "stmin", "type": "integer", "default": 20, "min": 0, "description": "最小分离时间" },
+        { "key": "wftmax", "type": "integer", "default": 3, "min": 0, "max": 255, "description": "最大等待帧次数" }
+      ]
+    },
+    {
+      "key": "rx_nsdu",
+      "name": "CanTpRxNsdu",
+      "multiplicity": "0..*",
+      "unique": ["id"],
+      "description": "接收 NSDU 表：生成 CANTP_RX_<name> 与数量宏",
+      "parameters": [
+        { "key": "name", "type": "string", "default": "DIAG_PHYSICAL", "description": "NSDU 名称" },
+        { "key": "id", "type": "integer", "default": 0, "min": 0, "description": "NSDU ID" },
+        { "key": "channel_id", "type": "integer", "default": 0, "min": 0, "description": "关联通道 ID" },
+        { "key": "ta_type", "type": "string", "default": "PHYSICAL", "description": "目标地址类型" },
+        { "key": "bs", "type": "integer", "default": 8, "min": 0, "max": 255, "description": "块大小" },
+        { "key": "stmin", "type": "integer", "default": 20, "min": 0, "description": "最小分离时间" },
+        { "key": "wftmax", "type": "integer", "default": 8, "min": 0, "max": 255, "description": "最大等待帧次数" }
+      ]
+    }
   ]
 }

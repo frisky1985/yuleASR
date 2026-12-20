@@ -50,6 +50,7 @@
           "key": "com_signal",
           "name": "ComSignal",
           "multiplicity": "0..*",
+          "unique": ["signal_id"],
           "description": "IPDU 内的信号配置，对应 Com_SignalConfigType",
           "parameters": [
             { "key": "signal_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "信号编号（Com_SignalIdType）" },

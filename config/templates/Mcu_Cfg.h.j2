@@ -37,7 +37,7 @@
 #define MCU_GET_RAM_STATE_API    {% if module.general.get_ram_state_api | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
 #define MCU_PERFORM_RESET_API    STD_ON
 #define MCU_INIT_CLOCK_API    {% if module.general.init_clock_api | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
-#define MCU_NO_PLL    STD_OFF
+#define MCU_NO_PLL    {% if module.general.no_pll | default(false) %}STD_ON{% else %}STD_OFF{% endif %}
 #define MCU_XTAL_FREQUENCY_HZ    ({{ module.clock.xtal_frequency_hz | default(24000000) }}U)
 #define MCU_SYSTEM_CLOCK_HZ    ({{ module.clock.system_frequency_hz | default(1000000000) }}U)
 #define MCU_BUS_CLOCK_HZ    ({{ module.clock.bus_frequency_hz | default(500000000) }}U)

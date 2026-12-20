@@ -22,8 +22,8 @@
 /*==================================================================================================
 *                                    Module Configuration Counts
 *================================================================================================*/
-#define SECOC_NUM_TX_PDUS    ({{ module.counts.tx_pdus | default(4) }}U)
-#define SECOC_NUM_RX_PDUS    ({{ module.counts.rx_pdus | default(4) }}U)
+#define SECOC_NUM_TX_PDUS    ({{ module.tx_pdu_ids | length }}U)
+#define SECOC_NUM_RX_PDUS    ({{ module.rx_pdu_ids | length }}U)
 #define SECOC_VERIFICATION_RETRY_COUNT    ({{ module.counts.verification_retry_count | default(3) }}U)
 
 /*==================================================================================================
@@ -31,15 +31,9 @@
 *================================================================================================*/
 #define SECOC_MAIN_FUNCTION_PERIOD_RX_MS    ({{ module.timing.main_function_period_rx_ms | default(10) }}U)
 #define SECOC_MAIN_FUNCTION_PERIOD_TX_MS    ({{ module.timing.main_function_period_tx_ms | default(10) }}U)
-#define SECOC_TX_PDU_ID_0    (0U)
-#define SECOC_TX_PDU_ID_1    (1U)
-#define SECOC_TX_PDU_ID_2    (2U)
-#define SECOC_TX_PDU_ID_3    (3U)
-#define SECOC_RX_PDU_ID_0    (0U)
-#define SECOC_RX_PDU_ID_1    (1U)
-#define SECOC_RX_PDU_ID_2    (2U)
-#define SECOC_RX_PDU_ID_3    (3U)
-#define SECOC_FRESHNESS_VALUE_TX_LENGTH    ({{ module.freshness.value_tx_length | default(16) }}U)
+{% for id in module.tx_pdu_ids %}#define SECOC_TX_PDU_ID_{{ loop.index0 }}    ({{ id }}U)
+{% endfor %}{% for id in module.rx_pdu_ids %}#define SECOC_RX_PDU_ID_{{ loop.index0 }}    ({{ id }}U)
+{% endfor %}#define SECOC_FRESHNESS_VALUE_TX_LENGTH    ({{ module.freshness.value_tx_length | default(16) }}U)
 
 /*==================================================================================================
 *                                    Timing Configuration
@@ -49,16 +43,16 @@
 /*==================================================================================================
 *                                    Other Configuration
 *================================================================================================*/
-#define SECOC_CFG_AR_RELEASE_MAJOR_VERSION    (4U)
-#define SECOC_CFG_AR_RELEASE_MINOR_VERSION    (7U)
-#define SECOC_CFG_AR_RELEASE_REVISION_VERSION    (0U)
-#define SECOC_CFG_SW_MAJOR_VERSION    (1U)
-#define SECOC_CFG_SW_MINOR_VERSION    (0U)
-#define SECOC_CFG_SW_PATCH_VERSION    (0U)
+#define SECOC_CFG_AR_RELEASE_MAJOR_VERSION    ({{ module.general.ar_release_major_version }}U)
+#define SECOC_CFG_AR_RELEASE_MINOR_VERSION    ({{ module.general.ar_release_minor_version }}U)
+#define SECOC_CFG_AR_RELEASE_REVISION_VERSION    ({{ module.general.ar_release_revision_version }}U)
+#define SECOC_CFG_SW_MAJOR_VERSION    ({{ module.general.sw_major_version }}U)
+#define SECOC_CFG_SW_MINOR_VERSION    ({{ module.general.sw_minor_version }}U)
+#define SECOC_CFG_SW_PATCH_VERSION    ({{ module.general.sw_patch_version }}U)
 #define SECOC_MAX_PDU_LENGTH    ({{ module.limits.max_pdu_length | default(256) }}U)
-#define SECOC_AUTH_ALGORITHM    SECOC_HMAC_SHA256
+#define SECOC_AUTH_ALGORITHM    {{ module.crypto.auth_algorithm }}
 #define SECOC_AUTH_INFO_LENGTH    ({{ module.crypto.auth_info_length | default(16) }}U)
-#define SECOC_FRESHNESS_VALUE_TYPE    SECOC_COUNTER
+#define SECOC_FRESHNESS_VALUE_TYPE    {{ module.freshness.value_type }}
 #define SECOC_FRESHNESS_VALUE_LENGTH    ({{ module.freshness.value_length | default(32) }}U)
 #define SECOC_DATA_ID_LENGTH    ({{ module.limits.data_id_length | default(1) }}U)
 #define SECOC_MAX_FRESHNESS_VALUE    ({{ module.freshness.max_value | default(4294967295) }}U)
@@ -67,9 +61,9 @@
 #define SECOC_ENABLE_FRESHNESS_PERSISTENCE    {% if module.freshness.enable_persistence | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
 #define SECOC_NVM_BLOCK_FRESHNESS    ({{ module.freshness.nvm_block_id | default(8) }}U)
 #define SECOC_OVERRIDE_STATUS_ALLOWED    {% if module.verification.override_status_allowed | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
-#define SECOC_DEFAULT_VERIFICATION_STATUS    SECOC_UNVERIFIED
-#define SECOC_CSM_JOB_ID_AUTH    CSM_JOB_ID_MAC_GENERATE_1
-#define SECOC_CSM_JOB_ID_VERIFY    CSM_JOB_ID_MAC_VERIFY_1
+#define SECOC_DEFAULT_VERIFICATION_STATUS    {{ module.verification.default_status }}
+#define SECOC_CSM_JOB_ID_AUTH    {{ module.crypto.csm_job_id_auth }}
+#define SECOC_CSM_JOB_ID_VERIFY    {{ module.crypto.csm_job_id_verify }}
 #define SECOC_MAX_CRYPTO_OPERATIONS    ({{ module.limits.max_crypto_operations | default(4) }}U)
 #ifndef SECOC_AUTH_LENGTH_4
 #define SECOC_AUTH_LENGTH_4    ({{ module.crypto.auth_length_4 | default(4) }}U)

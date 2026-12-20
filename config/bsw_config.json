@@ -15,8 +15,8 @@
         "dev_error_detect": true,
         "version_info_api": true,
         "no_pll": false,
-        "init_clock": true,
-        "get_ram_state_api": true
+        "get_ram_state_api": true,
+        "init_clock_api": true
       },
       "clock": {
         "xtal_frequency_hz": 24000000,
@@ -45,7 +45,6 @@
       },
       "controllers": 2,
       "hoh": 16,
-      "hw_objects": 16,
       "baudrate": 500000,
       "supported_baudrates": [
         125000,
@@ -64,7 +63,7 @@
         "set_pin_direction_api": true,
         "set_pin_mode_api": true
       },
-      "pins": 32,
+      "pins_per_port": 32,
       "ports": 8
     },
     "Spi": {
@@ -233,13 +232,21 @@
         "readtxpdu_notify_status_api": false,
         "readrxpdu_notify_status_api": false
       },
-      "controllers": 2,
-      "hrh": 4,
-      "hth": 4,
-      "tx_pdus": 16,
-      "rx_pdus": 16,
-      "default_baudrate": 500000,
-      "default_baudrate_config": 0
+      "default_baudrate_config": 0,
+      "counts": {
+        "controllers": 1,
+        "tx_pdus": 4,
+        "rx_pdus": 4,
+        "hth": 2,
+        "hoh": 4,
+        "transceivers": 1,
+        "lpdu": 8,
+        "tx_lpdu": 4,
+        "rx_lpdu": 4
+      },
+      "baudrate": {
+        "default_kbps": 500
+      }
     },
     "IoHwAb": {
       "name": "IoHwAb",
@@ -250,23 +257,27 @@
         "version_info_api": true
       },
       "channels": {
-        "analog_inputs": 16,
         "analog_outputs": 8,
-        "digital_inputs": 32,
         "digital_outputs": 32,
-        "pwm_outputs": 8,
         "icu_inputs": 4,
         "opamp_channels": 2
       },
       "adc": {
         "resolution": 12,
-        "max_value": 4095,
         "vref_mv": 3300
       },
       "pwm": {
         "min_frequency_hz": 1,
         "max_frequency_hz": 20000,
         "default_frequency_hz": 1000
+      },
+      "limits": {
+        "adc_resolution": 4095
+      },
+      "counts": {
+        "analog_channels": 16,
+        "digital_channels": 32,
+        "pwm_channels": 8
       }
     },
     "Com": {
@@ -280,11 +291,6 @@
         "retry_failed_transmit_requests": true,
         "gateway_support": true
       },
-      "signals": 64,
-      "group_signals": 16,
-      "ipdus": 32,
-      "ipdu_groups": 4,
-      "max_ipdu_buffer_size": 64,
       "num_signal_gw_mappings": 8,
       "timing": {
         "main_function_period_ms": 10,
@@ -376,7 +382,16 @@
             }
           ]
         }
-      ]
+      ],
+      "counts": {
+        "ipdu_groups": 16,
+        "ipdus": 64,
+        "signals": 256,
+        "signal_groups": 16
+      },
+      "limits": {
+        "max_ipdu_buffer_size": 128
+      }
     },
     "PduR": {
       "name": "PduR",
@@ -387,11 +402,6 @@
         "version_info_api": true,
         "gateway_operation_enabled": true
       },
-      "routing_paths": 16,
-      "routing_path_groups": 4,
-      "max_destinations_per_path": 4,
-      "fifo_depth": 8,
-      "main_function_period_ms": 10,
       "containers": [
         {
           "name": "PduRRoutingPath",
@@ -466,7 +476,18 @@
             }
           ]
         }
-      ]
+      ],
+      "counts": {
+        "routing_paths": 16,
+        "routing_path_groups": 4
+      },
+      "limits": {
+        "max_destinations_per_path": 4,
+        "fifo_depth": 8
+      },
+      "timing": {
+        "main_function_period_ms": 10
+      }
     },
     "NvM": {
       "name": "NvM",
@@ -489,14 +510,6 @@
         "use_crc_comp_mechanism": true,
         "multi_block_callback": false
       },
-      "nvram_blocks": 32,
-      "datasets": 8,
-      "rom_blocks": 16,
-      "max_write_retries": 3,
-      "max_read_retries": 3,
-      "main_function_period_ms": 10,
-      "standard_job_queue_size": 16,
-      "immediate_job_queue_size": 4,
       "containers": [
         {
           "name": "NvMBlock",
@@ -539,7 +552,23 @@
             }
           ]
         }
-      ]
+      ],
+      "counts": {
+        "nvram_blocks": 32,
+        "datasets": 8,
+        "rom_blocks": 16
+      },
+      "limits": {
+        "max_write_retries": 3,
+        "max_read_retries": 3
+      },
+      "timing": {
+        "main_function_period_ms": 10
+      },
+      "queues": {
+        "standard_job_queue_size": 16,
+        "immediate_job_queue_size": 4
+      }
     },
     "BswM": {
       "name": "BswM",
@@ -549,53 +578,7 @@
         "dev_error_detect": true,
         "version_info_api": true
       },
-      "limits": {
-        "max_mode_request_ports": 32,
-        "max_expressions": 128,
-        "max_rules": 64,
-        "max_actions": 128,
-        "max_action_lists": 32
-      },
-      "modes": [
-        {
-          "name": "STARTUP",
-          "id": 0
-        },
-        {
-          "name": "RUN",
-          "id": 1
-        },
-        {
-          "name": "SHUTDOWN",
-          "id": 2
-        },
-        {
-          "name": "SLEEP",
-          "id": 3
-        },
-        {
-          "name": "WAKEUP",
-          "id": 4
-        }
-      ],
-      "ecum_states": [
-        {
-          "name": "STARTUP",
-          "id": 16
-        },
-        {
-          "name": "RUN",
-          "id": 32
-        },
-        {
-          "name": "SHUTDOWN",
-          "id": 48
-        },
-        {
-          "name": "SLEEP",
-          "id": 64
-        }
-      ],
+      "limits": {},
       "mode_request_ports": [
         {
           "name": "ECUM",
@@ -700,7 +683,27 @@
             }
           ]
         }
-      ]
+      ],
+      "counts": {
+        "mode_request_ports": 32,
+        "expressions": 128,
+        "rules": 64,
+        "actions": 128,
+        "action_lists": 32
+      },
+      "mode_ids": {
+        "startup": 0,
+        "run": 1,
+        "shutdown": 2,
+        "sleep": 3,
+        "wakeup": 4
+      },
+      "ecum_state_ids": {
+        "startup": 16,
+        "run": 32,
+        "shutdown": 48,
+        "sleep": 64
+      }
     },
     "CanTp": {
       "name": "CanTp",
@@ -708,14 +711,7 @@
       "version": "1.0.0",
       "general": {
         "dev_error_detect": true,
-        "version_info_api": true,
-        "dynamic_channel_allocation": false,
-        "canfd_enabled": false,
-        "padding_byte": true,
-        "padding_byte_value": 204,
-        "change_parameter_api": true,
-        "read_parameter_api": true,
-        "addressing_format": "CANTP_STANDARD"
+        "version_info_api": true
       },
       "timing": {
         "main_function_period_ms": 5,
@@ -725,28 +721,20 @@
         "nar_ms": 25,
         "nbr_ms": 75,
         "ncr_ms": 150,
-        "bs_default": 8,
-        "stmin_default": 20,
-        "wft_max_default": 8
+        "bs": 8,
+        "stmin_ms": 20,
+        "wft_max": 8
       },
       "limits": {
-        "max_channel_cnt": 4,
         "max_message_length": 4095,
         "canfd_max_message_length": 4095,
         "channel_buffer_size": 64,
         "can_frame_length": 8,
-        "invalid_channel_id": 255
+        "invalid_channel_id": 255,
+        "padding_byte_value": 204
       },
-      "addresses": {
-        "tx": 0,
-        "rx": 0
-      },
-      "canif_pdu_ids": {
-        "tx": 0,
-        "rx": 0,
-        "fc_tx": 1,
-        "fc_rx": 1
-      },
+      "addresses": {},
+      "canif_pdu_ids": {},
       "channels": [
         {
           "name": "DIAG",
@@ -836,7 +824,28 @@
           "stmin": 0,
           "wftmax": 0
         }
-      ]
+      ],
+      "features": {
+        "dynamic_channel_allocation": false,
+        "canfd_enabled": false,
+        "padding": true,
+        "change_parameter_api": true,
+        "read_parameter_api": true
+      },
+      "counts": {
+        "max_channels": 4
+      },
+      "addressing": {
+        "tx_address": 0,
+        "rx_address": 0,
+        "format": "CANTP_STANDARD"
+      },
+      "pdu_ids": {
+        "canif_tx_pdu": 0,
+        "canif_rx_pdu": 0,
+        "canif_fc_tx_pdu": 1,
+        "canif_fc_rx_pdu": 1
+      }
     },
     "Dcm": {
       "name": "Dcm",
@@ -856,8 +865,6 @@
         "connections": 4,
         "rx_pdu_ids": 4,
         "tx_pdu_ids": 4,
-        "sessions": 4,
-        "security_levels": 3,
         "services": 16,
         "obd_pids": 32,
         "routines": 8,
@@ -875,10 +882,6 @@
       },
       "timing": {
         "main_function_period_ms": 10,
-        "session_default_timeout_ms": 5000,
-        "session_programming_timeout_ms": 5000,
-        "session_extended_timeout_ms": 5000,
-        "session_safety_timeout_ms": 5000,
         "p2_server_max_ms": 50,
         "p2_star_server_max_ms": 5000,
         "s3_server_ms": 5000
@@ -1093,8 +1096,6 @@
         "dtcs": 64,
         "freeze_frame_records": 8,
         "extended_data_records": 4,
-        "indicators": 8,
-        "operation_cycles": 5,
         "enable_conditions": 8,
         "storage_conditions": 8,
         "obd_pids": 32,
@@ -1297,21 +1298,13 @@
         "window_start_percent": 50,
         "window_end_percent": 100
       },
-      "independent_watchdog": {
-        "enabled": true,
-        "trigger_period_ms": 100,
-        "timeout_ms": 200
-      },
+      "independent_watchdog": {},
       "supervision": {
         "cycle_ms": 10,
         "failure_threshold": 3,
         "max_supervised_entities": 8
       },
-      "integrations": {
-        "lockstep": true,
-        "ramsafety": true,
-        "dem": true
-      },
+      "integrations": {},
       "supervised_entities": [
         {
           "name": "MAIN_CYCLE",
@@ -1359,7 +1352,17 @@
           "name": "RAMSAFETY_ERROR",
           "event_id": 4
         }
-      ]
+      ],
+      "internal_watchdog": {
+        "enabled": true,
+        "timeout_ms": 200,
+        "trigger_period_ms": 100
+      },
+      "integration": {
+        "dem": true,
+        "lockstep": true,
+        "ram_safety": true
+      }
     },
     "SecOC": {
       "name": "SecOC",
@@ -1368,8 +1371,6 @@
       "general": {
         "dev_error_detect": true,
         "version_info_api": true,
-        "enable_freshness_sync": true,
-        "override_status_allowed": true,
         "ar_release_major_version": 4,
         "ar_release_minor_version": 7,
         "ar_release_revision_version": 0,
@@ -1378,10 +1379,7 @@
         "sw_patch_version": 0
       },
       "counts": {
-        "tx_pdus": 4,
-        "rx_pdus": 4,
         "max_pdus": 4,
-        "max_crypto_operations": 4,
         "verification_retry_count": 3
       },
       "timing": {
@@ -1389,23 +1387,19 @@
         "main_function_period_tx_ms": 10,
         "verification_timeout_ms": 100
       },
-      "authentication": {
-        "algorithm_alias": "SECOC_HMAC_SHA256",
-        "auth_info_length": 16,
-        "data_id_length": 1,
-        "csm_job_id_auth_alias": "CSM_JOB_ID_MAC_GENERATE_1",
-        "csm_job_id_verify_alias": "CSM_JOB_ID_MAC_VERIFY_1"
-      },
+      "authentication": {},
       "freshness": {
-        "value_type_alias": "SECOC_COUNTER",
         "value_tx_length": 16,
         "value_length": 32,
-        "max_freshness_value": 4294967295,
         "reset_threshold": 4026531840,
-        "default_verification_status_alias": "SECOC_UNVERIFIED"
+        "value_type": "SECOC_COUNTER",
+        "max_value": 4294967295,
+        "enable_sync": true
       },
       "limits": {
-        "max_pdu_length": 256
+        "max_pdu_length": 256,
+        "data_id_length": 1,
+        "max_crypto_operations": 4
       },
       "tx_pdu_ids": [
         0,
@@ -1418,7 +1412,17 @@
         1,
         2,
         3
-      ]
+      ],
+      "crypto": {
+        "auth_info_length": 16,
+        "auth_algorithm": "SECOC_HMAC_SHA256",
+        "csm_job_id_auth": "CSM_JOB_ID_MAC_GENERATE_1",
+        "csm_job_id_verify": "CSM_JOB_ID_MAC_VERIFY_1"
+      },
+      "verification": {
+        "override_status_allowed": true,
+        "default_status": "SECOC_UNVERIFIED"
+      }
     },
     "Os": {
       "name": "Os",
