@@ -1455,39 +1455,67 @@
       "tasks": [
         {
           "name": "Init",
-          "id": 0
+          "id": 0,
+          "priority": 5,
+          "auto_start": true,
+          "extended": false
         },
         {
           "name": "10ms",
-          "id": 1
+          "id": 1,
+          "priority": 4,
+          "auto_start": true,
+          "extended": false
         },
         {
           "name": "50ms",
-          "id": 2
+          "id": 2,
+          "priority": 3,
+          "auto_start": true,
+          "extended": false
         },
         {
           "name": "100ms",
-          "id": 3
+          "id": 3,
+          "priority": 2,
+          "auto_start": true,
+          "extended": false
         },
         {
           "name": "Background",
-          "id": 4
+          "id": 4,
+          "priority": 1,
+          "auto_start": true,
+          "extended": false
         },
         {
           "name": "ComMainFunctionRx",
-          "id": 5
+          "id": 5,
+          "priority": 3,
+          "auto_start": false,
+          "extended": false
         },
         {
           "name": "ComMainFunctionTx",
-          "id": 6
+          "id": 6,
+          "priority": 3,
+          "auto_start": false,
+          "extended": false
         },
         {
           "name": "Diagnostic",
-          "id": 7
+          "id": 7,
+          "priority": 4,
+          "auto_start": true,
+          "extended": true
         },
         {
           "name": "UartSxSender",
-          "id": 8
+          "id": 8,
+          "condition": "OS_CFG_UARTSX_SENDER_TASK",
+          "priority": 2,
+          "auto_start": true,
+          "extended": true
         }
       ],
       "task_priorities": [

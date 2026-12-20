@@ -69,6 +69,10 @@
           },
           "path": {
             "type": "string"
+          },
+          "implementation": {
+            "type": "string",
+            "description": "与生成物必须一致的编译输入文件（源级同源校验，如 src/bsw/os/src/Os_Cfg.c）"
           }
         }
       }

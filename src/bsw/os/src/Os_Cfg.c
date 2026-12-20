@@ -68,7 +68,7 @@ STATIC void OsAlarm_Fls_MainFunction_Callback(void);
 
 STATIC Os_TaskConfigType Os_TaskConfigs[OS_CFG_NUM_TASKS] =
 {
-    /* Task 0: Init Task */
+    /* Task 0: Init */
     {
         /* TaskID            */ OsTask_Init,
         /* FreeRTOS_Task     */ NULL_PTR,
@@ -78,8 +78,7 @@ STATIC Os_TaskConfigType Os_TaskConfigs[OS_CFG_NUM_TASKS] =
         /* IsExtended        */ FALSE,
         /* EntryPoint        */ OsTask_Init_Entry
     },
-
-    /* Task 1: 10ms Cyclic Task */
+    /* Task 1: 10ms */
     {
         /* TaskID            */ OsTask_10ms,
         /* FreeRTOS_Task     */ NULL_PTR,
@@ -89,8 +88,7 @@ STATIC Os_TaskConfigType Os_TaskConfigs[OS_CFG_NUM_TASKS] =
         /* IsExtended        */ FALSE,
         /* EntryPoint        */ OsTask_10ms_Entry
     },
-
-    /* Task 2: 50ms Cyclic Task */
+    /* Task 2: 50ms */
     {
         /* TaskID            */ OsTask_50ms,
         /* FreeRTOS_Task     */ NULL_PTR,
@@ -100,8 +98,7 @@ STATIC Os_TaskConfigType Os_TaskConfigs[OS_CFG_NUM_TASKS] =
         /* IsExtended        */ FALSE,
         /* EntryPoint        */ OsTask_50ms_Entry
     },
-
-    /* Task 3: 100ms Cyclic Task */
+    /* Task 3: 100ms */
     {
         /* TaskID            */ OsTask_100ms,
         /* FreeRTOS_Task     */ NULL_PTR,
@@ -111,8 +108,7 @@ STATIC Os_TaskConfigType Os_TaskConfigs[OS_CFG_NUM_TASKS] =
         /* IsExtended        */ FALSE,
         /* EntryPoint        */ OsTask_100ms_Entry
     },
-
-    /* Task 4: Background Task */
+    /* Task 4: Background */
     {
         /* TaskID            */ OsTask_Background,
         /* FreeRTOS_Task     */ NULL_PTR,
@@ -122,8 +118,7 @@ STATIC Os_TaskConfigType Os_TaskConfigs[OS_CFG_NUM_TASKS] =
         /* IsExtended        */ FALSE,
         /* EntryPoint        */ OsTask_Background_Entry
     },
-
-    /* Task 5: COM MainFunctionRx Task */
+    /* Task 5: ComMainFunctionRx */
     {
         /* TaskID            */ OsTask_ComMainFunctionRx,
         /* FreeRTOS_Task     */ NULL_PTR,
@@ -133,8 +128,7 @@ STATIC Os_TaskConfigType Os_TaskConfigs[OS_CFG_NUM_TASKS] =
         /* IsExtended        */ FALSE,
         /* EntryPoint        */ OsTask_ComMainFunctionRx_Entry
     },
-
-    /* Task 6: COM MainFunctionTx Task */
+    /* Task 6: ComMainFunctionTx */
     {
         /* TaskID            */ OsTask_ComMainFunctionTx,
         /* FreeRTOS_Task     */ NULL_PTR,
@@ -144,8 +138,7 @@ STATIC Os_TaskConfigType Os_TaskConfigs[OS_CFG_NUM_TASKS] =
         /* IsExtended        */ FALSE,
         /* EntryPoint        */ OsTask_ComMainFunctionTx_Entry
     },
-
-    /* Task 7: Diagnostic Task */
+    /* Task 7: Diagnostic */
     {
         /* TaskID            */ OsTask_Diagnostic,
         /* FreeRTOS_Task     */ NULL_PTR,
@@ -154,11 +147,9 @@ STATIC Os_TaskConfigType Os_TaskConfigs[OS_CFG_NUM_TASKS] =
         /* IsAutoStart       */ TRUE,
         /* IsExtended        */ TRUE,
         /* EntryPoint        */ OsTask_Diagnostic_Entry
-    }
+    },
 #if (OS_CFG_UARTSX_SENDER_TASK == STD_ON)
-    ,
-
-    /* Task 8: UartSx async log sender (ECUAL) */
+    /* Task 8: UartSxSender */
     {
         /* TaskID            */ OsTask_UartSxSender,
         /* FreeRTOS_Task     */ NULL_PTR,
@@ -167,7 +158,7 @@ STATIC Os_TaskConfigType Os_TaskConfigs[OS_CFG_NUM_TASKS] =
         /* IsAutoStart       */ TRUE,
         /* IsExtended        */ TRUE,
         /* EntryPoint        */ OsTask_UartSxSender_Entry
-    }
+    },
 #endif
 };
 

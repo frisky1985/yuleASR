@@ -757,3 +757,57 @@ TRESOS/DaVinci 的"配置即真源"我们现在具备了同等语义：**改 JSO
 1. 配置空间的**结构性表达能力**（Os 任务表只有 id/name/stack，无优先级/调度/事件绑定）；
 2. **跨模块引用**（PduR/Com/Dcm 的 PDU 句柄仍是裸整数，无 EcuC 集中定义与引用检查）；
 3. **ARXML 互操作**（DEFINITION-REF 非标准路径，第三方工具不可导入）。
+
+---
+
+## 十二、第六轮：ARXML 定义引用标准化 + C 源级同源（2026-12-20）
+
+### 12.1 ARXML DEFINITION-REF 全部转为标准绝对路径
+
+修改 Configurator 的 `arxml-export/serializer.ts` 与 `adapters/yuleasr-arxml-bridge.ts`：
+
+| 元素 | 旧路径 | 新路径 |
+|:-----|:-------|:-------|
+| 模块定义 | `/4.4.0/Mcu/Mcu` | `/AUTOSAR/EcucDefs/Mcu/Mcu` |
+| 容器定义 | `CanIf/CanIfGeneral`（相对） | `/AUTOSAR/EcucDefs/CanIf/CanIfGeneral` |
+| 参数定义 | `/general_dev_error_detect`（无上下文） | `/AUTOSAR/EcucDefs/Mcu/general_dev_error_detect` |
+| 容器内参数 | 同上，丢失所属容器 | `/AUTOSAR/EcucDefs/Can/CanController/CanControllerBaudRate` |
+| VALUE-REF | 指向定义空间 | 指向值空间实例路径 `/PortPin_0` |
+
+全量导出复测：**2760 处 `DEFINITION-REF`，非标准路径 0**，XML 解析通过；legacy `arxml-export-plugin` 同步统一。
+core 1043 + web 340 测试通过（3 个断言旧路径的用例已改为标准路径；解析旧格式 fixture 的用例保留，验证向后兼容）。
+**仍存在的差距**：参数短名仍是 snake_case（`general_dev_error_detect`），要与 AUTOSAR 标准参数名（`McuDevErrorDetect`）对齐需要 ECUC 定义基线，属下一阶段。
+
+### 12.2 C 源级同源：`Os_Cfg.c` 任务表由配置生成
+
+- 契约 `artifacts` 新增可选 `implementation` 字段（`kind: "source"` 已存在但从未使用）；
+  `Os` 注册 `config/generated/Os_Cfg.c ↔ src/bsw/os/src/Os_Cfg.c`。
+- `OsTask` 容器补齐结构字段：`priority(1..5)`、`auto_start`、`extended`、`condition`（可选条件宏）。
+  这印证了上一轮判断：**C 结构体 `Os_TaskConfigType` 早有 Priority/IsAutoStart/IsExtended，缺的是配置表达**。
+- 新增 `config/templates/Os_Cfg.c.j2`：任务表由 `module.tasks` 生成（含 `#if (<condition> == STD_ON)` 保护），
+  其余部分逐字保留；生成物覆盖 src 编译输入。
+- 门禁 `check_header_sync.py` 扩展：带 `implementation` 的产物**逐字节**比较（C 源不是宏集合，必须全文一致）。
+
+验证：
+
+| 项 | 结果 |
+|:---|:-----|
+| 同源门禁 | **89 项（88 头 + 1 C 源）全同源**，`--strict` exit 0 |
+| 配置驱动验证 | 把 `Init.priority` 5→4，生成 C 变为 `OS_TASK_PRIORITY_HIGH`，门禁 exit 1；恢复后 exit 0 |
+| C 测试 | ctest **241/241** 通过（编译的就是生成的 Os_Cfg.c） |
+| 契约/漂移 | 0 error / 1 warning；零漂移 |
+| 消费端 | Os 生成 5 文件，无告警（资源表误加字段已清理） |
+
+### 12.3 对 ASR 的补充约束
+
+1. **C 配置表与头文件同等对待**：凡 `*_Cfg.c` 中的实例表（任务/报警/资源/通道/PDU），必须可由配置生成，禁止只在 C 里维护。
+2. 实例的结构字段（优先级、自启动、条件宏）必须进契约容器，**不允许"C 有字段、配置没字段"**。
+3. 条件实例用 `condition` 显式声明，模板生成 `#if` 保护；不要在 C 里手写 `#if` 包围的表项。
+4. 门禁按"宏级（头）+ 字节级（源）"两层执行；源级产物一律 `implementation` 登记。
+
+### 12.4 剩余差距（更新后）
+
+1. `Os_Cfg.c` 的**报警/资源/事件表仍是静态文本**（只有任务表配置化）——下一轮把 OsAlarm/OsResource 也接入生成。
+2. 其它模块的 `*_Cfg.c`（Can/CanIf/Com/NvM 等实例表）尚未纳入 `implementation` 机制。
+3. ARXML 参数短名与 AUTOSAR 标准名的对齐（需 ECUC 定义基线）。
+4. EcuC 的 PDU/信号真源（跨模块引用检查的前提）。

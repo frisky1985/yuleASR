@@ -9,6 +9,11 @@
     {
       "kind": "header",
       "path": "config/generated/Os_Cfg.h"
+    },
+    {
+      "kind": "source",
+      "path": "config/generated/Os_Cfg.c",
+      "implementation": "src/bsw/os/src/Os_Cfg.c"
     }
   ],
   "dependencies": ["Mcu", "Det"],
@@ -44,10 +49,14 @@
       "name": "OsTask",
       "multiplicity": "0..*",
       "unique": ["id"],
-      "description": "任务表：名称与任务 ID（优先级/调度策略尚未配置化）",
+      "description": "任务表：ID/优先级/自启动/扩展任务，驱动 Os_Cfg.c 任务配置表生成",
       "parameters": [
         { "key": "name", "type": "string", "default": "Init", "description": "任务名称" },
-        { "key": "id", "type": "integer", "default": 0, "min": 0, "description": "任务 ID" }
+        { "key": "id", "type": "integer", "default": 0, "min": 0, "description": "任务 ID" },
+        { "key": "condition", "type": "string", "default": "", "description": "可选：该任务生效的条件宏（生成 #if (<宏> == STD_ON) 保护）" },
+        { "key": "priority", "type": "integer", "default": 3, "min": 1, "max": 5, "description": "优先级：1=IDLE 2=LOW 3=NORMAL 4=HIGH 5=CRITICAL" },
+        { "key": "auto_start", "type": "boolean", "default": true, "description": "是否自启动（IsAutoStart）" },
+        { "key": "extended", "type": "boolean", "default": false, "description": "是否扩展任务（IsExtended，可等待事件）" }
       ]
     },
     {

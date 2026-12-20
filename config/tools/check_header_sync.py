@@ -57,6 +57,25 @@ def main():
             if args.generated_dir
             else root / artifacts[0]["path"]
         )
+        # 源级产物（如 Os_Cfg.c）：与 implementation 指向的编译输入逐字节比较
+        for artifact in contract.get("artifacts", []):
+            implementation = artifact.get("implementation")
+            if not implementation:
+                continue
+            impl_path = root / implementation
+            gen_source = (
+                Path(args.generated_dir) / Path(artifact["path"]).name
+                if args.generated_dir
+                else root / artifact["path"]
+            )
+            if not gen_source.is_file():
+                rows.append((module + ":" + gen_source.name, "no-generated", 0, 0, []))
+            elif not impl_path.is_file():
+                rows.append((module + ":" + gen_source.name, "no-source", 0, 0, []))
+            elif gen_source.read_bytes() != impl_path.read_bytes():
+                rows.append((module + ":" + gen_source.name, "diverged", 1, 0, ["源文件与生成物不一致"]))
+            else:
+                rows.append((module + ":" + gen_source.name, "synced", 0, 0, []))
         if not src_path.is_file():
             rows.append((module, "no-source", 0, 0, []))
             continue
