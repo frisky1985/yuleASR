@@ -15,7 +15,6 @@ target_include_directories(wdgm_test
         ${TEST_FRAMEWORK_INCLUDE}
         ${CMAKE_SOURCE_DIR}/src/bsw/services/wdgm/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
         ${CMAKE_SOURCE_DIR}/tests/mocks
 )
 

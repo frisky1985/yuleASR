@@ -19,7 +19,6 @@ target_include_directories(cantpsyn_test
         ${CMAKE_SOURCE_DIR}/src/bsw/mcal/eth/include
         ${CMAKE_SOURCE_DIR}/src/bsw/os/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
         ${CMAKE_SOURCE_DIR}/tests/mocks
 )
 

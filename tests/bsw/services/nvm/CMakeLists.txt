@@ -18,7 +18,6 @@ target_include_directories(nvm_test
         ${CMAKE_SOURCE_DIR}/src/bsw/services/nvm/include
         ${CMAKE_SOURCE_DIR}/src/bsw/services/memif/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
     ${CMAKE_SOURCE_DIR}/src/common/include
     ${CMAKE_SOURCE_DIR}/src/bsw/ecual/fee/include
     ${CMAKE_SOURCE_DIR}/src/bsw/ecual/ea/include
@@ -66,7 +65,6 @@ target_include_directories(nvm_internal_test
         ${CMAKE_SOURCE_DIR}/src/bsw/services/nvm/src
         ${CMAKE_SOURCE_DIR}/src/bsw/services/memif/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
         ${CMAKE_SOURCE_DIR}/src/common/include
         ${CMAKE_SOURCE_DIR}/src/bsw/ecual/fee/include
         ${CMAKE_SOURCE_DIR}/src/bsw/ecual/ea/include

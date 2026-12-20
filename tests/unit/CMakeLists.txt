@@ -99,7 +99,6 @@ target_include_directories(NvM_Redundant_UnitTest
         ${CMAKE_CURRENT_SOURCE_DIR}/../../src/bsw/services/det/include
         ${CMAKE_CURRENT_SOURCE_DIR}/../../src/bsw/services/memif/include
         ${CMAKE_CURRENT_SOURCE_DIR}/../../include/autosar
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../config/input/services
         ${CMAKE_CURRENT_SOURCE_DIR}/../../src/bsw/mcal/lin/include
 )
 # 头文件漂移规避：全局 include_directories 把 include/autosar（旧版 Crc.h，无 Crc_Cfg.h）

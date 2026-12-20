@@ -16,7 +16,6 @@ target_include_directories(ecuc_test
         ${CMAKE_SOURCE_DIR}/src/bsw/os/include
         ${CMAKE_SOURCE_DIR}/include/autosar
         ${CMAKE_SOURCE_DIR}/src/common/include
-        ${CMAKE_SOURCE_DIR}/config/input/services
 )
 
 target_compile_options(ecuc_test PRIVATE

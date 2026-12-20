@@ -100,7 +100,7 @@ typedef struct {
  ******************************************************************************/
 
 #ifndef MEMIF_NUMBER_OF_DEVICES
-#define MEMIF_NUMBER_OF_DEVICES             (1U)
+#define MEMIF_NUMBER_OF_DEVICES             (2U)
 #endif
 
 #ifndef MEMIF_TOTAL_NUM_DEVICES

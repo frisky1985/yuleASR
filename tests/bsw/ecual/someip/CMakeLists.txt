@@ -15,7 +15,6 @@ target_include_directories(someip_test
         ${CMAKE_SOURCE_DIR}/src/bsw/services/someip/include
         ${CMAKE_SOURCE_DIR}/src/common/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
 )
 
 target_compile_options(someip_test PRIVATE

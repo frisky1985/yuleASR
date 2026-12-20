@@ -36,7 +36,6 @@ target_include_directories(swc_test PRIVATE
     ${CMAKE_SOURCE_DIR}/src/bsw/os/include
     ${CMAKE_SOURCE_DIR}/include/autosar
     ${CMAKE_SOURCE_DIR}/src/common/include
-    ${CMAKE_SOURCE_DIR}/config/input/services
 )
 
 if(TARGET service_swc)

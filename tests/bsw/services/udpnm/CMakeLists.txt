@@ -16,7 +16,6 @@ if(TARGET service_udpNm)
         ${CMAKE_SOURCE_DIR}/src/bsw/services/udpnm/include
         ${CMAKE_SOURCE_DIR}/src/bsw/services/nm/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
     )
 
     if(TEST_FRAMEWORK_LIB)
@@ -43,7 +42,6 @@ if(TARGET service_udpNm)
         ${CMAKE_SOURCE_DIR}/src/bsw/services/udpnm/include
         ${CMAKE_SOURCE_DIR}/src/bsw/services/nm/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
     )
 
     if(TEST_FRAMEWORK_LIB)

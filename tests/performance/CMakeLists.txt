@@ -144,7 +144,6 @@ target_include_directories(memstack_benchmark
         ${CMAKE_SOURCE_DIR}/src/bsw/services/nvm/src
         ${CMAKE_SOURCE_DIR}/src/bsw/services/memif/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
         ${CMAKE_SOURCE_DIR}/src/common/include
         ${CMAKE_SOURCE_DIR}/src/bsw/ecual/fee/include
         ${CMAKE_SOURCE_DIR}/src/bsw/ecual/ea/include

@@ -22,7 +22,6 @@ include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/../os/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../services/det/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../rte/include
-    ${CMAKE_SOURCE_DIR}/config/input/mcal
     ${CMAKE_SOURCE_DIR}/config/generated
     ${CMAKE_CURRENT_SOURCE_DIR}/gpt/include
     ${CMAKE_CURRENT_SOURCE_DIR}/spi/include

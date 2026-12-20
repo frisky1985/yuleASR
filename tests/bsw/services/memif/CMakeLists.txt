@@ -17,7 +17,6 @@ target_include_directories(memif_svc_test
         ${CMAKE_SOURCE_DIR}/src/bsw/ecual/ea/include
         ${CMAKE_SOURCE_DIR}/src/common/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
 )
 
 target_compile_options(memif_svc_test PRIVATE

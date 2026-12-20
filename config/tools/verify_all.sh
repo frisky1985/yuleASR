@@ -38,6 +38,7 @@ run "同源门禁（生成头/源 ↔ 编译输入，strict）" \
   python3 config/tools/check_header_sync.py --generated-dir "$OUT" --strict
 run "编译生成产物（-Wall -Wextra -Werror）" bash config/tools/compile_generated.sh "$OUT"
 run "遗留输入目录渗透检查（report-only）" python3 config/tools/check_legacy_include.py
+run "交付头宏冲突检查（report-only）" python3 config/tools/check_macro_conflicts.py
 
 if [ "$FAST" -eq 0 ]; then
   run "单元测试（ctest）" bash -c 'make test >/dev/null 2>&1 && echo "ctest: all passed"'

@@ -28,8 +28,6 @@ target_include_directories(EthSM_UnitTest
         ${CMAKE_CURRENT_SOURCE_DIR}/../../../src/bsw/general/inc
         ${CMAKE_CURRENT_SOURCE_DIR}/../../../src/middleware/rte/include
         ${CMAKE_CURRENT_SOURCE_DIR}/../../../include/autosar
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../../config/input/ecual
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../../config/input/services
 )
 
 set_target_properties(EthSM_UnitTest PROPERTIES

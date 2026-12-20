@@ -16,8 +16,6 @@ if(TARGET ecual_linTp)
         ${CMAKE_SOURCE_DIR}/src/bsw/services/pdur/include
         ${CMAKE_SOURCE_DIR}/src/bsw/ecual/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
-        ${CMAKE_SOURCE_DIR}/config/input/mcal
         ${CMAKE_SOURCE_DIR}/src/common/include
     )
 

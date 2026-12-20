@@ -15,7 +15,6 @@ set(EA_TEST_INCLUDES
     ${CMAKE_SOURCE_DIR}/src/bsw/ecual/ea/include
     ${CMAKE_SOURCE_DIR}/src/bsw/services/memif/include
     ${CMAKE_SOURCE_DIR}/include/autosar
-    ${CMAKE_SOURCE_DIR}/config/input/ecual
     ${CMAKE_SOURCE_DIR}/src/common/include
     ${CMAKE_SOURCE_DIR}/src/bsw/ecual/fee/include
 )

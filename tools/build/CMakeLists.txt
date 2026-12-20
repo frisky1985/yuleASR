@@ -11,7 +11,6 @@ set(SRC_DIR ${PROJECT_ROOT}/src/bsw)
 # ============ 通用头文件 ============
 include_directories(
     ${PROJECT_ROOT}/config/generated
-    ${PROJECT_ROOT}/config/input/mcal
     ${SRC_DIR}/os/include
     ${PROJECT_ROOT}/include/autosar
     ${SRC_DIR}/general/inc

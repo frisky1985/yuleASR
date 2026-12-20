@@ -16,7 +16,6 @@ target_include_directories(dem_dtc_matrix_test
         ${CMAKE_SOURCE_DIR}/src/bsw/services/dem/include
         ${CMAKE_SOURCE_DIR}/src/common/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
 )
 
 target_compile_options(dem_dtc_matrix_test PRIVATE

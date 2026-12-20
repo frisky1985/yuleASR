@@ -12,7 +12,6 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/src/bsw/services/ramsafety/include
     ${CMAKE_SOURCE_DIR}/src/bsw/services/nvm/include
     ${CMAKE_SOURCE_DIR}/src/bsw/mcal/mcu/include
-    ${CMAKE_SOURCE_DIR}/config/input/services
     ${CMAKE_SOURCE_DIR}/include/autosar
 )
 

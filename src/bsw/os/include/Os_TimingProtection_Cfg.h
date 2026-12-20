@@ -22,7 +22,7 @@
 *                                    Module Configuration Counts
 *================================================================================================*/
 #ifndef OS_TASK_COUNT
-#define OS_TASK_COUNT    (8U)
+#define OS_TASK_COUNT    (9U)
 #endif
 #ifndef OS_RESOURCE_COUNT
 #define OS_RESOURCE_COUNT    (0U)

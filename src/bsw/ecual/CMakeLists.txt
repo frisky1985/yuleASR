@@ -22,8 +22,6 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/src/platform/s32k312/include
     ${CMAKE_SOURCE_DIR}/src/common/include
     ${CMAKE_SOURCE_DIR}/include/autosar
-    ${CMAKE_SOURCE_DIR}/config/input/ecual
-    ${CMAKE_SOURCE_DIR}/config/input/services
 )
 
 # Collect all ECUAL + services include directories for cross-module use

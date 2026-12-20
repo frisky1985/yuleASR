@@ -886,3 +886,75 @@ CI 新增 `Compile generated artifacts (strict)` 与 `Report legacy config/input
 2. `Crypto/Csm/Dem/WdgM` 四个 `*_Cfg.c` 配置化（结构更复杂，含函数指针表与 debug 变体）。
 3. Os 事件表（`OS_EVENT_*`）从宏升级为容器 + 事件掩码分配校验。
 4. EcuC 的 PDU/信号真源（跨模块引用检查前提）。
+
+---
+
+## 十四、第八轮：摘除 legacy 输入目录 + 交付头宏冲突门禁（2026-12-20）
+
+### 14.1 彻底移除 `config/input/{mcal,ecual,services}`
+
+第七轮量化到"39 个测试构建仍引用 `config/input`"，本轮直接摘除：
+
+| 动作 | 数量 |
+|:-----|:-----|
+| 测试 CMakeLists 删除的 include 行 | **47**（39 个文件） |
+| 生产构建 CMakeLists 删除的 include 行 | **8**（5 个文件：platform / mcal / ecual / services / cdd） |
+| 删除的遗留头文件 | **102**（mcal 23 + ecual 29 + services 50） |
+| 保留 | `config/input/arxml/`（RTE 生成的真实输入，与配置头无关） |
+
+摘除后从零构建（`rm -rf build-native`）复测：**ctest 241/241 通过**。
+过程中暴露并修复一处真实缺陷：`DoIP_Lcfg.c` 的 `PduIdType` 一直靠遗留头间接提供，
+已按 AUTOSAR 语义补 `#include "ComStack_Types.h"`——**这正是"测试编译在遗留头上"的典型证据**。
+
+`check_legacy_include.py` 复测：引用 0 / 遗留头 0 / 可遮蔽 0。
+
+### 14.2 新增：交付头宏冲突门禁
+
+`check_macro_conflicts.py`：按模块 `include/` 目录聚合 `#define`，
+只比较**跨文件**同名宏，并对括号、类型强转、整型后缀、`STD_ON/STD_OFF` 做归一，避免误报。
+
+首轮（未归一）报 60 处；归一后 **17 处 / 5 模块**，其中两处是真实缺陷并已修复：
+
+| 宏 | 冲突 | 判定 | 处理 |
+|:---|:-----|:-----|:-----|
+| `MEMIF_NUMBER_OF_DEVICES` | `MemIf.h` 默认 1 vs `MemIf_Cfg.h` 2 | Fee + Ea = 2，`MemIf.h` 默认值错误 | 改 `MemIf.h` 为 2U |
+| `OS_TASK_COUNT` | `Os_Cfg.h` 9 vs `Os_TimingProtection_Cfg.h` 8 | 任务表实为 9 项 | 改 TimingProtection 为 9U |
+
+剩余 **15 处 / 3 模块**值得单独裁决（宏值取决于 AUTOSAR SWS 原文，不宜臆测）：
+
+| 模块 | 宏 | 两处取值 |
+|:-----|:---|:---------|
+| CanTrcv | `CANTRCV_E_PARAM_POINTER` 等 2 处 | `0x02`（CanTrcv.h） vs `3`（CanTrcv_Cfg.h） |
+| Crypto | `CRYPTO_E_SMALL_BUFFER` 等 6 处 | `0x07`（Crypto.h） vs `0x02`（Crypto_Types.h） |
+| EcuM | `ECUM_WKSOURCE_LIN` 等 7 处 | `0x00000800`（EcuM.h） vs `1024`（EcuM_Cfg.h） |
+
+这 15 处的共同特征是**错误码/唤醒源常量被写进了 `*_Cfg.h`**——正好违反第十二节 12.3 第 3 条（协议常量不进配置头）。
+门禁已固定为 report-only，修正后即可转 strict。
+
+### 14.3 本轮闭环
+
+| 步骤 | 结果 |
+|:-----|:-----|
+| 契约校验 | 88 份 / 0 error / 1 warning |
+| 配置漂移 | 零漂移 |
+| 同源 strict | 90 项全同源 |
+| 生成产物严格编译 | 2 个 `.c` 零失败 |
+| legacy 渗透 | **0** |
+| 宏冲突 | 15（3 模块，已定位到错误码/唤醒源进配置头） |
+| ctest（全量重建） | **241/241** |
+
+### 14.4 与标杆对照
+
+| 维度 | yuleASR | TRESOS / DaVinci |
+|:-----|:--------|:-----------------|
+| 配置头唯一性 | 88/88 同源，legacy 目录已物理删除 | 单一工程模型，天然唯一 |
+| 宏定义唯一性 | 已具备检测（105 模块 / 153 处冲突降到 15） | 元模型层面禁止同名参数 |
+| 测试可信度 | 测试构建不再命中遗留头，编译的就是交付头 | 同 |
+| 一键闭环 | `verify_all.sh` 7 步（含 2 项 report-only 指标） | 图形化一键生成 |
+
+### 14.5 下一轮候选
+
+1. **裁决并修复剩余 15 处宏冲突**（CanTrcv / Crypto / EcuM）：按 SWS 原文取值，把错误码常量移出 `*_Cfg.h`，随后把 `check_macro_conflicts.py --strict` 挂进 CI。
+2. `Crypto/Csm/Dem/WdgM` 四个 `*_Cfg.c` 配置化。
+3. Os 事件表容器化 + 掩码分配校验。
+4. EcuC 的 PDU/信号真源。

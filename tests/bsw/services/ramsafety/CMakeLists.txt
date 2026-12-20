@@ -16,7 +16,6 @@ target_include_directories(ramsafety_test
         ${CMAKE_SOURCE_DIR}/src/bsw/services/ramsafety/include
         ${CMAKE_SOURCE_DIR}/src/platform/s32k312/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
         ${CMAKE_SOURCE_DIR}/tests/mocks
 )
 

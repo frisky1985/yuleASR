@@ -9,14 +9,12 @@ set(BSWM_TEST_INCLUDES
     ${CMAKE_SOURCE_DIR}/src/bsw/services/bswm/include
     ${CMAKE_SOURCE_DIR}/src/bsw/services/det/include
     ${CMAKE_SOURCE_DIR}/src/bsw/services/ecum/include
-    # Com.h is included by BswM.h (Com_IpduGroupVector); placed BEFORE
-    # config/input/services so com/include/Com_Cfg.h (which defines
-    # COM_NUM_IPDU_GROUPS) wins the include resolution.
+    # Com.h 由 BswM.h 包含（Com_IpduGroupVector）；com/include 必须在
+    # 其它提供 Com_Cfg.h 的目录之前，保证 COM_NUM_IPDU_GROUPS 来自交付头。
     ${CMAKE_SOURCE_DIR}/src/bsw/services/com/include
     ${CMAKE_SOURCE_DIR}/src/bsw/os/include
     ${CMAKE_SOURCE_DIR}/include/autosar
     ${CMAKE_SOURCE_DIR}/src/common/include
-    ${CMAKE_SOURCE_DIR}/config/input/services
 )
 
 add_executable(bswm_test

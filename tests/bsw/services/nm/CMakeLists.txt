@@ -13,7 +13,6 @@ if(TARGET service_nm)
         ${TEST_FRAMEWORK_INCLUDE}
         ${CMAKE_SOURCE_DIR}/src/bsw/services/nm/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
     )
 
     if(TEST_FRAMEWORK_LIB)

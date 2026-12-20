@@ -21,7 +21,6 @@ target_include_directories(eth_test
         ${CMAKE_SOURCE_DIR}/src/bsw/services/det/include
         ${CMAKE_SOURCE_DIR}/src/common/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/mcal
 )
 
 target_compile_options(eth_test PRIVATE

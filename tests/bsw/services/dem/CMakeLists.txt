@@ -13,7 +13,6 @@ target_include_directories(dem_test
         ${TEST_FRAMEWORK_INCLUDE}
         ${CMAKE_SOURCE_DIR}/src/bsw/services/dem/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
 )
 
 target_compile_options(dem_test PRIVATE

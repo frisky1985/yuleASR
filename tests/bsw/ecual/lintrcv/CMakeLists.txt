@@ -18,8 +18,6 @@ target_include_directories(lintrcv_test
         ${CMAKE_SOURCE_DIR}/src/bsw/mcal/dio/include
         ${CMAKE_SOURCE_DIR}/src/common/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/ecual
-        ${CMAKE_SOURCE_DIR}/config/input/mcal
 )
 
 target_compile_options(lintrcv_test PRIVATE

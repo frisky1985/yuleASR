@@ -22,8 +22,6 @@ include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/../ecual/ea/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../cdd/include
     ${CMAKE_CURRENT_SOURCE_DIR}/tcpip/include
-    ${CMAKE_SOURCE_DIR}/config/input/services
-    ${CMAKE_SOURCE_DIR}/config/input/mcal
     ${CMAKE_SOURCE_DIR}/include/autosar
     ${CMAKE_SOURCE_DIR}/include/autosar/classic/com
     ${CMAKE_SOURCE_DIR}/src/common/include

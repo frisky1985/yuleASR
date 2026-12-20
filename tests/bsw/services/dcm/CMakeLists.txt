@@ -21,7 +21,6 @@ target_include_directories(dcm_test
         ${CMAKE_SOURCE_DIR}/src/bsw/ecual/include
         ${CMAKE_SOURCE_DIR}/src/common/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
 )
 
 target_compile_options(dcm_test PRIVATE

@@ -16,7 +16,6 @@ target_include_directories(com_legacy_test
         ${CMAKE_SOURCE_DIR}/src/bsw/os/include
         ${CMAKE_SOURCE_DIR}/src/common/include
         ${CMAKE_SOURCE_DIR}/include/autosar
-        ${CMAKE_SOURCE_DIR}/config/input/services
 )
 
 target_compile_options(com_legacy_test PRIVATE -Wall -Wextra -g -O0)
