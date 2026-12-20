@@ -243,7 +243,7 @@ def audit() -> Dict[str, Any]:
             if container.get("unique"):
                 with_unique += 1
         for artifact in contract.get("artifacts", []):
-            if artifact.get("kind") == "header":
+            if artifact.get("kind") in ("header", "manual-header"):
                 header_artifacts += 1
                 covered.add(Path(artifact.get("path", "")).name)
             elif artifact.get("kind") == "source":

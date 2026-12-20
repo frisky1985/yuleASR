@@ -7,6 +7,14 @@
   "defaultsSource": "src/bsw/mcal/lin/include/Lin_Cfg.h",
   "artifacts": [
     {
+      "kind": "manual-header",
+      "path": "src/bsw/mcal/lin/include/LinMaster_Cfg.h"
+    },
+    {
+      "kind": "manual-header",
+      "path": "src/bsw/mcal/lin/include/LinSlave_Cfg.h"
+    },
+    {
       "kind": "header",
       "path": "config/generated/Lin_Cfg.h"
     }

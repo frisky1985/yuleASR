@@ -1,0 +1,269 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Boot",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/boot/include/Boot_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "manual-header",
+      "path": "src/bsw/boot/include/Boot_Cfg.h"
+    }
+  ],
+  "dependencies": [],
+  "parameters": [
+    {
+      "key": "wdg_timeout_ms",
+      "macro": "BOOT_WDG_TIMEOUT_MS",
+      "type": "integer",
+      "default": 5000,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "verify_timeout_ms",
+      "macro": "BOOT_VERIFY_TIMEOUT_MS",
+      "type": "integer",
+      "default": 10000,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "key_rotation_period",
+      "macro": "BOOT_KEY_ROTATION_PERIOD",
+      "type": "integer",
+      "default": 365,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "user_confirm_timeout_ms",
+      "macro": "BOOT_USER_CONFIRM_TIMEOUT_MS",
+      "type": "integer",
+      "default": 30000,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "flash_base",
+      "macro": "BOOT_FLASH_BASE",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "pbl_addr",
+      "macro": "BOOT_PBL_ADDR",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "pbl_size",
+      "macro": "BOOT_PBL_SIZE",
+      "type": "integer",
+      "default": 4096,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "sbl_addr",
+      "macro": "BOOT_SBL_ADDR",
+      "type": "integer",
+      "default": 8192,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "sbl_size",
+      "macro": "BOOT_SBL_SIZE",
+      "type": "integer",
+      "default": 65536,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "app_slot_a_addr",
+      "macro": "BOOT_APP_SLOT_A_ADDR",
+      "type": "integer",
+      "default": 73728,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "app_slot_a_size",
+      "macro": "BOOT_APP_SLOT_A_SIZE",
+      "type": "integer",
+      "default": 974848,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "app_slot_b_addr",
+      "macro": "BOOT_APP_SLOT_B_ADDR",
+      "type": "integer",
+      "default": 1048576,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "app_slot_b_size",
+      "macro": "BOOT_APP_SLOT_B_SIZE",
+      "type": "integer",
+      "default": 917504,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "bib_addr",
+      "macro": "BOOT_BIB_ADDR",
+      "type": "integer",
+      "default": 1966080,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "bib_size",
+      "macro": "BOOT_BIB_SIZE",
+      "type": "integer",
+      "default": 65536,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "nvm_addr",
+      "macro": "BOOT_NVM_ADDR",
+      "type": "integer",
+      "default": 2031616,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "nvm_size",
+      "macro": "BOOT_NVM_SIZE",
+      "type": "integer",
+      "default": 32768,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "max_retries",
+      "macro": "BOOT_MAX_RETRIES",
+      "type": "integer",
+      "default": 3,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "max_boot_attempts",
+      "macro": "BOOT_MAX_BOOT_ATTEMPTS",
+      "type": "integer",
+      "default": 5,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "hash_size",
+      "macro": "BOOT_HASH_SIZE",
+      "type": "integer",
+      "default": 32,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "signature_size",
+      "macro": "BOOT_SIGNATURE_SIZE",
+      "type": "integer",
+      "default": 64,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "hsm_key_slot_pbl",
+      "macro": "BOOT_HSM_KEY_SLOT_PBL",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "hsm_key_slot_sbl",
+      "macro": "BOOT_HSM_KEY_SLOT_SBL",
+      "type": "integer",
+      "default": 1,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "hsm_key_slot_app",
+      "macro": "BOOT_HSM_KEY_SLOT_APP",
+      "type": "integer",
+      "default": 2,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "debug_enable",
+      "macro": "BOOT_DEBUG_ENABLE",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "secure_boot_enable",
+      "macro": "BOOT_SECURE_BOOT_ENABLE",
+      "type": "boolean",
+      "default": true,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "anti_rollback_enable",
+      "macro": "BOOT_ANTI_ROLLBACK_ENABLE",
+      "type": "boolean",
+      "default": true,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "cert_chain_max_depth",
+      "macro": "BOOT_CERT_CHAIN_MAX_DEPTH",
+      "type": "integer",
+      "default": 4,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "user_confirm_required",
+      "macro": "BOOT_USER_CONFIRM_REQUIRED",
+      "type": "boolean",
+      "default": true,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "upgrade_log_enable",
+      "macro": "BOOT_UPGRADE_LOG_ENABLE",
+      "type": "boolean",
+      "default": true,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "upgrade_log_max_entries",
+      "macro": "BOOT_UPGRADE_LOG_MAX_ENTRIES",
+      "type": "integer",
+      "default": 16,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    },
+    {
+      "key": "rollback_confirm_boots",
+      "macro": "BOOT_ROLLBACK_CONFIRM_BOOTS",
+      "type": "integer",
+      "default": 3,
+      "min": 0,
+      "description": "Boot 手写配置项（Boot_Cfg.h）"
+    }
+  ]
+}

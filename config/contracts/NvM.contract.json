@@ -7,6 +7,10 @@
   "defaultsSource": "src/bsw/services/nvm/include/NvM_Cfg.h",
   "artifacts": [
     {
+      "kind": "manual-header",
+      "path": "src/bsw/services/nvm/include/NvM_EccHandler_Cfg.h"
+    },
+    {
       "kind": "header",
       "path": "config/generated/NvM_Cfg.h"
     }

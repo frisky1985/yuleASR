@@ -64,8 +64,10 @@
           "kind": {
             "enum": [
               "header",
-              "source"
-            ]
+              "source",
+              "manual-header"
+            ],
+            "description": "header/source 为生成产物；manual-header 为手写配置头，只纳入契约真源，不参与生成与同源比对。"
           },
           "path": {
             "type": "string"

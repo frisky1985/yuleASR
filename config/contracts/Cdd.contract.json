@@ -1,0 +1,270 @@
+{
+  "schemaVersion": "0.1",
+  "module": "Cdd",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/cdd/include/Cdd_Fvm_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "manual-header",
+      "path": "src/bsw/cdd/include/Cdd_Fvm_Cfg.h"
+    }
+  ],
+  "dependencies": [],
+  "parameters": [
+    {
+      "key": "fvm_dev_error_detect",
+      "macro": "CDD_FVM_DEV_ERROR_DETECT",
+      "type": "boolean",
+      "default": true,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_version_info_api",
+      "macro": "CDD_FVM_VERSION_INFO_API",
+      "type": "boolean",
+      "default": true,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_num_configured_banks",
+      "macro": "CDD_FVM_NUM_CONFIGURED_BANKS",
+      "type": "integer",
+      "default": 2,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_periodic_check_enabled",
+      "macro": "CDD_FVM_PERIODIC_CHECK_ENABLED",
+      "type": "boolean",
+      "default": true,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_main_function_period",
+      "macro": "CDD_FVM_MAIN_FUNCTION_PERIOD",
+      "type": "integer",
+      "default": 10,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_backend_ram",
+      "macro": "CDD_FVM_BACKEND_RAM",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_backend_fls",
+      "macro": "CDD_FVM_BACKEND_FLS",
+      "type": "integer",
+      "default": 1,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_backend",
+      "macro": "CDD_FVM_BACKEND",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_max_banks",
+      "macro": "CDD_FVM_MAX_BANKS",
+      "type": "integer",
+      "default": 4,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_bank_0_start_addr",
+      "macro": "CDD_FVM_BANK_0_START_ADDR",
+      "type": "integer",
+      "default": 4194304,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_bank_0_size",
+      "macro": "CDD_FVM_BANK_0_SIZE",
+      "type": "integer",
+      "default": 262144,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_bank_1_start_addr",
+      "macro": "CDD_FVM_BANK_1_START_ADDR",
+      "type": "integer",
+      "default": 4456448,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_bank_1_size",
+      "macro": "CDD_FVM_BANK_1_SIZE",
+      "type": "integer",
+      "default": 262144,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_bank_2_start_addr",
+      "macro": "CDD_FVM_BANK_2_START_ADDR",
+      "type": "integer",
+      "default": 4718592,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_bank_2_size",
+      "macro": "CDD_FVM_BANK_2_SIZE",
+      "type": "integer",
+      "default": 262144,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_bank_3_start_addr",
+      "macro": "CDD_FVM_BANK_3_START_ADDR",
+      "type": "integer",
+      "default": 4980736,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_bank_3_size",
+      "macro": "CDD_FVM_BANK_3_SIZE",
+      "type": "integer",
+      "default": 262144,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_erase_granularity",
+      "macro": "CDD_FVM_ERASE_GRANULARITY",
+      "type": "integer",
+      "default": 4096,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_bank_magic",
+      "macro": "CDD_FVM_BANK_MAGIC",
+      "type": "integer",
+      "default": 2784084190,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_signature_size",
+      "macro": "CDD_FVM_SIGNATURE_SIZE",
+      "type": "integer",
+      "default": 4,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_ram_base_addr",
+      "macro": "CDD_FVM_RAM_BASE_ADDR",
+      "type": "integer",
+      "default": 4194304,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_ram_pool_size",
+      "macro": "CDD_FVM_RAM_POOL_SIZE",
+      "type": "integer",
+      "default": 524288,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_e_param_pointer",
+      "macro": "CDD_FVM_E_PARAM_POINTER",
+      "type": "integer",
+      "default": 1,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_e_param_bank",
+      "macro": "CDD_FVM_E_PARAM_BANK",
+      "type": "integer",
+      "default": 2,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_e_param_range",
+      "macro": "CDD_FVM_E_PARAM_RANGE",
+      "type": "integer",
+      "default": 3,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_e_uninit",
+      "macro": "CDD_FVM_E_UNINIT",
+      "type": "integer",
+      "default": 4,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_e_busy",
+      "macro": "CDD_FVM_E_BUSY",
+      "type": "integer",
+      "default": 5,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_e_write_protected",
+      "macro": "CDD_FVM_E_WRITE_PROTECTED",
+      "type": "integer",
+      "default": 6,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_e_corrupt",
+      "macro": "CDD_FVM_E_CORRUPT",
+      "type": "integer",
+      "default": 7,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_e_no_valid_bank",
+      "macro": "CDD_FVM_E_NO_VALID_BANK",
+      "type": "integer",
+      "default": 8,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_e_copy_verify",
+      "macro": "CDD_FVM_E_COPY_VERIFY",
+      "type": "integer",
+      "default": 9,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    },
+    {
+      "key": "fvm_e_hw",
+      "macro": "CDD_FVM_E_HW",
+      "type": "integer",
+      "default": 10,
+      "min": 0,
+      "description": "Cdd 手写配置项（Cdd_Fvm_Cfg.h）"
+    }
+  ]
+}

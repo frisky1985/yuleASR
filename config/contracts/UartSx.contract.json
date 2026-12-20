@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "0.1",
+  "module": "UartSx",
+  "moduleVersion": "1.0.0",
+  "arRelease": "4.4.0",
+  "variant": "pre-compile",
+  "defaultsSource": "src/bsw/ecual/uartsx/include/UartSx_Cfg.h",
+  "artifacts": [
+    {
+      "kind": "manual-header",
+      "path": "src/bsw/ecual/uartsx/include/UartSx_Cfg.h"
+    }
+  ],
+  "dependencies": [],
+  "parameters": [
+    {
+      "key": "vendor_id",
+      "macro": "UARTSX_VENDOR_ID",
+      "type": "integer",
+      "default": 1,
+      "min": 0,
+      "description": "UartSx 手写配置项（UartSx_Cfg.h）"
+    },
+    {
+      "key": "module_id",
+      "macro": "UARTSX_MODULE_ID",
+      "type": "integer",
+      "default": 33,
+      "min": 0,
+      "description": "UartSx 手写配置项（UartSx_Cfg.h）"
+    },
+    {
+      "key": "sw_major_version",
+      "macro": "UARTSX_SW_MAJOR_VERSION",
+      "type": "integer",
+      "default": 1,
+      "min": 0,
+      "description": "UartSx 手写配置项（UartSx_Cfg.h）"
+    },
+    {
+      "key": "sw_minor_version",
+      "macro": "UARTSX_SW_MINOR_VERSION",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "description": "UartSx 手写配置项（UartSx_Cfg.h）"
+    },
+    {
+      "key": "sw_patch_version",
+      "macro": "UARTSX_SW_PATCH_VERSION",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "description": "UartSx 手写配置项（UartSx_Cfg.h）"
+    },
+    {
+      "key": "dev_error_detect",
+      "macro": "UARTSX_DEV_ERROR_DETECT",
+      "type": "boolean",
+      "default": true,
+      "description": "UartSx 手写配置项（UartSx_Cfg.h）"
+    },
+    {
+      "key": "version_info_api",
+      "macro": "UARTSX_VERSION_INFO_API",
+      "type": "boolean",
+      "default": true,
+      "description": "UartSx 手写配置项（UartSx_Cfg.h）"
+    },
+    {
+      "key": "async_mode",
+      "macro": "UARTSX_ASYNC_MODE",
+      "type": "boolean",
+      "default": true,
+      "description": "UartSx 手写配置项（UartSx_Cfg.h）"
+    },
+    {
+      "key": "stats_api",
+      "macro": "UARTSX_STATS_API",
+      "type": "boolean",
+      "default": true,
+      "description": "UartSx 手写配置项（UartSx_Cfg.h）"
+    },
+    {
+      "key": "queue_depth",
+      "macro": "UARTSX_QUEUE_DEPTH",
+      "type": "integer",
+      "default": 32,
+      "min": 0,
+      "description": "UartSx 手写配置项（UartSx_Cfg.h）"
+    },
+    {
+      "key": "msg_max_len",
+      "macro": "UARTSX_MSG_MAX_LEN",
+      "type": "integer",
+      "default": 256,
+      "min": 0,
+      "description": "UartSx 手写配置项（UartSx_Cfg.h）"
+    },
+    {
+      "key": "event_mask",
+      "macro": "UARTSX_EVENT_MASK",
+      "type": "integer",
+      "default": 1,
+      "min": 0,
+      "description": "UartSx 手写配置项（UartSx_Cfg.h）"
+    },
+    {
+      "key": "yield_ticks",
+      "macro": "UARTSX_YIELD_TICKS",
+      "type": "integer",
+      "default": 1,
+      "min": 0,
+      "description": "UartSx 手写配置项（UartSx_Cfg.h）"
+    },
+    {
+      "key": "default_channel",
+      "macro": "UARTSX_DEFAULT_CHANNEL",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "description": "UartSx 手写配置项（UartSx_Cfg.h）"
+    }
+  ]
+}

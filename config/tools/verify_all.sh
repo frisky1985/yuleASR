@@ -59,6 +59,8 @@ if [ "$FAST" -eq 0 ]; then
   run "单元测试（ctest）" run_ctest
 fi
 
+run "对齐审计（对标差距矩阵，信息性）" python3 config/tools/audit_alignment.py
+
 printf '\n============================================\n'
 if [ "$fail" -eq 0 ]; then
   printf '闭环校验通过（%d 步）\n' "$step"

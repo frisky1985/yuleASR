@@ -7,6 +7,10 @@
   "defaultsSource": "src/bsw/os/include/Os_Cfg.h",
   "artifacts": [
     {
+      "kind": "manual-header",
+      "path": "src/bsw/os/include/Os_TimingProtection_Cfg.h"
+    },
+    {
       "kind": "header",
       "path": "config/generated/Os_Cfg.h"
     },
