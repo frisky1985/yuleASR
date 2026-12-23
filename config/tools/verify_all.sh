@@ -59,7 +59,7 @@ if [ "$FAST" -eq 0 ]; then
   run "单元测试（ctest）" run_ctest
 fi
 
-run "对齐审计（对标差距矩阵，信息性）" python3 config/tools/audit_alignment.py
+run "对齐审计（趋势门禁：八维差距不得上升）" python3 config/tools/audit_alignment.py --check-baseline
 
 printf '\n============================================\n'
 if [ "$fail" -eq 0 ]; then

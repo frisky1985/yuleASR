@@ -1,0 +1,39 @@
+{
+  "note": "对齐差距基线：任一维度不得高于这里的数字；改善后用 --write-baseline 收紧",
+  "metrics": {
+    "no_contract": 0,
+    "undeclared": 0,
+    "dead_wild": 24,
+    "missing_hard": 0,
+    "unconstrained_numeric": 0,
+    "containers_without_unique": 0,
+    "uncovered_headers": 0,
+    "source_without_impl": 0
+  },
+  "dead_wild_keys": [
+    "Can.general.fifo_enable",
+    "Can.general.hw_transmit_cancellation",
+    "Can.general.multiplexed_transmission",
+    "Can.general.wakeup_support",
+    "CanIf.default_baudrate_config",
+    "CanIf.general.dlc_check",
+    "CanIf.general.readrxpdu_data_api",
+    "CanIf.general.readrxpdu_notify_status_api",
+    "CanIf.general.readtxpdu_notify_status_api",
+    "CanIf.general.software_filter",
+    "Com.general.enable_mdt_for_cyclic_transmission",
+    "Com.general.gateway_support",
+    "Com.general.retry_failed_transmit_requests",
+    "Com.timing.first_timeout_factor",
+    "Com.timing.main_function_period_ms",
+    "Com.timing.main_function_rx_period_ms",
+    "Com.timing.main_function_tx_period_ms",
+    "Com.timing.timeout_factor",
+    "Det.general.dev_error_detect",
+    "Dlt.general.version_info_api",
+    "Mcu.clock.default_setting",
+    "Mcu.core_count",
+    "Mcu.reset_reasons",
+    "Spi.general.level_delivered"
+  ]
+}

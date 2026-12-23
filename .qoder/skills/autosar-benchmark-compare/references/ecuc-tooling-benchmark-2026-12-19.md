@@ -1477,3 +1477,93 @@ IoHwAb 通道、Det/Dlt 开关，属第十八节 18.6 第 3 项的范畴。
 2. Can/CanIf/IoHwAb 的 35 项野键：按 SWS 逐项确认"该生成宏 / 该进 ARXML / 该删除"。
 3. 审计矩阵输出 JSON 并记录每轮差值，把"野键数不得上升"变成趋势门禁。
 4. `EcuM`/`Os` 之外的第三个 Lcfg 已就位，可评估其余 `*_Lcfg.c` 的生成覆盖优先级。
+
+## 二十、第十四轮：环境自愈 + 趋势门禁 + 野键瘦身（2026-12-21）
+
+第十九节 19.6 的开工顺序定为"先做不阻塞批"：先把每轮都要人工修的缓存问题、
+和"差距只能人工盯"的审计口径解决掉，再动需要裁决的 Com。
+
+### 20.1 本地生成缓存自愈
+
+`config/generated` 是 gitignored 的本地缓存，本轮开工时又是空的（同时 `jinja2`/`jsonschema`
+缺失）。此前 `check_config_drift.sh` 遇到目录缺失直接 exit 1，等于把"缓存未生成"当成
+"配置漂移"。改为：缺失时先就地生成再返回，生成失败才 exit 2。
+
+```text
+$ mv config/generated /tmp/generated.bak && bash config/tools/check_config_drift.sh
+[INFO] 本地生成缓存缺失（config/generated 为 gitignored）：就地重建 ...
+[OK] 本地生成缓存已重建：/workspace/config/generated      # 91 份
+$ bash config/tools/check_config_drift.sh
+[OK] No configuration drift: committed outputs match config/bsw_config.json
+```
+
+### 20.2 审计从"信息性"变成"趋势门禁"
+
+`audit_alignment.py` 新增 `--write-baseline` / `--check-baseline`：把八维差距写进
+`config/audit-baseline.json`，任一维度**上升**即返回 1，改善只提示"可收紧基线"。
+`verify_all.sh` 第 11 步由"信息性审计"改为趋势门禁（步数仍为 11）。
+
+反向证据：给 `Can.general` 注入一个探针键后
+
+```text
+[FAIL] 差距上升 死配置（野键）: 24 -> 25      # exit=1
+```
+
+恢复后 `[OK] 趋势门禁通过：八维差距均未高于基线`。
+
+### 20.3 野键 35 → 24：清掉 11 项重复/残留键
+
+判定依据只有三条：模板实际读取路径、交付头里有无对应宏、容器是否已被结构化替代。
+本轮删除的都是"同一事实的第二份写法"，不改任何模块行为、不改任何生成产物
+（漂移 0、91/91 同源）。
+
+| 删除项 | 数量 | 判定依据 |
+|:-------|-----:|:---------|
+| `IoHwAb.channels.analog_outputs/digital_outputs/icu_inputs/opamp_channels` | 4 | 模板读 `counts.*`；且 analog 8 与 `counts.analog_channels` 16 矛盾 |
+| `IoHwAb.adc.resolution` / `adc.vref_mv` | 2 | 模板读 `limits.adc_resolution`；`vref_mv` 无任何宏或消费者 |
+| `IoHwAb.pwm.min/max/default_frequency_hz` | 3 | 无任何宏或消费者 |
+| `Gpt.channels`（CH0..CH3） | 1 | 已被契约容器 `gpt_channel` 取代（含 clock_frequency） |
+| `Com.num_signal_gw_mappings` | 1 | 可由 `com_gw_mapping` 容器长度推导；网关本身未实现 |
+
+剩余 24 项野键分布：Com 8（general 3 + timing 5）、CanIf 6、Can 4、Mcu 3、
+Det 1、Dlt 1、Spi 1。这些在代码中都查不到对应宏或实现，只能"删配置"或"补实现"，
+需要逐项 SWS 裁决，留到下一轮出决算表。
+
+### 20.4 顺带暴露的两个问题
+
+**（1）编译门禁偶发失败的根因：同名头文件。** 本轮第 5 步一度报
+
+```text
+Os_Cfg.c:394: error: implicit declaration of function 'MemIf_MainFunction'
+```
+
+`MemIf.h` 在 `src/bsw/ecual/memif/include`（223 行，无 `src/` 实现）和
+`src/bsw/services/memif/include`（354 行，声明 `MemIf_MainFunction`）各有一份，
+且**共用 `MEMIF_H` 守卫**——谁先进 include 路径谁生效，而路径来自 `find` 的遍历顺序。
+已把 `compile_generated.sh` 的 include 顺序按"实现所在层"固定为
+services > ecual > mcal > 其它（再按字典序），门禁结果可复现。
+同名头的归属（MemIf 到底属于哪一层）是架构裁决，本轮不动。
+
+**（2）`dds_log` 偶发失败。** 本轮 ctest 出现 1 次
+`11 - dds_log (Subprocess aborted)`，单跑与随后两次全量重跑均通过（241/241）。
+属 flaky，建议后续加 ctest 重试或隔离外部依赖，不宜用"重跑到绿"当结论。
+
+### 20.5 证据与指标
+
+| 项 | 结果 |
+|:---|:-----|
+| `verify_all.sh` | 11/11 通过（第 11 步已是趋势门禁） |
+| 契约 / 漂移 / 同源 | 91 份 0 error（1 处既有 warning）/ 漂移 0 / 91 同源 0 分歧 |
+| 生成编译 | 3 个 `.c` 严格通过、88 头条目独立包含参考 4 未通过（未变） |
+| ctest | 241/241（`make test` 复跑两次均全绿） |
+| 八维差距 | 合计 **24**（十九节末为 35），其中野键 24、已建模待接线 32 |
+
+### 20.6 下一轮
+
+1. **Com 已裁决：按代码归一**（1 IPDU / 2 信号 / 信号 1 起始位 9）。据此改写
+   `com_ipdu` 配置、补 signal 字段映射（`Com_SignalConfigType` 的
+   UpdateBit/Timeout 字段），网关 `com_gw_mapping` 按"未实现"处理（删配置或标待实现），
+   再生成 `Com_Lcfg.c` 并纳入 source artifact。
+2. 24 项野键出"删配置 / 补实现"决算表，逐项给 SWS 依据。
+3. 裁决 `MemIf.h` 同名头的层归属，消除"两套头一套守卫"的隐患。
+4. `dds_log` 的 flaky 归因（端口/进程/超时），给出隔离或重试策略。

@@ -13,7 +13,20 @@ INCLUDES=(-I"$OUT" -I"$ROOT/include/autosar")
 for extra in src/common/include third_party/freertos/include third_party/freertos/portable/posix; do
   [ -d "$ROOT/$extra" ] && INCLUDES+=(-I"$ROOT/$extra")
 done
-while IFS= read -r dir; do INCLUDES+=(-I"$dir"); done < <(find "$ROOT/src/bsw" -type d -name include 2>/dev/null)
+# 注入所有模块 include 目录。同名头（如 MemIf.h 同时存在于 services/ 与 ecual/
+# 且共用 MEMIF_H 守卫）会随 find 遍历顺序命中不同实现，使本门禁偶发失败；按
+# "实现所在层"固定优先级：services > ecual > mcal > 其它，再按路径字典序。
+# 同名头的归属是待裁决的架构问题，这里只保证门禁结果可复现。
+while IFS= read -r dir; do INCLUDES+=(-I"$dir"); done < <(
+  find "$ROOT/src/bsw" -type d -name include 2>/dev/null \
+    | awk '{ if ($0 ~ /\/services\//) p = 1;
+             else if ($0 ~ /\/ecual\//) p = 2;
+             else if ($0 ~ /\/mcal\//) p = 3;
+             else p = 4;
+             printf "%d\t%s\n", p, $0 }' \
+    | sort -k1,1n -k2,2 \
+    | cut -f2
+)
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT

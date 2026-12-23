@@ -14,8 +14,11 @@
 
 用法：
   python3 config/tools/audit_alignment.py [--json] [--verbose]
+  python3 config/tools/audit_alignment.py --write-baseline   # 收紧基线
+  python3 config/tools/audit_alignment.py --check-baseline   # 趋势门禁
 
-退出码：始终 0（审计工具；拦截由各门禁负责）。
+退出码：默认始终 0（审计工具）；--check-baseline 在任一维度差距上升时返回 1，
+基线文件缺失返回 2。
 """
 
 import argparse
@@ -28,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTRACTS = ROOT / "config" / "contracts"
 TEMPLATES = ROOT / "config" / "templates"
 CONFIG = ROOT / "config" / "bsw_config.json"
+BASELINE = ROOT / "config" / "audit-baseline.json"
 SRC = ROOT / "src" / "bsw"
 
 
@@ -326,14 +330,44 @@ def audit() -> Dict[str, Any]:
     }
 
 
+def current_gaps(data: Dict[str, Any]) -> Dict[str, int]:
+    """与八维表同口径的差距数字，供趋势门禁比较。"""
+    return {
+        "no_contract": len(data["no_contract"]),
+        "undeclared": len(data["undeclared"]),
+        "dead_wild": len(data["dead_wild"]),
+        "missing_hard": len(data["missing_hard"]),
+        "unconstrained_numeric": data["numeric_params"] - data["constrained_params"],
+        "containers_without_unique": data["containers"] - data["containers_with_unique"],
+        "uncovered_headers": len(data["uncovered_headers"]),
+        "source_without_impl": data["source_artifacts"] - data["source_with_impl"],
+    }
+
+
+GAP_LABELS = {
+    "no_contract": "契约覆盖（无契约模板）",
+    "undeclared": "参数声明（未声明路径）",
+    "dead_wild": "死配置（野键）",
+    "missing_hard": "必填缺失（无兜底）",
+    "unconstrained_numeric": "值域约束（无 min/max）",
+    "containers_without_unique": "容器唯一性（无 unique）",
+    "uncovered_headers": "生成覆盖（未覆盖头）",
+    "source_without_impl": "源级同源（缺 implementation）",
+}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="配置链路对齐审计")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--verbose", action="store_true", help="打印明细列表")
+    parser.add_argument("--write-baseline", action="store_true", help="把当前八维差距写入 config/audit-baseline.json")
+    parser.add_argument("--check-baseline", action="store_true", help="与基线比较，任一维度差距上升即返回 1")
     args = parser.parse_args()
 
     data = audit()
+    gaps = current_gaps(data)
     if args.json:
+        data["gaps"] = gaps
         print(json.dumps(data, ensure_ascii=False, indent=2))
         return 0
 
@@ -384,6 +418,41 @@ def main() -> int:
                 print(f"  - {item}")
             if len(items) > 40:
                 print(f"  ... 其余 {len(items) - 40} 项")
+
+    if args.write_baseline:
+        payload = {
+            "note": "对齐差距基线：任一维度不得高于这里的数字；改善后用 --write-baseline 收紧",
+            "metrics": gaps,
+            "dead_wild_keys": data["dead_wild"],
+        }
+        BASELINE.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"\n[OK] 基线已写入 {BASELINE.relative_to(ROOT)}")
+        return 0
+
+    if args.check_baseline:
+        if not BASELINE.is_file():
+            print(f"[FAIL] 缺少基线文件 {BASELINE}，先运行 --write-baseline", file=sys.stderr)
+            return 2
+        baseline = json.loads(BASELINE.read_text(encoding="utf-8")).get("metrics", {})
+        regressions: List[str] = []
+        improvements: List[str] = []
+        for key, value in gaps.items():
+            label = GAP_LABELS.get(key, key)
+            before = baseline.get(key)
+            if before is None:
+                regressions.append(f"{label}: 基线缺少该维度")
+            elif value > before:
+                regressions.append(f"{label}: {before} -> {value}")
+            elif value < before:
+                improvements.append(f"{label}: {before} -> {value}")
+        for item in improvements:
+            print(f"[INFO] 优于基线 {item}（可用 --write-baseline 收紧）")
+        if regressions:
+            print("")
+            for item in regressions:
+                print(f"[FAIL] 差距上升 {item}", file=sys.stderr)
+            return 1
+        print("[OK] 趋势门禁通过：八维差距均未高于基线")
     return 0
 
 

@@ -48,11 +48,6 @@ if [[ ! -f "${GENERATOR}" ]]; then
     echo "[FAIL] Generator not found: ${GENERATOR}" >&2
     exit 2
 fi
-if [[ ! -d "${COMMITTED_DIR}" ]]; then
-    echo "[FAIL] Committed output directory missing: ${COMMITTED_DIR}" >&2
-    echo "       Run: python3 config/tools/generate_bsw_config.py && commit the results" >&2
-    exit 1
-fi
 
 # Pick a python interpreter (PYTHON_BIN override supported for CI images)
 PYTHON_BIN="${PYTHON_BIN:-}"
@@ -65,6 +60,19 @@ if [[ -z "${PYTHON_BIN}" ]]; then
         echo "[FAIL] No python interpreter found (need python3 with jinja2)" >&2
         exit 2
     fi
+fi
+
+# ── 本地生成缓存自愈 ---------------------------------------------------------
+# config/generated 是 gitignored 的本地缓存：新克隆或工作区被清理后并不存在。
+# 缺失时先就地生成（此时不存在"被手改"的基线，比对本就无意义），再以生成成功返回。
+if [[ ! -d "${COMMITTED_DIR}" ]]; then
+    echo "[INFO] 本地生成缓存缺失（config/generated 为 gitignored）：就地重建 ..."
+    if ! "${PYTHON_BIN}" "${GENERATOR}"; then
+        echo "[FAIL] 生成失败，无法重建本地缓存" >&2
+        exit 2
+    fi
+    echo "[OK] 本地生成缓存已重建：${COMMITTED_DIR}"
+    exit 0
 fi
 
 # ── Regenerate into a scratch directory -------------------------------------

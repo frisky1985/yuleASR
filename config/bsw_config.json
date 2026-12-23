@@ -133,28 +133,6 @@
       },
       "max_tick_value": 4294967295,
       "num_channels": 8,
-      "channels": [
-        {
-          "name": "CH0",
-          "id": 0,
-          "tick_frequency_hz": 1000
-        },
-        {
-          "name": "CH1",
-          "id": 1,
-          "tick_frequency_hz": 10000
-        },
-        {
-          "name": "CH2",
-          "id": 2,
-          "tick_frequency_hz": 100000
-        },
-        {
-          "name": "CH3",
-          "id": 3,
-          "tick_frequency_hz": 1000000
-        }
-      ],
       "gpt_channel": [
         {
           "channel_id": 0,
@@ -235,21 +213,6 @@
         "dev_error_detect": true,
         "version_info_api": true
       },
-      "channels": {
-        "analog_outputs": 8,
-        "digital_outputs": 32,
-        "icu_inputs": 4,
-        "opamp_channels": 2
-      },
-      "adc": {
-        "resolution": 12,
-        "vref_mv": 3300
-      },
-      "pwm": {
-        "min_frequency_hz": 1,
-        "max_frequency_hz": 20000,
-        "default_frequency_hz": 1000
-      },
       "limits": {
         "adc_resolution": 4095
       },
@@ -270,7 +233,6 @@
         "retry_failed_transmit_requests": true,
         "gateway_support": true
       },
-      "num_signal_gw_mappings": 8,
       "timing": {
         "main_function_period_ms": 10,
         "main_function_rx_period_ms": 10,
