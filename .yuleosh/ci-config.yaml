@@ -145,6 +145,7 @@ misra:
                                # 不再豁免的 11.9 条数); 通配偏差已全部禁止, 不得再靠计数绑定换取豁免。
     max_total: 1588            # 总违规 ratchet 基线 (2026-12-24 实测 446 文件, cppcheck 2.13.0), 只降不升
     min_total_violations: 800  # 总违规下界 (实测 1588 的一半): 防"截断/部分扫描"只吐出少量违规就绿
+    min_required: 538          # required 下界 (= 实测值): 只裁 detail 就能让 required 腰斩甚至归零
     min_files_scanned: 400     # 低于此值判定"扫描未真正执行" (实测 446)
     require_provenance: true   # 报告必须含 git_sha + 工具版本且与 HEAD 一致
     wildcard_deviations: "forbidden"  # 2026-12-24: 通配豁免一律拒绝 (含绑定 occurrences 的形式)

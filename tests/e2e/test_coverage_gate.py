@@ -107,6 +107,27 @@ def test_totals_must_match_per_file_data():
     assert not ok2 and any("inconsistent" in f for f in fails2), fails2
 
 
+def test_branch_totals_must_match_per_file_data():
+    """branches/functions 也不能只信内联 totals (终检建议 2)。
+
+    只把 totals.branches.hit 改成 found 就能显示 100% 并 PASS。
+    """
+    def rep(branch_hit):
+        files = [{"file": "src/x.c", "lines": {"found": 100, "hit": 70},
+                  "branches": {"found": 10, "hit": 4},
+                  "functions": {"found": 1, "hit": 1}}]
+        return _report(total_files=1, files=files,
+                       totals={"lines": {"found": 100, "hit": 70},
+                               "functions": {"found": 1, "hit": 1},
+                               "branches": {"found": 10, "hit": branch_hit}},
+                       provenance=_clean_prov())
+
+    ok, fails = cg.validate_evidence(rep(4), "x")
+    assert ok, fails
+    ok2, fails2 = cg.validate_evidence(rep(10), "x")
+    assert not ok2 and any("branches" in f for f in fails2), fails2
+
+
 def _module_report(prefix_missing=True):
     """两个模块的报告: 只给 ecual 数据, platform 配置了却 0 行。"""
     files = [{"file": "src/bsw/ecual/x.c", "lines": {"found": 100, "hit": 80}}]

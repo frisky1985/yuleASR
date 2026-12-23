@@ -49,6 +49,18 @@ def provenance(scanned: int) -> dict:
         except Exception:
             pass
     sha = _git("rev-parse", "HEAD")
+    # 2026-12-24 (终检建议 3): 只看已跟踪文件的改动会漏掉"新建未跟踪的 .c" ——
+    # 新代码能参与扫描, 但证据却声称"与提交版本一致"。单独计数并阻断。
+    untracked_c = 0
+    if sha != "unknown":
+        try:
+            out = subprocess.check_output(
+                ["git", "ls-files", "--others", "--exclude-standard",
+                 "--", "src/**/*.c", "src/**/*.cpp"],
+                cwd=str(PROJECT), text=True, stderr=subprocess.DEVNULL)
+            untracked_c = len([ln for ln in out.splitlines() if ln.strip()])
+        except Exception:
+            untracked_c = 0
     return {
         "schema": 2,
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -59,6 +71,7 @@ def provenance(scanned: int) -> dict:
         # 导致干净 runner 上证据被自己的门禁阻断。
         "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no"))
         if sha != "unknown" else None,
+        "untracked_c_files": untracked_c,
         "root": str(PROJECT),
         "scanned_files": scanned,
         "tool": {"cppcheck": version},
@@ -358,6 +371,10 @@ def gate_check(res, enforce=True):
         if expected_tool and prov["tool"]["cppcheck"] != expected_tool:
             fails.append(f"cppcheck {prov['tool']['cppcheck']!r} != baseline tool {expected_tool!r} "
                          f"(tool drift invalidates the ratchet baseline)")
+        # 新建的未跟踪 .c 能参与扫描, 但证据无法声称"等于提交版本"
+        if prov.get("untracked_c_files"):
+            fails.append(f"{prov['untracked_c_files']} untracked .c/.cpp under src/ "
+                         f"(new code was scanned but is not committed)")
     if res["total"] == 0:
         fails.append("0 violations reported — empty data is not a pass")
 
@@ -370,6 +387,12 @@ def gate_check(res, enforce=True):
         res = dict(res, total=0)
 
     devs, pending, drift, sole = _classify_deviations(gate, raw, res["detail"])
+    # 2026-12-24 (终检建议 1): total 必须等于逐条明细之和 —— 否则只改 total 或只裁
+    # detail 就能让 required 归零/腰斩 (实测: total=1588 + detail 留 1 条 → required=0)。
+    detail_total = sum(len(v) for v in res["detail"].values())
+    if detail_total != res["total"]:
+        fails.append(f"evidence inconsistent: detail has {detail_total} violations "
+                     f"but total={res['total']}")
     fails.extend("deviation drift — " + d for d in drift)
     if pending:
         fails.append("catch-all deviation (always forbidden): " +
@@ -392,6 +415,11 @@ def gate_check(res, enforce=True):
     max_req = int(gate.get("max_required", 0))
     if req_total > max_req:
         fails.append(f"required violations {req_total} > gate max_required {max_req}")
+    # required 只有上限时, "只裁 detail" 可以让它腰斩甚至归零; 棘轮指标必须有下界
+    min_req = int(gate.get("min_required", 0))
+    if min_req and req_total < min_req:
+        fails.append(f"required violations {req_total} < min_required {min_req} "
+                     f"— evidence looks trimmed (confirm and lower the ratchet explicitly)")
     max_total = int(gate.get("max_total", 0))
     if max_total and res["total"] > max_total:
         fails.append(f"total violations {res['total']} > ratchet baseline {max_total}")
@@ -418,8 +446,8 @@ def gate_check(res, enforce=True):
         "scanned_files": prov["scanned_files"],
         "git_sha": prov["git_sha"],
         "tool": prov["tool"],
-        "gates": {"max_required": max_req, "max_total": max_total,
-                  "min_total_violations": min_total,
+        "gates": {"max_required": max_req, "min_required": min_req,
+                  "max_total": max_total, "min_total_violations": min_total,
                   "min_files_scanned": min_files,
                   "max_rule_wide_suppressions": max_supp},
         "rule_wide_suppressions": len(rule_wide),

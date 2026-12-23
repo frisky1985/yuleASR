@@ -278,10 +278,11 @@ def test_gate_config_has_trust_guards():
     """
     cfg = _ci_config()
     gate = cfg.get("misra", {}).get("gate", {})
-    for key in ("max_required", "max_total", "min_total_violations",
+    for key in ("max_required", "max_total", "min_total_violations", "min_required",
                 "min_files_scanned", "max_rule_wide_suppressions"):
         assert key in gate, f"misra.gate 缺少 {key}"
     assert int(gate["min_total_violations"]) > 0, "min_total_violations 必须 > 0 (防截断扫描)"
+    assert int(gate["min_required"]) > 0, "min_required 必须 > 0 (防只裁 detail)"
     assert gate.get("wildcard_deviations") == "forbidden"
 
     cov = cfg.get("coverage", {})

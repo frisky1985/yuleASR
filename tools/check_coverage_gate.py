@@ -251,6 +251,24 @@ def validate_evidence(report, report_path, limits=None):
         if (hit_sum, found_sum) != (tot_hit, tot_found):
             failures.append(f"inconsistent evidence: per-file lines {hit_sum}/{found_sum} "
                             f"!= totals {tot_hit}/{tot_found}")
+        # 2026-12-24 (终检建议 2): branches/functions 同样不能只信内联 totals ——
+        # 只把 totals.branches.hit 改成 found 就能显示 100% 并 PASS。
+        # 仅在逐文件确实带该指标时才比对 (部分产出器不写 per-file branches)。
+        for key in ("branches", "functions"):
+            pf_hit = pf_found = 0
+            has_pf = False
+            for f in report.get("files", []):
+                d = f.get(key)
+                if isinstance(d, dict) and "found" in d:
+                    has_pf = True
+                    pf_hit += d.get("hit", 0)
+                    pf_found += d.get("found", 0)
+            if has_pf:
+                t_hit = inline.get(key, {}).get("hit", 0)
+                t_found = inline.get(key, {}).get("found", 0)
+                if (pf_hit, pf_found) != (t_hit, t_found):
+                    failures.append(f"inconsistent evidence: per-file {key} {pf_hit}/{pf_found} "
+                                    f"!= totals {t_hit}/{t_found}")
 
     return len(failures) == 0, failures
 
