@@ -99,6 +99,13 @@ jobs:
         # 这类错误（EcuM 唤醒源曾用 1024 递推压到 CAN3 位上）只能靠位分配校验发现。
         run: python3 config/tools/check_mask_tables.py
 
+      - name: Check Std_Types copy consistency
+        # 全仓三份同名同 guard 的 Std_Types.h 靠 include 顺序择一生效，
+        # 类型/宏漂移不会编译报错，只会让不同模块看到不同 AUTOSAR 语义。
+        # 校验 10 项：Std_ReturnType、E_OK/E_NOT_OK、Std_VersionInfoType、
+        # 6 个 *_least 位宽、STD_ON/OFF、TRUE/FALSE、NULL_PTR。
+        run: python3 config/tools/check_std_types_consistency.py
+
       - name: Check container instance uniqueness
         # 契约声明 unique，实例在 bsw_config.json；两者此前没有校验器，
         # 重复 id 不会有人发现（ECUC 工具在编辑期即拒绝）。

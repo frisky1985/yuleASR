@@ -24,11 +24,11 @@ typedef signed long long    sint64;
 
 #ifndef PLATFORM_TYPES_H_INCLUDED
 /* These are only defined if Platform_Types.h was not included first */
-typedef unsigned char       uint8_least;
-typedef unsigned short      uint16_least;
+typedef unsigned int        uint8_least;
+typedef unsigned int        uint16_least;
 typedef unsigned int        uint32_least;
-typedef signed char         sint8_least;
-typedef signed short        sint16_least;
+typedef signed int          sint8_least;
+typedef signed int          sint16_least;
 typedef signed int          sint32_least;
 #endif
 

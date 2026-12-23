@@ -15,8 +15,9 @@
   1. `Std_ReturnType` 的底层类型（解析到 C 基本类型及其位宽）；
   2. `E_OK` / `E_NOT_OK` 的取值（去掉强转/括号/整型后缀后比较）；
   3. `Std_VersionInfoType` 的字段名、顺序与位宽；
-  4. `STD_ON` / `STD_OFF` / `TRUE` / `FALSE` 的取值语义；
-  5. `NULL_PTR` 的取值语义（必须是指向 void 的空指针常量）。
+  4. 6 个 `*_least` 整型（`uint8_least` … `sint32_least`）的底层类型与位宽；
+  5. `STD_ON` / `STD_OFF` / `TRUE` / `FALSE` 的取值语义；
+  6. `NULL_PTR` 的取值语义（必须是指向 void 的空指针常量）。
 
 任一处缺失或取值不一致 → 打印差异并 exit 1；全部一致 → 打印"语义一致"并 exit 0。
 校验对象按实际存在的副本自动收集（副本数减少到 2 份时同样适用）。
@@ -72,12 +73,24 @@ TYPE_WIDTH = {
     "double": 64,
 }
 
+# AUTOSAR "least" 类型：必须是"至少 N 位且访问最快"的整型；本仓统一为 32 位 int。
+# 历史漂移：LIN 副本曾用 unsigned char/short，与 OS/中央副本的 unsigned int 不一致。
+LEAST_TYPES = [
+    "uint8_least",
+    "uint16_least",
+    "uint32_least",
+    "sint8_least",
+    "sint16_least",
+    "sint32_least",
+]
+
 # 参与比对的校验项（顺序即打印顺序）
 ITEM_LABELS = [
     ("Std_ReturnType", "Std_ReturnType 底层类型"),
     ("E_OK", "E_OK 取值"),
     ("E_NOT_OK", "E_NOT_OK 取值"),
     ("Std_VersionInfoType", "Std_VersionInfoType 字段名/顺序/位宽"),
+    ("LEAST_TYPES", "least 整型位宽（uint8_least 等 6 项）"),
     ("STD_ON", "STD_ON 取值"),
     ("STD_OFF", "STD_OFF 取值"),
     ("TRUE", "TRUE 取值"),
@@ -174,12 +187,24 @@ def parse_file(path: Path) -> Dict[str, object]:
             fields.append((field.group(2), base, TYPE_WIDTH.get(base)))
         items["Std_VersionInfoType"] = tuple(fields)
 
+    # ── least 整型位宽 ──
+    least: List[Tuple[str, str, Optional[int]]] = []
+    for name in LEAST_TYPES:
+        if name not in typedefs:
+            continue
+        base = resolve_base(name, typedefs)
+        least.append((name, base, TYPE_WIDTH.get(base)))
+    if least:
+        items["LEAST_TYPES"] = tuple(least)
+
     return items
 
 
 def describe(item_key: str, value: object) -> str:
     """把一个校验项的解析结果渲染成单行文本，便于差异对照。"""
     if item_key == "Std_VersionInfoType":
+        return " ".join(f"{n}:{b}({w}bit)" for n, b, w in value)  # type: ignore[misc]
+    if item_key == "LEAST_TYPES":
         return " ".join(f"{n}:{b}({w}bit)" for n, b, w in value)  # type: ignore[misc]
     if item_key == "Std_ReturnType":
         base, width = value  # type: ignore[misc]

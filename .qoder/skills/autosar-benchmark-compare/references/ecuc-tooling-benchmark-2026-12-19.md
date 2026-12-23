@@ -2017,3 +2017,40 @@ protocolState->TxBuffer[0] = SID + (uint32_t)(DCM_E_POSITIVERESPONSE);  /* 0x22 
 | ctest | 243 | 243 |
 | 审计八维 | 0 | 0 |
 | 正响应 SID 硬编码点（dcm 内） | 1（`Dcm_Obd.h`） | **0** |
+
+## 二十八、第二十二轮：清掉 27.4 的四项新发现（2026-12-23）
+
+### 28.1 负响应 SID 语义错位
+
+`Dcm.c` 曾借 `DCM_E_SERVICENOTSUPPORTEDINACTIVESESSION`（NRC 枚举，值恰为 0x7F）充当负响应首字节，数值正确但语义是"某条 NRC"。现新增 `DCM_NEGATIVE_RESPONSE_SID (0x7FU)` 并替换，负响应报文内容（0x7F + SID + NRC）与全部测试结果不变。
+
+### 28.2 `*_least` 位宽漂移
+
+| 副本 | 改前 | 改后 |
+|:-----|:-----|:-----|
+| `src/bsw/mcal/lin/include/Std_Types.h` | `uint8_least`=`unsigned char`(8)、`uint16_least`=`unsigned short`(16) | 六个 least 类型统一为 32 位 `int`/`unsigned int` |
+
+理由：AUTOSAR 的 "least" 语义是"至少 N 位且访问最快"，目标平台 Cortex-M 是 32 位，`unsigned int` 才是正确选择；旧 LIN 副本取 char/short 既不符合定义，也与 OS/中央副本不一致。
+
+一致性门禁同步从 9 项扩到 **10 项**（六个 `*_least` 合并为一项），并做了负向验证：临时把 LIN 的 `uint8_least` 改回 `unsigned char` → 门禁输出 `1/10 项不通过` 并列出三份副本的位宽差异；还原后通过。
+
+### 28.3 遗留测试副本删除
+
+`src/bsw/services/dcm/src/Dcm_test.c`（旧框架、函数名过期、无法独立编译、不被任何 CMake 目标引用）删除；正式测试仍在 `tests/`，`ctest` 243 项无变化。
+
+### 28.4 CI 补齐新门禁
+
+`.github/workflows/ci.yml` 在 `check_mask_tables.py` 之后新增 `Check Std_Types copy consistency` 步骤——此前 CI 是逐个脚本罗列，本地 12 步门禁与 CI 覆盖面不一致。
+
+### 28.5 指标
+
+| 维度 | 上轮 | 本轮 |
+|:-----|:-----|:-----|
+| 门禁步骤 | 12 | 12（第 8 步校验项 9 → **10**） |
+| CI 与本地门禁差异 | 缺类型一致性 | **已对齐** |
+| ctest | 243 | 243 |
+| 审计八维 | 0 | 0 |
+| `*_least` 位宽 | LIN 8/16，其余 32 | **三份统一 32** |
+| dcm 遗留测试副本 | 1（不可编译） | **0** |
+
+至此 27.4 的四项新发现全部关闭，无遗留。

@@ -106,6 +106,11 @@
 /* ISO 14229-1：正响应 SID = 请求 SID + 0x40（如 0x22 -> 0x62）。
  * 历史实现误用 DCM_E_POSITIVERESPONSE(=0x00) 当作该偏移，导致正响应 SID 与请求相同。 */
 #define DCM_POSITIVE_RESPONSE_SID_OFFSET            (0x40U)
+
+/* ISO 14229-1：负响应首字节固定为 0x7F。
+ * 历史实现借用 NRC 枚举 DCM_E_SERVICENOTSUPPORTEDINACTIVESESSION（值恰为 0x7F），
+ * 数值正确但语义错位，现独立表达。 */
+#define DCM_NEGATIVE_RESPONSE_SID                   (0x7FU)
 #define DCM_UDS_SID_TRANSFER_DATA                   (0x36U)
 #define DCM_UDS_SID_REQUEST_TRANSFER_EXIT           (0x37U)
 #define DCM_UDS_SID_REQUEST_FILE_TRANSFER           (0x38U)

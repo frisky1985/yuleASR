@@ -243,7 +243,7 @@ STATIC void Dcm_SendNegativeResponse(uint8 ProtocolId, uint8 SID, uint8 NRC)
     Dcm_ProtocolStateType* protocolState = &Dcm_InternalState.ProtocolStates[ProtocolId];
 
     /* Build negative response: 0x7F + SID + NRC */
-    protocolState->TxBuffer[0] = DCM_E_SERVICENOTSUPPORTEDINACTIVESESSION;
+    protocolState->TxBuffer[0] = DCM_NEGATIVE_RESPONSE_SID;
     protocolState->TxBuffer[1] = SID;
     protocolState->TxBuffer[2] = NRC;
 
