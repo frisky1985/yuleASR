@@ -189,7 +189,7 @@ void test_Dcm_SessionControl_ShouldSwitchSessionAndTransmit(void) {
     Dcm_RxIndication(0U, &pdu);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
     TEST_ASSERT_NOT_NULL(stub_PduR_lastPdu);
-    TEST_ASSERT_EQUAL_HEX8(0x10U, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x50U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(DCM_EXTENDED_DIAGNOSTIC_SESSION, stub_PduR_lastPdu[1]);
     TEST_ASSERT_EQUAL_UINT32(6U, stub_PduR_lastLength);
     uint8 session = DCM_DEFAULT_SESSION;
@@ -233,7 +233,7 @@ void test_Dcm_EcuReset_HardReset_Valid(void) {
     uint8 req[] = {0x11, 0x01};
     sendRequest(req, 2);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x11, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x51U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0x01, stub_PduR_lastPdu[1]);
     TEST_ASSERT_EQUAL_UINT32(2U, stub_PduR_lastLength);
 }
@@ -258,7 +258,7 @@ void test_Dcm_SecurityAccess_RequestSeed(void) {
     uint8 req[] = {0x27, 0x01};
     sendRequest(req, 2);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x27, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x67U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0x01, stub_PduR_lastPdu[1]);
     TEST_ASSERT_EQUAL_UINT32(6U, stub_PduR_lastLength);
 }
@@ -274,7 +274,7 @@ void test_Dcm_SecurityAccess_SendKey_Valid(void) {
     }
     sendRequest(req, 6);
     TEST_ASSERT_EQUAL(2U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x27, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x67U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0x02, stub_PduR_lastPdu[1]);
     TEST_ASSERT_EQUAL_UINT32(2U, stub_PduR_lastLength);
 }
@@ -326,7 +326,7 @@ void test_Dcm_TesterPresent_SubFunc00_SendsResponse(void) {
     uint8 req[] = {0x3E, 0x00};
     sendRequest(req, 2);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x3E, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x7EU, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0x00, stub_PduR_lastPdu[1]);
 }
 
@@ -350,7 +350,7 @@ void test_Dcm_ReadDID_Valid_OpenDID(void) {
     uint8 req[] = {0x22, 0xF1, 0x90};
     sendRequest(req, 3);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x22, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x62U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0xF1, stub_PduR_lastPdu[1]);
     TEST_ASSERT_EQUAL_HEX8(0x90, stub_PduR_lastPdu[2]);
     TEST_ASSERT_EQUAL_HEX8(0x11, stub_PduR_lastPdu[3]);
@@ -404,7 +404,7 @@ void test_Dcm_WriteDID_Valid(void) {
     uint8 req[] = {0x2E, 0xF1, 0x90, 0xAA, 0xBB};
     sendRequest(req, 5);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x2E, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x6EU, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0xF1, stub_PduR_lastPdu[1]);
     TEST_ASSERT_EQUAL_HEX8(0x90, stub_PduR_lastPdu[2]);
     TEST_ASSERT_EQUAL_UINT32(3U, stub_PduR_lastLength);
@@ -438,35 +438,35 @@ void test_Dcm_ReadDTC_SubFunc01(void) {
     uint8 req[] = {0x19, 0x01, 0xFF};
     sendRequest(req, 3);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x19, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x59U, stub_PduR_lastPdu[0]);
 }
 
 void test_Dcm_ReadDTC_SubFunc02(void) {
     uint8 req[] = {0x19, 0x02, 0xFF};
     sendRequest(req, 3);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x19, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x59U, stub_PduR_lastPdu[0]);
 }
 
 void test_Dcm_ReadDTC_SubFunc06(void) {
     uint8 req[] = {0x19, 0x06, 0x01, 0x02, 0x03, 0x01};
     sendRequest(req, 6);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x19, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x59U, stub_PduR_lastPdu[0]);
 }
 
 void test_Dcm_ReadDTC_SubFunc0A(void) {
     uint8 req[] = {0x19, 0x0A};
     sendRequest(req, 2);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x19, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x59U, stub_PduR_lastPdu[0]);
 }
 
 void test_Dcm_ReadDTC_DefaultSubFunc(void) {
     uint8 req[] = {0x19, 0xFF};
     sendRequest(req, 2);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x19, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x59U, stub_PduR_lastPdu[0]);
 }
 
 void test_Dcm_ReadDTC_ShortData_01(void) {
@@ -489,7 +489,7 @@ void test_Dcm_ClearDTC_Valid(void) {
     uint8 req[] = {0x14, 0xFF, 0xFF, 0xFF};
     sendRequest(req, 4);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x14, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x54U, stub_PduR_lastPdu[0]);
 }
 
 void test_Dcm_ClearDTC_Short(void) {
@@ -506,7 +506,7 @@ void test_Dcm_RoutineControl_Start(void) {
     uint8 req[] = {0x31, 0x01, 0x02, 0x01};
     sendRequest(req, 4);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x31, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x71U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0x01, stub_PduR_lastPdu[1]);
     TEST_ASSERT_EQUAL_HEX8(0x02, stub_PduR_lastPdu[2]);
     TEST_ASSERT_EQUAL_HEX8(0x01, stub_PduR_lastPdu[3]);
@@ -516,7 +516,7 @@ void test_Dcm_RoutineControl_Stop(void) {
     uint8 req[] = {0x31, 0x02, 0x02, 0x01};
     sendRequest(req, 4);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x31, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x71U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0x02, stub_PduR_lastPdu[1]);
 }
 
@@ -524,7 +524,7 @@ void test_Dcm_RoutineControl_RequestResults(void) {
     uint8 req[] = {0x31, 0x03, 0x02, 0x01};
     sendRequest(req, 4);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x31, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x71U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0x03, stub_PduR_lastPdu[1]);
 }
 
@@ -563,7 +563,7 @@ void test_Dcm_RequestDownload_Valid(void) {
     uint8 req[] = {0x34, 0x00, 0x22, 0x00, 0x10, 0x04, 0x00};
     sendRequest(req, 7);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x34, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x74U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0x20, stub_PduR_lastPdu[1]);
 }
 
@@ -587,7 +587,7 @@ void test_Dcm_TransferData_Valid(void) {
     uint8 req[] = {0x36, 0x01, 0xAA, 0xBB};
     sendRequest(req, 4);
     TEST_ASSERT_EQUAL(2U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x36, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x76U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0x01, stub_PduR_lastPdu[1]);
 }
 
@@ -615,7 +615,7 @@ void test_Dcm_TransferExit_Valid(void) {
     uint8 req[] = {0x37};
     sendRequest(req, 1);
     TEST_ASSERT_EQUAL(2U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x37, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x77U, stub_PduR_lastPdu[0]);
 }
 
 /* ======================================================================
@@ -655,7 +655,7 @@ void test_Dcm_MainFunction_SecurityDelayExpiry(void) {
     for (uint32 i = 0; i < (uint32)(DCM_SECURITY_DELAY_TIME / DCM_MAIN_FUNCTION_PERIOD_MS); i++) { Dcm_MainFunction(); }
     /* Now seed request should succeed (delay expired, attempts reset to 0) */
     sendRequest(seedReq, 2);
-    TEST_ASSERT_EQUAL_HEX8(0x27, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x67U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0x01, stub_PduR_lastPdu[1]);
 }
 
@@ -842,7 +842,7 @@ void test_Dcm_ReadDTC_SubFunc12_ShouldReturnCount(void) {
     uint8 req[] = {0x19, 0x12, 0xFF};
     sendRequest(req, 3);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x19, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x59U, stub_PduR_lastPdu[0]);
 }
 
 /* --- ReadDTC subfunction 0x02 short data (line 664 FALSE) --- */
@@ -859,7 +859,7 @@ void test_Dcm_ReadDTC_SubFunc06_ValidData_ShouldReturnExtData(void) {
     uint8 req[] = {0x19, 0x06, 0x01, 0x02, 0x03, 0x01};
     sendRequest(req, 6);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x19, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x59U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0x06, stub_PduR_lastPdu[1]);
 }
 
@@ -886,7 +886,7 @@ void test_Dcm_RoutineControl_Stop_ValidStopFnc_ShouldRespond(void) {
     uint8 req[] = {0x31, 0x02, 0x02, 0x01};
     sendRequest(req, 4);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x31, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x71U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0x02, stub_PduR_lastPdu[1]);
 }
 
@@ -905,7 +905,7 @@ void test_Dcm_RoutineControl_Result_ValidResultFnc_ShouldRespond(void) {
     uint8 req[] = {0x31, 0x03, 0x02, 0x01};
     sendRequest(req, 4);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x31, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x71U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0x03, stub_PduR_lastPdu[1]);
 }
 
@@ -1031,7 +1031,7 @@ void test_Dcm_RxIndication_ValidData_ShouldProcessRequest(void) {
     pdu.SduLength = 2;
     Dcm_RxIndication(0, &pdu);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x3E, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x7EU, stub_PduR_lastPdu[0]);
 }
 
 /* --- RxIndication with invalid PduId (exercises FALSE of RxPduId < DCM_NUM_PROTOCOLS) --- */
@@ -1051,7 +1051,7 @@ void test_Dcm_ReadDTC_SubFunc13_ShouldReturnDTCs(void) {
     uint8 req[] = {0x19, 0x13, 0xFF};
     sendRequest(req, 3);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x19, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x59U, stub_PduR_lastPdu[0]);
 }
 
 /* --- ReadDTC subfunction 0x13 short data (line 664 FALSE for case 0x13) --- */
@@ -1096,7 +1096,7 @@ void test_Dcm_TransferData_ActiveAndValid_ShouldAcknowledge(void) {
     uint8 req[] = {0x36, 0x01, 0xAA, 0xBB, 0xCC};
     sendRequest(req, 5);
     TEST_ASSERT_EQUAL(2U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x36, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x76U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0x01, stub_PduR_lastPdu[1]);
 }
 
@@ -1130,7 +1130,7 @@ void test_Dcm_WriteDID_FullPath_ValidWrite_ShouldSucceed(void) {
     uint8 req[] = {0x2E, 0xF1, 0x90, 0x11, 0x22, 0x33};
     sendRequest(req, 6);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x2E, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x6EU, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0xF1, stub_PduR_lastPdu[1]);
     TEST_ASSERT_EQUAL_HEX8(0x90, stub_PduR_lastPdu[2]);
     TEST_ASSERT_EQUAL_UINT32(3U, stub_PduR_lastLength);
@@ -1143,7 +1143,7 @@ void test_Dcm_ReadDID_FullPath_ValidRead_ShouldReturnData(void) {
     uint8 req[] = {0x22, 0xF1, 0x90};
     sendRequest(req, 3);
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x22, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x62U, stub_PduR_lastPdu[0]);
     TEST_ASSERT_EQUAL_HEX8(0xF1, stub_PduR_lastPdu[1]);
     TEST_ASSERT_EQUAL_HEX8(0x90, stub_PduR_lastPdu[2]);
     TEST_ASSERT_EQUAL_HEX8(0x11, stub_PduR_lastPdu[3]);
@@ -1183,7 +1183,7 @@ void test_Dcm_RequestDownload_ZeroAddrSize_ShouldHandleEdgeCase(void) {
     sendRequest(req, 4);
     /* Length check: 3 >= (2+0+0) = 2 → TRUE */
     TEST_ASSERT_EQUAL(1U, stub_PduR_Transmit_calls);
-    TEST_ASSERT_EQUAL_HEX8(0x34, stub_PduR_lastPdu[0]);
+    TEST_ASSERT_EQUAL_HEX8(0x74U, stub_PduR_lastPdu[0]);
 }
 
 /* ======================================================================

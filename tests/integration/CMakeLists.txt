@@ -197,11 +197,9 @@ add_executable(it_bsw_stack
     ${CMAKE_SOURCE_DIR}/tests/unit/framework/unity.c
 )
 target_include_directories(it_bsw_stack PRIVATE ${IT_COMMON_INCLUDES})
-# ComM.h 在 `#ifndef STD_VERSIONINFO_TYPE_DEFINED` 下自带一份 Std_VersionInfoType，
-# 与 include/autosar/Std_Types.h 无条件 typedef 冲突；且部分模块头（Can/CanTp/PduR/Det）
-# 假设 Std_Types.h 已被先包含。这里统一强制先包含 Std_Types.h，并置位 guard 让 ComM 跳过。
-target_compile_definitions(it_bsw_stack PRIVATE STD_VERSIONINFO_TYPE_DEFINED)
-target_compile_options(it_bsw_stack PRIVATE -include ${CMAKE_SOURCE_DIR}/include/autosar/Std_Types.h)
+# Std_VersionInfoType 已收敛到 include/autosar/Std_Types.h（带 STD_VERSIONINFO_TYPE_DEFINED
+# 统一守卫），ComM.h 不再自带副本，因此这里无需任何编译旗标或强制包含。
+target_compile_options(it_bsw_stack PRIVATE -Wall -Wextra -g -O0)
 target_compile_options(it_bsw_stack PRIVATE -Wall -Wextra -g -O0)
 set_target_properties(it_bsw_stack PROPERTIES C_STANDARD 99)
 target_link_libraries(it_bsw_stack PRIVATE Threads::Threads)

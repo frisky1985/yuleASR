@@ -206,8 +206,8 @@ STATIC void Dcm_SendPositiveResponse(uint8 ProtocolId, uint8 SID, const uint8* D
 
     if (Length < DCM_TX_BUFFER_SIZE)
     {
-        /* Build positive response: SID + 0x40 */
-        protocolState->TxBuffer[0] = SID + (uint32_t)(DCM_E_POSITIVERESPONSE);
+        /* Build positive response: SID + 0x40（ISO 14229-1） */
+        protocolState->TxBuffer[0] = SID + (uint32_t)(DCM_POSITIVE_RESPONSE_SID_OFFSET);
 
         /* Copy response data */
         for (i = 0U; i < Length; i++)

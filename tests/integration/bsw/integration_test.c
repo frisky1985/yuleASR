@@ -1395,11 +1395,8 @@ void test_diagnostic_request_end_to_end(void)
         if (canMock_TxMessageCanId[i] == 0x708U)
         {
             responseFound = 1U;
-            /* 正响应 = 请求 SID + 正响应偏移量（Dcm_SendPositiveResponse 使用
-             * DCM_E_POSITIVERESPONSE）。注：ISO 14229 的偏移量应为 0x40（即 0x62），
-             * 当前 Dcm 实现该常量取值为 0x00（原样回显 SID），此处按现有实现断言，
-             * 偏差已在报告中登记为 src 侧待确认项。 */
-            ASSERT_EQ((uint8)(DCM_UDS_SID_READ_DATA_BY_IDENTIFIER + DCM_E_POSITIVERESPONSE),
+            /* 正响应 SID = 请求 SID + 0x40（ISO 14229-1，0x22 -> 0x62） */
+            ASSERT_EQ((uint8)(DCM_UDS_SID_READ_DATA_BY_IDENTIFIER + DCM_POSITIVE_RESPONSE_SID_OFFSET),
                       canMock_TxMessages[i][0]);
             ASSERT_EQ(0xF1U, canMock_TxMessages[i][1]);
             ASSERT_EQ(0x90U, canMock_TxMessages[i][2]);

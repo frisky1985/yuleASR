@@ -128,16 +128,9 @@ typedef uint8 ComM_DiagRequestStateType;
 #define COMM_DIAG_REQ_ACTIVE                0x01
 #define COMM_DIAG_REQ_PASSIVE               0x02
 
-/* Version Information Type */
-#ifndef STD_VERSIONINFO_TYPE_DEFINED
-typedef struct {
-    uint16 vendorID;
-    uint16 moduleID;
-    uint8 sw_major_version;
-    uint8 sw_minor_version;
-    uint8 sw_patch_version;
-} Std_VersionInfoType;
-#endif
+/* Version Information Type：使用 Std_Types.h 的唯一定义（此前本地副本与
+ * include/autosar/Std_Types.h 无条件 typedef 冲突，只能靠 -D 旗标绕过）。 */
+#include "Std_Types.h"
 
 /* Configuration Type */
 typedef struct {

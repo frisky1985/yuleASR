@@ -73,6 +73,10 @@ typedef uint8 Std_ReturnType;
 #endif
 
 /* ─── Std_VersionInfoType ────────────────────────────────────────────── */
+/* 统一守卫：src/common/autosar_types.h 等副本用同一宏判断，避免"谁先包含谁定义、
+ * 后包含者重复 typedef"（历史上 ComM.h 自带副本导致重定义，只能靠编译旗标绕过）。 */
+#ifndef STD_VERSIONINFO_TYPE_DEFINED
+#define STD_VERSIONINFO_TYPE_DEFINED
 typedef struct {
     uint16 vendorID;
     uint16 moduleID;
@@ -80,6 +84,7 @@ typedef struct {
     uint8  sw_minor_version;
     uint8  sw_patch_version;
 } Std_VersionInfoType;
+#endif
 
 /* ─── Standard constants ────────────────────────────────────────────── */
 #ifndef NULL_PTR

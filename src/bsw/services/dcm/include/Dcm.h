@@ -102,6 +102,10 @@
 #define DCM_UDS_SID_ROUTINE_CONTROL                 (0x31U)
 #define DCM_UDS_SID_REQUEST_DOWNLOAD                (0x34U)
 #define DCM_UDS_SID_REQUEST_UPLOAD                  (0x35U)
+
+/* ISO 14229-1：正响应 SID = 请求 SID + 0x40（如 0x22 -> 0x62）。
+ * 历史实现误用 DCM_E_POSITIVERESPONSE(=0x00) 当作该偏移，导致正响应 SID 与请求相同。 */
+#define DCM_POSITIVE_RESPONSE_SID_OFFSET            (0x40U)
 #define DCM_UDS_SID_TRANSFER_DATA                   (0x36U)
 #define DCM_UDS_SID_REQUEST_TRANSFER_EXIT           (0x37U)
 #define DCM_UDS_SID_REQUEST_FILE_TRANSFER           (0x38U)
@@ -161,7 +165,6 @@ typedef enum {
 *                                    DCM NEGATIVE RESPONSE CODE
 ==================================================================================================*/
 typedef enum {
-    DCM_E_POSITIVERESPONSE = 0x00,
     DCM_E_GENERALREJECT = 0x10,
     DCM_E_SERVICENOTSUPPORTED = 0x11,
     DCM_E_SUBFUNCTIONNOTSUPPORTED = 0x12,

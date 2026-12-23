@@ -31,6 +31,10 @@ cmake_minimum_required(VERSION 3.16)
 set(PERF_COM_SHADOW_CFG   ${CMAKE_SOURCE_DIR}/tests/bsw/services/com/Com_Cfg.h)
 set(PERF_CANIF_SHADOW_CFG ${CMAKE_CURRENT_SOURCE_DIR}/CanIf_BenchCfg.h)
 
+# CanIf_BenchCfg.h 通过 #include "CanIf_Cfg.h" 复用生产配置，需要生产头搜索路径；
+# 该包装会被多个 benchmark 目标 -include，故在本目录统一提供。
+include_directories(${CMAKE_SOURCE_DIR}/src/bsw/ecual/canif/include)
+
 # ------------------------------------------------------------------
 # os_benchmark
 # ------------------------------------------------------------------

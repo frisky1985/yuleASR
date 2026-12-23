@@ -32,8 +32,8 @@
 ==================================================================================================*/
 #define DCM_TRANSFER_INSTANCE_ID            (0x00U)
 
-/* Service SID for responses */
-#define DCM_TRANSFER_RESPONSE_SID_OFFSET    (0x40U)
+/* Service SID for responses：统一使用 Dcm.h 的 ISO 14229-1 偏移定义 */
+#define DCM_TRANSFER_RESPONSE_SID_OFFSET    DCM_POSITIVE_RESPONSE_SID_OFFSET
 
 /* Maximum supported address/size length */
 #define DCM_TRANSFER_MAX_ADDR_LEN           (8U)

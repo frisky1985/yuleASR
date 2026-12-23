@@ -1922,3 +1922,49 @@ core 回溯定位到 glibc `_IO_free_backup_area` 里的 `free()`：
 2. `DCM_E_POSITIVERESPONSE = 0x00` 疑与 ISO 14229 的 0x40 偏移不符（测试已按实现解耦断言）。
 3. `EcuM_Shutdown()` 的 OFF/RESET 分支是硬件死循环，宿主机不可测，需可注入 power-off 钩子。
 4. `Std_VersionInfoType` 在 `Std_Types.h` 与 `ComM.h` 双定义，测试用编译旗标绕过，根治需 src 统一。
+
+## 二十六、第二十轮：类型单一来源与 DCM 正响应缺陷（2026-12-23）
+
+### 26.1 `Std_VersionInfoType` 双定义根治
+
+| 文件 | 改前 | 改后 |
+|:-----|:-----|:-----|
+| `include/autosar/Std_Types.h` | 无条件 `typedef` | 用 `STD_VERSIONINFO_TYPE_DEFINED` 守卫（与 `src/common/autosar_types.h`、OS/LIN 副本同一套机制） |
+| `src/bsw/services/comM/include/ComM.h` | 自带一份 `#ifndef` 副本，且内部不置位 guard | 删除副本，改为 `#include "Std_Types.h"` |
+| `it_bsw_stack` 构建 | `-DSTD_VERSIONINFO_TYPE_DEFINED` + `-include Std_Types.h` 双旗标 | **全部移除**，重新编译通过 |
+
+全仓 5 处 `Std_VersionInfoType` 定义现状：canonical（带 guard）、`src/common/autosar_types.h`（原已带 guard）、OS/LIN 的 `Std_Types.h`（原已带 guard）、ComM（已删除）。重复定义路径归零。
+
+### 26.2 DCM 正响应 SID 缺陷：确认并修正
+
+确认结论：**确实是缺陷**。`Dcm.h` 把 `DCM_E_POSITIVERESPONSE` 放在 NRC 枚举里取 `0x00`，而 `Dcm.c` 用它做 ISO 14229-1 的正响应偏移：
+
+```c
+protocolState->TxBuffer[0] = SID + (uint32_t)(DCM_E_POSITIVERESPONSE);  /* 0x22 + 0x00 = 0x22 */
+```
+
+即所有正响应都原样回显请求 SID（0x10/0x19/0x22/0x27/0x31…），与规范要求的 `SID + 0x40`（0x50/0x59/0x62/0x67/0x71…）不符。旁证：`dcm_transfer.c` 早已用正确的 `DCM_TRANSFER_RESPONSE_SID_OFFSET (0x40U)`，同一模块两套口径。
+
+修正：
+
+1. `Dcm.h` 新增 `DCM_POSITIVE_RESPONSE_SID_OFFSET (0x40U)`，删除 NRC 枚举里的 `DCM_E_POSITIVERESPONSE = 0x00`（无其它引用）；
+2. `Dcm.c` 改用它；`dcm_transfer.c` 的本地偏移改成引用同一宏；
+3. 测试期望同步修正：`test_dcm_uds_matrix.c` 23 处（抽 `POS_RSP()` 宏）、`test_dcm.c` 39 处、`integration_test.c` 1 处（0x22 → 0x62）。
+
+验证：`dcm_uds_matrix_test`、`dcm_test` 均 100% 通过；`it_bsw_stack` 的 VIN 正响应断言为 0x62、DID 0xF190、首字节 `'W'`。
+
+### 26.3 指标
+
+| 维度 | 上轮 | 本轮 |
+|:-----|:-----|:-----|
+| ctest | 243 | 243（全部通过） |
+| 门禁 | 11/11 | **11/11** |
+| 审计八维 | 0 | 0（野键 0 / 待接线 29 / 可选缺失 1703 / 容器 62） |
+| `Std_VersionInfoType` 定义处 | 5（含重复） | **1 个有效定义 + 3 个带守卫的镜像** |
+| DCM 正响应 SID | 回显请求 SID | **ISO 14229-1（+0x40）** |
+
+### 26.4 下一轮
+
+1. `DCM_E_POSITIVERESPONSE` 从 NRC 枚举移除后，若外部脚本/文档仍引用该名字需同步（仓内已零引用）；
+2. OS/LIN 两份 `Std_Types.h` 仍是独立副本（同名、同 guard，靠 include 顺序择一生效），建议长期收敛到 `include/autosar/Std_Types.h`；
+3. `dcm_transfer.c` 之外是否还有模块自算 `SID + 0x40`，建议统一走 `DCM_POSITIVE_RESPONSE_SID_OFFSET`（下轮 grep 收口）。
