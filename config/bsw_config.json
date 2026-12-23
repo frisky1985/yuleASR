@@ -44,6 +44,50 @@
         250000,
         500000,
         1000000
+      ],
+      "can_controller": [
+        {
+          "controller_id": 0,
+          "base_address": 0,
+          "rx_processing": 1,
+          "tx_processing": 1,
+          "bus_off_processing": false,
+          "wakeup_processing": false,
+          "wakeup_support": false,
+          "default_baudrate_index": 0,
+          "baudrate_config": [
+            {
+              "baud_rate": 500000,
+              "prop_seg": 2,
+              "phase_seg1": 6,
+              "phase_seg2": 3,
+              "sync_jump_width": 1,
+              "prescaler": 1
+            }
+          ],
+          "hardware_object": []
+        },
+        {
+          "controller_id": 1,
+          "base_address": 0,
+          "rx_processing": 1,
+          "tx_processing": 1,
+          "bus_off_processing": false,
+          "wakeup_processing": false,
+          "wakeup_support": false,
+          "default_baudrate_index": 0,
+          "baudrate_config": [
+            {
+              "baud_rate": 500000,
+              "prop_seg": 2,
+              "phase_seg1": 6,
+              "phase_seg2": 3,
+              "sync_jump_width": 1,
+              "prescaler": 1
+            }
+          ],
+          "hardware_object": []
+        }
       ]
     },
     "Port": {
@@ -174,7 +218,12 @@
       "version": "1.0.0",
       "general": {
         "dev_error_detect": true,
-        "version_info_api": true
+        "version_info_api": true,
+        "dlc_check": true,
+        "software_filter": true,
+        "read_rx_pdu_data_api": true,
+        "read_tx_pdu_notify_status_api": false,
+        "read_rx_pdu_notify_status_api": false
       },
       "counts": {
         "controllers": 1,
@@ -189,7 +238,39 @@
       },
       "baudrate": {
         "default_kbps": 500
-      }
+      },
+      "canif_controller": [
+        {
+          "controller_id": 0,
+          "baud_rate": 500000,
+          "baud_rate_config": 0,
+          "default_mode": 3,
+          "wakeup_support": true,
+          "wakeup_notification": false,
+          "bus_off_notification": false,
+          "error_notification": false
+        }
+      ],
+      "canif_hrh": [
+        { "hrh": 0, "controller_id": 0, "software_filtering": true },
+        { "hrh": 1, "controller_id": 0, "software_filtering": true }
+      ],
+      "canif_hth": [
+        { "hth": 0, "controller_id": 0 },
+        { "hth": 1, "controller_id": 0 }
+      ],
+      "canif_tx_pdu": [
+        { "pdu_id": 0, "can_id": 256, "can_id_type": 0, "hth": 0, "controller_id": 0, "length": 8, "tx_confirmation": true, "user_type": false, "fd_frame": false },
+        { "pdu_id": 1, "can_id": 512, "can_id_type": 0, "hth": 0, "controller_id": 0, "length": 4, "tx_confirmation": true, "user_type": false, "fd_frame": false },
+        { "pdu_id": 2, "can_id": 768, "can_id_type": 0, "hth": 1, "controller_id": 0, "length": 2, "tx_confirmation": true, "user_type": false, "fd_frame": false },
+        { "pdu_id": 3, "can_id": 1792, "can_id_type": 0, "hth": 1, "controller_id": 0, "length": 8, "tx_confirmation": true, "user_type": false, "fd_frame": false }
+      ],
+      "canif_rx_pdu": [
+        { "pdu_id": 0, "can_id": 336, "can_id_mask": 2047, "can_id_type": 0, "hrh": 0, "controller_id": 0, "length": 2, "rx_indication": true },
+        { "pdu_id": 1, "can_id": 592, "can_id_mask": 2047, "can_id_type": 0, "hrh": 0, "controller_id": 0, "length": 4, "rx_indication": true },
+        { "pdu_id": 2, "can_id": 848, "can_id_mask": 2047, "can_id_type": 0, "hrh": 1, "controller_id": 0, "length": 4, "rx_indication": true },
+        { "pdu_id": 3, "can_id": 1536, "can_id_mask": 2047, "can_id_type": 0, "hrh": 1, "controller_id": 0, "length": 8, "rx_indication": true }
+      ]
     },
     "IoHwAb": {
       "name": "IoHwAb",

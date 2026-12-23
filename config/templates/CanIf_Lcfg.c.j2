@@ -1,0 +1,100 @@
+/*==================================================================================================
+* Project              : YuleTech AutoSAR BSW
+* Platform             : NXP i.MX8M Mini
+* Dependencies         : Can
+*
+* Copyright (c) 2026 Shanghai Yule Electronics Technology Co., Ltd.
+* All rights reserved.
+*
+* SPDX-License-Identifier: MIT
+*
+*================================================================================================*/
+
+/**
+ * @file CanIf_Lcfg.c
+ * @brief CAN Interface Link-Time Configuration
+ */
+
+#include "CanIf.h"
+#include "CanIf_Cfg.h"
+
+/* Controller Configuration */
+static const CanIf_ControllerConfigType CanIf_Controllers[{{ module.canif_controller | length }}] = {
+{% for c in module.canif_controller %}    {
+        .ControllerId = {{ c.controller_id }}U,
+        .BaudRate = {{ c.baud_rate }}U,
+        .BaudRateConfig = {{ c.baud_rate_config }}U,
+        .DefaultMode = {{ c.default_mode }}U,
+        .WakeupSupport = {{ "TRUE" if c.wakeup_support else "FALSE" }},
+        .WakeupNotification = {{ "TRUE" if c.wakeup_notification else "FALSE" }},
+        .BusOffNotification = {{ "TRUE" if c.bus_off_notification else "FALSE" }},
+        .ErrorNotification = {{ "TRUE" if c.error_notification else "FALSE" }}
+    }{{ "," if not loop.last }}
+{% endfor %}};
+
+/* Receive Hardware Object Handles */
+static const CanIf_HrhConfigType CanIf_HrhConfigs[{{ module.canif_hrh | length }}] = {
+{% for h in module.canif_hrh %}    {
+        .Hrh = {{ h.hrh }}U,
+        .ControllerId = {{ h.controller_id }}U,
+        .SoftwareFiltering = {{ "TRUE" if h.software_filtering else "FALSE" }}
+    }{{ "," if not loop.last }}
+{% endfor %}};
+
+/* Transmit Hardware Object Handles */
+static const CanIf_HthConfigType CanIf_HthConfigs[{{ module.canif_hth | length }}] = {
+{% for h in module.canif_hth %}    {
+        .Hth = {{ h.hth }}U,
+        .ControllerId = {{ h.controller_id }}U
+    }{{ "," if not loop.last }}
+{% endfor %}};
+
+/* Transmit L-PDU Configuration */
+static const CanIf_TxPduConfigType CanIf_TxPdus[{{ module.canif_tx_pdu | length }}] = {
+{% for p in module.canif_tx_pdu %}    {
+        .PduId = {{ p.pdu_id }}U,
+        .CanId = {{ p.can_id }}U,
+        .CanIdType = {{ p.can_id_type }}U,
+        .Hth = {{ p.hth }}U,
+        .ControllerId = {{ p.controller_id }}U,
+        .Length = {{ p.length }}U,
+        .TxConfirmation = {{ "TRUE" if p.tx_confirmation else "FALSE" }},
+        .UserType = {{ "TRUE" if p.user_type else "FALSE" }},
+        .FdFrame = {{ "TRUE" if p.fd_frame else "FALSE" }}
+    }{{ "," if not loop.last }}
+{% endfor %}};
+
+/* Receive L-PDU Configuration */
+static const CanIf_RxPduConfigType CanIf_RxPdus[{{ module.canif_rx_pdu | length }}] = {
+{% for p in module.canif_rx_pdu %}    {
+        .PduId = {{ p.pdu_id }}U,
+        .CanId = {{ p.can_id }}U,
+        .CanIdMask = {{ p.can_id_mask }}U,
+        .CanIdType = {{ p.can_id_type }}U,
+        .Hrh = {{ p.hrh }}U,
+        .ControllerId = {{ p.controller_id }}U,
+        .Length = {{ p.length }}U,
+        .RxIndication = {{ "TRUE" if p.rx_indication else "FALSE" }}
+    }{{ "," if not loop.last }}
+{% endfor %}};
+
+/* Configuration */
+const CanIf_ConfigType CanIf_Config = {
+    .Controllers = CanIf_Controllers,
+    .NumControllers = {{ module.canif_controller | length }}U,
+    .HrhConfigs = CanIf_HrhConfigs,
+    .NumHrhConfigs = {{ module.canif_hrh | length }}U,
+    .HthConfigs = CanIf_HthConfigs,
+    .NumHthConfigs = {{ module.canif_hth | length }}U,
+    .TxPdus = CanIf_TxPdus,
+    .NumTxPdus = {{ module.canif_tx_pdu | length }}U,
+    .RxPdus = CanIf_RxPdus,
+    .NumRxPdus = {{ module.canif_rx_pdu | length }}U,
+    .DevErrorDetect = {{ "TRUE" if module.general.dev_error_detect | default(true) else "FALSE" }},
+    .VersionInfoApi = {{ "TRUE" if module.general.version_info_api | default(true) else "FALSE" }},
+    .DLCCheck = {{ "TRUE" if module.general.dlc_check | default(true) else "FALSE" }},
+    .SoftwareFilter = {{ "TRUE" if module.general.software_filter | default(true) else "FALSE" }},
+    .ReadRxPduDataApi = {{ "TRUE" if module.general.read_rx_pdu_data_api | default(true) else "FALSE" }},
+    .ReadTxPduNotifyStatusApi = {{ "TRUE" if module.general.read_tx_pdu_notify_status_api | default(false) else "FALSE" }},
+    .ReadRxPduNotifyStatusApi = {{ "TRUE" if module.general.read_rx_pdu_notify_status_api | default(false) else "FALSE" }}
+};

@@ -1753,3 +1753,62 @@ core 回溯定位到 glibc `_IO_free_backup_area` 里的 `free()`：
    仍在仓内，是这批野键的历史来源，待清理。
 4. `src/bsw/ecual/memif` 删除后，`ecual/CMakeLists.txt` 的 shim 名单仍留着 `memif` 字样（无害），
    下轮统一收敛注释。
+
+## 二十三、第十七轮：Can/CanIf 配置表落地 + 旧模板清理（2026-12-23）
+
+### 23.1 `Can_Config`：从 `{0U}` 占位到契约生成的控制器表
+
+| 项 | 改前 | 改后 |
+|:---|:-----|:-----|
+| 定义 | `const Can_ConfigType Can_Config = { 0U };`（无控制器表） | 2 个控制器 + 每控制器独立波特率表的真实 `Can_Config` |
+| 来源 | 手写 | 契约 `source` 产物：`config/generated/Can_Lcfg.c` ↔ [`Can_Lcfg.c`](file:///workspace/src/bsw/mcal/can/src/Can_Lcfg.c) 逐字节同源（审计"源级同源 6 个，差距 0"） |
+| 实例 | 无 `can_controller` 实例（容器声明空转） | `bsw_config.json` 增 2 个实例：controller 0/1，各带 1 条 `baudrate_config`（500 kbit/s，时序 2/6/3/1/1） |
+| `CAN_NUM_BAUDRATE_CONFIGS` | 硬编码 `3U`（与配置里 4 档 `supported_baudrates` 矛盾） | 由配置推导为 `1U`（每控制器一套默认时序；多档位时序无实现，不再虚报） |
+| 死全局 | `extern const Can_ConfigType* const Can_ConfigPtr`（`Can.c` 内本就是 `static`，这份全局无人引用） | 删除 |
+
+时序取值来自仓库内已验证的 QEMU 环回配置（`tests/qemu_full_stack/p2a_can_loopback/Can_Qemu_Lcfg.c`），不是凭空的寄存器值。
+`HardwareObjects` 保持 `NULL_PTR`/`0U`：`Can.c` 与 HW 层从不读这两个字段（`grep HardwareObjects` 无消费点），因此不伪造 16 个 HOH 表项。
+
+### 23.2 `CanIf_Config`：首次真正落地
+
+改前只有 `extern const CanIf_ConfigType CanIf_Config;`，**全仓唯一一份定义在 `tests/integration/bsw/integration_test.c`（不参与构建）**，
+即生产侧链接实际是悬空的。本轮补齐：
+
+| 项 | 改后 |
+|:---|:-----|
+| 契约容器 | 新增 5 个：`canif_controller` / `canif_hrh` / `canif_hth` / `canif_tx_pdu` / `canif_rx_pdu`（均带 `unique`） |
+| 实例 | 1 / 2 / 2 / 4 / 4，表值沿用原 Lcfg 的平台示例：TX `0x100/0x200/0x300/0x700`、RX `0x150/0x250/0x350/0x600`（掩码 `0x7FF`），行为不漂移 |
+| 落地 | `config/generated/CanIf_Lcfg.c` ↔ [`CanIf_Lcfg.c`](file:///workspace/src/bsw/ecual/canif/src/CanIf_Lcfg.c) 逐字节同源，定义 `CanIf_Config` 及 5 张静态表 |
+| 开关回归 | 上一轮因"字段有、装配无"删除的 5 个开关重新进契约：`CANIF_DLC_CHECK`、`CANIF_SOFTWARE_FILTER`、`CANIF_READ_RX_PDU_DATA_API`、`CANIF_READ_TX_PDU_NOTIFY_STATUS_API`、`CANIF_READ_RX_PDU_NOTIFY_STATUS_API`（配置头宏 + 配置结构体字段双落） |
+| 命名冲突 | 集成测试内的同名定义改为 `itCanIf_Config`，避免与库内定义重复符号 |
+
+一致性：`CANIF_NUM_TX_PDUS=4`、`CANIF_NUM_RX_PDUS=4`、`CANIF_HTH_CNT=2`、`CANIF_HOH_CNT=4` 与实例数逐一对齐（2 HRH + 2 HTH = 4 HOH）。
+
+### 23.3 清理 `config/templates` 下的 20 份旧头
+
+删除 `config/templates/*.h` 与 `config/templates/templates/*.h` 共 20 份（`Can/CanIf/Com/Gpt/IoHwAb/Mcu/NvM/PduR/Port/Spi` 各两套）：
+
+- 生成器只 glob `*.j2`，这 20 份从未被消费；
+- 它们正是上一轮 24 个野键的历史来源（旧头里还写着 `CAN_WAKEUP_SUPPORT`、`CANIF_DLC_CHECK`、`MCU_CORE_COUNT` 等已无实现的宏），保留会继续制造"配置看起来存在"的假象；
+- 本轮净删除 1909 行，其中 ~1800 行来自这批旧头。
+
+### 23.4 指标
+
+| 维度 | 上轮 | 本轮 |
+|:-----|:-----|:-----|
+| 源级同源产物 | 4（Os/RamSafety/BswM/Com） | **6**（+Can_Lcfg、+CanIf_Lcfg） |
+| 配置容器 | 58 | **63**（+5 CanIf 容器） |
+| 模板 | 92 | **94**（+2 个 Lcfg 模板） |
+| 野键 / 已建模待接线 | 0 / 30 | 0 / 30 |
+| 可选缺失 | 1709 | **1703** |
+| 交付头 / 契约覆盖 | 95 / 95 | 95 / 95 |
+| 旧模板文件 | 20 | **0** |
+| ctest | 241 | 241 |
+| 门禁 | 11/11 | **11/11** |
+
+### 23.5 下一轮
+
+1. `Can_HardwareObjectType`（HOH）目前是契约里唯一"无消费点"的容器：要么在 `Can_Write`/HW 层接入 HOH 过滤表，要么按 ECUC 导出用途明确标注；
+2. `Can` 的 `supported_baudrates`（4 档）尚未有对应时序表，`Can_SetBaudrate` API 也不存在——多波特率能力是"配置有、实现无"的下一处；
+3. `CanIf` 的 `CANIF_CONTROLLER_CNT` 仍是模板硬编码 `1U`（与 `counts.controllers` 未联动），建议下轮改为从配置推导；
+4. `tests/integration/bsw/integration_test.c`、`tests/integration/ecual/test_mcal_canif_integration.c` 仍未纳入 CMake，建议把这两个集成测试并入 ctest，避免再次出现"同名定义只在不可构建文件里"的盲区。

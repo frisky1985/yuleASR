@@ -22,6 +22,11 @@
 *================================================================================================*/
 #define CANIF_DEV_ERROR_DETECT    STD_ON
 #define CANIF_VERSION_INFO_API    STD_ON
+#define CANIF_DLC_CHECK    STD_ON
+#define CANIF_SOFTWARE_FILTER    STD_ON
+#define CANIF_READ_RX_PDU_DATA_API    STD_ON
+#define CANIF_READ_TX_PDU_NOTIFY_STATUS_API    STD_OFF
+#define CANIF_READ_RX_PDU_NOTIFY_STATUS_API    STD_OFF
 
 /*==================================================================================================
 *                                    Module Configuration Counts

@@ -22,6 +22,11 @@
 *================================================================================================*/
 #define CANIF_DEV_ERROR_DETECT    {% if module.general.dev_error_detect | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
 #define CANIF_VERSION_INFO_API    {% if module.general.version_info_api | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
+#define CANIF_DLC_CHECK    {% if module.general.dlc_check | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
+#define CANIF_SOFTWARE_FILTER    {% if module.general.software_filter | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
+#define CANIF_READ_RX_PDU_DATA_API    {% if module.general.read_rx_pdu_data_api | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
+#define CANIF_READ_TX_PDU_NOTIFY_STATUS_API    {% if module.general.read_tx_pdu_notify_status_api | default(false) %}STD_ON{% else %}STD_OFF{% endif %}
+#define CANIF_READ_RX_PDU_NOTIFY_STATUS_API    {% if module.general.read_rx_pdu_notify_status_api | default(false) %}STD_ON{% else %}STD_OFF{% endif %}
 
 /*==================================================================================================
 *                                    Module Configuration Counts

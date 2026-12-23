@@ -1,7 +1,7 @@
 /*==================================================================================================
 * Project              : YuleTech AutoSAR BSW
 * Platform             : NXP i.MX8M Mini
-* Dependencies         : ...
+* Dependencies         : Can
 *
 * Copyright (c) 2026 Shanghai Yule Electronics Technology Co., Ltd.
 * All rights reserved.
@@ -9,167 +9,164 @@
 * SPDX-License-Identifier: MIT
 *
 *================================================================================================*/
-/* @req SWS_CanIf_00001 @req SWS_CanIf_00002 @req SWS_CanIf_00003 */
 
-
-/*
- * CanIf_Lcfg.c
- * CAN Interface Link-Time Configuration
- * AUTOSAR-compliant implementation
+/**
+ * @file CanIf_Lcfg.c
+ * @brief CAN Interface Link-Time Configuration
  */
 
 #include "CanIf.h"
+#include "CanIf_Cfg.h"
 
-/*=============================================================================
- * Hardware Object Handle (HOH) Configuration
- *=============================================================================
- * Maps logical HOHs to physical CAN driver objects
- */
-const CanIf_HohCfgType CanIf_HohCfg[CANIF_HOH_CNT] =
-{
-    /* HTH 0 - Controller 0, Tx HOH, driver object 0 */
+/* Controller Configuration */
+static const CanIf_ControllerConfigType CanIf_Controllers[1] = {
     {
-        /* controllerId */    CANIF_CONTROLLER_0,
-        /* isTx */            TRUE,
-        /* driverObjId */     0U
-    },
-    /* HTH 1 - Controller 0, Tx HOH, driver object 1 */
-    {
-        /* controllerId */    CANIF_CONTROLLER_0,
-        /* isTx */            TRUE,
-        /* driverObjId */     1U
-    },
-    /* HRH 0 - Controller 0, Rx HOH, driver object 0 */
-    {
-        /* controllerId */    CANIF_CONTROLLER_0,
-        /* isTx */            FALSE,
-        /* driverObjId */     0U
-    },
-    /* HRH 1 - Controller 0, Rx HOH, driver object 1 */
-    {
-        /* controllerId */    CANIF_CONTROLLER_0,
-        /* isTx */            FALSE,
-        /* driverObjId */     1U
+        .ControllerId = 0U,
+        .BaudRate = 500000U,
+        .BaudRateConfig = 0U,
+        .DefaultMode = 3U,
+        .WakeupSupport = TRUE,
+        .WakeupNotification = FALSE,
+        .BusOffNotification = FALSE,
+        .ErrorNotification = FALSE
     }
 };
 
-/*=============================================================================
- * Transmit L-PDU Configuration
- *=============================================================================
- * Configuration for outgoing CAN messages
- */
-const CanIf_TxPduCfgType CanIf_TxPduCfg[CANIF_TX_LPDU_CNT] =
-{
-    /* Tx L-PDU 0: Engine RPM (0x100) via HTH_0 */
+/* Receive Hardware Object Handles */
+static const CanIf_HrhConfigType CanIf_HrhConfigs[2] = {
     {
-        /* pduId */           CANIF_TX_LPDU_0,
-        /* canId */           0x100U,
-        /* hthId */           CANIF_HTH_0,
-        /* controllerId */    CANIF_CONTROLLER_0,
-        /* dlc */             8U,
-        /* fdFrame */         FALSE
+        .Hrh = 0U,
+        .ControllerId = 0U,
+        .SoftwareFiltering = TRUE
     },
-    /* Tx L-PDU 1: Vehicle Speed (0x200) via HTH_0 */
     {
-        /* pduId */           CANIF_TX_LPDU_1,
-        /* canId */           0x200U,
-        /* hthId */           CANIF_HTH_0,
-        /* controllerId */    CANIF_CONTROLLER_0,
-        /* dlc */             4U,
-        /* fdFrame */         FALSE
-    },
-    /* Tx L-PDU 2: Temperature (0x300) via HTH_1 */
-    {
-        /* pduId */           CANIF_TX_LPDU_2,
-        /* canId */           0x300U,
-        /* hthId */           CANIF_HTH_1,
-        /* controllerId */    CANIF_CONTROLLER_0,
-        /* dlc */             2U,
-        /* fdFrame */         FALSE
-    },
-    /* Tx L-PDU 3: Diagnostics (0x700) via HTH_1 */
-    {
-        /* pduId */           CANIF_TX_LPDU_3,
-        /* canId */           0x700U,
-        /* hthId */           CANIF_HTH_1,
-        /* controllerId */    CANIF_CONTROLLER_0,
-        /* dlc */             8U,
-        /* fdFrame */         FALSE
+        .Hrh = 1U,
+        .ControllerId = 0U,
+        .SoftwareFiltering = TRUE
     }
 };
 
-/*=============================================================================
- * Receive L-PDU Configuration
- *=============================================================================
- * Configuration for incoming CAN message reception
- */
-const CanIf_RxPduCfgType CanIf_RxPduCfg[CANIF_RX_LPDU_CNT] =
-{
-    /* Rx L-PDU 0: Throttle Position (0x150) via HRH_0 */
+/* Transmit Hardware Object Handles */
+static const CanIf_HthConfigType CanIf_HthConfigs[2] = {
     {
-        /* pduId */           CANIF_RX_LPDU_0,
-        /* canId */           0x150U,
-        /* canIdMask */       0x7FFU,  /* Exact match */
-        /* hohId */           CANIF_HRH_0,
-        /* controllerId */    CANIF_CONTROLLER_0,
-        /* dlc */             2U
+        .Hth = 0U,
+        .ControllerId = 0U
     },
-    /* Rx L-PDU 1: Brake Pressure (0x250) via HRH_0 */
     {
-        /* pduId */           CANIF_RX_LPDU_1,
-        /* canId */           0x250U,
-        /* canIdMask */       0x7FFU,  /* Exact match */
-        /* hohId */           CANIF_HRH_0,
-        /* controllerId */    CANIF_CONTROLLER_0,
-        /* dlc */             4U
-    },
-    /* Rx L-PDU 2: Steering Angle (0x350) via HRH_1 */
-    {
-        /* pduId */           CANIF_RX_LPDU_2,
-        /* canId */           0x350U,
-        /* canIdMask */       0x7FFU,  /* Exact match */
-        /* hohId */           CANIF_HRH_1,
-        /* controllerId */    CANIF_CONTROLLER_0,
-        /* dlc */             4U
-    },
-    /* Rx L-PDU 3: Diagnostic Requests (0x600) via HRH_1 */
-    {
-        /* pduId */           CANIF_RX_LPDU_3,
-        /* canId */           0x600U,
-        /* canIdMask */       0x7FFU,  /* Exact match */
-        /* hohId */           CANIF_HRH_1,
-        /* controllerId */    CANIF_CONTROLLER_0,
-        /* dlc */             8U
+        .Hth = 1U,
+        .ControllerId = 0U
     }
 };
 
-/*=============================================================================
- * Controller Configuration
- *=============================================================================
- * CAN controller configuration
- */
-const CanIf_ControllerCfgType CanIf_ControllerCfg[CANIF_CONTROLLER_CNT] =
-{
+/* Transmit L-PDU Configuration */
+static const CanIf_TxPduConfigType CanIf_TxPdus[4] = {
     {
-        /* controllerId */    CANIF_CONTROLLER_0,
-        /* initMode */        CANIF_CS_STOPPED
+        .PduId = 0U,
+        .CanId = 256U,
+        .CanIdType = 0U,
+        .Hth = 0U,
+        .ControllerId = 0U,
+        .Length = 8U,
+        .TxConfirmation = TRUE,
+        .UserType = FALSE,
+        .FdFrame = FALSE
+    },
+    {
+        .PduId = 1U,
+        .CanId = 512U,
+        .CanIdType = 0U,
+        .Hth = 0U,
+        .ControllerId = 0U,
+        .Length = 4U,
+        .TxConfirmation = TRUE,
+        .UserType = FALSE,
+        .FdFrame = FALSE
+    },
+    {
+        .PduId = 2U,
+        .CanId = 768U,
+        .CanIdType = 0U,
+        .Hth = 1U,
+        .ControllerId = 0U,
+        .Length = 2U,
+        .TxConfirmation = TRUE,
+        .UserType = FALSE,
+        .FdFrame = FALSE
+    },
+    {
+        .PduId = 3U,
+        .CanId = 1792U,
+        .CanIdType = 0U,
+        .Hth = 1U,
+        .ControllerId = 0U,
+        .Length = 8U,
+        .TxConfirmation = TRUE,
+        .UserType = FALSE,
+        .FdFrame = FALSE
     }
 };
 
-/*=============================================================================
- * Rx L-PDU to HOH Mapping Table
- *=============================================================================
- * Lookup table for fast PDU dispatching on reception
- * Maps HOH indices to Rx PDU indices (or 0xFF for unused)
- */
-const CanIf_PduIdType CanIf_RxPduHohMap[CANIF_HOH_CNT][CANIF_RX_LPDU_CNT] =
-{
-    /* HTH 0 - Not used for Rx */
-    { 0xFFU, 0xFFU, 0xFFU, 0xFFU },
-    /* HTH 1 - Not used for Rx */
-    { 0xFFU, 0xFFU, 0xFFU, 0xFFU },
-    /* HRH 0 - Receives PDUs 0 and 1 */
-    { 0x00U, 0x01U, 0xFFU, 0xFFU },
-    /* HRH 1 - Receives PDUs 2 and 3 */
-    { 0xFFU, 0xFFU, 0x02U, 0x03U }
+/* Receive L-PDU Configuration */
+static const CanIf_RxPduConfigType CanIf_RxPdus[4] = {
+    {
+        .PduId = 0U,
+        .CanId = 336U,
+        .CanIdMask = 2047U,
+        .CanIdType = 0U,
+        .Hrh = 0U,
+        .ControllerId = 0U,
+        .Length = 2U,
+        .RxIndication = TRUE
+    },
+    {
+        .PduId = 1U,
+        .CanId = 592U,
+        .CanIdMask = 2047U,
+        .CanIdType = 0U,
+        .Hrh = 0U,
+        .ControllerId = 0U,
+        .Length = 4U,
+        .RxIndication = TRUE
+    },
+    {
+        .PduId = 2U,
+        .CanId = 848U,
+        .CanIdMask = 2047U,
+        .CanIdType = 0U,
+        .Hrh = 1U,
+        .ControllerId = 0U,
+        .Length = 4U,
+        .RxIndication = TRUE
+    },
+    {
+        .PduId = 3U,
+        .CanId = 1536U,
+        .CanIdMask = 2047U,
+        .CanIdType = 0U,
+        .Hrh = 1U,
+        .ControllerId = 0U,
+        .Length = 8U,
+        .RxIndication = TRUE
+    }
+};
+
+/* Configuration */
+const CanIf_ConfigType CanIf_Config = {
+    .Controllers = CanIf_Controllers,
+    .NumControllers = 1U,
+    .HrhConfigs = CanIf_HrhConfigs,
+    .NumHrhConfigs = 2U,
+    .HthConfigs = CanIf_HthConfigs,
+    .NumHthConfigs = 2U,
+    .TxPdus = CanIf_TxPdus,
+    .NumTxPdus = 4U,
+    .RxPdus = CanIf_RxPdus,
+    .NumRxPdus = 4U,
+    .DevErrorDetect = TRUE,
+    .VersionInfoApi = TRUE,
+    .DLCCheck = TRUE,
+    .SoftwareFilter = TRUE,
+    .ReadRxPduDataApi = TRUE,
+    .ReadTxPduNotifyStatusApi = FALSE,
+    .ReadRxPduNotifyStatusApi = FALSE
 };

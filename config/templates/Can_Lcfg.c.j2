@@ -1,0 +1,60 @@
+/*==================================================================================================
+* Project              : YuleTech AutoSAR BSW
+* Platform             : NXP i.MX8M Mini
+* Dependencies         : Mcu
+*
+* Copyright (c) 2026 Shanghai Yule Electronics Technology Co., Ltd.
+* All rights reserved.
+*
+* SPDX-License-Identifier: MIT
+*
+*================================================================================================*/
+/* @req SWS_Can_00001 @req SWS_Can_00002 @req SWS_Can_00003 */
+
+/**
+ * @file Can_Lcfg.c
+ * @brief CAN Link-Time Configuration
+ */
+
+#include "Can.h"
+#include "Can_Cfg.h"
+
+/* Baudrate Configurations */
+{% for ctrl in module.can_controller %}
+static const Can_BaudrateConfigType Can_BaudrateConfig_{{ ctrl.controller_id }}[{{ ctrl.baudrate_config | length }}] = {
+{% for b in ctrl.baudrate_config %}    {
+        .BaudRate = {{ b.baud_rate }}U,
+        .PropSeg = {{ b.prop_seg }}U,
+        .PhaseSeg1 = {{ b.phase_seg1 }}U,
+        .PhaseSeg2 = {{ b.phase_seg2 }}U,
+        .SyncJumpWidth = {{ b.sync_jump_width }}U,
+        .Prescaler = {{ b.prescaler }}U
+    }{{ "," if not loop.last }}
+{% endfor %}};
+{% endfor %}
+
+/* Controller Configurations */
+static const Can_ControllerConfigType Can_Controllers[{{ module.can_controller | length }}] = {
+{% for ctrl in module.can_controller %}    {
+        .ControllerId = {{ ctrl.controller_id }}U,
+        .BaseAddress = {{ ctrl.base_address }}U,
+        .BaudrateConfigs = Can_BaudrateConfig_{{ ctrl.controller_id }},
+        .NumBaudrateConfigs = {{ ctrl.baudrate_config | length }}U,
+        .HardwareObjects = NULL_PTR,
+        .NumHardwareObjects = 0U,
+        .RxProcessing = {{ ctrl.rx_processing }}U,
+        .TxProcessing = {{ ctrl.tx_processing }}U,
+        .BusOffProcessing = {{ "TRUE" if ctrl.bus_off_processing else "FALSE" }},
+        .WakeupProcessing = {{ "TRUE" if ctrl.wakeup_processing else "FALSE" }},
+        .WakeupSupport = {{ "TRUE" if ctrl.wakeup_support else "FALSE" }},
+        .DefaultBaudrateIndex = {{ ctrl.default_baudrate_index }}U
+    }{{ "," if not loop.last }}
+{% endfor %}};
+
+/* Configuration */
+const Can_ConfigType Can_Config = {
+    .Controllers = Can_Controllers,
+    .NumControllers = {{ module.can_controller | length }}U,
+    .DevErrorDetect = {{ "TRUE" if module.general.dev_error_detect | default(true) else "FALSE" }},
+    .VersionInfoApi = {{ "TRUE" if module.general.version_info_api | default(true) else "FALSE" }}
+};

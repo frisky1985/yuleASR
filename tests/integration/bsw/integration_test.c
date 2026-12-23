@@ -573,7 +573,7 @@ static const CanIf_RxPduConfigType itCanIf_RxPdus[IT_CANIF_NUM_RX_PDUS] = {
     { .PduId = 11U, .CanId = 0x303U, .CanIdMask = 0x7FFU, .CanIdType = CANIF_CANID_TYPE_STANDARD, .Hrh = 0U, .ControllerId = 0U, .Length = 8U, .RxIndication = FALSE }
 };
 
-const CanIf_ConfigType CanIf_Config = {
+const CanIf_ConfigType itCanIf_Config = {
     .Controllers = itCanIf_Controllers,
     .NumControllers = IT_CANIF_NUM_CONTROLLERS,
     .HrhConfigs = itCanIf_HrhConfigs,
@@ -924,7 +924,7 @@ static void setUp(void)
     Wdg_Init(&Wdg_Config);
 
     /* Initialize ECUAL layer */
-    CanIf_Init(&CanIf_Config);
+    CanIf_Init(&itCanIf_Config);
     CanTp_Init(&CanTp_Config);
     MemIf_Init(&MemIf_Config);
     Fee_Init(&Fee_Config);

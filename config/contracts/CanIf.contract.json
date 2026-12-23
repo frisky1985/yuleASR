@@ -9,12 +9,22 @@
     {
       "kind": "header",
       "path": "config/generated/CanIf_Cfg.h"
+    },
+    {
+      "kind": "source",
+      "path": "config/generated/CanIf_Lcfg.c",
+      "implementation": "src/bsw/ecual/canif/src/CanIf_Lcfg.c"
     }
   ],
   "dependencies": ["Can"],
   "parameters": [
     { "key": "general.dev_error_detect", "macro": "CANIF_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
     { "key": "general.version_info_api", "macro": "CANIF_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.dlc_check", "macro": "CANIF_DLC_CHECK", "type": "boolean", "default": true, "description": "DLC 越界检查（CanIf_Transmit 入口）" },
+    { "key": "general.software_filter", "macro": "CANIF_SOFTWARE_FILTER", "type": "boolean", "default": true, "description": "软件过滤开关（HRH 级过滤的模块级总开关）" },
+    { "key": "general.read_rx_pdu_data_api", "macro": "CANIF_READ_RX_PDU_DATA_API", "type": "boolean", "default": true, "description": "可选接口 CanIf_ReadRxPduData" },
+    { "key": "general.read_tx_pdu_notify_status_api", "macro": "CANIF_READ_TX_PDU_NOTIFY_STATUS_API", "type": "boolean", "default": false, "description": "可选接口 CanIf_ReadTxNotifStatus" },
+    { "key": "general.read_rx_pdu_notify_status_api", "macro": "CANIF_READ_RX_PDU_NOTIFY_STATUS_API", "type": "boolean", "default": false, "description": "可选接口 CanIf_ReadRxNotifStatus" },
     { "key": "counts.controllers", "macro": "CANIF_NUM_CONTROLLERS", "type": "integer", "default": 1, "min": 1, "description": "CAN 控制器数量" },
     { "key": "counts.transceivers", "macro": "CANIF_NUM_TRANSCEIVERS", "type": "integer", "default": 1, "min": 0, "description": "CAN 收发器数量" },
     { "key": "counts.tx_pdus", "macro": "CANIF_NUM_TX_PDUS", "type": "integer", "default": 4, "min": 0, "description": "发送 L-PDU 数量" },
@@ -31,5 +41,82 @@
     { "key": "features.wakeup_support", "macro": "CANIF_WAKEUP_SUPPORT", "type": "boolean", "default": true, "description": "总线唤醒支持" },
     { "key": "errors.param_canid", "macro": "CANIF_E_PARAM_CANID", "type": "integer", "default": 1, "min": 0, "max": 255, "description": "非法 CAN ID 的 DET 错误码" },
     { "key": "errors.param_dlc", "macro": "CANIF_E_PARAM_DLC", "type": "integer", "default": 2, "min": 0, "max": 255, "description": "非法 DLC 的 DET 错误码" }
+  ],
+  "containers": [
+    {
+      "key": "canif_controller",
+      "name": "CanIfController",
+      "multiplicity": "0..*",
+      "unique": ["controller_id"],
+      "description": "CAN 控制器配置，对应 CanIf_ControllerConfigType",
+      "parameters": [
+        { "key": "controller_id", "type": "integer", "default": 0, "min": 0, "max": 31, "description": "控制器编号（CanIf_ConfigType.Controllers[i].ControllerId）" },
+        { "key": "baud_rate", "type": "integer", "default": 500000, "min": 1, "description": "波特率（bit/s）" },
+        { "key": "baud_rate_config", "type": "integer", "default": 0, "min": 0, "description": "Can 驱动侧波特率配置索引" },
+        { "key": "default_mode", "type": "enum", "default": 3, "values": [0, 1, 2, 3], "description": "初始控制器模式：0=UNINIT 1=SLEEP 2=STARTED 3=STOPPED" },
+        { "key": "wakeup_support", "type": "boolean", "default": true, "description": "控制器唤醒支持" },
+        { "key": "wakeup_notification", "type": "boolean", "default": false, "description": "唤醒事件回调" },
+        { "key": "bus_off_notification", "type": "boolean", "default": false, "description": "BusOff 回调" },
+        { "key": "error_notification", "type": "boolean", "default": false, "description": "控制器错误回调" }
+      ]
+    },
+    {
+      "key": "canif_hrh",
+      "name": "CanIfHrh",
+      "multiplicity": "0..*",
+      "unique": ["hrh"],
+      "description": "接收硬件对象句柄，对应 CanIf_HrhConfigType",
+      "parameters": [
+        { "key": "hrh", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "HRH 编号" },
+        { "key": "controller_id", "type": "integer", "default": 0, "min": 0, "max": 31, "description": "所属控制器" },
+        { "key": "software_filtering", "type": "boolean", "default": true, "description": "该句柄是否启用软件过滤" }
+      ]
+    },
+    {
+      "key": "canif_hth",
+      "name": "CanIfHth",
+      "multiplicity": "0..*",
+      "unique": ["hth"],
+      "description": "发送硬件对象句柄，对应 CanIf_HthConfigType",
+      "parameters": [
+        { "key": "hth", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "HTH 编号" },
+        { "key": "controller_id", "type": "integer", "default": 0, "min": 0, "max": 31, "description": "所属控制器" }
+      ]
+    },
+    {
+      "key": "canif_tx_pdu",
+      "name": "CanIfTxPdu",
+      "multiplicity": "0..*",
+      "unique": ["pdu_id"],
+      "description": "发送 L-PDU 配置，对应 CanIf_TxPduConfigType",
+      "parameters": [
+        { "key": "pdu_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "发送 L-PDU 句柄（数组下标）" },
+        { "key": "can_id", "type": "integer", "default": 0, "min": 0, "description": "CAN 标识符" },
+        { "key": "can_id_type", "type": "enum", "default": 0, "values": [0, 1], "description": "0=标准帧 1=扩展帧" },
+        { "key": "hth", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "使用的 HTH" },
+        { "key": "controller_id", "type": "integer", "default": 0, "min": 0, "max": 31, "description": "所属控制器" },
+        { "key": "length", "type": "integer", "default": 8, "min": 0, "max": 64, "description": "DLC（字节）" },
+        { "key": "tx_confirmation", "type": "boolean", "default": true, "description": "是否上报发送确认" },
+        { "key": "user_type", "type": "boolean", "default": false, "description": "UserType 回调选择位" },
+        { "key": "fd_frame", "type": "boolean", "default": false, "description": "是否 CAN FD 帧" }
+      ]
+    },
+    {
+      "key": "canif_rx_pdu",
+      "name": "CanIfRxPdu",
+      "multiplicity": "0..*",
+      "unique": ["pdu_id"],
+      "description": "接收 L-PDU 配置，对应 CanIf_RxPduConfigType",
+      "parameters": [
+        { "key": "pdu_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "接收 L-PDU 句柄（数组下标）" },
+        { "key": "can_id", "type": "integer", "default": 0, "min": 0, "description": "CAN 标识符" },
+        { "key": "can_id_mask", "type": "integer", "default": 2047, "min": 0, "description": "标识符掩码（0x7FF=精确匹配）" },
+        { "key": "can_id_type", "type": "enum", "default": 0, "values": [0, 1], "description": "0=标准帧 1=扩展帧" },
+        { "key": "hrh", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "使用的 HRH" },
+        { "key": "controller_id", "type": "integer", "default": 0, "min": 0, "max": 31, "description": "所属控制器" },
+        { "key": "length", "type": "integer", "default": 8, "min": 0, "max": 64, "description": "期望 DLC（字节）" },
+        { "key": "rx_indication", "type": "boolean", "default": true, "description": "是否上报接收指示" }
+      ]
+    }
   ]
 }

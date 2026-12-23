@@ -24,7 +24,7 @@
 *================================================================================================*/
 #define CAN_NUM_CONTROLLERS    (2U)
 #define CAN_NUM_HOH    (16U)
-#define CAN_NUM_BAUDRATE_CONFIGS    (3U)
+#define CAN_NUM_BAUDRATE_CONFIGS    (1U)
 
 /*==================================================================================================
 *                                    Baudrate Configurations

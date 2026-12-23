@@ -24,7 +24,8 @@
 *================================================================================================*/
 #define CAN_NUM_CONTROLLERS    ({{ module.controllers | default(2) }}U)
 #define CAN_NUM_HOH    ({{ module.hoh | default(16) }}U)
-#define CAN_NUM_BAUDRATE_CONFIGS    (3U)
+{% set baud_count = (module.can_controller[0].baudrate_config | length) if (module.can_controller | default([])) else 1 %}
+#define CAN_NUM_BAUDRATE_CONFIGS    ({{ baud_count }}U)
 
 /*==================================================================================================
 *                                    Baudrate Configurations
