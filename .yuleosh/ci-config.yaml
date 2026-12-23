@@ -46,11 +46,14 @@ coverage:
   #     c_fail_under:   80
   #     threshold_branch: 70.0%
   #
-  threshold_line: 60.0
+  # 2026-12-24 (P0-5/T5.2): 阈值改为"HEAD 实测 + 只升不降"。
+  #   实测: line 77.27% (58067/75152), branch 61.43% (26621/43335), 356 文件, gcovr 8.6。
+  #   取值向下取整留 0.2pt 余量; 证据 stale 时由 check_coverage_gate.py 直接阻断。
+  threshold_line: 77.0
   threshold_condition: 10.0
-  c_fail_under: 60
+  c_fail_under: 77
   strict: true
-  threshold_branch: 50.0
+  threshold_branch: 61.0
 
   # ── 模块级门禁阈值 ──────────────────────────────────────────
   #  每个模块的独立行覆盖率门禁

@@ -224,3 +224,4 @@ projects/
 
 # pnpm local store (created by pnpm install in .asrcfg)
 .pnpm-store/
+.yuleosh/reports/c-coverage.json
