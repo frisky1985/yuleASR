@@ -543,6 +543,8 @@ jobs:
             --filter "src/.*" \
             --exclude "tests/.*" \
             --exclude "third_party/.*" \
+            --exclude "src/.*/tests/.*" \
+            --exclude "src/.*/test/.*" \
             --exclude-unreachable-branches \
             --html --html-details \
             --output coverage-reports/index.html \
@@ -557,6 +559,8 @@ jobs:
             --filter "src/.*" \
             --exclude "tests/.*" \
             --exclude "third_party/.*" \
+            --exclude "src/.*/tests/.*" \
+            --exclude "src/.*/test/.*" \
             --json \
             --output coverage-reports/coverage.json \
             build-coverage
@@ -569,6 +573,8 @@ jobs:
             --filter "src/.*" \
             --exclude "tests/.*" \
             --exclude "third_party/.*" \
+            --exclude "src/.*/tests/.*" \
+            --exclude "src/.*/test/.*" \
             build-coverage | tee coverage-reports/coverage_summary.txt
 
       - name: Upload Coverage Report

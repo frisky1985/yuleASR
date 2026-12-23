@@ -354,8 +354,8 @@ python3 tools/check_tool_qualification.py --report          # 报告章节齐全
 ### 7.5 P0-5 质量证据重建（工作量 M，最高性价比，建议先做）
 
 **T5.1 MISRA 基线与门禁对齐**
-- 现状：实测 25,136（Required 5,534），`.yuleosh/ci-config.yaml` 为 `max_total 1547 / max_required 58`；92 条偏差中大量 `**/src/**` 通配。
-- 改动：HEAD 全量重扫 → 阈值改为实测基线并登记棘轮计划；通配偏差拆到文件级。
+- 原状：实测 25,136（Required 5,534），`ci-config.yaml` 为 `max_total 1547 / max_required 58`；92 条偏差中大量 `**/src/**` 通配。
+- 改动：HEAD 全量重扫 → 阈值改为实测基线并登记棘轮计划；通配偏差拆到文件级；**所有通配豁免一律禁止**（含绑定 `occurrences` 的形式，`DP-AUTOSAR-026` 降级 `open-debt`）；规则级抑制上限按"非注释条目"计 139 条。
 - 验收：
 ```bash
 python3 .yuleosh/tools/misra_full_scan.py --print-baseline     # 输出的 total/required 与 ci-config 完全一致
@@ -364,7 +364,7 @@ grep -c '\*\*/src/\*\*' .yuleosh/ci-config.yaml                # 期望 0
 ```
 
 **T5.2 覆盖率证据非 stale**
-- 改动：HEAD 重建 gcovr → 覆盖 `.yuleosh/reports/c-coverage.json`；`git_sha` 与 HEAD 一致、`git_dirty=false`；阈值取实测 +2%。
+- 改动：HEAD 重建 gcovr → 覆盖 `.yuleosh/reports/c-coverage.json`；`git_sha` 与 HEAD 一致、`git_dirty=false`；阈值取实测向下取整留 ~0.3pt 余量；分母剔除 `src/**/tests`（测试源码曾把行覆盖率抬高 3.2pt）；新增模块级下限防"总量达标、单模块塌陷"。
 - 验收：
 ```bash
 python3 tools/check_coverage_gate.py .yuleosh/reports/c-coverage.json    # PASS（不再 EVIDENCE FAIL）
@@ -402,12 +402,13 @@ bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
 
 ### 7.7 实测基线记录（2026-12-24，T5.1/T5.2）
 
-| 指标 | 旧值 | 实测（HEAD `3421953f`） | 备注 |
-|:-----|:-----|:------------------------|:-----|
+| 指标 | 旧值 | 实测（2026-12-24, HEAD 现场复测） | 备注 |
+|:-----|:-----|:-----------------------------------|:-----|
 | MISRA total | 1547（门禁值，从未对齐） | **1588** | cppcheck 2.13.0，446 文件 |
-| MISRA required | 58（旧口径） | **86** | 门禁 `max_required` 已改为 86 |
-| 通配偏差 | 43 + 13 条 `src/**` | **0** | 通配豁免撤回，改为 `open-debt` / 计数绑定 |
-| 规则级全局抑制 | 177（无约束） | **177（锁定上限）** | 新增即失败，只降不升 |
-| 行覆盖率 | 63.53%（stale） | **77.27%**（58067/75152） | 243 用例全跑，gcovr 8.6 |
-| 分支覆盖率 | 51.0%（stale） | **61.43%**（26621/43335） | 同上 |
-| 覆盖文件数 | 295 | **356** | 同上 |
+| MISRA required | 58（旧口径） | **538** | = 86（模块级豁免后残值）+ 452（DP-AUTOSAR-026 降级 open-debt） |
+| 通配偏差 | 43 + 13 条 `src/**` | **0** | 通配豁免一律禁止（含绑定 `occurrences` 的形式） |
+| 规则级全局抑制 | 177（无约束） | **139（锁定上限）** | 只统计非注释行（`#`/`//` 均不计入），新增即失败 |
+| 行覆盖率 | 63.53%（stale） | **73.83%**（47589/64455） | 243 用例全跑，gcovr 8.6；已剔除 `src/**/tests` |
+| 分支覆盖率 | 51.0%（stale） | **63.95%**（22206/34723） | 同上 |
+| 覆盖文件数 | 295 | **308** | 同上（剔除测试源码后） |
+| 最低模块行覆盖 | 未度量 | **src/bsw/mcal/can 63.29%** | 新增模块级下限门禁（6 个前缀，只降不升） |

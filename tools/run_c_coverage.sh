@@ -74,7 +74,8 @@ do_cmake_build() {
     echo ""
     echo ""
     echo "  -> Running available test binaries to generate .gcda..."
-    ctest --output-on-failure 2>&1 | tail -10 || true
+    # 2026-12-24 (T5.2): 测试失败即终止 —— 覆盖率证据不得来自失败的测试
+    ctest --output-on-failure 2>&1 | tail -10
     
     # Also run any standalone test binaries that ctest missed
     for test_bin in $(find "$BUILD_DIR/tests" "$BUILD_DIR/bin" -type f -executable 2>/dev/null); do
@@ -124,6 +125,7 @@ generate_reports() {
           --object-directory "$BUILD_DIR" \
           --filter "src/.*" \
           --exclude "tests/.*" --exclude "third_party/.*" --exclude "build-cov/.*" \
+          --exclude "src/.*/tests/.*" --exclude "src/.*/test/.*" \
           --gcov-ignore-parse-errors \
           --gcov-ignore-errors all \
           --json \
@@ -141,6 +143,7 @@ generate_reports() {
         gcovr --root "$PROJECT_DIR" \
               --object-directory "$BUILD_DIR" \
               --filter "src/.*" --exclude "tests/.*" --exclude "third_party/.*" \
+              --exclude "src/.*/tests/.*" --exclude "src/.*/test/.*" \
               --gcov-ignore-parse-errors --gcov-ignore-errors all \
               --html --html-details \
               --output "$PROJECT_DIR/coverage_report/index.html" \

@@ -434,7 +434,7 @@ jobs:
           
           - **From:** MISRA C:2012 → **To:** MISRA C:2023
           - **Migration Date:** __MIGRATION_DATE__
-          - **Baseline (2026-10-31, 405 files):** 1547 total / 58 required; NULL false positives bound by DP-AUTOSAR-026 = 431 net residual (occurrences=431)
+          - **Baseline (2026-12-24, 446 files, cppcheck 2.13.0):** 1588 total / 538 required; DP-AUTOSAR-026 (`src/**`, 11.9) demoted to open-debt — catch-all deviations are rejected outright
           - **Gate:** `misra_full_scan.py --gate` (evidence validity + ratchet baseline)
           
           ## Quick Links

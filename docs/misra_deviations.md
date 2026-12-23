@@ -33,14 +33,18 @@ and the MISRA deviation permit guidelines.
 | 扫描口径 | cppcheck 2.13.0 + `misra-addon-config.json` + `.cppcheck_suppressions` | 2026-12-24 实测 |
 | 扫描文件数 | 446 | `misra_full_scan.py --print-baseline` |
 | 违规总数 (total) | **1588** | 同上 |
-| 已豁免 (deviated) | 1502 | 同上 |
-| 未豁免 (required) | **86** | 同上，即门禁 `max_required` |
-| 规则级全局抑制 | 177 条（上限锁定，只降不升） | `.cppcheck_suppressions` |
+| 已豁免 (deviated) | 1050 | 同上 |
+| 未豁免 (required) | **538** | 同上，即门禁 `max_required` |
+| 规则级全局抑制 | 139 条（上限锁定，只降不升） | `.cppcheck_suppressions`（注释不计入） |
 | Active profile | `safety` | `ci-config.yaml` |
 
 > **口径变更（2026-12-24, P0-5/T5.1）**：旧文档的 `Advisory 66 / Fail threshold 13000` 已作废。
-> 门禁阈值改为"实测基线 + 只降不升"；`required 58` 是旧口径数字，与任何真实扫描都未对齐，已改为实测 86。
-> **已知债务**：关闭抑制后的原始扫描为 25,136 条（2026-11-02 全量评审）。177 条规则级全局抑制是 25,136 → 1,588 的主因，
+> 门禁阈值改为"实测基线 + 只降不升"；`required 58` 是旧口径数字，与任何真实扫描都未对齐。
+> **`required 538` = 86（模块级偏差后残值）+ 452**：`DP-AUTOSAR-026`（`src/**` 的 11.9 豁免）
+> 已降级为 `open-debt`，不再参与豁免 —— 通配偏差即使绑定 `occurrences`，也能一次性豁免整条规则
+> （第三方验收实证：插入任意 `rule` + `src/**` + `occurrences` 即可 PASS），故一律禁止。
+> **已知债务**：关闭规则级抑制后的原始扫描为 **55,731** 条（同一口径实测：cppcheck 2.13.0、
+> 446 文件、空 `.cppcheck_suppressions`）。139 条规则级全局抑制是 55,731 → 1,588 的主因，
 > 该差异登记为 open debt，**不得**把"门禁绿"解读为"MISRA 合规"。
 
 ---
@@ -50,20 +54,21 @@ and the MISRA deviation permit guidelines.
 > **2026-12-24 撤回记录（P0-5/T5.1）**：本节列出的 `src/**` 通配偏差**全部失效**。
 > 原因：通配偏差在门禁中属于 `pending` 项，实际上不豁免任何违规，却制造"已豁免"的假象；
 > 现已从 `ci-config.yaml` 的 `deviations` 删除（43 条 `**/src/**`），safety profile 中 13 条
-> `scope: "src/**"` 的许可改为 `status: "open-debt"`，仅作债务登记、不参与豁免。
-> 广域豁免今后**只能**以"`occurrences: <净残值>` 计数绑定"形式存在（例：DP-AUTOSAR-026 = 452）。
-> 门禁已加硬约束：任何无 `occurrences` 的通配偏差直接判失败（`wildcard_deviations: forbidden`）。
+> `scope: "src/**"` 的许可与 `DP-AUTOSAR-026` 均改为 `status: "open-debt"`，仅作债务登记、不参与豁免。
+> 门禁已加硬约束：**任何**通配偏差直接判失败（`wildcard_deviations: forbidden`），
+> 与是否写 `occurrences` 无关。需要广域豁免时，只能在 `deviations` 里按具体文件/模块前缀逐条声明。
 
 | # | 规则 | 原范围 | 状态 | 说明 |
 |:-:|:-----|:------|:-----|:-----|
 | G1–G6, G8–G10 | 20.9 / 7.2 / 5.8 / 15.7 / 2.7 / 15.6 / 8.8 / 5.7 / 10.8 | `src/**` | **已撤回** | 违规计入 ratchet 基线，不再豁免 |
 | G7 | 11.5 | `src/bsw/mcal/**` | 保留 | 模块级（非通配）范围，作用于硬件寄存器访问 |
-| DP-AUTOSAR-026 | 11.9 | `src/**` + `occurrences: 452` | 保留 | 计数绑定：净残值 452（实测 1,470 条中 1,018 条由模块级偏差覆盖） |
+| DP-AUTOSAR-026 | 11.9 | `src/**` | **已降级 open-debt** | 452 条余量计入 `required`；待按文件收窄或修代码后逐条撤销 |
 
-### 2.1 规则级全局抑制清单（177 条）
+### 2.1 规则级全局抑制清单（139 条）
 
 `.cppcheck_suppressions` 中形如 `misra-c2023-11.9`（不含 `:` 与文件路径）的条目会**关掉整条规则**。
-2026-12-24 起该数量受门禁 `max_rule_wide_suppressions: 177` 约束，新增即失败，只能逐条撤销。
+2026-12-24 起该数量受门禁 `max_rule_wide_suppressions: 139` 约束，新增即失败，只能逐条撤销。
+（计数只统计非注释条目；`#` 与 `//` 开头的行都不计入 —— 否则"删一行注释 + 加一条抑制"即可绕过上限。）
 撤销优先级（按隐藏量）：17.7 → 10.4 → 12.1 → 11.9 → 8.4 → 20.1 → 17.3 → 14.4。
 
 ---

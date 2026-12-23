@@ -178,19 +178,20 @@ def _classify_deviations(gate, raw, detail):
     """Split deviations into active / pending / drifted.
 
     - file- or module-scoped        -> active
-    - catch-all without `occurrences` -> pending (exempts nothing)
-    - catch-all WITH `occurrences: N`  -> active only when N equals that waiver's
-      **net residual**: the number of violations it is the *sole* waiver for.
-      A violation covered by two waivers belongs to neither, so overlapping
-      waivers cannot hide violations behind each other. Any drift fails the gate.
+    - catch-all (any)              -> pending, i.e. gate failure
+
+    2026-12-24 (P0-5/T5.1) 收紧: 通配偏差**一律**判失败, 不再允许用
+    "catch-all + occurrences" 换取豁免。此前 `src/**` 绑定 occurrences 的偏差
+    只要把计数写成该规则的净残值, 就能一次性豁免整条规则的全部违规
+    (第三方验收实证: 插入 rule 10.5 / file `src/**` / occurrences 23 即 PASS)。
+    广域债务今后只能以 open-debt 形式登记 (不参与豁免), 或以具体文件/模块
+    前缀逐条声明。
 
     Returns (active, pending, drift, sole) where sole maps deviation id -> residual.
     """
     active, pending = [], []
-    # 2026-12-24 (P0-5/T5.1): 通配豁免一律不参与豁免 —— 与 wildcard_deviations 取值无关。
-    # 广域偏差只有在绑定 occurrences (净残值) 时才生效，否则只能登记为 pending (失败项)。
     for d in raw:
-        if _is_catch_all(d["pattern"]) and d.get("occurrences") is None:
+        if _is_catch_all(d["pattern"]):
             pending.append(d)
         else:
             active.append(d)
@@ -236,6 +237,26 @@ def _is_catch_all(pattern: str) -> bool:
     return all(_deviation_covers(pattern, p) for p in _CATCH_ALL_SAMPLES)
 
 
+def _count_rule_wide_suppressions(supp_path):
+    """Return the rule-wide entries of a cppcheck suppression list.
+
+    规则级 = 不含 `:` (无文件路径) 的非注释行 —— 这类条目会关掉整条规则。
+    注释必须同时识别 `#` 与 `//` (本仓库用 `//`), 否则"删一行注释 + 加一条抑制"
+    即可绕过 max_rule_wide_suppressions (第三方验收实证)。
+    """
+    path = Path(supp_path)
+    if not path.is_file():
+        return []
+    out = []
+    for ln in path.read_text(errors="replace").splitlines():
+        t = ln.strip()
+        if not t or t.startswith("#") or t.startswith("//"):
+            continue
+        if ":" not in t:
+            out.append(t)
+    return out
+
+
 def gate_check(res, enforce=True):
     """Block on invalid or stale evidence first, then on real violation counts.
 
@@ -265,7 +286,7 @@ def gate_check(res, enforce=True):
     devs, pending, drift, sole = _classify_deviations(gate, raw, res["detail"])
     fails.extend("deviation drift — " + d for d in drift)
     if pending:
-        fails.append("catch-all deviation without occurrences (forbidden): " +
+        fails.append("catch-all deviation (always forbidden): " +
                      "; ".join(sorted({f"{d['id']}: {d['rule']} @ {d['pattern']}" for d in pending})))
 
     required, deviated = Counter(), Counter()
@@ -286,15 +307,7 @@ def gate_check(res, enforce=True):
 
     # 2026-12-24 (P0-5/T5.1): 规则级全局抑制会整体隐藏规则违规，必须受上限约束，
     # 否则"门禁绿"可能只是"规则被关掉"。只允许下降 (ratchet)。
-    supp_path = PROJECT / ".cppcheck_suppressions"
-    rule_wide = []
-    if supp_path.is_file():
-        for ln in supp_path.read_text(errors="replace").splitlines():
-            t = ln.strip()
-            if not t or t.startswith("#"):
-                continue
-            if ":" not in t:
-                rule_wide.append(t)
+    rule_wide = _count_rule_wide_suppressions(PROJECT / ".cppcheck_suppressions")
     max_supp = int(gate.get("max_rule_wide_suppressions", 10 ** 9))
     if len(rule_wide) > max_supp:
         fails.append(f"rule-wide suppressions {len(rule_wide)} > gate "

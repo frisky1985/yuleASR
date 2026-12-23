@@ -47,20 +47,27 @@ coverage:
   #     threshold_branch: 70.0%
   #
   # 2026-12-24 (P0-5/T5.2): 阈值改为"HEAD 实测 + 只升不降"。
-  #   实测: line 77.27% (58067/75152), branch 61.43% (26621/43335), 356 文件, gcovr 8.6。
-  #   取值向下取整留 0.2pt 余量; 证据 stale 时由 check_coverage_gate.py 直接阻断。
-  threshold_line: 77.0
+  #   实测 (剔除 src/**/tests 与 src/**/test 后的生产代码口径, 308 文件, gcovr 8.6):
+  #     line 73.83% (47589/64455), branch 63.95% (22206/34723)。
+  #   此前 77.27%/61.43% 把测试源码算进生产分母 (43 个 *_test.c, 98.3%), 抬高约 3.2pt。
+  #   取值向下取整留 ~0.3pt 余量; 证据 stale 时由 check_coverage_gate.py 直接阻断。
+  threshold_line: 73.5
   threshold_condition: 10.0
-  c_fail_under: 77
+  c_fail_under: 73
   strict: true
-  threshold_branch: 61.0
+  threshold_branch: 63.5
 
   # ── 模块级门禁阈值 ──────────────────────────────────────────
-  #  每个模块的独立行覆盖率门禁
+  #  每个模块的独立行覆盖率门禁 (2026-12-24 起由 check_coverage_gate.py 实际消费)。
+  #  前缀必须是真实路径 (旧配置写成 src/ecual|src/mcal|src/services, 与仓库结构
+  #  src/bsw/* 不符, 属从未生效的死配置)。取值 = 实测向下取整留 ~1pt 余量。
   module_thresholds:
-    src/ecual: 35.0
-    src/mcal: 35.0
-    src/services: 35.0
+    src/bsw/ecual: 73.8        # 实测 74.89% (5865/7831)
+    src/bsw/mcal: 71.4         # 实测 72.44% (8951/12357)
+    src/bsw/mcal/can: 62.2     # 实测 63.29% (350/553) — 曾被总量掩盖的塌陷模块
+    src/bsw/services: 78.4     # 实测 79.42% (13325/16777)
+    src/bsw/os: 91.4           # 实测 92.42% (585/633)
+    src/crypto_stack: 57.0     # 实测 58.01% (1430/2465)
 
   # ── ASIL B 模块分支覆盖率门禁 (ISO 26262-6 §9.2) ───────────
   #  Phase 3 时启用
@@ -119,25 +126,29 @@ misra:
   # 语义: 先验证证据有效(文件数/commit/工具版本), 再按 ratchet 基线判违规。
   # 任何一项不满足 → gate 退出码 5 (拦截), 空数据不得视为通过。
   gate:
-    max_required: 86           # required 违规上限 (deviated 后计数), ratchet 只降不升
+    max_required: 538          # required 违规上限 (deviated 后计数), ratchet 只降不升
                                # 2026-12-24 P0-5/T5.1 对齐实测 (此前 58 是旧口径, 从未与真实扫描对齐)
+                               # 538 = 86 (无 DP-026 时的残值) + 452 (DP-AUTOSAR-026 转为 open-debt 后
+                               # 不再豁免的 11.9 条数); 通配偏差已全部禁止, 不得再靠计数绑定换取豁免。
     max_total: 1588            # 总违规 ratchet 基线 (2026-12-24 实测 446 文件, cppcheck 2.13.0), 只降不升
     min_files_scanned: 400     # 低于此值判定"扫描未真正执行" (实测 446)
     require_provenance: true   # 报告必须含 git_sha + 工具版本且与 HEAD 一致
-    wildcard_deviations: "forbidden"  # 2026-12-24: 通配豁免一律拒绝; 广域偏差必须绑定 occurrences 净残值
-    max_rule_wide_suppressions: 177   # .cppcheck_suppressions 中规则级全局抑制条数上限 (2026-12-24 实测), 只降不升
+    wildcard_deviations: "forbidden"  # 2026-12-24: 通配豁免一律拒绝 (含绑定 occurrences 的形式)
+    max_rule_wide_suppressions: 139   # .cppcheck_suppressions 中规则级全局抑制条数上限
+                                      # (2026-12-24 实测: 非注释行且不含路径的条目共 139 条; 此前误把
+                                      #  `//` 注释计入得 177, 可被"删注释+加抑制"绕过), 只降不升
   # ── 基线溯源 (2026-12-24 P0-5/T5.1 重建) ─────────────────────────────
   # 扫描口径: cppcheck 2.13.0 + .yuleosh/misra-addon-config.json + .cppcheck_suppressions
-  # 结果: total 1588 / required 86 / deviated 1502 / 446 文件
-  # 说明: 规则级全局抑制 177 条使"无抑制扫描"的 25136 条降至 1588 条;
+  # 结果: total 1588 / required 538 / deviated 1050 / 446 文件
+  # 说明: 规则级全局抑制 139 条使"无抑制扫描"的 55731 条降至 1588 条;
   #       该差异属已知债务 (open debt), 不得视为合规通过。
   baseline:
     date: "2026-12-24"
     tool: "Cppcheck 2.13.0"
     scanned_files: 446
     total: 1588
-    required: 86
-    deviated: 1502
+    required: 538
+    deviated: 1050
     owner: "Safety Manager"
     ratchet: "只降不升; 每轮修完后用 --print-baseline 复核并下调"
   violations_per_kloc: 200.0       # 仅作度量展示, 不再作为门禁输入
@@ -673,14 +684,16 @@ misra:
         - id: "DP-AUTOSAR-026"
           rule: "misra-c2023-11.9"
           scope: "src/**"
-          # 计数绑定偏差: 广域豁免必须写明"净残值"(仅由本偏差单独豁免的条数),
-          # 其他偏差也覆盖的文件不计入; 残值变化 → gate 直接失败 (exit 5),
-          # 强制重新复核。实测(2026-12-24, cppcheck 2.13.0, 446 文件): 1470 条 11.9 中 1018 条已由模块级偏差豁免, 净残值 452。
+          # 2026-12-24 (P0-5/T5.1 第三方验收): 由 approved 降级为 open-debt。
+          # 原因: `src/**` 属通配范围, 即使绑定 occurrences 也能一次性豁免整条规则
+          # (实证: 插入任意 rule + occurrences 即 PASS), 门禁已禁止一切通配偏差。
+          # 债务口径: 1470 条 11.9 中 1018 条由模块级偏差豁免, 余 452 条计入 required;
+          #           这 452 条登记为待清理债务 (逐文件收窄或修代码), 不参与豁免。
           occurrences: 452
           reason: "Toolchain defines NULL as 0; cppcheck flags ptr=NULL/ptr==NULL. NULL is the only permitted null pointer constant per MISRA C:2023 Rule 11.9. cppcheck false positive due to C compiler NULL definition."
           expiry: "2027-07-21"
           approved_by: "Safety Manager"
-          status: "approved"
+          status: "open-debt"
       advisory_violations:
         - rule: "misra-c2023-15.5"
           reason: "accepted pattern - see DP-AUTOSAR-001"

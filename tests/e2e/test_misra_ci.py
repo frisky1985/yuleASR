@@ -112,47 +112,87 @@ def test_fail_threshold_validation():
     assert int(gate["min_files_scanned"]) > 0, "min_files_scanned must be > 0"
     assert gate["require_provenance"] is True, "require_provenance must be true"
     assert int(gate["max_required"]) >= 0, "max_required must be >= 0"
-    assert gate.get("wildcard_deviations") == "pending", \
-        "catch-all deviations (e.g. **/src/**) must not exempt violations"
+    assert gate.get("wildcard_deviations") == "forbidden", \
+        "catch-all deviations (e.g. **/src/**) must be rejected outright"
 
     print(f"  ✅ gate max_required={gate['max_required']}, "
           f"max_total={gate.get('max_total')}, min_files={gate['min_files_scanned']}")
 
 
 def test_count_bound_deviation_mechanism():
-    """Wide-scope waivers only exempt when bound to a verified hit count.
+    """Catch-all waivers are forbidden outright; scoped waivers still net-residual checked.
 
     Behavioural test of the gate logic (single source of truth: misra_full_scan.py):
-      - catch-all without `occurrences`      -> pending (exempts nothing)
-      - catch-all with matching count        -> active
-      - catch-all with a stale count         -> drift (gate failure)
-      - file/module-scoped                   -> always active
+      - catch-all (with or without `occurrences`) -> pending (i.e. gate failure)
+      - file/module-scoped                         -> active
+      - scoped deviation bound to `occurrences`    -> must equal its net residual
+
+    2026-12-24: 此前允许 "catch-all + occurrences" 生效, 第三方验收实证可绕过 —
+    插入任意规则 + `src/**` + occurrences 即 PASS; 现改为无条件拒绝。
     """
     repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     sys.path.insert(0, os.path.join(repo, ".yuleosh", "tools"))
     import misra_full_scan as m
 
-    gate = {"wildcard_deviations": "pending"}
+    gate = {"wildcard_deviations": "forbidden"}
     raw = [
         {"id": "DP-NONE", "rule": "misra-c2023-11.9", "pattern": "**/src/**", "occurrences": None},
-        {"id": "DP-BOUND", "rule": "misra-c2023-11.9", "pattern": "src/**", "occurrences": 3},
+        {"id": "DP-CATCH", "rule": "misra-c2023-11.9", "pattern": "src/**", "occurrences": 3},
         {"id": "DP-SCOPED", "rule": "misra-c2023-11.9", "pattern": "*/src/x/**",
          "occurrences": None},
     ]
-    # 3 条仅被 DP-BOUND 覆盖 + 2 条同时被 DP-BOUND/DP-SCOPED 覆盖 -> 净残值 3
+    # 3 条仅被 DP-CATCH 覆盖 + 2 条同时被 DP-CATCH/DP-SCOPED 覆盖
     detail = {"misra-c2023-11.9": [("src/y/a.c", 1, 1)] * 3 + [("src/x/b.c", 1, 1)] * 2}
 
     active, pending, drift, sole = m._classify_deviations(gate, raw, detail)
-    assert [d["id"] for d in pending] == ["DP-NONE"], "unbound wide waiver must stay pending"
-    assert {d["id"] for d in active} == {"DP-BOUND", "DP-SCOPED"}, "bound/scoped waivers active"
-    assert not drift and sole["DP-BOUND"] == 3, f"net residual must be 3, got {sole}"
+    assert sorted(d["id"] for d in pending) == ["DP-CATCH", "DP-NONE"], \
+        "every catch-all waiver must be pending (even count-bound ones)"
+    assert [d["id"] for d in active] == ["DP-SCOPED"], "only scoped waivers may be active"
+    assert not drift, f"scoped waivers without occurrences never drift: {drift}"
 
-    # 重叠覆盖不得虚增残值: 声明 5 (规则总量) 必须被视为漂移
-    raw[1]["occurrences"] = 5
-    _, _, drift, _ = m._classify_deviations(gate, raw, detail)
-    assert drift and "net residual=3" in drift[0], f"expected residual drift, got {drift}"
+    # 模块级偏差若绑定 occurrences, 仍按净残值校验 (不能写规则总量)
+    raw_scoped = [
+        {"id": "DP-SCOPED", "rule": "misra-c2023-11.9", "pattern": "*/src/x/**",
+         "occurrences": 5},
+    ]
+    _, _, drift, sole = m._classify_deviations(gate, raw_scoped, detail)
+    assert drift and "net residual=2" in drift[0], f"expected residual drift, got {drift}"
+    assert sole["DP-SCOPED"] == 2
 
-    print("  ✅ net-residual waiver mechanism verified (overlap-aware)")
+    print("  ✅ catch-all waivers rejected; scoped net-residual check verified")
+
+
+def test_rule_wide_suppression_count_ignores_comments():
+    """规则级抑制计数不得把注释算进去 (否则可用"删注释 + 加抑制"绕过上限)。
+
+    2026-12-24 第三方验收实证: 计数只跳过 `#`, 而 .cppcheck_suppressions 用 `//`,
+    导致 177 条里 38 条是注释 —— 上限可被一行注释换一条规则抑制。
+    """
+    import tempfile
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    sys.path.insert(0, os.path.join(repo, ".yuleosh", "tools"))
+    import misra_full_scan as m
+
+    body = "\n".join([
+        "# hash comment",
+        "// slash comment",
+        "   // indented slash comment",
+        "",
+        "misra-c2023-11.9",
+        "misra-c2023-10.4",
+        "misra-c2023-11.9:src/bsw/mcal/can/src/Can.c",   # file-scoped, not rule-wide
+    ])
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as fh:
+        fh.write(body)
+        tmp = fh.name
+    try:
+        rule_wide = m._count_rule_wide_suppressions(tmp)
+    finally:
+        os.unlink(tmp)
+
+    assert rule_wide == ["misra-c2023-11.9", "misra-c2023-10.4"], \
+        f"comments and file-scoped entries must be excluded, got {rule_wide}"
+    print("  ✅ rule-wide suppression counting ignores // and # comments")
 
 
 def test_ci_layer1_misra_check():

@@ -6,10 +6,11 @@ Supports both:
   - gcovr JSON format (format_version 0.14+)  [from ci.yml gcovr pipeline]
   - lcov-based JSON format (lines.found/hit)  [from batch10_coverage.sh / local runs]
 
-Uses .yuleosh/ci-config.yaml for thresholds, with these defaults:
-  Line:      20.0 (Phase 2 minimum target)
-  Branch:    10.0 (Phase 2 minimum target)
-  Hard gate: 35.0 (c_fail_under — blocks CI pipeline)
+Uses .yuleosh/ci-config.yaml as the single source of truth:
+  coverage.threshold_line / coverage.threshold_branch   全局下限
+  coverage.module_thresholds                            每模块行覆盖率下限
+  coverage.c_fail_under                                 CI pipeline 硬阻断线 (由 ci.yml 消费)
+Fallbacks when the config is absent: line 20.0 / branch 10.0, no module floors.
 
 Usage:
     python3 tools/check_coverage_gate.py [path/to/coverage.json]
@@ -209,13 +210,20 @@ def validate_evidence(report, report_path):
     return len(failures) == 0, failures
 
 
-def check_coverage_gate(report_path=COVERAGE_JSON, thresholds=None):
+def check_coverage_gate(report_path=COVERAGE_JSON, thresholds=None, module_mins=None):
     if thresholds is None:
         # Phase 2 defaults from ci-config.yaml
         thresholds = {"line": 20.0, "branch": 10.0}
 
-    with open(report_path, "r") as f:
-        report = json.load(f)
+    try:
+        with open(report_path, "r") as f:
+            report = json.load(f)
+    except FileNotFoundError:
+        print(f"  ❌ Gate FAILED: coverage report not found: {report_path}")
+        return False
+    except json.JSONDecodeError as exc:
+        print(f"  ❌ Gate FAILED: coverage report is not valid JSON: {exc}")
+        return False
 
     # ── WP2 evidence validity first (blocks on bad data, not on low %) ──
     ok, fails = validate_evidence(report, report_path)
@@ -290,6 +298,32 @@ def check_coverage_gate(report_path=COVERAGE_JSON, thresholds=None):
     else:
         print(f"  ✅ Branch rate {branch_rate_pct:.1f}% >= threshold {thresholds['branch']}%")
 
+    # 2026-12-24 (T5.2): 模块级下限门禁 —— 防止"总量达标、单模块塌陷"被掩盖
+    # (此前 ci-config 的 module_thresholds 从未被任何脚本消费，且前缀写成 src/ecual
+    #  而真实路径是 src/bsw/ecual，属死配置)。
+    for prefix, min_pct in (module_mins or {}).items():
+        hit = found = 0
+        for f in report.get("files", []):
+            path = f.get("file", "")
+            if not path.startswith(prefix.rstrip("/") + "/"):
+                continue
+            lines = f.get("lines", {})
+            if isinstance(lines, dict):        # lcov 格式: {"found": N, "hit": N}
+                hit += lines.get("hit", 0)
+                found += lines.get("found", 0)
+            elif isinstance(lines, list):      # gcovr 格式: [{"count": N, ...}, ...]
+                found += len(lines)
+                hit += sum(1 for ln in lines if ln.get("count", 0) > 0)
+        if found == 0:
+            print(f"  ⚠️  module {prefix}: no measured lines (skipped)")
+            continue
+        rate = 100.0 * hit / found
+        if rate < min_pct:
+            print(f"  ❌ module {prefix}: {rate:.1f}% < floor {min_pct}% ({hit}/{found})")
+            passed = False
+        else:
+            print(f"  ✅ module {prefix}: {rate:.1f}% >= floor {min_pct}% ({hit}/{found})")
+
     if passed:
         print(f"  ✅ Gate PASSED")
     else:
@@ -307,6 +341,7 @@ if __name__ == "__main__":
     # Overridden by ci-config.yaml if present
     # Hard gate (c_fail_under) is enforced by ci.yml inline, not here
     thresholds = {"line": 20.0, "branch": 10.0}
+    module_mins = {}
     if os.path.isfile(CI_CONFIG):
         with open(CI_CONFIG) as f:
             text = f.read()
@@ -323,5 +358,15 @@ if __name__ == "__main__":
         if m:
             thresholds["branch"] = float(m.group(1))
 
-    result = check_coverage_gate(check_json, thresholds)
+        # 2026-12-24 (P0-5/T5.2): 模块级下限来自 coverage.module_thresholds。
+        # 用 YAML 解析 (而非正则) 以避免命中 mcdc.module_thresholds 等同名块。
+        try:
+            import yaml
+            cfg = yaml.safe_load(text) or {}
+            module_mins = (cfg.get("coverage") or {}).get("module_thresholds") or {}
+        except Exception as exc:  # 解析失败不得静默降级为"无模块门禁"
+            print(f"  ❌ 无法解析模块级门禁配置 {CI_CONFIG}: {exc}")
+            sys.exit(1)
+
+    result = check_coverage_gate(check_json, thresholds, module_mins)
     sys.exit(0 if result else 1)
