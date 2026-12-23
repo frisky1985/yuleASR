@@ -223,7 +223,7 @@ static void test_freshness_trip_mode_should_work(void) {
     
     /* 验证组合值 */
     uint32_t trip = (freshness >> 32) & 0xFFFFFFFF;
-    uint32_t reset = (freshness >> 24) & 0xFF;
+    uint32_t reset = (uint32_t)((freshness >> 24) & 0xFFu);
     uint64_t counter = freshness & 0xFFFFFF;
     
     TEST_ASSERT_EQUAL(5, trip);

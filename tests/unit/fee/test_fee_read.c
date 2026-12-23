@@ -34,6 +34,13 @@ void test_Fee_Read_ValidParams(void) {
 
     result = Fee_Read(0, 0, test_buffer, 32);
     TEST_ASSERT_EQUAL(E_OK, result);
+    /* Fee_Read 同样是异步作业：必须驱动主函数把 Fls 读作业跑完之后缓冲区才有数据 */
+    for (uint8 i = 0U; (i < 20U) && (Fee_GetJobResult() == FEE_JOB_PENDING); i++) {
+        Fee_MainFunction();
+    }
+    TEST_ASSERT_EQUAL(FEE_JOB_OK, Fee_GetJobResult());
+    /* 读回的数据必须与写入一致 —— 只断言 E_OK 无法发现"返回成功但内容为空/错块" */
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(writeBuffer, test_buffer, sizeof(writeBuffer));
 }
 
 void test_Fee_Read_InvalidBlock(void) {

@@ -1488,12 +1488,12 @@ static void Fee_ProcessReadJob(void)
 {
     Std_ReturnType result;
     Fee_AddressType blockAddress;
-    uint32 headerSize = sizeof(Fee_BlockHeaderType);
 
     switch (Fee_CurrentJob.JobState)
     {
         case FEE_FLS_JOB_PENDING:
-            /* Start reading block header */
+            /* Fee_FindBlockAddress() 返回的已经是块数据首地址（= 块头地址 + 头长度）,
+             * 此处不能再减一次头长度, 否则读到的是块头（首字节为 magic "FEEV" 的 'V'）。 */
             result = Fee_FindBlockAddress(Fee_CurrentJob.BlockId, &blockAddress);
             if (result != E_OK)
             {
@@ -1502,7 +1502,7 @@ static void Fee_ProcessReadJob(void)
             }
 
             /* Start FLS read */
-            result = Fee_StartFlsRead(blockAddress - headerSize + Fee_CurrentJob.BlockOffset,
+            result = Fee_StartFlsRead(blockAddress + Fee_CurrentJob.BlockOffset,
                                        Fee_WorkBuffer,
                                        Fee_CurrentJob.DataLength);
             if (result != E_OK)

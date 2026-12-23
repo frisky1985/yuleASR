@@ -110,7 +110,7 @@ void test_dds_auth_sha256(void)
     const char *test_data = "Hello, World!";
     
     dds_auth_status_t status = dds_auth_sha256((const uint8_t*)test_data, 
-                                               strlen(test_data), 
+                                               (uint32_t)strlen(test_data), 
                                                hash);
     TEST_ASSERT_EQUAL(DDS_AUTH_OK, status);
     

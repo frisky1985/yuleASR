@@ -400,7 +400,7 @@ bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
 
 **禁止事项**：为过门禁放宽 `.yuleosh/ci-config.yaml` 阈值（T5.1 的基线对齐须留评审记录）；用 `|| true` 包裹新增检查；删除或跳过失败用例；把 `Not implemented` 改成注释而非实现。
 
-**回滚策略**：每组独立分支 + 独立提交；P0-1 涉及安全机制，若后端注入导致既有 243 用例回归，整组回滚而不做局部降级。
+**回滚策略**：每组独立分支 + 独立提交；P0-1 涉及安全机制，若后端注入导致既有 247 用例回归，整组回滚而不做局部降级。
 
 ### 7.7 实测基线记录（2026-12-24，T5.1/T5.2）
 
@@ -410,8 +410,8 @@ bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
 | MISRA required | 58（旧口径） | **538** | = 86（模块级豁免后残值）+ 452（DP-AUTOSAR-026 降级 open-debt） |
 | 通配偏差 | 43 + 13 条 `src/**` | **0** | 通配豁免一律禁止（含绑定 `occurrences` 的形式） |
 | 规则级全局抑制 | 177（无约束） | **64（锁定上限）** | 只统计生效前缀 `misra-c2012-*`；注释与惰性 c2023 条目不计数，新增即失败 |
-| 行覆盖率 | 63.53%（stale） | **73.83%**（47589/64455） | 243 用例全跑，gcovr 8.6；已剔除 `src/**/tests` |
-| 分支覆盖率 | 51.0%（stale） | **63.95%**（22206/34723） | 同上 |
+| 行覆盖率 | 63.53%（stale） | **73.83%**（47580/64445） | 247 用例全跑（ctest），gcovr 8.6；已剔除 `src/**/tests` |
+| 分支覆盖率 | 51.0%（stale） | **63.94%**（22212/34739） | 同上 |
 | 覆盖文件数 | 295 | **308** | 同上（剔除测试源码后） |
 | 最低模块行覆盖 | 未度量 | **src/platform 11.90%**（69/580） | 13 个模块前缀设有下限（只降不升），CAN 63.29% 亦在内 |
 
@@ -449,16 +449,19 @@ bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
 | 目录类型 | 数量 | 注入方式 | 说明 |
 |:--|--:|:--|:--|
 | 生产模块目录 | 29 | `add_compile_options(-Werror)` | 目录级，覆盖其后 `add_subdirectory` 的全部生产目标 |
-| `src/**/tests|test` | 20 | `add_compile_options(-Werror ...)` + 4 类窄豁免 | 见下表 |
+| `src/**/tests|test` | 20 | `add_compile_options(-Werror ...)` + 3 类窄豁免 | 见下表 |
 | `third_party/**`（mbedtls / FreeRTOS） | — | 不注入 | 上游代码；`Os` 目标内的 FreeRTOS 源码改用**源码级** `-Werror`，只约束 `Os` 自身源码 |
 
-**测试目录的 4 类窄豁免**（仅作用于该目录测试目标，生产代码不适用）
+**测试目录的 3 类窄豁免**（仅作用于该目录测试目标，生产代码不适用）
 
 | 类别 | 原因 |
 |:--|:--|
 | `-Wno-error=format-truncation` | 仓库内 vendored 测试框架 `unity.h` 的断言格式化（`%s` 写满固定缓冲） |
 | `-Wno-error=deprecated-declarations` | 上游 OpenSSL 3 已弃用 API（测试桩用它生成密钥） |
-| `-Wno-error=conversion` / `-Wno-error=sign-compare` | 测试桩的 `size_t`/定宽类型互转与断言计数比较，非产品代码缺陷 |
+| `-Wno-error=conversion` | 共享测试框架 `tests/unit/framework/unity.h` 的 `TEST_ASSERT_EQUAL` / `NOT_EQUAL` / `GREATER_THAN` 宏把操作数收敛成 `const int`，64 位句柄与 `uint64_t` 在调用点被隐式截断——属框架限制 |
+
+> `-Wno-error=sign-compare` **已移除**：原先 2 处（`test_bootloader.c` / `test_e2e_antrollback.c`）
+> 属测试自身缺陷，已改为 `uint32_t` 循环变量与 `> 0` 比较，现由 `-Werror` 直接阻断。
 
 **生产代码告警治理（语义不变）**
 
@@ -479,3 +482,40 @@ bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
 | D-DOIP-TIMEOUT | `DOIP_GENERAL_INACTIVITY_TIMEOUT=300000ms` 超出其 16 位字段（历史按 37856 截断生效）；本轮显式 `(uint16)` 保持行为不变 | 字段位宽改为 32 位或修正配置值（P0-1 范畴） |
 | D-MACRO | 同一宏在公共头与模块 `.c` 中取值不同（NvM/CanTSyn/MemIf/Srp/Fls/Csm 等），GCC 无对应 `-W` 开关，只能 `#undef` + 注释逐个保语义 | 统一宏来源（配置化）后删除 `#undef` |
 | T-DEBT-TESTS | 仓库顶层 `tests/`（非 `src/` 内）未纳入 `-Werror`，其告警仍可见但不阻断；T5.3 验收口径为 `src/` 49 个目录 | 清理 `tests/` 告警后对其注入 `-Werror` |
+
+### 7.11 覆盖率证据可复现性缺陷（2026-12-24 发现并修复）
+
+**发现**：把覆盖率证据放到"只跑 `ctest`"的干净构建目录复测，行覆盖率只有 **71.36%~71.67%**
+（`build-cov` 45987/64445、`build-coverage` 45980/64152），低于 73.5% 阈值 →
+`p0_gate.sh` 的 G2 在"干净复现"下必红，而 committed 证据显示 73.83%。
+
+**根因**：`tests/unit/ddstrans/CMakeLists.txt` 只写了 `add_executable`，**没有 `add_test`**。
+4 个用例（`test_ddstrans_eth_transport` / `eth_discovery` / `tsn` / `soad`，直接编译
+`src/middleware/dds/transport/**` 共约 1600 行产品代码）因此从不被 `ctest` 执行；
+其 `.gcda` 只在有人手工运行可执行文件时产生。此前记录的 73.83% 依赖这种手工执行，
+属于**不可复现证据**。
+
+**修复**：
+
+| 项 | 改动 | 验证 |
+|:--|:--|:--|
+| 测试注册 | `add_ddstrans_test()` 内新增 `add_test`（非交叉编译时） | `ctest -N` 243 → **247**；4 个用例通过 |
+| 证据复测 | 干净目录 `-DENABLE_COVERAGE=ON` 构建 + `ctest` + `gcovr` | 行 **73.83%**（47580/64445）、分支 **63.94%**（22212/34739）、308 文件、247 用例 |
+| G3 硬化 | `-Werror` 覆盖改用 `^[^#]*Werror`（注释里写 `-Werror` 不再计数）；构建判定改为 **退出码 0 且 `error:` 计数 0** 双条件（此前只看日志 grep，`cmake` 用法错误/`No rule to make target` 之类失败会被漏判） | 见 `scripts/p0_gate.sh` G3 |
+
+**教训（纳入验收口径）**：覆盖率证据必须可由 `ctest` 单独复现；任何"手工跑一下才有的
+覆盖率"都视为无效证据。后续核对方式：干净构建目录 → `ctest` → `gcovr`，
+结果须与 `.yuleosh/reports/c-coverage.json` 一致。
+
+### 7.12 验收中发现并修复的产品缺陷与测试质量问题（2026-12-24）
+
+| 编号 | 问题 | 证据 | 处置 |
+|:--|:--|:--|:--|
+| **B-FEE-READ** | `Fee_ProcessReadJob()` 把 `Fee_FindBlockAddress()`（已返回**数据首地址** = 块头地址 + 头长）又减了一次块头长度，导致 `Fee_Read` 读出的是块头（首字节是 magic `"FEEV"` 的 `'V'` = 0x56），块数据完全读不到 | 在测试里补 `TEST_ASSERT_EQUAL_UINT8_ARRAY` 后：写 0x5A 读回 0x56（改为读头前是 0x00，因为异步作业未驱动） | 删除多余的 `- headerSize`，并删除因此不再使用的 `headerSize` 变量；`Fee_test_fee_read` 读回内容断言通过 |
+| **T-FEE-STUB** | Fee 单测的 Fls 桩 `Fls_Read` 永远返回填充字节、`Fls_Write` 丢弃数据，因此"写什么读什么"无法验证（此前用例只断言 `E_OK`，掩盖了 B-FEE-READ） | 同上 | `fee_test_support.c` 改为 RAM 伪闪存（数据 + 有效位）：`Fls_Erase` 置未写、`Fls_Write` 保存、`Fls_Read` 优先返回已写数据，未写区域仍返回 `FeeTest_FlsReadFillByte`（既有用例预期不变） |
+| **T-PERF-FLAKY** | `os_benchmark` 在 `ctest -j2` 下偶发失败（断言 p99 调度抖动 < 5 ms），单跑必过——并行争抢 CPU 使绝对时延断言失真 | 247 用例并行跑出现 1 例失败，`ctest -R os_benchmark` 通过 | `tests/performance/CMakeLists.txt` 给 5 个基准用例加 `RUN_SERIAL TRUE`：不跳过、不改阈值，只保证测量时无并发 |
+| **W-TESTS** | `src/**/tests` 原先对 `sign-compare`/`conversion` 做了宽豁免 | 干净构建 500 条告警中，`src/` 生产代码 **0 条**；`src/**/tests` 15 条 | 修掉测试自身的 8 条（`size_t→uint32_t`、`uint64→uint32`、指针比较、`int` 循环变量），移除 `-Wno-error=sign-compare` 豁免；仅保留 3 类确有外部原因的豁免（见 §7.10） |
+
+**告警分布实测（干净构建，1177 个编译单元）**：`src/` 生产代码 0 条告警；
+`src/**/tests` 7 条（4 条 vendored `unity.h` 格式化 + 3 条 OpenSSL 3 弃用）；
+其余为 `tests/` 顶层（356 条，见债务 `T-DEBT-TESTS`）与 `third_party/`（106 条，上游代码）。

@@ -60,9 +60,11 @@ gate_coverage() {
 
 # ── G3: -Werror 覆盖 + 全量构建零 error ──────────────────────────────────────
 gate_werror() {
-    local total covered log_file errors
+    local total covered log_file errors build_rc compiled
     total=$(find src -name CMakeLists.txt | wc -l | tr -d ' ')
-    covered=$(grep -rl "Werror" $(find src -name CMakeLists.txt) 2>/dev/null | wc -l | tr -d ' ')
+    # 只认"未被 # 注释掉"的 Werror（`^[^#]*Werror`）：
+    # 否则在注释里写一句 -Werror 就能凑数。
+    covered=$(grep -rlE '^[^#]*Werror' $(find src -name CMakeLists.txt) 2>/dev/null | wc -l | tr -d ' ')
     if [ "$total" -eq 0 ] || [ "$covered" -ne "$total" ]; then
         record G3 "-Werror 覆盖 49/49 + 构建 0 error" FAIL "CMakeLists 带 -Werror: ${covered}/${total}"
         return
@@ -74,12 +76,17 @@ gate_werror() {
             return
         fi
     fi
-    cmake --build "$BUILD_DIR" -j"$(nproc)" -- -k >>"$log_file" 2>&1
-    errors=$(grep -c "error:" "$log_file")
-    if [ "$errors" -eq 0 ]; then
-        record G3 "-Werror 覆盖 49/49 + 构建 0 error" PASS "${covered}/${total} CMakeLists，error=0"
+    # 必须同时满足"构建退出码 0"和"日志里没有 error:"：
+    # 只看日志 grep 会漏掉不打印 "error:" 的失败（cmake 用法错误、No rule to make
+    # target 等），只看退出码又会漏掉 -k 下继续跑完的多文件告警。
+    build_rc=0
+    cmake --build "$BUILD_DIR" -j"$(nproc)" -- -k >>"$log_file" 2>&1 || build_rc=$?
+    errors=$(grep -c "error:" "$log_file" || true)
+    compiled=$(grep -cE "Building (C|CXX|ASM) object" "$log_file" || true)
+    if [ "$build_rc" -eq 0 ] && [ "$errors" -eq 0 ]; then
+        record G3 "-Werror 覆盖 49/49 + 构建 0 error" PASS "${covered}/${total} CMakeLists，error=0，编译单元=${compiled}"
     else
-        record G3 "-Werror 覆盖 49/49 + 构建 0 error" FAIL "构建告警/错误 ${errors} 条：见 $log_file"
+        record G3 "-Werror 覆盖 49/49 + 构建 0 error" FAIL "build_rc=${build_rc} error=${errors} 条：见 $log_file"
     fi
 }
 
