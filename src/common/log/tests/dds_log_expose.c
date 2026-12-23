@@ -22,18 +22,29 @@ uint64_t dds_log_test_get_audit_mask(void) { return g_log_state.audit_mask; }
 /* 直接调 rotate_log_file — enable_rotation=false 时覆盖行 401 早退 */
 void dds_log_test_call_rotate_log_file(void) { (void)rotate_log_file(); }
 
-/* write_to_file fputs EOF — 手动塞已关闭的 FILE* (行 421) */
+/* write_to_file fputs EOF — 让写入必然失败但流本身有效 (行 421) */
 void dds_log_test_trigger_fputs_eof(void) {
-    FILE* closed_fp = fopen("/tmp/yule_closed_fp_test.log", "w");
-    if (closed_fp != NULL) { (void)fclose(closed_fp); }
+    /* 覆盖 write_to_file 的 fputs==EOF 分支。此前塞入已 fclose 的 FILE* 属未定义
+     * 行为：glibc 在 _IO_free_backup_area 里对已释放的备份区做 free，偶发
+     * "munmap_chunk(): invalid pointer" 中止进程（CI 偶发 Subprocess aborted）。
+     * 改用 /dev/full：流有效但写入必然 ENOSPC，fputs 稳定返回 EOF。 */
+    FILE* fail_fp = fopen("/dev/full", "w");
+    if (fail_fp == NULL) {
+        fail_fp = fopen("/dev/null", "r");  /* 兜底：只读流写入同样失败 */
+    }
+    if (fail_fp == NULL) { return; }
+
     pthread_mutex_lock(&g_log_state.mutex);
-    g_log_state.log_fp = closed_fp;
+    g_log_state.log_fp = fail_fp;
     pthread_mutex_unlock(&g_log_state.mutex);
+
     (void)write_to_file("EOF test line\n");
+
     pthread_mutex_lock(&g_log_state.mutex);
     g_log_state.log_fp = NULL;
     pthread_mutex_unlock(&g_log_state.mutex);
-    (void)remove("/tmp/yule_closed_fp_test.log");
+
+    (void)fclose(fail_fp);
 }
 
 /*******************************************************************************
@@ -125,7 +136,16 @@ void dds_log_test_force_flush_thread_fflush(void) {
  * 停 flush_thread — 通用辅助, SIGALRM 打断 usleep + 标准停线程序列
  ******************************************************************************/
 void dds_log_test_stop_flush_thread(void) {
+    pthread_t not_started;
+    (void)memset(&not_started, 0, sizeof(not_started));
+
     if (!g_log_state.initialized || !g_log_state.config.enable_async) { return; }
+
+    /* 用例 20 会先手动停一次、随后 force_cleanup 再停一次：对同一个
+     * pthread_t 二次 join 属未定义行为，glibc 偶发以
+     * "munmap_chunk(): invalid pointer" 中止进程（CI 偶发 Subprocess aborted）。
+     * join 成功后把句柄清零作为"已回收"哨兵，重复调用直接返回。 */
+    if (pthread_equal(g_log_state.flush_thread, not_started) != 0) { return; }
 
     g_log_state.config.flush_interval_ms = 1U;
     g_log_state.flush_running = false;
@@ -143,6 +163,7 @@ void dds_log_test_stop_flush_thread(void) {
     pthread_cond_broadcast(&g_log_state.queue.cond_not_full);
 
     pthread_join(g_log_state.flush_thread, NULL);
+    (void)memset(&g_log_state.flush_thread, 0, sizeof(g_log_state.flush_thread));
 
     sa.sa_handler = SIG_DFL;
     sigaction(SIGALRM, &sa, NULL);
