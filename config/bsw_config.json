@@ -255,62 +255,44 @@
           "direction": 0,
           "length": 8,
           "tx_mode": 0,
+          "repeating_enabled": false,
+          "num_repetitions": 0,
+          "time_between_repetitions": 0,
+          "time_period": 100,
           "com_signal": [
             {
               "signal_id": 0,
               "bit_position": 0,
               "bit_size": 8,
               "signal_type": 1,
-              "byte_order": 0,
+              "byte_order": "COM_LITTLE_ENDIAN",
+              "transfer_property": "COM_TX_MODE_DIRECT",
               "init_value": 0,
-              "update_bit": false
+              "update_bit": false,
+              "filter_algorithm": 0,
+              "filter_mask": 0,
+              "filter_x": 0,
+              "signal_group_ref": 0
             },
             {
               "signal_id": 1,
-              "bit_position": 8,
+              "bit_position": 9,
               "bit_size": 16,
               "signal_type": 1,
-              "byte_order": 0,
+              "byte_order": "COM_LITTLE_ENDIAN",
+              "transfer_property": "COM_TX_MODE_PERIODIC",
               "init_value": 0,
-              "update_bit": false
-            }
-          ]
-        },
-        {
-          "pdu_id": 1,
-          "direction": 1,
-          "length": 8,
-          "tx_mode": 1,
-          "com_signal": [
-            {
-              "signal_id": 2,
-              "bit_position": 0,
-              "bit_size": 8,
-              "signal_type": 1,
-              "byte_order": 0,
-              "init_value": 0,
-              "update_bit": true
+              "update_bit": false,
+              "filter_algorithm": 0,
+              "filter_mask": 0,
+              "filter_x": 0,
+              "signal_group_ref": 0
             }
           ]
         }
       ],
       "com_ipdu_group": [
-        {
-          "group_id": 0,
-          "enabled": true,
-          "ipdus": [
-            "ComIPdu.0",
-            "ComIPdu.1"
-          ]
-        }
-      ],
-      "com_gw_mapping": [
-        {
-          "mapping_id": 0,
-          "gateway_mode": 0,
-          "source": "ComIPdu.0.ComSignal.0",
-          "destination": "ComIPdu.0.ComSignal.1"
-        }
+        { "group_id": 0, "enabled": true, "ipdus": ["ComIPdu.0"] }
       ]
     },
     "PduR": {

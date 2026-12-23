@@ -9,6 +9,11 @@
     {
       "kind": "header",
       "path": "config/generated/Com_Cfg.h"
+    },
+    {
+      "kind": "source",
+      "path": "config/generated/Com_Lcfg.c",
+      "implementation": "src/bsw/services/com/src/Com_Lcfg.c"
     }
   ],
   "dependencies": ["PduR"],
@@ -42,8 +47,12 @@
       "parameters": [
         { "key": "pdu_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "IPDU 编号（Com_IPduIdType）" },
         { "key": "direction", "type": "enum", "default": 0, "values": [0, 1], "description": "0=RECEIVE, 1=TRANSMIT" },
-        { "key": "length", "type": "integer", "default": 8, "min": 0, "max": 64, "description": "IPDU 字节长度" },
-        { "key": "tx_mode", "type": "enum", "default": 0, "values": [0, 1, 2], "description": "0=DIRECT, 1=PERIODIC, 2=MIXED" }
+        { "key": "length", "type": "integer", "default": 8, "min": 0, "max": 64, "description": "IPDU 字节长度（Com_IPduConfigType.DataLength）" },
+        { "key": "tx_mode", "type": "enum", "default": 0, "values": [0, 1, 2], "description": "0=DIRECT, 1=PERIODIC, 2=MIXED" },
+        { "key": "repeating_enabled", "type": "boolean", "default": false, "description": "Com_IPduConfigType.RepeatingEnabled" },
+        { "key": "num_repetitions", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "Com_IPduConfigType.NumRepetitions" },
+        { "key": "time_between_repetitions", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "Com_IPduConfigType.TimeBetweenRepetitions（主函数周期数）" },
+        { "key": "time_period", "type": "integer", "default": 100, "min": 0, "max": 65535, "description": "Com_IPduConfigType.TimePeriod（主函数周期数）" }
       ],
       "containers": [
         {
@@ -57,9 +66,14 @@
             { "key": "bit_position", "type": "integer", "default": 0, "min": 0, "max": 511, "description": "信号在 IPDU 内的起始位" },
             { "key": "bit_size", "type": "integer", "default": 8, "min": 1, "max": 64, "description": "信号位宽" },
             { "key": "signal_type", "type": "enum", "default": 0, "values": [0, 1, 2, 3], "description": "0=BOOLEAN, 1=UINT, 2=SINT, 3=FLOAT" },
-            { "key": "byte_order", "type": "enum", "default": 0, "values": [0, 1], "description": "0=LITTLE_ENDIAN, 1=BIG_ENDIAN" },
+            { "key": "byte_order", "type": "enum", "default": "COM_LITTLE_ENDIAN", "values": ["COM_LITTLE_ENDIAN", "COM_BIG_ENDIAN"], "description": "Com_SignalConfigType.Endianness" },
+            { "key": "transfer_property", "type": "enum", "default": "COM_TX_MODE_DIRECT", "values": ["COM_TX_MODE_DIRECT", "COM_TX_MODE_PERIODIC", "COM_TX_MODE_MIXED"], "description": "Com_SignalConfigType.TransferProperty" },
             { "key": "init_value", "type": "integer", "default": 0, "min": 0, "max": 4294967295, "description": "信号初始值" },
-            { "key": "update_bit", "type": "boolean", "default": false, "description": "使能更新位" }
+            { "key": "update_bit", "type": "boolean", "default": false, "description": "使能更新位" },
+            { "key": "filter_algorithm", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "Com_SignalConfigType.FilterAlgorithm" },
+            { "key": "filter_mask", "type": "integer", "default": 0, "min": 0, "max": 4294967295, "description": "Com_SignalConfigType.FilterMask" },
+            { "key": "filter_x", "type": "integer", "default": 0, "min": 0, "max": 4294967295, "description": "Com_SignalConfigType.FilterX" },
+            { "key": "signal_group_ref", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "Com_SignalConfigType.SignalGroupRef" }
           ]
         }
       ]

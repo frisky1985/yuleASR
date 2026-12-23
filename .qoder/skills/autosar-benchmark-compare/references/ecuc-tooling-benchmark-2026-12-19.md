@@ -1567,3 +1567,84 @@ services > ecual > mcal > 其它（再按字典序），门禁结果可复现。
 2. 24 项野键出"删配置 / 补实现"决算表，逐项给 SWS 依据。
 3. 裁决 `MemIf.h` 同名头的层归属，消除"两套头一套守卫"的隐患。
 4. `dds_log` 的 flaky 归因（端口/进程/超时），给出隔离或重试策略。
+
+## 二十一、第十五轮：Com 按代码归一 + Com_Lcfg.c 生成（2026-12-21）
+
+按 20.6 的裁决口径执行：**以交付代码为准**，把 `com_ipdu` 改写为 `Com_Lcfg.c` 的实际拓扑，
+再由模板生成该文件，以逐字节一致作为等价证明——与 BswM 采用同一裁决方式。
+
+### 21.1 数值归一
+
+| 项 | 归一前（配置） | 归一后（= 代码） |
+|:---|:---------------|:-----------------|
+| IPDU 数 | 2（`pdu_id` 0/1） | 1（`pdu_id` 0，`direction` 保留原值 0） |
+| 信号数 | 3（`signal_id` 0/1/2） | 2（`signal_id` 0/1） |
+| 信号 1 起始位 | 8 | **9** |
+| IPDU 组引用 | `["ComIPdu.0","ComIPdu.1"]` | `["ComIPdu.0"]` |
+| `pdu_id`=1 的信号 2 | 存在（`update_bit=true`） | 删除（代码无此信号） |
+
+删除 `signal 2` 后，`com_signal` 的 `unique=signal_id` 仍成立；组引用收敛后
+引用完整性门禁继续通过（31 条引用、59 个实例化容器检查点）。
+
+### 21.2 建模补齐：配置字段 ↔ C 表字段
+
+原配置只描述到 `BitSize/byte_order` 一层，`Com_SignalConfigType` 里还有滤波器与组引用字段，
+`Com_IPduConfigType` 里还有重复发送与周期字段。不补齐就只能生成"字段不全"的表，
+因此本轮新增：
+
+| 容器 | 新增字段 | 对应 C 成员 |
+|:-----|:---------|:-----------|
+| `com_ipdu` | `repeating_enabled`、`num_repetitions`、`time_between_repetitions`、`time_period` | `Com_IPduConfigType` 同名成员（`length`→`DataLength`） |
+| `com_signal` | `transfer_property`、`filter_algorithm`、`filter_mask`、`filter_x`、`signal_group_ref` | `Com_SignalConfigType` 同名成员 |
+
+两个字段改为**符号值**，因为 C 表里本来就是符号而不是数值：`byte_order` →
+`COM_LITTLE_ENDIAN/COM_BIG_ENDIAN`，`transfer_property` → `COM_TX_MODE_DIRECT/PERIODIC/MIXED`。
+`signal_type`/`init_value`/`update_bit` 保留在配置与契约中（ECUC 参数），当前直接链接变体
+的 C 表不承载它们，属"已建模、未落到表"的已知差额。
+
+### 21.3 网关：按"未实现"处理
+
+全仓无网关表、无网关函数，`com_gw_mapping` 的实例已删除，契约容器保留（0 实例）。
+但 `Com.general.gateway_support` 仍为 `true`——这是本轮**没有**擅自改的语义：
+它属于 24 项野键的决算范围，下一轮按"删配置 / 补实现"给结论，不在归一里顺手改。
+
+### 21.4 生成物 = 交付源
+
+新增 `config/templates/Com_Lcfg.c.j2`，按 `Com_IPduConfigType` / `Com_SignalConfigType`
+的指定初始化器逐字段生成；信号跨 IPDU 展开、逗号用命名空间控制，末尾单项不带逗号。
+
+```text
+$ diff config/generated/Com_Lcfg.c src/bsw/services/com/src/Com_Lcfg.c
+(无输出)
+$ python3 config/tools/check_header_sync.py --strict
+检查 92 份契约：92 同源 / 0 分歧，缺失宏 0、取值不一致 0
+```
+
+Com 成为第 4 个"生成即交付"的产物（Os_Cfg.c、RamSafety_Cfg.c、BswM_Lcfg.c、Com_Lcfg.c）。
+
+### 21.5 指标
+
+| 维度 | 二十节末 | 本轮 | 说明 |
+|:-----|:---------|:-----|:-----|
+| 模板 / 契约覆盖 | 91 / 91 | **92 / 91** | 新增 1 个 `_Lcfg` 模板（模板数可多于契约数，模块不新增） |
+| 容器唯一性 | 58 / 58 | 58 / 58 | `com_gw_mapping` 0 实例，容器定义仍在 |
+| 引用校验 | 33 | **31** | 网关映射的 2 条引用随实例删除 |
+| 源级同源 | 3 | **4** | 新增 Com 源产物 |
+| 已建模待接线 | 32 | **30** | `com_ipdu` 已生成、`com_gw_mapping` 实例已删 |
+| 野键 | 24 | **24** | 本轮不动野键 |
+
+### 21.6 证据
+
+- `verify_all.sh` 11/11；契约 91 份 0 error（1 处既有 warning）；漂移 0；92/92 同源；
+  4 个 `.c` 严格编译通过；88 个头文件独立包含参考 4 未通过（未变）；ctest 241/241；
+- 反向证据：把 `com_signal[1].bit_position` 改回 8 →
+  `[FAIL] Configuration drift detected` 且 diff 明确显示 `.BitPosition = 8U`；
+  恢复后重新同源通过。说明"配置数值 → 生成表"的链路是真实生效的，不是模板里写死的常量。
+
+### 21.7 下一轮
+
+1. `com_ipdu_group` 的归属：代码只有 `IpduGroupRef`（默认 0）与组向量，没有组配置表。
+   要么把组信息降到 `IpduGroupRef` 参数、要么补组表，需裁决后从"待接线"里消项。
+2. 24 项野键决算：Can 4、CanIf 6、Com 8（含 `gateway_support` 与 5 项 timing）、Mcu 3、
+   Det 1、Dlt 1、Spi 1，逐项给"删配置 / 补实现"与 SWS 依据。
+3. `MemIf.h` 同名头归属裁决；`dds_log` flaky 归因。

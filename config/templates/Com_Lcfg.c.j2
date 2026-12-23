@@ -1,0 +1,57 @@
+/*==================================================================================================
+* Project              : YuleTech AutoSAR BSW
+* Platform             : NXP i.MX8M Mini
+* Dependencies         : ...
+*
+* Copyright (c) 2026 Shanghai Yule Electronics Technology Co., Ltd.
+* All rights reserved.
+*
+* SPDX-License-Identifier: MIT
+*
+*================================================================================================*/
+/* @req SWS_Com_00001 @req SWS_Com_00002 @req SWS_Com_00003 */
+
+
+/**
+ * @file Com_Lcfg.c
+ * @brief COM Configuration Tables
+ */
+
+#include "Com.h"
+#include "Com_Cfg.h"
+
+/* Signal Configurations */
+extern const Com_ConfigType Com_Config;
+static const Com_SignalConfigType Com_Signals[COM_MAX_SIGNALS] = {
+{% set ns = namespace(first=true, total=0) %}{% for ipdu in module.com_ipdu %}{% for signal in ipdu.com_signal %}{{ "" if ns.first else ",\n" }}{% set ns.first = false %}{% set ns.total = ns.total + 1 %}    {
+        .SignalId = {{ signal.signal_id }}U,
+        .BitPosition = {{ signal.bit_position }}U,
+        .BitSize = {{ signal.bit_size }}U,
+        .Endianness = {{ signal.byte_order }},
+        .TransferProperty = {{ signal.transfer_property }},
+        .FilterAlgorithm = {{ signal.filter_algorithm }}U,
+        .FilterMask = {{ signal.filter_mask }}U,
+        .FilterX = {{ signal.filter_x }}U,
+        .SignalGroupRef = {{ signal.signal_group_ref }}U
+    }{% endfor %}{% endfor %}
+};
+
+/* I-PDU Configurations */
+static const Com_IPduConfigType Com_IPdus[COM_MAX_IPDUS] = {
+{% for ipdu in module.com_ipdu %}    {
+        .PduId = {{ ipdu.pdu_id }}U,
+        .DataLength = {{ ipdu.length }}U,
+        .RepeatingEnabled = {{ "TRUE" if ipdu.repeating_enabled else "FALSE" }},
+        .NumRepetitions = {{ ipdu.num_repetitions }}U,
+        .TimeBetweenRepetitions = {{ ipdu.time_between_repetitions }}U,
+        .TimePeriod = {{ ipdu.time_period }}U
+    }{{ "," if not loop.last }}
+{% endfor %}};
+
+/* Configuration */
+const Com_ConfigType Com_Config = {
+    .Signals = Com_Signals,
+    .NumSignals = {{ ns.total }}U,
+    .IPdus = Com_IPdus,
+    .NumIPdus = {{ module.com_ipdu | length }}U
+};
