@@ -14,6 +14,12 @@
 cmake_minimum_required(VERSION 3.14)
 project(autosar_integration_tests C)
 
+# 框架头冲突收口：include/autosar 下还有一份旧版 test_framework.h（无 TEST_CASE 等宏），
+# 且由上层 tests/CMakeLists 的全局 include_directories 排在 tests/unit 之前。
+# 这里把 tests/unit 提到本目录包含路径最前，保证 `#include "test_framework.h"`
+# 命中 tests/unit/test_framework.h（复活的两个集成测试依赖它）。
+include_directories(BEFORE ${CMAKE_SOURCE_DIR}/tests/unit)
+
 # 共用头文件路径
 set(INTEGRATION_INCLUDES
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/common/include
@@ -122,19 +128,86 @@ add_test(NAME test_doip_chain COMMAND test_doip_chain)
 
 message(STATUS "  Integration test: test_doip_chain (DoIP->SoAd->EthIf->Eth, P1-12)")
 
-# ── 未接入构建的历史遗留测试（显式登记，避免再次出现"同名定义藏在不可构建文件里"）──
-# 以下两个文件目前无法直接加入构建，阻塞原因已核实：
-#   bsw/integration_test.c
-#     - 引用的 test_framework 是旧版 include/autosar/test_framework.h（无 TEST_CASE /
-#       TEST_MAIN_BEGIN / TEST_SUITE 宏，与 tests/unit/test_framework.h 不兼容）；
-#     - 文件本身没有 main / 套件注册，无法独立成可执行文件；
-#     - 内部仍自行定义 CanIf_Config（已改名为 itCanIf_Config），其 API 调用早于当前
-#       CanIf/Com 签名（如 CanIf_RxIndication 仍是 4 参数旧形式）。
-#   ecual/test_mcal_canif_integration.c
-#     - 同样引用旧版 test_framework.h；
-#     - 使用已不存在的 CanConfigSet，CanIf_RxIndication 为 4 参数旧签名，
-#       CanIf_SetControllerMode 传的是 Can_ControllerStateType 而非 CanIf_ControllerModeType；
-#     - 直接调用 Can_Init 会落到 s32k312 寄存器后端，宿主机不可运行，需先提供 mock Can_Hw。
-# 复活的正确顺序：迁移到 tests/unit/test_framework.h → 修正 API 调用 → 为 Can 提供 mock 后端
-# → 再 add_executable/add_test。在此之前它们不参与 ctest，也不作为配置正确性的依据。
+# ── 复活的历史遗留集成测试（本轮由"未接入构建"转为真实 target）──────────────
+# 两个文件此前引用旧版 include/autosar/test_framework.h、API 早于当前签名、
+# 且 Can 直接落到 s32k312 寄存器后端，宿主机不可运行。本轮已完成：
+#   1) 迁移到 tests/unit/test_framework.h（include 顺序：tests/unit 必须最先）；
+#   2) 修正全部 API/mock 签名；
+#   3) Can 改用 mock 硬件后端（hw/mock/Can_Hw.c）；
+#   4) 补套件注册与 Unity runner（失败能正确返回非 0）。
+# 注意：这两个目标各自自带 mock/配置，**不能**再链接 service_*/ecual_* 库，
+# 也不要链各自的 *_Lcfg.c（会与测试内配置重复定义）。
+
+file(GLOB IT_MODULE_INCLUDES LIST_DIRECTORIES true
+    ${CMAKE_SOURCE_DIR}/src/bsw/*/include
+    ${CMAKE_SOURCE_DIR}/src/bsw/*/*/include
+    ${CMAKE_SOURCE_DIR}/src/middleware/*/include
+    ${CMAKE_SOURCE_DIR}/src/platform/*/include
+)
+
+set(IT_COMMON_INCLUDES
+    ${CMAKE_SOURCE_DIR}/tests/unit            # 必须最先：新框架 test_framework.h
+    ${CMAKE_SOURCE_DIR}/include/autosar
+    ${CMAKE_SOURCE_DIR}/src/common/include
+    ${CMAKE_SOURCE_DIR}/tests/mocks
+    ${IT_MODULE_INCLUDES}
+    ${TEST_FRAMEWORK_INCLUDE}
+)
+
+find_package(Threads REQUIRED)
+
+# ── CanIf ↔ MCAL Can 集成测试（真实 CanIf.c + 真实 Can.c + mock Can_Hw）─────
+add_executable(it_canif_mcal
+    ${CMAKE_CURRENT_SOURCE_DIR}/ecual/test_mcal_canif_integration.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/ecual/canif/src/CanIf.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/ecual/canif/src/CanIf_Lcfg.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/mcal/can/src/Can.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/mcal/can/src/Can_Lcfg.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/mcal/can/hw/mock/Can_Hw.c
+    ${CMAKE_SOURCE_DIR}/tests/mocks/mock_det.c
+    ${CMAKE_SOURCE_DIR}/tests/unit/framework/unity.c
+)
+target_include_directories(it_canif_mcal PRIVATE
+    ${IT_COMMON_INCLUDES}
+    ${CMAKE_SOURCE_DIR}/src/bsw/mcal/can/hw
+    ${CMAKE_SOURCE_DIR}/src/bsw/mcal/can/hw/mock
+)
+target_compile_options(it_canif_mcal PRIVATE -Wall -Wextra -g -O0)
+set_target_properties(it_canif_mcal PROPERTIES C_STANDARD 99)
+target_link_libraries(it_canif_mcal PRIVATE Threads::Threads)
+if(TEST_FRAMEWORK_LIB)
+    target_link_libraries(it_canif_mcal PRIVATE ${TEST_FRAMEWORK_LIB})
+endif()
+add_test(NAME it_canif_mcal COMMAND $<TARGET_FILE:it_canif_mcal>)
+message(STATUS "  Integration test: it_canif_mcal (CanIf -> Can -> mock Can_Hw)")
+
+# ── BSW 全栈集成测试（真实 CanIf/CanTp/PduR/Com/NvM/Dcm/Dem/BswM/EcuM）─────
+add_executable(it_bsw_stack
+    ${CMAKE_CURRENT_SOURCE_DIR}/bsw/integration_test.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/ecual/canif/src/CanIf.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/ecual/cantp/src/CanTp.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/services/pdur/src/PduR.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/services/com/src/Com.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/services/nvm/src/NvM.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/services/dcm/src/Dcm.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/services/dem/src/Dem.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/services/dem/src/Dem_Int.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/services/bswm/src/BswM.c
+    ${CMAKE_SOURCE_DIR}/src/bsw/services/ecum/src/EcuM.c
+    ${CMAKE_SOURCE_DIR}/tests/unit/framework/unity.c
+)
+target_include_directories(it_bsw_stack PRIVATE ${IT_COMMON_INCLUDES})
+# ComM.h 在 `#ifndef STD_VERSIONINFO_TYPE_DEFINED` 下自带一份 Std_VersionInfoType，
+# 与 include/autosar/Std_Types.h 无条件 typedef 冲突；且部分模块头（Can/CanTp/PduR/Det）
+# 假设 Std_Types.h 已被先包含。这里统一强制先包含 Std_Types.h，并置位 guard 让 ComM 跳过。
+target_compile_definitions(it_bsw_stack PRIVATE STD_VERSIONINFO_TYPE_DEFINED)
+target_compile_options(it_bsw_stack PRIVATE -include ${CMAKE_SOURCE_DIR}/include/autosar/Std_Types.h)
+target_compile_options(it_bsw_stack PRIVATE -Wall -Wextra -g -O0)
+set_target_properties(it_bsw_stack PROPERTIES C_STANDARD 99)
+target_link_libraries(it_bsw_stack PRIVATE Threads::Threads)
+if(TEST_FRAMEWORK_LIB)
+    target_link_libraries(it_bsw_stack PRIVATE ${TEST_FRAMEWORK_LIB})
+endif()
+add_test(NAME it_bsw_stack COMMAND $<TARGET_FILE:it_bsw_stack>)
+message(STATUS "  Integration test: it_bsw_stack (Com/Dcm/Dem/NvM/BswM/EcuM/CanTp chain)")
 

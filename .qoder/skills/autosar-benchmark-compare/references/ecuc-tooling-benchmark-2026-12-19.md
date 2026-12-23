@@ -1871,3 +1871,54 @@ core 回溯定位到 glibc `_IO_free_backup_area` 里的 `free()`：
 2. `tests/performance/CanIf_Cfg.h` 仍是过期副本（旧 extern + RX_LPDU 4..7），建议直接 include 真头或加"类型段 diff"门禁。
 3. `Can_MainFunction_Read` 的 `mbCount` 语义与 16/2 布局解耦（需先明确每控制器 RX 邮箱规划）。
 4. 集成测试复活（按 24.4 的三步）；`tools/arxml/generator/config_generator.py` 里另有一套旧 CanIf 文本模板，按"单一真源"原则也应裁决。
+
+## 二十五、第十九轮：约束门禁、影子头收口、集成测试复活（2026-12-23）
+
+### 25.1 模块级跨参数约束（P1）
+
+契约元模型新增 `constraints`（`$defs.constraint`，当前支持 `type: product`），校验器落地在 `check_config_instances.py`：
+
+- 取值优先读 `bsw_config.json`，缺失回落到契约参数 `default`；
+- Can 首条规则：`hoh == hoh_per_controller × controllers`（`Can_Write` 的 Hth→controller/mailbox 映射依赖该等式）；
+- 负向验证：临时把 `hoh` 改成 32，门禁报 `Can.constraints: ... hoh=32, hoh_per_controller=8 × controllers=2, 期望 hoh=16`；改回后通过。
+
+门禁第 9 步输出新增「跨参数约束校验 : 1」。
+
+### 25.2 性能基准影子头：从复制改为包装
+
+`tests/performance/CanIf_Cfg.h`（复制生产头、RX_LPDU=4..7 的过期副本）删除，改为 `tests/performance/CanIf_BenchCfg.h`：
+
+```c
+#include "CanIf_Cfg.h"          /* 类型/宏的唯一来源 */
+#undef CANIF_NUM_RX_PDUS
+#define CANIF_NUM_RX_PDUS (64U)  /* 仅此一处与生产不同 */
+```
+
+除基准维度外不可能再分叉；CMake 的 `-include` 指向新包装，`comstack_benchmark` 通过。
+
+### 25.3 集成测试复活（两个 target 进 ctest）
+
+| target | 组成 | 用例 |
+|:--|:--|:--|
+| `it_canif_mcal` | 测试文件 + 真实 `CanIf.c`/`CanIf_Lcfg.c`/`Can.c`/`Can_Lcfg.c` + **mock `Can_Hw`** + `mock_det.c` + Unity | 3（Tx 下行、Rx 上行、控制器模式传播） |
+| `it_bsw_stack` | 测试文件（自带模块 mock/config）+ 真实 `CanIf/CanTp/PduR/Com/NvM/Dcm/Dem/BswM/EcuM` + Unity | 5（初始化、诊断、模式切换等） |
+
+关键修复：迁移到 `tests/unit/test_framework.h`（`include_directories(BEFORE tests/unit)` 解决旧 `include/autosar/test_framework.h` 抢占）；补套件注册与 Unity runner（失败能返回非 0）；`CanIf_RxIndication` 改 2 参数、`CanConfigSet`→`Can_Config`、模式枚举改 `CanIf_ControllerModeType`；Can 走 `Can_Hw_MockSetControllerAvailable` 而非 s32k312 寄存器；`it_bsw_stack` 加 `-include Std_Types.h -DSTD_VERSIONINFO_TYPE_DEFINED` 规避 ComM.h 与 Std_Types.h 的 `Std_VersionInfoType` 双定义。
+
+结果：`ctest` 从 241 → **243**，两目标全通过；`verify_all.sh` 仍 11/11。
+
+### 25.4 指标与遗留
+
+| 维度 | 上轮 | 本轮 |
+|:-----|:-----|:-----|
+| ctest | 241 | **243**（+2 集成） |
+| 门禁步骤 | 11/11 | 11/11（第 9 步多 1 类校验） |
+| 容器 / 数值参数 | 62 / 1510 | 62 / 1510 |
+| 影子头 | 1 份复制 | **0**（改为包装） |
+
+遗留风险（已记录，未在本轮改动 src）：
+
+1. `it_bsw_stack` 三/五个用例共享一次初始化，存在顺序依赖；`Can_DeInit` 缺失导致无法逐用例复位。
+2. `DCM_E_POSITIVERESPONSE = 0x00` 疑与 ISO 14229 的 0x40 偏移不符（测试已按实现解耦断言）。
+3. `EcuM_Shutdown()` 的 OFF/RESET 分支是硬件死循环，宿主机不可测，需可注入 power-off 钩子。
+4. `Std_VersionInfoType` 在 `Std_Types.h` 与 `ComM.h` 双定义，测试用编译旗标绕过，根治需 src 统一。
