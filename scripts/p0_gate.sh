@@ -79,8 +79,15 @@ gate_werror() {
     # 必须同时满足"构建退出码 0"和"日志里没有 error:"：
     # 只看日志 grep 会漏掉不打印 "error:" 的失败（cmake 用法错误、No rule to make
     # target 等），只看退出码又会漏掉 -k 下继续跑完的多文件告警。
+    # keep-going 旗标与生成器强相关：Make 用 `-k`，Ninja 的 `-k` 需要一个参数
+    # （`-k 0` 表示不提前停止），直接传 `-k` 会让 ninja 报 option requires an argument。
     build_rc=0
-    cmake --build "$BUILD_DIR" -j"$(nproc)" -- -k >>"$log_file" 2>&1 || build_rc=$?
+    if [ "${P0_CMAKE_GENERATOR:-}" = "Ninja" ] || \
+       grep -q "^CMAKE_GENERATOR:INTERNAL=Ninja$" "$BUILD_DIR/CMakeCache.txt" 2>/dev/null; then
+        cmake --build "$BUILD_DIR" -j"$(nproc)" -- -k 0 >>"$log_file" 2>&1 || build_rc=$?
+    else
+        cmake --build "$BUILD_DIR" -j"$(nproc)" -- -k >>"$log_file" 2>&1 || build_rc=$?
+    fi
     errors=$(grep -c "error:" "$log_file" || true)
     compiled=$(grep -cE "Building (C|CXX|ASM) object" "$log_file" || true)
     if [ "$build_rc" -eq 0 ] && [ "$errors" -eq 0 ]; then

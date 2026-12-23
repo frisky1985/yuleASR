@@ -514,8 +514,13 @@ bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
 | **B-FEE-READ** | `Fee_ProcessReadJob()` 把 `Fee_FindBlockAddress()`（已返回**数据首地址** = 块头地址 + 头长）又减了一次块头长度，导致 `Fee_Read` 读出的是块头（首字节是 magic `"FEEV"` 的 `'V'` = 0x56），块数据完全读不到 | 在测试里补 `TEST_ASSERT_EQUAL_UINT8_ARRAY` 后：写 0x5A 读回 0x56（改为读头前是 0x00，因为异步作业未驱动） | 删除多余的 `- headerSize`，并删除因此不再使用的 `headerSize` 变量；`Fee_test_fee_read` 读回内容断言通过 |
 | **T-FEE-STUB** | Fee 单测的 Fls 桩 `Fls_Read` 永远返回填充字节、`Fls_Write` 丢弃数据，因此"写什么读什么"无法验证（此前用例只断言 `E_OK`，掩盖了 B-FEE-READ） | 同上 | `fee_test_support.c` 改为 RAM 伪闪存（数据 + 有效位）：`Fls_Erase` 置未写、`Fls_Write` 保存、`Fls_Read` 优先返回已写数据，未写区域仍返回 `FeeTest_FlsReadFillByte`（既有用例预期不变） |
 | **T-PERF-FLAKY** | `os_benchmark` 在 `ctest -j2` 下偶发失败（断言 p99 调度抖动 < 5 ms），单跑必过——并行争抢 CPU 使绝对时延断言失真 | 247 用例并行跑出现 1 例失败，`ctest -R os_benchmark` 通过 | `tests/performance/CMakeLists.txt` 给 5 个基准用例加 `RUN_SERIAL TRUE`：不跳过、不改阈值，只保证测量时无并发 |
-| **W-TESTS** | `src/**/tests` 原先对 `sign-compare`/`conversion` 做了宽豁免 | 干净构建 500 条告警中，`src/` 生产代码 **0 条**；`src/**/tests` 15 条 | 修掉测试自身的 8 条（`size_t→uint32_t`、`uint64→uint32`、指针比较、`int` 循环变量），移除 `-Wno-error=sign-compare` 豁免；仅保留 3 类确有外部原因的豁免（见 §7.10） |
+| **W-TESTS** | `src/**/tests` 原先对 `sign-compare`/`conversion` 做了宽豁免 | 重编测试目标后：`src/` 生产代码 **0 条**告警；`src/**/tests` 仅剩 `unity.h` 宏的 `conversion`/`format-truncation` 与 OpenSSL 3 `deprecated-declarations` | 修掉测试自身的 8 条（`size_t→uint32_t`、`uint64→uint32`、指针比较、`int` 循环变量），移除 `-Wno-error=sign-compare` 豁免；仅保留 3 类确有外部原因的豁免（见 §7.10） |
+| **G3-NINJA** | `p0_gate.sh` G3 用 `cmake --build … -- -k`；CI 的 `p0-gate` job 用 `-G Ninja` 配置，Ninja 的 `-k` 需要参数，会以 `option requires an argument` 直接失败 → **CI 上 G3 恒红** | 本地 Makefiles 构建通过、Ninja 下 `ninja -k` 返回 rc=1 | 按 `CMAKE_GENERATOR` 判定：Ninja 传 `-k 0`，Make 传 `-k`（见脚本 G3 注释） |
+| **CI-CPPCHECK** | `p0-gate` job 的 `apt-packages` 未安装 `cppcheck`，G1 依赖 runner 镜像自带（版本不确定，2.13.0 之外会让 MISRA 计数漂移） | `ci.yml` p0-gate 步骤清单 | `apt-packages` 增加 `cppcheck`（ubuntu-24.04 仓库即 2.13.0，与 `.yuleosh/ci-config.yaml` 限定的 `Cppcheck 2.13.0` 口径一致） |
 
-**告警分布实测（干净构建，1177 个编译单元）**：`src/` 生产代码 0 条告警；
-`src/**/tests` 7 条（4 条 vendored `unity.h` 格式化 + 3 条 OpenSSL 3 弃用）；
-其余为 `tests/` 顶层（356 条，见债务 `T-DEBT-TESTS`）与 `third_party/`（106 条，上游代码）。
+**告警分布实测（`build-p0cov`，重编全部测试目标）**：`src/` 生产代码 **0 条**告警；
+`src/**/tests` 的告警**全部来自非本次可修改的框架/上游代码**——共享测试框架
+`tests/unit/framework/unity.h` 的宏把操作数收敛成 `int`（`conversion`）与其 `%s`
+断言格式化（`format-truncation`），以及测试桩使用的 OpenSSL 3 弃用 API
+（`deprecated-declarations`）；**我们自己的测试代码 0 条**。其余为 `tests/` 顶层
+（见债务 `T-DEBT-TESTS`）与 `third_party/`（mbedtls / FreeRTOS 上游代码）。
