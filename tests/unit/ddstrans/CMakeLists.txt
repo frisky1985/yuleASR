@@ -52,6 +52,11 @@ function(add_ddstrans_test TARGET TEST_SRC)
     set_target_properties(${TARGET} PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests
     )
+    # 注册到 ctest：此前仅 add_executable 未 add_test，导致 4 个用例只在
+    # 手工执行时产生 .gcda，CI 全量 ctest 无法复现其覆盖率（约 1600 行）。
+    if(NOT CMAKE_CROSSCOMPILING)
+        add_test(NAME ${TARGET} COMMAND ${TARGET})
+    endif()
     if(ENABLE_COVERAGE AND NOT CMAKE_CROSSCOMPILING)
         target_compile_options(${TARGET} PRIVATE --coverage)
         target_link_options(${TARGET} PRIVATE --coverage)

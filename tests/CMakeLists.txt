@@ -2,7 +2,6 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-
 # Find test framework (Unity)
 find_package(Unity QUIET)
 
