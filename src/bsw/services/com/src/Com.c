@@ -1231,18 +1231,7 @@ void Com_MainFunctionTx(void)
 /** @req SWS_Com_00015 */
 void Com_MainFunctionRouteSignals(void)
 {
-#if (COM_GATEWAY_SUPPORT == STD_ON)
-    uint16 i;
-
-    if (Com_InternalState.State == COM_STATE_INIT)
-    {
-        for (i = 0U; i < COM_NUM_SIGNAL_GW_MAPPINGS; i++)
-        {
-            /* Signal gateway routing would be implemented here */
-            /* Map source signals to destination signals across different IPDUs */
-        }
-    }
-#endif
+    /* 信号网关功能未实现，当前为空实现 */
 }
 
 /**

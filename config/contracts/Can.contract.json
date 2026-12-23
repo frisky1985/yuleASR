@@ -47,6 +47,14 @@
       "description": "硬件对象（HOH）总数"
     },
     {
+      "key": "hoh_per_controller",
+      "macro": "CAN_HOH_PER_CONTROLLER",
+      "type": "integer",
+      "default": 8,
+      "min": 1,
+      "description": "每个控制器的硬件对象/邮箱数量（Can_Write 的 Hth→controller/mailbox 映射基数）"
+    },
+    {
       "key": "baudrate",
       "type": "integer",
       "default": 500000,
@@ -59,7 +67,7 @@
       "type": "array",
       "items": "integer",
       "default": [125000, 250000, 500000, 1000000],
-      "description": "支持的波特率集合"
+      "description": "支持的波特率集合（仅供工具展示/ECUC 导出，运行时只使用 baudrate；多档位时序尚未实现）"
     }
   ],
   "containers": [

@@ -1812,3 +1812,62 @@ core 回溯定位到 glibc `_IO_free_backup_area` 里的 `free()`：
 2. `Can` 的 `supported_baudrates`（4 档）尚未有对应时序表，`Can_SetBaudrate` API 也不存在——多波特率能力是"配置有、实现无"的下一处；
 3. `CanIf` 的 `CANIF_CONTROLLER_CNT` 仍是模板硬编码 `1U`（与 `counts.controllers` 未联动），建议下轮改为从配置推导；
 4. `tests/integration/bsw/integration_test.c`、`tests/integration/ecual/test_mcal_canif_integration.c` 仍未纳入 CMake，建议把这两个集成测试并入 ctest，避免再次出现"同名定义只在不可构建文件里"的盲区。
+
+## 二十四、第十八轮：CanIf/Can/Com 三项收口（2026-12-23）
+
+按 23.5 的三批计划并发执行（3 个 agent 并行改不同文件，编排者统一生成与验收）。
+
+### 24.1 CanIf：悬空符号、硬编码、枚举符号
+
+| 项 | 改前 | 改后 |
+|:---|:-----|:-----|
+| 旧表 extern | `CanIf_HohCfg`/`CanIf_TxPduCfg`/`CanIf_RxPduCfg`/`CanIf_ControllerCfg`/`CanIf_RxPduHohMap` 5 条悬空声明 + 4 个专属类型 | 全部删除（`src`/`templates` 零命中），段落注释改为"配置表已生成式定义" |
+| 计数/ID 宏 | `CANIF_CONTROLLER_CNT (1U)`、`CANIF_CONTROLLER_0`、`CANIF_TX/RX_LPDU_n` 写死 | `CONTROLLER_CNT` 取 `counts.controllers`；controller/TX/RX ID 宏按 `canif_*` 实例循环生成（RX 旧值 4..7 → 0..3，修正独立索引空间） |
+| 枚举落 C | `.DefaultMode = 3U`、`.CanIdType = 0U` | `CANIF_CS_STOPPED`、`CANIF_CANID_TYPE_STANDARD`；新增 `CANIF_CANID_TYPE_STANDARD/EXTENDED` 定义 |
+
+### 24.2 Can：HOH 契约化 + 多波特率收口
+
+| 项 | 改前 | 改后 |
+|:---|:-----|:-----|
+| 邮箱映射 | `Hth / (CAN_NUM_HOH / CAN_NUM_CONTROLLERS)`（16/2 隐式假设） | 契约新增 `hoh_per_controller` → `CAN_HOH_PER_CONTROLLER (8U)`，`Can.c` 3 处（写路径 2 处 + TX 完成轮询 1 处）改用它 |
+| 多波特率 | 声明 `CAN_BAUDRATE_500K/250K/125K` 三档，实际只有 `BaudrateConfigs[0]` | 删除 250K/125K，保留 500K 并注明"仅默认档有时序表，多档位未实现"；`supported_baudrates` 契约描述标注"仅工具展示/ECUC 导出" |
+| 一致性 | 无 | `CAN_HOH_PER_CONTROLLER × CAN_NUM_CONTROLLERS = 8 × 2 = CAN_NUM_HOH(16)` 成立；仍靠人工维持（契约未加交叉校验，见 24.5） |
+
+遗留（已确认未改）：`Can.c` `Can_MainFunction_Read` 的 `mbCount = CAN_NUM_HOH - firstMb` 仍隐含 16/2 布局，改它会改变接收轮询语义，留待专门一轮。
+
+### 24.3 Com：网关死代码与空容器
+
+- `Com.c` 删除 `#if (COM_GATEWAY_SUPPORT == STD_ON)` 死块（块内引用未定义宏 `COM_NUM_SIGNAL_GW_MAPPINGS`），`Com_MainFunctionRouteSignals()` 保留为空实现（公开 API，3 处单测在调）。
+- `Com.contract.json` 删除 `com_gw_mapping` 容器（含只指向它的 `source`/`destination` 引用）；`com_ipdu`、`com_ipdu_group`、`ipdu_group_ref` 保持完好。
+- grep：`src`、`config` 中 `COM_GATEWAY_SUPPORT|COM_NUM_SIGNAL_GW_MAPPINGS|com_gw_mapping` 清零。
+
+### 24.4 P1-5 集成测试入构建：确认阻塞，显式登记
+
+实际试编译后发现两个文件都不是"加个 target"能解决的，已在 `tests/integration/CMakeLists.txt` 写明阻塞原因：
+
+| 文件 | 阻塞点 |
+|:-----|:-------|
+| `bsw/integration_test.c`（1223 行） | 引用旧版 `include/autosar/test_framework.h`（无 `TEST_CASE`/`TEST_MAIN_BEGIN`/`TEST_SUITE`，与 `tests/unit/test_framework.h` 不兼容）；无 main/套件注册；API 早于当前签名 |
+| `ecual/test_mcal_canif_integration.c`（125 行） | 同样引用旧框架；`CanConfigSet` 已不存在；`CanIf_RxIndication` 仍是 4 参数旧形式；`CanIf_SetControllerMode` 传错枚举；直接 `Can_Init` 会落到 s32k312 寄存器后端，宿主机不可运行，需先有 mock `Can_Hw` |
+
+复活顺序已写入注释：迁移框架 → 修 API → 提供 mock Can 后端 → 再加 target。本轮不把它们当作配置正确性依据。
+
+### 24.5 指标
+
+| 维度 | 上轮 | 本轮 |
+|:-----|:-----|:-----|
+| 配置容器 | 63 | **62**（-1 `com_gw_mapping`） |
+| 已建模待接线 | 30 | **29** |
+| 数值参数 | 1509 | **1510**（+`hoh_per_controller`） |
+| 模板读取路径 | 2297 | **2298** |
+| 源级同源 | 6 | 6 |
+| 野键 / 交付头覆盖 | 0 / 95 | 0 / 95 |
+| ctest | 241 | 241 |
+| 门禁 | 11/11 | **11/11** |
+
+### 24.6 下一轮
+
+1. 契约加交叉约束 `hoh == hoh_per_controller × controllers`（或生成期校验），否则 `hoh` 单独改大时 `Hth` 会映射到越界控制器。
+2. `tests/performance/CanIf_Cfg.h` 仍是过期副本（旧 extern + RX_LPDU 4..7），建议直接 include 真头或加"类型段 diff"门禁。
+3. `Can_MainFunction_Read` 的 `mbCount` 语义与 16/2 布局解耦（需先明确每控制器 RX 邮箱规划）。
+4. 集成测试复活（按 24.4 的三步）；`tools/arxml/generator/config_generator.py` 里另有一套旧 CanIf 文本模板，按"单一真源"原则也应裁决。

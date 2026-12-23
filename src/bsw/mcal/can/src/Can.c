@@ -291,8 +291,8 @@ Can_ReturnType Can_Write(Can_HwHandleType Hth, const Can_PduType* PduInfo)
     }
     #endif
 
-    controller = (uint8)(Hth / (CAN_NUM_HOH / CAN_NUM_CONTROLLERS));
-    mbIndex = (uint8)(Hth % (CAN_NUM_HOH / CAN_NUM_CONTROLLERS));
+    controller = (uint8)(Hth / CAN_HOH_PER_CONTROLLER);
+    mbIndex = (uint8)(Hth % CAN_HOH_PER_CONTROLLER);
 
     #if (CAN_DEV_ERROR_DETECT == STD_ON)
     if (Can_WriteCheckDlc(controller, PduInfo) != CAN_OK) {
@@ -340,7 +340,7 @@ void Can_MainFunction_Write(void)
     for (ctrlIdx = 0U; ctrlIdx < (uint8)CAN_NUM_CONTROLLERS; ctrlIdx++) {
         if (Can_ControllerState[ctrlIdx] == CAN_CS_STARTED) {
             uint32 flags = Can_Hw_GetTxCompleteFlags(ctrlIdx, 0U,
-                                                     (uint8)(CAN_NUM_HOH / CAN_NUM_CONTROLLERS));
+                                                     (uint8)CAN_HOH_PER_CONTROLLER);
 
             if (flags != 0U) {
                 /* Notify upper layer would happen here; clear the flags. */
@@ -354,7 +354,7 @@ void Can_MainFunction_Write(void)
 void Can_MainFunction_Read(void)
 {
     uint8 ctrlIdx;
-    uint8 firstMb = (uint8)(CAN_NUM_HOH / CAN_NUM_CONTROLLERS);
+    uint8 firstMb = (uint8)CAN_HOH_PER_CONTROLLER;
     uint8 mbCount = (uint8)(CAN_NUM_HOH - firstMb);
 
     /* Polling mode implementation - check RX reception */

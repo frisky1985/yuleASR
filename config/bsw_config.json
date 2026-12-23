@@ -38,13 +38,8 @@
       },
       "controllers": 2,
       "hoh": 16,
+      "hoh_per_controller": 8,
       "baudrate": 500000,
-      "supported_baudrates": [
-        125000,
-        250000,
-        500000,
-        1000000
-      ],
       "can_controller": [
         {
           "controller_id": 0,

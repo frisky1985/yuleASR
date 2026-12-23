@@ -121,3 +121,20 @@ set_target_properties(test_doip_chain PROPERTIES
 add_test(NAME test_doip_chain COMMAND test_doip_chain)
 
 message(STATUS "  Integration test: test_doip_chain (DoIP->SoAd->EthIf->Eth, P1-12)")
+
+# ── 未接入构建的历史遗留测试（显式登记，避免再次出现"同名定义藏在不可构建文件里"）──
+# 以下两个文件目前无法直接加入构建，阻塞原因已核实：
+#   bsw/integration_test.c
+#     - 引用的 test_framework 是旧版 include/autosar/test_framework.h（无 TEST_CASE /
+#       TEST_MAIN_BEGIN / TEST_SUITE 宏，与 tests/unit/test_framework.h 不兼容）；
+#     - 文件本身没有 main / 套件注册，无法独立成可执行文件；
+#     - 内部仍自行定义 CanIf_Config（已改名为 itCanIf_Config），其 API 调用早于当前
+#       CanIf/Com 签名（如 CanIf_RxIndication 仍是 4 参数旧形式）。
+#   ecual/test_mcal_canif_integration.c
+#     - 同样引用旧版 test_framework.h；
+#     - 使用已不存在的 CanConfigSet，CanIf_RxIndication 为 4 参数旧签名，
+#       CanIf_SetControllerMode 传的是 Can_ControllerStateType 而非 CanIf_ControllerModeType；
+#     - 直接调用 Can_Init 会落到 s32k312 寄存器后端，宿主机不可运行，需先提供 mock Can_Hw。
+# 复活的正确顺序：迁移到 tests/unit/test_framework.h → 修正 API 调用 → 为 Can 提供 mock 后端
+# → 再 add_executable/add_test。在此之前它们不参与 ctest，也不作为配置正确性的依据。
+

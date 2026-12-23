@@ -90,21 +90,6 @@
       "parameters": [
         { "key": "group_id", "type": "integer", "default": 0, "min": 0, "max": 15, "description": "IPDU 组编号（Com_IpduGroupIdType），作为 ComIPdu.ipdu_group_ref 的引用目标标识" }
       ]
-    },
-    {
-      "key": "com_gw_mapping",
-      "name": "ComGwMapping",
-      "multiplicity": "0..*",
-      "unique": ["mapping_id"],
-      "description": "信号网关映射，对应 Com_GwMappingConfigType；源信号与目的信号之间做网关转发",
-      "parameters": [
-        { "key": "mapping_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "网关映射编号" },
-        { "key": "gateway_mode", "type": "enum", "default": 0, "values": [0, 1, 2], "description": "0=DIRECT, 1=DEFERRED, 2=ON_TRANSMIT" }
-      ],
-      "references": [
-        { "key": "source", "target": "ComSignal", "multiplicity": "1", "description": "源信号（ECUC-REFERENCE-DEF），引用 ComSignal 实例" },
-        { "key": "destination", "target": "ComSignal", "multiplicity": "1", "description": "目的信号（ECUC-REFERENCE-DEF），引用 ComSignal 实例" }
-      ]
     }
   ]
 }

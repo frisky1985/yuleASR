@@ -29,6 +29,13 @@
 #define CANIF_READ_RX_PDU_NOTIFY_STATUS_API    STD_OFF
 
 /*==================================================================================================
+*                                    CAN ID Type Definitions
+*================================================================================================*/
+/* CAN 标识符类型：标准帧（11 bit）/ 扩展帧（29 bit） */
+#define CANIF_CANID_TYPE_STANDARD    (0U)
+#define CANIF_CANID_TYPE_EXTENDED    (1U)
+
+/*==================================================================================================
 *                                    Module Configuration Counts
 *================================================================================================*/
 #define CANIF_NUM_CONTROLLERS    (1U)
@@ -59,10 +66,10 @@
 #define CANIF_TX_LPDU_1    (1U)
 #define CANIF_TX_LPDU_2    (2U)
 #define CANIF_TX_LPDU_3    (3U)
-#define CANIF_RX_LPDU_0    (4U)
-#define CANIF_RX_LPDU_1    (5U)
-#define CANIF_RX_LPDU_2    (6U)
-#define CANIF_RX_LPDU_3    (7U)
+#define CANIF_RX_LPDU_0    (0U)
+#define CANIF_RX_LPDU_1    (1U)
+#define CANIF_RX_LPDU_2    (2U)
+#define CANIF_RX_LPDU_3    (3U)
 
 /*==================================================================================================
 *                                    Other Configuration
@@ -85,7 +92,7 @@
 
 /*==================================================================================================
 *  NON-MACRO SEGMENT (preserved from handwritten header, merged by codegen splice)
-*  typedef(7) + struct(4) + extern config tables(5) — 依赖宏段计数宏, 故置于宏段之后
+*  typedef(6) — 配置表已改为生成式定义（CanIf_Lcfg.c），旧表 extern 已移除
 *================================================================================================*/
 typedef uint32 CanIf_CanIdType;
 typedef uint32 CanIf_CanIdTypeType;
@@ -96,61 +103,10 @@ typedef uint8 CanIf_HohType;
 /* Hardware Transmit Handle type */
 typedef uint8 CanIf_HthType;
 
-/* L-PDU ID type */
-typedef uint16 CanIf_PduIdType;
-
-/* HOH configuration type */
-typedef struct
-{
-    uint8 controllerId;      /* Associated CAN controller */
-    boolean isTx;            /* TRUE = Tx HOH, FALSE = Rx HOH */
-    uint8 driverObjId;       /* Driver-specific object ID */
-} CanIf_HohCfgType;
-
-/* Tx L-PDU configuration type */
-typedef struct
-{
-    CanIf_PduIdType pduId;           /* L-PDU ID */
-    CanIf_CanIdType canId;           /* CAN Identifier */
-    CanIf_HthType hthId;             /* Associated HTH */
-    uint8 controllerId;              /* Associated controller */
-    uint8 dlc;                       /* Data Length Code (0-8) */
-    boolean fdFrame;                 /* TRUE: CAN FD frame format (BRS=1) */
-} CanIf_TxPduCfgType;
-
-/* Rx L-PDU configuration type */
-typedef struct
-{
-    CanIf_PduIdType pduId;           /* L-PDU ID */
-    CanIf_CanIdType canId;           /* CAN Identifier */
-    CanIf_CanIdType canIdMask;       /* CAN ID mask for filtering */
-    CanIf_HohType hohId;             /* Associated HRH */
-    uint8 controllerId;              /* Associated controller */
-    uint8 dlc;                       /* Data Length Code (0-8) */
-} CanIf_RxPduCfgType;
-
 /* Controller Mode type (redefined as enum in CanIf.h) */
 typedef uint8 CanIf_ControllerModeType;
 typedef uint8 CanIf_PduModeType;
 
-/* Controller configuration type */
-typedef struct
-{
-    uint8 controllerId;              /* Controller ID */
-    CanIf_ControllerModeType initMode; /* Initial mode */
-} CanIf_ControllerCfgType;
-
-/*=============================================================================
- * External Configuration References (defined in CanIf_Lcfg.c)
- *=============================================================================*/
-
-extern const CanIf_HohCfgType CanIf_HohCfg[CANIF_HOH_CNT];
-extern const CanIf_TxPduCfgType CanIf_TxPduCfg[CANIF_TX_LPDU_CNT];
-extern const CanIf_RxPduCfgType CanIf_RxPduCfg[CANIF_RX_LPDU_CNT];
-extern const CanIf_ControllerCfgType CanIf_ControllerCfg[CANIF_CONTROLLER_CNT];
-
-/* Rx L-PDU to HOH mapping table (for fast lookup) */
-extern const CanIf_PduIdType CanIf_RxPduHohMap[CANIF_HOH_CNT][CANIF_RX_LPDU_CNT];
 #endif /* CANIF_CFG_H */
 
 /*==================[end of file]===========================================*/

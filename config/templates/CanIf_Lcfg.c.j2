@@ -1,3 +1,5 @@
+{%- set mode_sym = {0: 'CANIF_CS_UNINIT', 1: 'CANIF_CS_SLEEP', 2: 'CANIF_CS_STARTED', 3: 'CANIF_CS_STOPPED'} -%}
+{%- set canid_sym = {0: 'CANIF_CANID_TYPE_STANDARD', 1: 'CANIF_CANID_TYPE_EXTENDED'} -%}
 /*==================================================================================================
 * Project              : YuleTech AutoSAR BSW
 * Platform             : NXP i.MX8M Mini
@@ -24,7 +26,7 @@ static const CanIf_ControllerConfigType CanIf_Controllers[{{ module.canif_contro
         .ControllerId = {{ c.controller_id }}U,
         .BaudRate = {{ c.baud_rate }}U,
         .BaudRateConfig = {{ c.baud_rate_config }}U,
-        .DefaultMode = {{ c.default_mode }}U,
+        .DefaultMode = {{ mode_sym[c.default_mode] }},
         .WakeupSupport = {{ "TRUE" if c.wakeup_support else "FALSE" }},
         .WakeupNotification = {{ "TRUE" if c.wakeup_notification else "FALSE" }},
         .BusOffNotification = {{ "TRUE" if c.bus_off_notification else "FALSE" }},
@@ -54,7 +56,7 @@ static const CanIf_TxPduConfigType CanIf_TxPdus[{{ module.canif_tx_pdu | length 
 {% for p in module.canif_tx_pdu %}    {
         .PduId = {{ p.pdu_id }}U,
         .CanId = {{ p.can_id }}U,
-        .CanIdType = {{ p.can_id_type }}U,
+        .CanIdType = {{ canid_sym[p.can_id_type] }},
         .Hth = {{ p.hth }}U,
         .ControllerId = {{ p.controller_id }}U,
         .Length = {{ p.length }}U,
@@ -70,7 +72,7 @@ static const CanIf_RxPduConfigType CanIf_RxPdus[{{ module.canif_rx_pdu | length 
         .PduId = {{ p.pdu_id }}U,
         .CanId = {{ p.can_id }}U,
         .CanIdMask = {{ p.can_id_mask }}U,
-        .CanIdType = {{ p.can_id_type }}U,
+        .CanIdType = {{ canid_sym[p.can_id_type] }},
         .Hrh = {{ p.hrh }}U,
         .ControllerId = {{ p.controller_id }}U,
         .Length = {{ p.length }}U,
