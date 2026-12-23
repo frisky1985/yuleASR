@@ -146,8 +146,9 @@ def _deviation_covers(pattern: str, path: str) -> bool:
 def _load_gate_config():
     """Read the gate thresholds + approved deviation entries (unclassified).
 
-    Returns (gate, raw_devs); raw_devs is a list of dicts with id/rule/pattern/occurrences.
-    Classification against observed counts happens in _classify_deviations().
+    Returns (gate, raw_devs, baseline); raw_devs is a list of dicts with
+    id/rule/pattern/occurrences. Classification against observed counts happens
+    in _classify_deviations().
     """
     import yaml
     cfg_path = PROJECT / ".yuleosh" / "ci-config.yaml"
@@ -157,6 +158,7 @@ def _load_gate_config():
     cfg = yaml.safe_load(cfg_path.read_text()) or {}
     misra = cfg.get("misra", {}) or {}
     gate = misra.get("gate", {}) or {}
+    baseline = misra.get("baseline", {}) or {}
     raw = []
     for d in misra.get("deviations", []) or []:
         if d.get("status") == "approved":
@@ -171,7 +173,7 @@ def _load_gate_config():
                     raw.append({"id": d.get("id", f"{d.get('rule')} @ {scope.strip()}"),
                                 "rule": d.get("rule", ""), "pattern": scope.strip(),
                                 "occurrences": d.get("occurrences")})
-    return gate, raw
+    return gate, raw, baseline
 
 
 def _classify_deviations(gate, raw, detail):
@@ -187,11 +189,18 @@ def _classify_deviations(gate, raw, detail):
     广域债务今后只能以 open-debt 形式登记 (不参与豁免), 或以具体文件/模块
     前缀逐条声明。
 
+    2026-12-24 (第二轮验收 N3): 样本判定漏掉子树通配。`src/bsw/*`、`src/bsw/**`
+    这类 pattern 不命中三个固定样本, 却被判为 active 且不绑定计数 → 一行豁免整层
+    (实证: 插入 `src/bsw/*` 后 GATE-PASS)。现改为**数据驱动**: 用本次扫描实际
+    命中的文件集判断, 只要豁免范围跨了多个模块根 (src/<层>/<模块>), 即视为广域偏差。
+    模块级 (如 `*/src/bsw/mcal/**`、`*/src/bootloader/**`) 只覆盖单一模块根, 仍然有效。
+
     Returns (active, pending, drift, sole) where sole maps deviation id -> residual.
     """
+    scanned = {f for items in detail.values() for f, _l, _c in items}
     active, pending = [], []
     for d in raw:
-        if _is_catch_all(d["pattern"]):
+        if _is_broad(d["pattern"], scanned):
             pending.append(d)
         else:
             active.append(d)
@@ -237,12 +246,47 @@ def _is_catch_all(pattern: str) -> bool:
     return all(_deviation_covers(pattern, p) for p in _CATCH_ALL_SAMPLES)
 
 
-def _count_rule_wide_suppressions(supp_path):
-    """Return the rule-wide entries of a cppcheck suppression list.
+def _module_root(path: str) -> str:
+    """模块根: src/bsw/<模块> 或 src/<模块>; 非 src/ 路径退化为前两段。"""
+    parts = path.split("/")
+    if not parts or parts[0] != "src":
+        return "/".join(parts[:2])
+    if len(parts) >= 3 and parts[1] == "bsw":
+        return "/".join(parts[:3])
+    return "/".join(parts[:2]) if len(parts) >= 2 else path
 
-    规则级 = 不含 `:` (无文件路径) 的非注释行 —— 这类条目会关掉整条规则。
-    注释必须同时识别 `#` 与 `//` (本仓库用 `//`), 否则"删一行注释 + 加一条抑制"
-    即可绕过 max_rule_wide_suppressions (第三方验收实证)。
+
+def _is_test_path(path: str) -> bool:
+    """测试代码 (docs/misra_deviations.md §5 的 Excluded Paths 口径)。"""
+    return "/tests/" in path or "/test/" in path or path.endswith(("_test.c", "_test.h"))
+
+
+def _is_broad(pattern: str, scanned) -> bool:
+    """数据驱动的广域判定: 豁免范围跨多个模块根即为通配 (见 _classify_deviations)。
+
+    只用扫描实际命中的文件集判断, 因此 `src/b*`、`src/bsw/*`、`src/*` 这类
+    "写起来不像通配"的 pattern 也会被抓到。
+    测试代码不计入模块根: 只覆盖 tests/ 的偏差不会隐藏生产违规, 不属广域豁免。
+    """
+    if _is_catch_all(pattern):
+        return True
+    roots = {_module_root(f) for f in scanned
+             if not _is_test_path(f) and _deviation_covers(pattern, f)}
+    return len(roots) > 1
+
+
+def _count_rule_wide_suppressions(supp_path):
+    """Return the rule-wide MISRA entries of a cppcheck suppression list.
+
+    规则级 = `misra-c<年份>-<规则号>`（不含文件路径）—— 这类条目会关掉整条规则。
+    - 注释必须同时识别 `#` 与 `//` (本仓库用 `//`), 否则"删一行注释 + 加一条抑制"
+      即可绕过 max_rule_wide_suppressions (第三方验收实证)。
+    - 只统计 `misra-c<年份>-` 前缀: 工具级条目 (unusedFunction 等) 不会隐藏 MISRA
+      违规, 计入会把预算稀释。
+    - **只统计生效前缀**: cppcheck 2.13 的 misra addon 只输出 `misra-c2012-*`,
+      `misra-c2023-*` 形同注释 (实测: 抑制 c2023-8.4 后 8.4 违规仍在)。若把惰性条目
+      计入额度, "删一条惰性 + 加一条生效"即可原地上限内换一条规则关闭 (第三方实证),
+      故此类条目必须直接删除, 而不是计数。
     """
     path = Path(supp_path)
     if not path.is_file():
@@ -252,8 +296,9 @@ def _count_rule_wide_suppressions(supp_path):
         t = ln.strip()
         if not t or t.startswith("#") or t.startswith("//"):
             continue
-        if ":" not in t:
-            out.append(t)
+        if ":" in t or not t.startswith("misra-c"):
+            continue
+        out.append(t)
     return out
 
 
@@ -263,8 +308,12 @@ def gate_check(res, enforce=True):
     Exit 5 = gate failure. Never returns silently: empty input must never look like a pass.
     enforce=False 时只评估不退出 (供 --print-baseline 复核用)。
     """
-    gate, raw = _load_gate_config()
-    prov = res["provenance"]
+    gate, raw, baseline = _load_gate_config()
+    # 缺 provenance 的报告不得当成有效证据 (伪造/截断): 用空壳走完全部判定
+    prov = res.get("provenance") or {
+        "scanned_files": 0, "git_sha": "", "git_dirty": None,
+        "tool": {"cppcheck": "unknown"},
+    }
     fails = []
 
     min_files = int(gate.get("min_files_scanned", 1))
@@ -280,8 +329,25 @@ def gate_check(res, enforce=True):
             fails.append(f"evidence commit {prov['git_sha'][:8]} != HEAD {head[:8]} (stale evidence)")
         if prov["tool"]["cppcheck"] == "unknown":
             fails.append("missing cppcheck version in provenance")
+        # 2026-12-24 (第二轮验收 N4): 脏工作树产出的证据不可复现 (代码与扫描可能不是同一版本)
+        if prov.get("git_dirty") is not False:
+            fails.append(f"evidence produced from a dirty tree (git_dirty={prov.get('git_dirty')!r}) "
+                         f"— commit first, then rescan")
+        # 工具版本必须与登记基线一致, 否则内部计数随版本漂移, 阈值失去意义
+        expected_tool = baseline.get("tool")
+        if expected_tool and prov["tool"]["cppcheck"] != expected_tool:
+            fails.append(f"cppcheck {prov['tool']['cppcheck']!r} != baseline tool {expected_tool!r} "
+                         f"(tool drift invalidates the ratchet baseline)")
     if res["total"] == 0:
         fails.append("0 violations reported — empty data is not a pass")
+
+    # 报告被截断/伪造时先给出可读失败, 而不是抛 KeyError 栈
+    if not isinstance(res.get("detail"), dict) or not res["detail"]:
+        fails.append("evidence has no per-rule detail — forged or truncated report")
+        res = dict(res, detail={})
+    if "total" not in res:
+        fails.append("evidence missing 'total' — forged or truncated report")
+        res = dict(res, total=0)
 
     devs, pending, drift, sole = _classify_deviations(gate, raw, res["detail"])
     fails.extend("deviation drift — " + d for d in drift)

@@ -49,7 +49,8 @@ coverage:
   # 2026-12-24 (P0-5/T5.2): 阈值改为"HEAD 实测 + 只升不降"。
   #   实测 (剔除 src/**/tests 与 src/**/test 后的生产代码口径, 308 文件, gcovr 8.6):
   #     line 73.83% (47589/64455), branch 63.95% (22206/34723)。
-  #   此前 77.27%/61.43% 把测试源码算进生产分母 (43 个 *_test.c, 98.3%), 抬高约 3.2pt。
+  #   此前 77.27%/61.43% 把测试源码算进生产分母 (48 个 src/**/tests|test/*.c, 97.96%,
+  #   合计抬高 3.4pt); 阈值因此随口径下调, 并另加模块级下限防"总量掩盖单模块塌陷"。
   #   取值向下取整留 ~0.3pt 余量; 证据 stale 时由 check_coverage_gate.py 直接阻断。
   threshold_line: 73.5
   threshold_condition: 10.0
@@ -67,7 +68,19 @@ coverage:
     src/bsw/mcal/can: 62.2     # 实测 63.29% (350/553) — 曾被总量掩盖的塌陷模块
     src/bsw/services: 78.4     # 实测 79.42% (13325/16777)
     src/bsw/os: 91.4           # 实测 92.42% (585/633)
+    src/platform: 11.4         # 实测 11.90% (69/580)  — 全仓最低，此前无任何下限
+    src/autosar: 51.3          # 实测 51.86% (1769/3411)
+    src/ethernet: 57.9         # 实测 58.47% (694/1187)
+    src/bsw/boot: 58.0         # 实测 58.54% (312/533)
+    src/diagnostics: 59.4      # 实测 59.98% (571/952)
+    src/safety: 63.2           # 实测 63.72% (2605/4088)
+    src/bootloader: 71.2       # 实测 71.78% (1384/1928)
     src/crypto_stack: 57.0     # 实测 58.01% (1430/2465)
+
+  # ── 证据有效性下限 (2026-12-24 第二轮验收 N4) ──────────────────────
+  #  覆盖率证据必须达到最小测量规模, 否则"1 个文件 10 行 100%"也算 PASS。
+  min_files: 250               # 实测 308 个生产文件
+  min_lines: 60000             # 实测 64455 行可测行
 
   # ── ASIL B 模块分支覆盖率门禁 (ISO 26262-6 §9.2) ───────────
   #  Phase 3 时启用
@@ -134,9 +147,12 @@ misra:
     min_files_scanned: 400     # 低于此值判定"扫描未真正执行" (实测 446)
     require_provenance: true   # 报告必须含 git_sha + 工具版本且与 HEAD 一致
     wildcard_deviations: "forbidden"  # 2026-12-24: 通配豁免一律拒绝 (含绑定 occurrences 的形式)
-    max_rule_wide_suppressions: 139   # .cppcheck_suppressions 中规则级全局抑制条数上限
-                                      # (2026-12-24 实测: 非注释行且不含路径的条目共 139 条; 此前误把
-                                      #  `//` 注释计入得 177, 可被"删注释+加抑制"绕过), 只降不升
+    max_rule_wide_suppressions: 64    # .cppcheck_suppressions 中规则级全局抑制条数上限
+                                      # (2026-12-24 第二轮实测: `misra-c<年份>-` 前缀且不含路径的
+                                      #  条目共 64 条。此前 177 把 `//` 注释计入, 139 又把 65 条
+                                      #  "misra-c2023-*" 惰性条目计入 —— cppcheck 2.13 只输出
+                                      #  misra-c2012-*, c2023 条目永不生效, 可当额度令牌换规则关闭),
+                                      # 只降不升
   # ── 基线溯源 (2026-12-24 P0-5/T5.1 重建) ─────────────────────────────
   # 扫描口径: cppcheck 2.13.0 + .yuleosh/misra-addon-config.json + .cppcheck_suppressions
   # 结果: total 1588 / required 538 / deviated 1050 / 446 文件

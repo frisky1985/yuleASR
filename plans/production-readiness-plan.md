@@ -354,7 +354,7 @@ python3 tools/check_tool_qualification.py --report          # 报告章节齐全
 ### 7.5 P0-5 质量证据重建（工作量 M，最高性价比，建议先做）
 
 **T5.1 MISRA 基线与门禁对齐**
-- 原状：实测 25,136（Required 5,534），`ci-config.yaml` 为 `max_total 1547 / max_required 58`；92 条偏差中大量 `**/src/**` 通配。
+- 原状：实测 25,136（Required 5,534，**2026-11-02 评审口径**：含 `.h` 重复扫描后再去重，与本次 cppcheck 2.13.0 全量口径不同源），`ci-config.yaml` 为 `max_total 1547 / max_required 58`；92 条偏差中大量 `**/src/**` 通配。
 - 改动：HEAD 全量重扫 → 阈值改为实测基线并登记棘轮计划；通配偏差拆到文件级；**所有通配豁免一律禁止**（含绑定 `occurrences` 的形式，`DP-AUTOSAR-026` 降级 `open-debt`）；规则级抑制上限按"非注释条目"计 139 条。
 - 验收：
 ```bash
@@ -364,7 +364,7 @@ grep -c '\*\*/src/\*\*' .yuleosh/ci-config.yaml                # 期望 0
 ```
 
 **T5.2 覆盖率证据非 stale**
-- 改动：HEAD 重建 gcovr → 覆盖 `.yuleosh/reports/c-coverage.json`；`git_sha` 与 HEAD 一致、`git_dirty=false`；阈值取实测向下取整留 ~0.3pt 余量；分母剔除 `src/**/tests`（测试源码曾把行覆盖率抬高 3.2pt）；新增模块级下限防"总量达标、单模块塌陷"。
+- 改动：HEAD 重建 gcovr → 覆盖 `.yuleosh/reports/c-coverage.json`；`git_sha` 与 HEAD 一致、`git_dirty=false`；阈值取实测向下取整留 ~0.3pt 余量；分母剔除 `src/**/tests`（48 个测试源文件、自身 97.96%，曾把行覆盖率抬高 3.4pt）；新增模块级下限（13 个前缀）防"总量达标、单模块塌陷"。
 - 验收：
 ```bash
 python3 tools/check_coverage_gate.py .yuleosh/reports/c-coverage.json    # PASS（不再 EVIDENCE FAIL）
@@ -407,8 +407,21 @@ bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
 | MISRA total | 1547（门禁值，从未对齐） | **1588** | cppcheck 2.13.0，446 文件 |
 | MISRA required | 58（旧口径） | **538** | = 86（模块级豁免后残值）+ 452（DP-AUTOSAR-026 降级 open-debt） |
 | 通配偏差 | 43 + 13 条 `src/**` | **0** | 通配豁免一律禁止（含绑定 `occurrences` 的形式） |
-| 规则级全局抑制 | 177（无约束） | **139（锁定上限）** | 只统计非注释行（`#`/`//` 均不计入），新增即失败 |
+| 规则级全局抑制 | 177（无约束） | **64（锁定上限）** | 只统计生效前缀 `misra-c2012-*`；注释与惰性 c2023 条目不计数，新增即失败 |
 | 行覆盖率 | 63.53%（stale） | **73.83%**（47589/64455） | 243 用例全跑，gcovr 8.6；已剔除 `src/**/tests` |
 | 分支覆盖率 | 51.0%（stale） | **63.95%**（22206/34723） | 同上 |
 | 覆盖文件数 | 295 | **308** | 同上（剔除测试源码后） |
-| 最低模块行覆盖 | 未度量 | **src/bsw/mcal/can 63.29%** | 新增模块级下限门禁（6 个前缀，只降不升） |
+| 最低模块行覆盖 | 未度量 | **src/platform 11.90%**（69/580） | 13 个模块前缀设有下限（只降不升），CAN 63.29% 亦在内 |
+
+### 7.8 第二轮第三方验收后仍未关闭的事项（有据可查的债务）
+
+> 2026-12-24 第二轮独立验收（对抗式，含 /tmp 篡改实验）结论：A/B/C 三门禁 PASS，
+> D/E/F 共提出 10 项新发现，其中 6 项已在本轮关闭（子树通配 N3、惰性抑制额度 N1、
+> 模块下限覆盖面 N2、覆盖率 fail-open N4、c_fail_under 死配置 E10、文档数字 E4/E7/E9、
+> workflow 解析失败与触发面 N5、回归用例未入 CI N8）。以下为**明确保留**的债务：
+
+| 编号 | 事项 | 为什么保留 | 关闭条件 |
+|:--|:--|:--|:--|
+| E1/E2/E3 | 仓库内仍有多套历史证据：`.yuleosh/evidence-bundle/misra-reports/*`（3266 条 / 298 文件 / cppcheck 2.17.1 / macOS 绝对路径）、`.yuleosh/reports/misra-report.md`（74 条 / 2.21.0）、`.yuleosh/reports/layer1-report.json`（`line 91.6% / misra-check skipped`） | 均为历史归档，重新生成需要跑完整 yuleosh L1（含全树扫描），本轮不重跑；但**测试已不再引用**它们（改为断言 `ci-config.misra.baseline` + 本地扫描报告），因此不会误导门禁 | 重跑 yuleosh L1 后原地覆盖，或在文件头标注 `status: stale` |
+| E5 | `.github/workflows/misra-check.yml` 旧增量预检的 `C2023_REQUIRED_RULES` 表缺 10.5 / 21.16 / 21.5 / 21.7 / 21.9 / 22.8 / 22.9 | 本地无 MISRA C:2023 官方严重度表（`.yuleosh/misra_c2023_texts.txt` 仅 53 条），凭印象补会把 Advisory 误判为 Required；权威判定已由 `yuleosh-ci` job 的 `misra_full_scan.py --gate` 承担 | 引入 MISRA C:2023 官方规则表后再补齐该清单，或删除旧增量 job |
+| F4 | `tools/misra/cppcheck_suppressions.xml`（旧增量 job 用）与 `.cppcheck_suppressions`（权威门禁用）并存 | 两套清单作用域不同（前者只作用于改动的单文件预检）；合并需先确认 XML 清单里没有授权项在新口径下非法 | 统一到 `.cppcheck_suppressions` 并删掉 XML 清单 |

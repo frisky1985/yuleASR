@@ -9,7 +9,8 @@ Supports both:
 Uses .yuleosh/ci-config.yaml as the single source of truth:
   coverage.threshold_line / coverage.threshold_branch   全局下限
   coverage.module_thresholds                            每模块行覆盖率下限
-  coverage.c_fail_under                                 CI pipeline 硬阻断线 (由 ci.yml 消费)
+  coverage.min_files / coverage.min_lines               证据最小测量规模
+  coverage.c_fail_under                                 CI 硬阻断线 (本脚本判定)
 Fallbacks when the config is absent: line 20.0 / branch 10.0, no module floors.
 
 Usage:
@@ -169,14 +170,18 @@ def detect_format(report):
     return "lcov"  # default to lcov
 
 
-def validate_evidence(report, report_path):
+def validate_evidence(report, report_path, limits=None):
     """WP2: reject untrustworthy evidence before checking thresholds.
 
     Returns (ok, failures). Failures are non-recoverable and block the gate
     regardless of coverage numbers — empty data, stale commit, or absolute
     paths must never look like a pass.
+
+    limits: {"min_files": N, "min_lines": N} — 2026-12-24 (第二轮验收 N4):
+    没有最小测量规模时, "1 个文件 10 行 100%" 也是 PASS。
     """
     failures = []
+    limits = limits or {}
 
     # 1) Provenance must exist and bind to HEAD
     prov = report.get("provenance")
@@ -192,6 +197,9 @@ def validate_evidence(report, report_path):
             failures.append(f"stale evidence: git_sha={prov.get('git_sha','')[:8]} != HEAD={head[:8]}")
         if prov.get("tool", {}).get("gcovr") == "unknown":
             failures.append("provenance missing gcovr version")
+        if prov.get("git_dirty") is not False:
+            failures.append(f"evidence produced from a dirty tree (git_dirty={prov.get('git_dirty')!r}) "
+                            f"— commit first, then regenerate")
 
     # 2) No absolute paths — they prove the data came from another machine
     abs_files = [f.get("file", "") for f in report.get("files", [])
@@ -200,17 +208,28 @@ def validate_evidence(report, report_path):
         failures.append(f"{len(abs_files)} file(s) use absolute paths "
                         f"(e.g. {abs_files[0][:80]}) — not reproducible from this repo")
 
-    # 3) Data must be non-empty
+    # 3) Data must be non-empty and large enough to be a real measurement
     if report.get("total_files", 0) == 0:
         failures.append("total_files=0 — coverage collection produced no data")
     totals = report.get("totals", {})
     if totals.get("lines", {}).get("found", 0) == 0:
         failures.append("lines.found=0 — no instrumented lines were measured")
 
+    min_files = int(limits.get("min_files", 0) or 0)
+    if min_files and report.get("total_files", 0) < min_files:
+        failures.append(f"total_files={report.get('total_files', 0)} < min_files={min_files} "
+                        f"— too few translation units measured to be trustworthy")
+    min_lines = int(limits.get("min_lines", 0) or 0)
+    found = totals.get("lines", {}).get("found", 0)
+    if min_lines and found < min_lines:
+        failures.append(f"lines.found={found} < min_lines={min_lines} "
+                        f"— too few instrumented lines measured to be trustworthy")
+
     return len(failures) == 0, failures
 
 
-def check_coverage_gate(report_path=COVERAGE_JSON, thresholds=None, module_mins=None):
+def check_coverage_gate(report_path=COVERAGE_JSON, thresholds=None, module_mins=None,
+                        limits=None):
     if thresholds is None:
         # Phase 2 defaults from ci-config.yaml
         thresholds = {"line": 20.0, "branch": 10.0}
@@ -226,7 +245,7 @@ def check_coverage_gate(report_path=COVERAGE_JSON, thresholds=None, module_mins=
         return False
 
     # ── WP2 evidence validity first (blocks on bad data, not on low %) ──
-    ok, fails = validate_evidence(report, report_path)
+    ok, fails = validate_evidence(report, report_path, limits)
     for fl in fails:
         print(f"  ❌ EVIDENCE FAIL: {fl}")
     if not ok:
@@ -266,6 +285,8 @@ def check_coverage_gate(report_path=COVERAGE_JSON, thresholds=None, module_mins=
     print(f"  Thresholds:")
     print(f"    Line:   {thresholds['line']}%")
     print(f"    Branch: {thresholds['branch']}%")
+    if thresholds.get("hard"):
+        print(f"    Hard:   {thresholds['hard']}% (c_fail_under — CI 硬阻断线)")
 
     if line_found == 0:
         print(f"  ❌ Gate FAILED: 0 lines measured — coverage collection is broken")
@@ -298,6 +319,13 @@ def check_coverage_gate(report_path=COVERAGE_JSON, thresholds=None, module_mins=
     else:
         print(f"  ✅ Branch rate {branch_rate_pct:.1f}% >= threshold {thresholds['branch']}%")
 
+    # 2026-12-24 (第二轮验收 E10): c_fail_under 曾被 ci.yml 只做 "YAML 值 vs 正则值"
+    # 自比较, 从不与实测比较 —— 与修复前的 module_thresholds 同属死配置。现在真正参与判定。
+    hard = thresholds.get("hard")
+    if hard and line_rate_pct < float(hard):
+        print(f"  ❌ Line rate {line_rate_pct:.1f}% < c_fail_under {hard}% (CI hard block)")
+        passed = False
+
     # 2026-12-24 (T5.2): 模块级下限门禁 —— 防止"总量达标、单模块塌陷"被掩盖
     # (此前 ci-config 的 module_thresholds 从未被任何脚本消费，且前缀写成 src/ecual
     #  而真实路径是 src/bsw/ecual，属死配置)。
@@ -315,7 +343,10 @@ def check_coverage_gate(report_path=COVERAGE_JSON, thresholds=None, module_mins=
                 found += len(lines)
                 hit += sum(1 for ln in lines if ln.get("count", 0) > 0)
         if found == 0:
-            print(f"  ⚠️  module {prefix}: no measured lines (skipped)")
+            # 2026-12-24 (第二轮验收 N4): 配置里声明了该前缀就必须测得数据。
+            # 此前打印 skip 后继续 PASS —— 模块被移出报告/未插桩即免检 (fail-open)。
+            print(f"  ❌ module {prefix}: no measured lines — declared floor cannot be verified")
+            passed = False
             continue
         rate = 100.0 * hit / found
         if rate < min_pct:
@@ -342,6 +373,7 @@ if __name__ == "__main__":
     # Hard gate (c_fail_under) is enforced by ci.yml inline, not here
     thresholds = {"line": 20.0, "branch": 10.0}
     module_mins = {}
+    limits = {}
     if os.path.isfile(CI_CONFIG):
         with open(CI_CONFIG) as f:
             text = f.read()
@@ -358,15 +390,20 @@ if __name__ == "__main__":
         if m:
             thresholds["branch"] = float(m.group(1))
 
-        # 2026-12-24 (P0-5/T5.2): 模块级下限来自 coverage.module_thresholds。
+        # 2026-12-24 (P0-5/T5.2): 模块级下限与证据规模下限来自 coverage 块。
         # 用 YAML 解析 (而非正则) 以避免命中 mcdc.module_thresholds 等同名块。
         try:
             import yaml
             cfg = yaml.safe_load(text) or {}
-            module_mins = (cfg.get("coverage") or {}).get("module_thresholds") or {}
+            cov = cfg.get("coverage") or {}
+            module_mins = cov.get("module_thresholds") or {}
+            limits = {k: cov[k] for k in ("min_files", "min_lines") if k in cov}
         except Exception as exc:  # 解析失败不得静默降级为"无模块门禁"
             print(f"  ❌ 无法解析模块级门禁配置 {CI_CONFIG}: {exc}")
             sys.exit(1)
+        # c_fail_under: CI pipeline 硬阻断线, 必须真正参与判定 (此前是死配置)
+        if cov.get("c_fail_under") is not None:
+            thresholds["hard"] = float(cov["c_fail_under"])
 
-    result = check_coverage_gate(check_json, thresholds, module_mins)
+    result = check_coverage_gate(check_json, thresholds, module_mins, limits)
     sys.exit(0 if result else 1)

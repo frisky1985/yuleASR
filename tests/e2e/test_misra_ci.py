@@ -21,10 +21,11 @@ import pytest
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# The committed, authoritative MISRA evidence lives in the evidence-bundle
-# (travels with the repo). .yuleosh/reports/ holds local fresh-scan output
-# (gitignored). Prefer the evidence-bundle so tests are reproducible on any
-# machine without re-running the scan; fall back to local if present.
+# 2026-12-24 (第二轮验收 E1/N6): 此前把 .yuleosh/evidence-bundle 当作"权威证据",
+# 但那是另一台机器 (macOS 绝对路径) + cppcheck 2.17.1 + 2026-07-22 的旧扫描
+# (3266 条 / 298 文件), 与当前基线 (1588 / 446 / cppcheck 2.13.0) 完全不同的两套数字。
+# 现在: 基线以 ci-config.misra.baseline 为唯一真源; 本地扫描报告 (gitignored) 若存在,
+# 必须与基线逐项一致。evidence-bundle 仅作历史归档, 不再参与断言。
 _EVIDENCE_MISRA = os.path.join(PROJECT_DIR, ".yuleosh", "evidence-bundle", "misra-reports")
 _LOCAL_REPORTS = os.path.join(PROJECT_DIR, ".yuleosh", "reports")
 
@@ -46,6 +47,7 @@ BASE_PATHS = {
         os.path.join(_EVIDENCE_MISRA, "misra-raw-output.txt"),
         os.path.join(_LOCAL_REPORTS, "misra-raw-output.txt"),
     ),
+    "misra_scan": os.path.join(_LOCAL_REPORTS, "misra-scan.json"),
     "ci_config": os.path.join(PROJECT_DIR, ".yuleosh", "ci-config.yaml"),
     "layer1": os.path.join(PROJECT_DIR, ".yuleosh", "reports", "layer1-report.json"),
     "layer2": os.path.join(PROJECT_DIR, ".yuleosh", "reports", "layer2-report.json"),
@@ -54,33 +56,65 @@ BASE_PATHS = {
 }
 
 
+def _ci_config():
+    import yaml
+    with open(BASE_PATHS["ci_config"]) as f:
+        return yaml.safe_load(f) or {}
+
+
 def test_misra_raw_output_exists():
-    """Verify MISRA raw output exists and has violations."""
-    path = BASE_PATHS["misra_raw"]
-    assert os.path.isfile(path), f"Missing: {path}"
-    with open(path, "r") as f:
-        content = f.read()
-    assert len(content) > 0, "MISRA raw output is empty"
-    # Count lines with [misra- markers
-    misra_lines = [l for l in content.split("\n") if "misra" in l.lower()]
-    assert len(misra_lines) > 0, "No MISRA violation lines found in raw output"
-    print(f"  MISRA raw output: {len(content)} bytes, {len(misra_lines)} violation lines")
+    """本地全量扫描证据 (misra_full_scan.py --out=...) 必须结构完整、自洽。
+
+    该文件按设计不入库 (gitignored), 因此未生成时跳过并提示命令; 生成后则逐项校验。
+    历史 evidence-bundle 里的 raw output 来自另一台机器, 不作为断言依据。
+    """
+    path = BASE_PATHS["misra_scan"]
+    if not os.path.isfile(path):
+        pytest.skip("本地扫描证据不存在 — 先运行: python3 .yuleosh/tools/misra_full_scan.py "
+                    "--out=.yuleosh/reports/misra-scan.json")
+    with open(path) as f:
+        scan = json.load(f)
+
+    assert scan.get("total", 0) > 0, "total=0 — 扫描没有真正执行"
+    files = scan.get("provenance", {}).get("scanned_files", 0)
+    assert files >= 400, f"scanned_files={files} — 扫描面过小, 不是全量证据"
+    detail = scan.get("detail") or {}
+    assert detail, "缺少逐规则明细 — 报告被截断或伪造"
+    assert sum(scan["by_rule"].values()) == scan["total"], "by_rule 合计与 total 不一致"
+    print(f"  MISRA scan: total={scan['total']} files={files} rules={len(detail)}")
 
 
 def test_misra_json_report():
-    """Verify misra-report.json has total_violations matching raw output."""
-    path = BASE_PATHS["misra_json"]
-    assert os.path.isfile(path), f"Missing: {path}"
-    with open(path, "r") as f:
-        report = json.load(f)
+    """基线自洽性: ci-config 的 baseline 与门禁阈值必须逐项一致 (唯一真源)。
 
-    total = report.get("total_violations", 0)
-    assert total > 0, "total_violations should be > 0 for a real project"
+    2026-12-24 (第二轮验收 E1): 旧测试只断言 total>0, 任何数字都能过;
+    现在把 baseline 与 gate 绑在一起, 并（若本地有扫描报告）与实测对齐。
+    """
+    cfg = _ci_config()
+    misra = cfg.get("misra", {})
+    gate = misra.get("gate", {})
+    base = misra.get("baseline", {})
+    assert base, "ci-config.yaml 缺少 misra.baseline (基线溯源块)"
+    assert base.get("total") == gate.get("max_total"), \
+        f"baseline.total={base.get('total')} != gate.max_total={gate.get('max_total')}"
+    assert base.get("required") == gate.get("max_required"), \
+        f"baseline.required={base.get('required')} != gate.max_required={gate.get('max_required')}"
+    assert base.get("scanned_files", 0) >= gate.get("min_files_scanned", 0), \
+        "baseline.scanned_files 低于 min_files_scanned, 门禁必然误判"
+    assert base.get("tool"), "baseline.tool 缺失 — 工具版本漂移无法被发现"
 
-    affected_files = report.get("affected_files", 0)
-    assert affected_files > 0, f"Expected > 0 affected files (was {affected_files})"
-
-    print(f"  MISRA JSON: total_violations={total}, affected_files={affected_files}")
+    scan_path = BASE_PATHS["misra_scan"]
+    if os.path.isfile(scan_path):
+        with open(scan_path) as f:
+            scan = json.load(f)
+        assert scan.get("total") == base["total"], \
+            f"本地实测 total={scan.get('total')} 与基线 {base['total']} 不一致"
+        assert scan["provenance"]["scanned_files"] == base["scanned_files"], \
+            "本地实测扫描文件数与基线不一致"
+        assert scan["provenance"]["tool"]["cppcheck"] == base["tool"], \
+            "本地 cppcheck 版本与基线登记不一致"
+    print(f"  baseline 自洽: total={base['total']} required={base['required']} "
+          f"files={base['scanned_files']} tool={base['tool']}")
 
 
 def test_fail_threshold_validation():
@@ -162,11 +196,51 @@ def test_count_bound_deviation_mechanism():
     print("  ✅ catch-all waivers rejected; scoped net-residual check verified")
 
 
+def test_subtree_wildcard_deviation_is_rejected():
+    """子树通配也必须判失败 (2026-12-24 第二轮验收 N3)。
+
+    旧实现用三个硬编码样本判 catch-all, `src/bsw/*`、`src/bsw/**`、`src/b*` 全部漏网,
+    且不绑定 occurrences 就进不了 drift 检查 → 一行即可豁免整层 (实证 GATE-PASS)。
+    现在按"豁免范围是否跨多个模块根"的数据驱动方式判定。
+    """
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    sys.path.insert(0, os.path.join(repo, ".yuleosh", "tools"))
+    import misra_full_scan as m
+
+    detail = {
+        "misra-c2023-11.9": [
+            ("src/bsw/mcal/can/src/Can.c", 1, 1),
+            ("src/bsw/services/com/src/Com.c", 1, 1),
+            ("src/bootloader/src/Boot.c", 1, 1),
+            ("src/bsw/mcal/can/tests/test_can.c", 1, 1),
+        ]
+    }
+    scanned = {f for items in detail.values() for f, _l, _c in items}
+
+    # 跨层/跨子树 → 广域偏差
+    for pat in ("src/b*", "src/bsw/*", "src/bsw/**", "src/*", "**/src/**"):
+        assert m._is_broad(pat, scanned), f"{pat} 必须判为广域偏差"
+    # 单一模块根 → 仍是有效的模块级偏差
+    for pat in ("src/bsw/mcal/**", "*/src/bootloader/**"):
+        assert not m._is_broad(pat, scanned), f"{pat} 属模块级偏差, 不应判失败"
+    # 只覆盖测试代码的偏差不隐藏生产违规
+    assert not m._is_broad("**/tests/**", scanned)
+
+    raw = [{"id": "DP-SUBTREE", "rule": "misra-c2023-11.9",
+            "pattern": "src/bsw/*", "occurrences": None}]
+    _, pending, _, _ = m._classify_deviations({}, raw, detail)
+    assert [d["id"] for d in pending] == ["DP-SUBTREE"], \
+        "子树通配偏差必须进 pending (门禁失败), 不得静默豁免整层"
+
+    print("  ✅ subtree wildcards rejected; module-scoped waivers still valid")
+
+
 def test_rule_wide_suppression_count_ignores_comments():
     """规则级抑制计数不得把注释算进去 (否则可用"删注释 + 加抑制"绕过上限)。
 
     2026-12-24 第三方验收实证: 计数只跳过 `#`, 而 .cppcheck_suppressions 用 `//`,
     导致 177 条里 38 条是注释 —— 上限可被一行注释换一条规则抑制。
+    第二轮验收 N1 补充: 只统计 `misra-c<年份>-` 生效前缀, 惰性 c2023 条目不得计入额度。
     """
     import tempfile
     repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -248,37 +322,27 @@ def test_ci_layer23_no_misra_check():
 
 
 def test_misra_violations_breakdown():
-    """Check that the raw MISRA output has meaningful rule ID breakdown."""
-    path = BASE_PATHS["misra_raw"]
-    with open(path, "r") as f:
-        content = f.read()
+    """逐规则分布: 用自己的扫描报告校验, 不依赖外机 evidence-bundle 的 raw output。"""
+    path = BASE_PATHS["misra_scan"]
+    if not os.path.isfile(path):
+        pytest.skip("本地扫描证据不存在 — 先运行 misra_full_scan.py --out=...")
+    with open(path) as f:
+        scan = json.load(f)
+    by_rule = scan.get("by_rule") or {}
+    assert by_rule, "by_rule 为空 — 扫描未产生逐规则统计"
 
-    # Cppcheck output format: [misra-c2012-X.Y] (C2012 rules)
-    rule_ids = re.findall(r"\[misra-\w+-([\d.]+)\]", content)
-    unique_rules = sorted(set(rule_ids))
-    per_rule = {}
-    for rid in rule_ids:
-        per_rule[rid] = per_rule.get(rid, 0) + 1
-
-    if len(rule_ids) == 0:
-        print("  ⚠️  No MISRA rule IDs found in raw output (MISRA addon may not be active)")
-        print(f"  Total cppcheck report lines: {len(content)}")
-        # Don't fail — MISRA addon may not be configured for all build targets
-        # The MISRA JSON report is the authoritative source
-        with open(BASE_PATHS["misra_json"], "r") as fj:
-            report = json.load(fj)
-        print(f"  MISRA JSON reports {report.get('total_violations',0)} total violations")
-        print(f"  Affected files: {report.get('affected_files',0)}")
-        return
-
+    unique_rules = sorted(by_rule)
     print(f"  {len(unique_rules)} unique MISRA rules violated")
-    print(f"  Total MISRA violation references: {len(rule_ids)}")
-
-    # Show top-10 most violated rules
-    top_rules = sorted(per_rule.items(), key=lambda x: -x[1])[:10]
-    print(f"  Top-10 violated rules:")
+    print(f"  Total MISRA violation references: {scan['total']}")
+    top_rules = sorted(by_rule.items(), key=lambda x: -x[1])[:10]
+    print("  Top-10 violated rules:")
     for rule_id, count in top_rules:
-        print(f"    - misra-{rule_id}: {count} violations")
+        print(f"    - {rule_id}: {count} violations")
+
+    # 规则号是项目统一标签 (misra-c2023-*): cppcheck 2.13 的 addon 只输出
+    # misra-c2012-* 编号, 规则号与 C:2023 一一对应, 由 misra_full_scan.py 统一改写。
+    assert all(r.startswith("misra-c2023-") for r in unique_rules), \
+        f"规则号未统一为项目标签: {[r for r in unique_rules if not r.startswith('misra-c2023-')][:3]}"
 
 
 def test_misra_deviation_config_consistency():

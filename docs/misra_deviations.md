@@ -35,7 +35,7 @@ and the MISRA deviation permit guidelines.
 | 违规总数 (total) | **1588** | 同上 |
 | 已豁免 (deviated) | 1050 | 同上 |
 | 未豁免 (required) | **538** | 同上，即门禁 `max_required` |
-| 规则级全局抑制 | 139 条（上限锁定，只降不升） | `.cppcheck_suppressions`（注释不计入） |
+| 规则级全局抑制 | 64 条（上限锁定，只降不升） | `.cppcheck_suppressions`（只计生效前缀 `misra-c<年份>-`） |
 | Active profile | `safety` | `ci-config.yaml` |
 
 > **口径变更（2026-12-24, P0-5/T5.1）**：旧文档的 `Advisory 66 / Fail threshold 13000` 已作废。
@@ -44,8 +44,14 @@ and the MISRA deviation permit guidelines.
 > 已降级为 `open-debt`，不再参与豁免 —— 通配偏差即使绑定 `occurrences`，也能一次性豁免整条规则
 > （第三方验收实证：插入任意 `rule` + `src/**` + `occurrences` 即可 PASS），故一律禁止。
 > **已知债务**：关闭规则级抑制后的原始扫描为 **55,731** 条（同一口径实测：cppcheck 2.13.0、
-> 446 文件、空 `.cppcheck_suppressions`）。139 条规则级全局抑制是 55,731 → 1,588 的主因，
+> 446 文件、空 `.cppcheck_suppressions`）。64 条生效的规则级全局抑制是 55,731 → 1,588 的主因，
 > 该差异登记为 open debt，**不得**把"门禁绿"解读为"MISRA 合规"。
+>
+> **规则号标签（2026-12-24 第二轮验收 E6）**：cppcheck 2.13.0 的 misra addon 实际输出
+> `misra-c2012-*` 编号；本仓库统一以 `misra-c2023-*` 作为对外标签（`misra_full_scan.py`
+> 做一一对应的改写，C:2023 未新增规则号）。因此**抑制条目必须写成 `misra-c2012-*` 才生效**，
+> `misra-c2023-*` 形同注释 —— 实测：抑制 `misra-c2023-8.4` 后 8.4 违规仍在，抑制
+> `misra-c2012-8.4` 后消失。65 条惰性 c2023 条目已于 2026-12-24 删除。
 
 ---
 
@@ -56,7 +62,12 @@ and the MISRA deviation permit guidelines.
 > 现已从 `ci-config.yaml` 的 `deviations` 删除（43 条 `**/src/**`），safety profile 中 13 条
 > `scope: "src/**"` 的许可与 `DP-AUTOSAR-026` 均改为 `status: "open-debt"`，仅作债务登记、不参与豁免。
 > 门禁已加硬约束：**任何**通配偏差直接判失败（`wildcard_deviations: forbidden`），
-> 与是否写 `occurrences` 无关。需要广域豁免时，只能在 `deviations` 里按具体文件/模块前缀逐条声明。
+> 与是否写 `occurrences` 无关。判定是**数据驱动**的：用本次扫描命中的文件集计算该
+> pattern 的豁免范围，只要跨了多个模块根（`src/<模块>` 或 `src/bsw/<模块>`）即判失败 ——
+> 因此 `src/b*`、`src/bsw/*`、`src/*` 这类"写起来不像通配"的 pattern 同样被抓到
+> （第二轮验收 N3 实证：`src/bsw/*` 曾可零计数豁免整个 BSW 层）。
+> 模块级偏差（如 `*/src/bsw/mcal/**`、`*/src/bootloader/**`）只覆盖单一模块根，仍然有效。
+> 需要广域豁免时，只能在 `deviations` 里按具体文件/模块前缀逐条声明。
 
 | # | 规则 | 原范围 | 状态 | 说明 |
 |:-:|:-----|:------|:-----|:-----|
@@ -64,11 +75,16 @@ and the MISRA deviation permit guidelines.
 | G7 | 11.5 | `src/bsw/mcal/**` | 保留 | 模块级（非通配）范围，作用于硬件寄存器访问 |
 | DP-AUTOSAR-026 | 11.9 | `src/**` | **已降级 open-debt** | 452 条余量计入 `required`；待按文件收窄或修代码后逐条撤销 |
 
-### 2.1 规则级全局抑制清单（139 条）
+### 2.1 规则级全局抑制清单（64 条）
 
-`.cppcheck_suppressions` 中形如 `misra-c2023-11.9`（不含 `:` 与文件路径）的条目会**关掉整条规则**。
-2026-12-24 起该数量受门禁 `max_rule_wide_suppressions: 139` 约束，新增即失败，只能逐条撤销。
-（计数只统计非注释条目；`#` 与 `//` 开头的行都不计入 —— 否则"删一行注释 + 加一条抑制"即可绕过上限。）
+`.cppcheck_suppressions` 中形如 `misra-c2012-11.9`（不含 `:` 与文件路径）的条目会**关掉整条规则**。
+2026-12-24 起该数量受门禁 `max_rule_wide_suppressions: 64` 约束，新增即失败，只能逐条撤销。
+计数规则（三轮收紧后的最终口径）：
+1. 注释不计入（`#` 与 `//` 开头的行都跳过）—— 否则"删一行注释 + 加一条抑制"即可绕过上限；
+2. 只统计 `misra-c<年份>-` 前缀 —— 工具级条目（`unusedFunction` 等）不会隐藏 MISRA 违规；
+3. 只统计**生效前缀** `misra-c2012-` 形态的条目 —— `misra-c2023-*` 在 cppcheck 2.13 下永不命中，
+  若计入额度，就能"删一条惰性 + 加一条生效"，在上限内换掉一条规则（第二轮验收 N1 实证）。
+
 撤销优先级（按隐藏量）：17.7 → 10.4 → 12.1 → 11.9 → 8.4 → 20.1 → 17.3 → 14.4。
 
 ---
@@ -77,8 +93,11 @@ and the MISRA deviation permit guidelines.
 
 ## 3. Safety Profile Deviations (detailed permits)
 
-The safety profile defines 19 detailed deviation permits, each with scope, justification,
-and expiry date.
+The safety profile defines 26 deviation permits (DP-AUTOSAR-001 … 026), each with scope,
+justification, and expiry date. 其中 DP-AUTOSAR-001/003/005/010/011/012/013/014/015/017/
+018/019/026 的 `scope` 为 `src/**`，已按 §2 的规则降级为 `status: "open-debt"`
+（仅登记债务、不参与豁免）；下表保留原始理由供复核，生效性以 `ci-config.yaml` 的
+`status` 字段为准。
 
 ### DP-AUTOSAR-001: Rule 15.5 — Multiple Return Points
 
