@@ -28,31 +28,45 @@ and the MISRA deviation permit guidelines.
 
 ### Current Baseline
 
-| Metric | Value |
-|:-------|:------|
-| Advisory violations | 66 (Phase 2 baseline) |
-| Fail threshold | 13000 (Phase 1) |
-| Violations per KLOC | 150.0 max |
-| Active profile | `safety` |
+| Metric | Value | 来源 |
+|:-------|:------|:-----|
+| 扫描口径 | cppcheck 2.13.0 + `misra-addon-config.json` + `.cppcheck_suppressions` | 2026-12-24 实测 |
+| 扫描文件数 | 446 | `misra_full_scan.py --print-baseline` |
+| 违规总数 (total) | **1588** | 同上 |
+| 已豁免 (deviated) | 1502 | 同上 |
+| 未豁免 (required) | **86** | 同上，即门禁 `max_required` |
+| 规则级全局抑制 | 177 条（上限锁定，只降不升） | `.cppcheck_suppressions` |
+| Active profile | `safety` | `ci-config.yaml` |
+
+> **口径变更（2026-12-24, P0-5/T5.1）**：旧文档的 `Advisory 66 / Fail threshold 13000` 已作废。
+> 门禁阈值改为"实测基线 + 只降不升"；`required 58` 是旧口径数字，与任何真实扫描都未对齐，已改为实测 86。
+> **已知债务**：关闭抑制后的原始扫描为 25,136 条（2026-11-02 全量评审）。177 条规则级全局抑制是 25,136 → 1,588 的主因，
+> 该差异登记为 open debt，**不得**把"门禁绿"解读为"MISRA 合规"。
 
 ---
 
 ## 2. Global Deviations (ci-config)
 
-The following deviations apply project-wide (`src/**`) via `ci-config.yaml`:
+> **2026-12-24 撤回记录（P0-5/T5.1）**：本节列出的 `src/**` 通配偏差**全部失效**。
+> 原因：通配偏差在门禁中属于 `pending` 项，实际上不豁免任何违规，却制造"已豁免"的假象；
+> 现已从 `ci-config.yaml` 的 `deviations` 删除（43 条 `**/src/**`），safety profile 中 13 条
+> `scope: "src/**"` 的许可改为 `status: "open-debt"`，仅作债务登记、不参与豁免。
+> 广域豁免今后**只能**以"`occurrences: <净残值>` 计数绑定"形式存在（例：DP-AUTOSAR-026 = 452）。
+> 门禁已加硬约束：任何无 `occurrences` 的通配偏差直接判失败（`wildcard_deviations: forbidden`）。
 
-| # | Rule | Scope | Reason |
-|:-:|:-----|:------|:-------|
-| G1 | misra-c2012-20.9 | `src/**` | AUTOSAR R21-11 §8.4 — `#if defined()` required for config switches |
-| G2 | misra-c2012-7.2 | `src/**` | AUTOSAR embedded unsigned/signed comparison (Std_ReturnType + uint32) |
-| G3 | misra-c2012-5.8 | `src/**` | AUTOSAR BSW config struct naming convention overlaps across modules |
-| G4 | misra-c2012-15.7 | `src/**` | AUTOSAR switch-case complete coverage; no else needed |
-| G5 | misra-c2012-2.7 | `src/**` | AUTOSAR BSW API signature uniformity requires unused params |
-| G6 | misra-c2012-15.6 | `src/**` | AUTOSAR error-handling nested if/else required for DET traceability |
-| G7 | misra-c2012-11.5 | `src/bsw/mcal/**` | Hardware register and memory-mapped I/O void* conversion |
-| G8 | misra-c2012-8.8 | `src/**` | AUTOSAR BSW inter-module API external linkage |
-| G9 | misra-c2012-5.7 | `src/**` | AUTOSAR config type tag naming per module |
-| G10 | misra-c2012-10.8 | `src/**` | AUTOSAR integer casting for Std_ReturnType and module IDs |
+| # | 规则 | 原范围 | 状态 | 说明 |
+|:-:|:-----|:------|:-----|:-----|
+| G1–G6, G8–G10 | 20.9 / 7.2 / 5.8 / 15.7 / 2.7 / 15.6 / 8.8 / 5.7 / 10.8 | `src/**` | **已撤回** | 违规计入 ratchet 基线，不再豁免 |
+| G7 | 11.5 | `src/bsw/mcal/**` | 保留 | 模块级（非通配）范围，作用于硬件寄存器访问 |
+| DP-AUTOSAR-026 | 11.9 | `src/**` + `occurrences: 452` | 保留 | 计数绑定：净残值 452（实测 1,470 条中 1,018 条由模块级偏差覆盖） |
+
+### 2.1 规则级全局抑制清单（177 条）
+
+`.cppcheck_suppressions` 中形如 `misra-c2023-11.9`（不含 `:` 与文件路径）的条目会**关掉整条规则**。
+2026-12-24 起该数量受门禁 `max_rule_wide_suppressions: 177` 约束，新增即失败，只能逐条撤销。
+撤销优先级（按隐藏量）：17.7 → 10.4 → 12.1 → 11.9 → 8.4 → 20.1 → 17.3 → 14.4。
+
+---
 
 ---
 

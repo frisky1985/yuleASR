@@ -187,9 +187,10 @@ def _classify_deviations(gate, raw, detail):
     Returns (active, pending, drift, sole) where sole maps deviation id -> residual.
     """
     active, pending = [], []
-    mode = str(gate.get("wildcard_deviations", "pending")).lower()
+    # 2026-12-24 (P0-5/T5.1): 通配豁免一律不参与豁免 —— 与 wildcard_deviations 取值无关。
+    # 广域偏差只有在绑定 occurrences (净残值) 时才生效，否则只能登记为 pending (失败项)。
     for d in raw:
-        if _is_catch_all(d["pattern"]) and mode == "pending" and d.get("occurrences") is None:
+        if _is_catch_all(d["pattern"]) and d.get("occurrences") is None:
             pending.append(d)
         else:
             active.append(d)
@@ -235,10 +236,11 @@ def _is_catch_all(pattern: str) -> bool:
     return all(_deviation_covers(pattern, p) for p in _CATCH_ALL_SAMPLES)
 
 
-def gate_check(res):
+def gate_check(res, enforce=True):
     """Block on invalid or stale evidence first, then on real violation counts.
 
     Exit 5 = gate failure. Never returns silently: empty input must never look like a pass.
+    enforce=False 时只评估不退出 (供 --print-baseline 复核用)。
     """
     gate, raw = _load_gate_config()
     prov = res["provenance"]
@@ -262,6 +264,9 @@ def gate_check(res):
 
     devs, pending, drift, sole = _classify_deviations(gate, raw, res["detail"])
     fails.extend("deviation drift — " + d for d in drift)
+    if pending:
+        fails.append("catch-all deviation without occurrences (forbidden): " +
+                     "; ".join(sorted({f"{d['id']}: {d['rule']} @ {d['pattern']}" for d in pending})))
 
     required, deviated = Counter(), Counter()
     for rule, items in res["detail"].items():
@@ -279,6 +284,22 @@ def gate_check(res):
     if max_total and res["total"] > max_total:
         fails.append(f"total violations {res['total']} > ratchet baseline {max_total}")
 
+    # 2026-12-24 (P0-5/T5.1): 规则级全局抑制会整体隐藏规则违规，必须受上限约束，
+    # 否则"门禁绿"可能只是"规则被关掉"。只允许下降 (ratchet)。
+    supp_path = PROJECT / ".cppcheck_suppressions"
+    rule_wide = []
+    if supp_path.is_file():
+        for ln in supp_path.read_text(errors="replace").splitlines():
+            t = ln.strip()
+            if not t or t.startswith("#"):
+                continue
+            if ":" not in t:
+                rule_wide.append(t)
+    max_supp = int(gate.get("max_rule_wide_suppressions", 10 ** 9))
+    if len(rule_wide) > max_supp:
+        fails.append(f"rule-wide suppressions {len(rule_wide)} > gate "
+                     f"max_rule_wide_suppressions {max_supp} (new global suppression hides a rule)")
+
     result = {
         "passed": not fails,
         "required": req_total,
@@ -286,7 +307,11 @@ def gate_check(res):
         "total": res["total"],
         "scanned_files": prov["scanned_files"],
         "git_sha": prov["git_sha"],
-        "gates": {"max_required": max_req, "max_total": max_total, "min_files_scanned": min_files},
+        "tool": prov["tool"],
+        "gates": {"max_required": max_req, "max_total": max_total,
+                  "min_files_scanned": min_files,
+                  "max_rule_wide_suppressions": max_supp},
+        "rule_wide_suppressions": len(rule_wide),
         "failures": fails,
         "top_required": required.most_common(10),
         "pending_wildcard_deviations": sorted({f"{d['id']}: {d['rule']} @ {d['pattern']}"
@@ -302,8 +327,9 @@ def gate_check(res):
     for f in fails:
         print("GATE-FAIL: " + f, file=sys.stderr)
     print(f"GATE-{'PASS' if not fails else 'FAIL'}: required={req_total} "
-          f"deviated={result['deviated']} total={res['total']} files={prov['scanned_files']}")
-    if fails:
+          f"deviated={result['deviated']} total={res['total']} files={prov['scanned_files']} "
+          f"rule_wide_suppressions={len(rule_wide)}")
+    if fails and enforce:
         sys.exit(5)
     return result
 
@@ -314,6 +340,7 @@ if __name__ == "__main__":
     out = None
     gate_report = None
     do_gate = False
+    do_baseline = False
     for a in args:
         if a.startswith("--rules="):
             rules = a.split("=", 1)[1].split(",")
@@ -323,6 +350,22 @@ if __name__ == "__main__":
             gate_report = a.split("=", 1)[1]
         elif a == "--gate":
             do_gate = True
+        elif a == "--print-baseline":
+            do_baseline = True
+    if do_baseline:
+        # 对照实测与 ci-config 阈值：不一致即 exit 6（阈值必须来自实测，不得手填）。
+        res = json.loads(Path(gate_report).read_text()) if gate_report else run(rules, out)
+        r = gate_check(res, enforce=False)
+        cfg = _load_gate_config()[0]
+        print(f"BASELINE total={r['total']} required={r['required']} deviated={r['deviated']} "
+              f"files={r['scanned_files']} tool={res['provenance']['tool']['cppcheck']} "
+              f"sha={r['git_sha'][:8]}")
+        print(f"CONFIG   max_total={cfg.get('max_total')} max_required={cfg.get('max_required')} "
+              f"min_files_scanned={cfg.get('min_files_scanned')}")
+        match = (r["total"] == int(cfg.get("max_total", -1))
+                 and r["required"] == int(cfg.get("max_required", -1)))
+        print(f"MATCH: {'yes' if match else 'no'}")
+        sys.exit(0 if match else 6)
     if gate_report:
         # Validate an archived report instead of the live run — catches stale evidence.
         gate_check(json.loads(Path(gate_report).read_text()))
