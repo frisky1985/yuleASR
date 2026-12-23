@@ -38,7 +38,7 @@ include_directories(
     ${SRC_DIR}/ecual/frif/include
     ${SRC_DIR}/ecual/linif/include
     ${SRC_DIR}/ecual/iohwab/include
-    ${SRC_DIR}/ecual/memif/include
+    ${SRC_DIR}/services/memif/include
     ${SRC_DIR}/ecual/ea/include
     ${SRC_DIR}/services/com/include
     ${SRC_DIR}/services/pdur/include
@@ -83,7 +83,7 @@ set(BSW_SOURCES
     ${SRC_DIR}/ecual/frif/src/FrIf.c
     ${SRC_DIR}/ecual/linif/src/LinIf.c
     ${SRC_DIR}/ecual/iohwab/src/IoHwAb.c
-    ${SRC_DIR}/ecual/memif/src/MemIf.c
+    ${SRC_DIR}/services/memif/src/MemIf.c
     ${SRC_DIR}/ecual/fee/src/Fee.c
     ${SRC_DIR}/ecual/ea/src/Ea.c
     

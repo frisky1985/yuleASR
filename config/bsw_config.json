@@ -1885,6 +1885,41 @@
       "general": {
         "dev_error_detect": true,
         "version_info_api": true
+      },
+      "counts": {
+        "devices": 2,
+        "fee_devices": 1,
+        "ea_devices": 1,
+        "total_devices": 1
+      },
+      "mode": {
+        "polling": true
+      },
+      "timeout": {
+        "read_ms": 100,
+        "write_ms": 1000,
+        "erase_ms": 5000
+      },
+      "indices": {
+        "fee_device": 0,
+        "ea_device": 1
+      },
+      "driver_type": {
+        "fee": 0,
+        "ea": 1
+      },
+      "blocks": {
+        "fee": 16,
+        "ea": 0
+      },
+      "drivers": {
+        "fee_enabled": true,
+        "ea_enabled": false,
+        "fee_used": true,
+        "ea_used": true
+      },
+      "features": {
+        "use_rte": false
       }
     },
     "Mqtt": {

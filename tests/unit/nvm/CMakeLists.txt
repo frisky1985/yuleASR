@@ -11,7 +11,7 @@ target_include_directories(nvm_legacy_test
         ${CMAKE_SOURCE_DIR}/tests/unit
         ${TEST_FRAMEWORK_INCLUDE}
         ${CMAKE_SOURCE_DIR}/src/bsw/services/nvm/include
-        ${CMAKE_SOURCE_DIR}/src/bsw/ecual/memif/include
+        ${CMAKE_SOURCE_DIR}/src/bsw/services/memif/include
         ${CMAKE_SOURCE_DIR}/src/bsw/services/det/include
         ${CMAKE_SOURCE_DIR}/src/bsw/ecual/fee/include
         ${CMAKE_SOURCE_DIR}/src/bsw/ecual/ea/include

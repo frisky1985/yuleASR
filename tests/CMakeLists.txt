@@ -277,7 +277,6 @@ if(NOT CMAKE_CROSSCOMPILING)
             ecual_canif
             # CanIf indication callbacks -> CanSM (direct-call wiring, same as bus-off path)
             service_cansm
-            ecual_memif
             # CanIf_SetTrcvMode -> CanTrcv driver -> Dio/EcuM wakeup path
             ecual_cantrcv
             # UartSx async-log sender task (referenced by the OS task table)
@@ -313,11 +312,10 @@ if(NOT CMAKE_CROSSCOMPILING)
         RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
     )
 
-    # Phase 2 duplicate-module convergence: ecual_memif is now an empty
-    # forwarding-shim target (no symbols); every MemIf symbol has a single
-    # definition in service_memif (MemIf_EraseImmediateBlock merged there).
-    # The former -Wl,--allow-multiple-definition workaround (YAC-CI-004) is
-    # therefore no longer needed and was removed.
+    # Phase 2 duplicate-module convergence: the ecual/memif duplicate was
+    # removed entirely (headers + shim), so MemIf has exactly one home:
+    # src/bsw/services/memif (public header, config header and sources).
+    # Every MemIf symbol is defined once in service_memif.
 
     add_test(NAME s0_smoke COMMAND s0_smoke_test)
 

@@ -11,7 +11,7 @@ set(FEE_TEST_FRAMEWORK_INCLUDE
     ${TEST_FRAMEWORK_INCLUDE}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../src/bsw/ecual/fee/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../../src/bsw/ecual/memif/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../src/bsw/services/memif/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../src/bsw/mcal/fls/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../src/bsw/services/det/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../src/common/include

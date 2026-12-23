@@ -9,8 +9,6 @@
 #ifndef MEMIF_CFG_H
 #define MEMIF_CFG_H
 
-#include "Std_Types.h"
-
 /*==================================================================================================
 *                                    PRE-COMPILE CONFIGURATION
 *================================================================================================*/
@@ -18,152 +16,39 @@
 /*==================================================================================================
 *                                    General Configuration
 *================================================================================================*/
-#ifndef MEMIF_DEV_ERROR_DETECT
 #define MEMIF_DEV_ERROR_DETECT    STD_ON
-#endif
-#ifndef MEMIF_VERSION_INFO_API
 #define MEMIF_VERSION_INFO_API    STD_ON
-#endif
+
+/*==================================================================================================
+*                                    Device Model
+*================================================================================================*/
 #define MEMIF_NUMBER_OF_DEVICES    (2U)
 #define MEMIF_NUMBER_OF_FEE_DEVICES    (1U)
 #define MEMIF_NUMBER_OF_EA_DEVICES    (1U)
+#define MEMIF_TOTAL_NUM_DEVICES    (1U)
 #define MEMIF_FEE_DEVICE_INDEX    (0U)
 #define MEMIF_EA_DEVICE_INDEX    (1U)
-#ifndef MEMIF_TOTAL_NUM_DEVICES
-#define MEMIF_TOTAL_NUM_DEVICES    (1U)
-#endif
-
-/* Device routing switches: these select which underlying drivers are
- * dispatched by MemIf.  Without them every Fee/Ea branch in MemIf.c is
- * compiled out by the preprocessor and the memory stack never advances. */
-#ifndef MEMIF_FEE_ENABLED
-#define MEMIF_FEE_ENABLED    STD_ON
-#endif
-#ifndef MEMIF_EA_ENABLED
-#define MEMIF_EA_ENABLED    STD_OFF
-#endif
-
-/* Underlying device type tags used by the default device configuration
- * table in MemIf.c (MemIf.h documents 0 = FEE, 1 = EA). */
-#ifndef MEMIF_DEVICE_TYPE_FEE
 #define MEMIF_DEVICE_TYPE_FEE    (0U)
-#endif
-#ifndef MEMIF_DEVICE_TYPE_EA
 #define MEMIF_DEVICE_TYPE_EA    (1U)
-#endif
-
-/* Block counts of the underlying drivers (mirrors FEE_NUM_BLOCKS / Ea config). */
-#ifndef MEMIF_FEE_NUM_BLOCKS
 #define MEMIF_FEE_NUM_BLOCKS    (16U)
-#endif
-#ifndef MEMIF_EA_NUM_BLOCKS
 #define MEMIF_EA_NUM_BLOCKS    (0U)
-#endif
 
 /*==================================================================================================
-*                                    Processing Modes
+*                                    Driver Routing
 *================================================================================================*/
-#define MEMIF_POLLING_MODE    STD_ON
-#define MEMIF_INTERRUPT_MODE    STD_OFF
-
-/*==================================================================================================
-*                                    Timing Configuration
-*================================================================================================*/
-#define MEMIF_READ_TIMEOUT_MS    (100U)
-#define MEMIF_WRITE_TIMEOUT_MS    (1000U)
-#define MEMIF_ERASE_TIMEOUT_MS    (5000U)
-
-/*==================================================================================================
-*                                    Other Configuration
-*================================================================================================*/
-#define MEMIF_MAX_BLOCK_NUMBER    (256U)
-#define MEMIF_MAX_BLOCK_SIZE    (4096U)
+#define MEMIF_FEE_ENABLED    STD_ON
+#define MEMIF_EA_ENABLED    STD_OFF
 #define MEMIF_FEE_USED    STD_ON
 #define MEMIF_EA_USED    STD_ON
 #define MEMIF_USE_RTE    STD_OFF
-#define MEMIF_CANCEL_API    STD_ON
-#define MEMIF_SETMODE_API    STD_ON
-#define MEMIF_GETSTATUS_API    STD_ON
-#define MEMIF_GETJOBRESULT_API    STD_ON
-#define MEMIF_INVALIDATEBLOCK_API    STD_ON
-#define MEMIF_ERASEIMMEDIATEBLOCK_API    STD_ON
-#define MEMIF_MULTI_CORE_SUPPORT    STD_OFF
-#define MEMIF_FEE_CORE_ID    (0U)
-#define MEMIF_EA_CORE_ID    (0U)
-#ifndef MEMIF_INSTANCE_ID
-#define MEMIF_INSTANCE_ID    (0U)
-#endif
-#ifndef MEMIF_SID_INIT
-#define MEMIF_SID_INIT    (1U)
-#endif
-#ifndef MEMIF_PATH_FEE
-#define MEMIF_PATH_FEE    (0U)
-#endif
-#ifndef MEMIF_PATH_EA
-#define MEMIF_PATH_EA    (1U)
-#endif
-/* MEMIF_BUSY_INTERNAL / MEMIF_UNINIT 属于 MemIf_Types.h 的 MemIf_StatusType
- * 枚举, 不要再用同名宏覆盖 (会遮蔽枚举导致 BUSY 与 BUSY_INTERNAL 同值)。 */
-/*==================================================================================================
-*                                    CONDITIONAL INCLUDES
-*================================================================================================*/
-#if (MEMIF_FEE_USED == STD_ON)
-    #include "Fee.h"
-#endif
-#if (MEMIF_EA_USED == STD_ON)
-    #include "Ea.h"
-#endif
 
 /*==================================================================================================
-*                                    FUNCTION-LIKE MACROS (VERBATIM)
+*                                    Runtime Behaviour
 *================================================================================================*/
-#if (MEMIF_FEE_USED == STD_ON)
-    #ifndef Fee_Read
-        #define Fee_Read(BlockNumber, BlockOffset, DataBufferPtr, Length) \
-            Fee_Read(BlockNumber, BlockOffset, DataBufferPtr, Length)
-    #endif
-    
-    #ifndef Fee_Write
-        #define Fee_Write(BlockNumber, DataBufferPtr) \
-            Fee_Write(BlockNumber, DataBufferPtr)
-    #endif
-    
-    #ifndef Fee_Cancel
-        #define Fee_Cancel() Fee_Cancel()
-    #endif
-    
-    #ifndef Fee_GetStatus
-        #define Fee_GetStatus() Fee_GetStatus()
-    #endif
-    
-    #ifndef Fee_GetJobResult
-        #define Fee_GetJobResult() Fee_GetJobResult()
-    #endif
-#endif
-#if (MEMIF_EA_USED == STD_ON)
-    #ifndef Ea_Read
-        #define Ea_Read(BlockNumber, DataBufferPtr) \
-            Ea_Read(BlockNumber, DataBufferPtr)
-    #endif
-    
-    #ifndef Ea_Write
-        #define Ea_Write(BlockNumber, DataBufferPtr) \
-            Ea_Write(BlockNumber, DataBufferPtr)
-    #endif
-    
-    #ifndef Ea_Cancel
-        #define Ea_Cancel() Ea_Cancel()
-    #endif
-    
-    #ifndef Ea_GetStatus
-        #define Ea_GetStatus() Ea_GetStatus()
-    #endif
-    
-    #ifndef Ea_GetJobResult
-        #define Ea_GetJobResult() Ea_GetJobResult()
-    #endif
-#endif
-
+#define MEMIF_POLLING_MODE    STD_ON
+#define MEMIF_READ_TIMEOUT_MS    (100U)
+#define MEMIF_WRITE_TIMEOUT_MS    (1000U)
+#define MEMIF_ERASE_TIMEOUT_MS    (5000U)
 
 #endif /* MEMIF_CFG_H */
 

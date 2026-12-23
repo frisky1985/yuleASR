@@ -28,9 +28,9 @@ set(EA_TEST_COMPILE_OPTIONS
 
 # ---------------------------------------------------------------------------
 # SUT library fix-up (no src/ file is modified):
-# src/bsw/ecual/CMakeLists.txt omits src/common/include, but Ea.c includes the
-# ECUAL MemIf.h (src/bsw/ecual/memif/include/MemIf.h) which — since a Sep 3
-# header edit — includes ModuleId.h from src/common/include. Without this the
+# src/bsw/ecual/CMakeLists.txt omits src/common/include, but Ea.c includes
+# MemIf.h (now the single copy at src/bsw/services/memif/include/MemIf.h)
+# which includes ModuleId.h from src/common/include. Without this the
 # ecual_ea library itself cannot compile (also breaks build-native if rebuilt).
 # The services layer (src/bsw/services/CMakeLists.txt) already adds this dir.
 # ---------------------------------------------------------------------------

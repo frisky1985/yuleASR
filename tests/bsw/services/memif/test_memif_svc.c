@@ -13,6 +13,10 @@
 
 #include "unity.h"
 #include "MemIf.h"
+/* Lower-layer driver types used by the recording stubs below. MemIf_Cfg.h no
+ * longer pulls these in transitively (config headers stay driver-agnostic). */
+#include "Fee.h"
+#include "Ea.h"
 
 /* ---- SUT globals (defined non-static in MemIf.c; not declared in MemIf.h) ---- */
 extern boolean MemIf_ModuleInitialized;
