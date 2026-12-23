@@ -516,11 +516,13 @@ bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
 | **T-PERF-FLAKY** | `os_benchmark` 在 `ctest -j2` 下偶发失败（断言 p99 调度抖动 < 5 ms），单跑必过——并行争抢 CPU 使绝对时延断言失真 | 247 用例并行跑出现 1 例失败，`ctest -R os_benchmark` 通过 | `tests/performance/CMakeLists.txt` 给 5 个基准用例加 `RUN_SERIAL TRUE`：不跳过、不改阈值，只保证测量时无并发 |
 | **W-TESTS** | `src/**/tests` 原先对 `sign-compare`/`conversion` 做了宽豁免 | 重编测试目标后：`src/` 生产代码 **0 条**告警；`src/**/tests` 仅剩 `unity.h` 宏的 `conversion`/`format-truncation` 与 OpenSSL 3 `deprecated-declarations` | 修掉测试自身的 8 条（`size_t→uint32_t`、`uint64→uint32`、指针比较、`int` 循环变量），移除 `-Wno-error=sign-compare` 豁免；仅保留 3 类确有外部原因的豁免（见 §7.10） |
 | **G3-NINJA** | `p0_gate.sh` G3 用 `cmake --build … -- -k`；CI 的 `p0-gate` job 用 `-G Ninja` 配置，Ninja 的 `-k` 需要参数，会以 `option requires an argument` 直接失败 → **CI 上 G3 恒红** | 本地 Makefiles 构建通过、Ninja 下 `ninja -k` 返回 rc=1 | 按 `CMAKE_GENERATOR` 判定：Ninja 传 `-k 0`，Make 传 `-k`（见脚本 G3 注释） |
-| **CI-CPPCHECK** | `p0-gate` job 的 `apt-packages` 未安装 `cppcheck`，G1 依赖 runner 镜像自带（版本不确定，2.13.0 之外会让 MISRA 计数漂移） | `ci.yml` p0-gate 步骤清单 | `apt-packages` 增加 `cppcheck`（ubuntu-24.04 仓库即 2.13.0，与 `.yuleosh/ci-config.yaml` 限定的 `Cppcheck 2.13.0` 口径一致） |
+| **CI-CPPCHECK** | `p0-gate` job 的 `apt-packages` 未安装 `cppcheck`，G1 依赖 runner 镜像自带（版本不确定，偏离 2.13.0 会让 MISRA 计数漂移） | `ci.yml` p0-gate 步骤清单 | `apt-packages` 增加 `cppcheck`，并新增 `cppcheck --version` 步骤把实际版本打进日志；版本与 baseline 口径不一致时由 `misra_full_scan.py` 比对失败阻断（方向安全） |
 
-**告警分布实测（`build-p0cov`，重编全部测试目标）**：`src/` 生产代码 **0 条**告警；
-`src/**/tests` 的告警**全部来自非本次可修改的框架/上游代码**——共享测试框架
-`tests/unit/framework/unity.h` 的宏把操作数收敛成 `int`（`conversion`）与其 `%s`
-断言格式化（`format-truncation`），以及测试桩使用的 OpenSSL 3 弃用 API
-（`deprecated-declarations`）；**我们自己的测试代码 0 条**。其余为 `tests/` 顶层
-（见债务 `T-DEBT-TESTS`）与 `third_party/`（mbedtls / FreeRTOS 上游代码）。
+**告警分布实测（干净构建 `build-werror`，1177 个编译单元，`BUILD_EXIT=0` / `ERR=0`）**：
+`src/` 生产代码 **0 条**告警；`src/**/tests` 共 **7 条**，全部来自非本次可修改的框架/
+上游代码——`src/middleware/microdds/tests/unity/unity.h` 的 `%s` 断言格式化（4 条
+`format-truncation`）与测试桩使用的 OpenSSL 3 弃用 API（3 条 `deprecated-declarations`）；
+在 `ENABLE_COVERAGE=ON` 配置下还会出现共享 `tests/unit/framework/unity.h` 的
+`TEST_ASSERT_*` 宏把 64 位操作数收敛成 `int` 的 `conversion` 告警（同属框架）。
+**我们自己的测试代码 0 条**。其余为 `tests/` 顶层（见债务 `T-DEBT-TESTS`）与
+`third_party/`（mbedtls / FreeRTOS 上游代码）。

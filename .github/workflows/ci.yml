@@ -1097,6 +1097,9 @@ jobs:
           pip-packages: gcovr pyyaml pytest
           apt-packages: build-essential cmake ninja-build gcc g++ zlib1g-dev cppcheck
 
+      - name: cppcheck version (MISRA 口径可追溯)
+        run: cppcheck --version
+
       - name: Configure (BUILD_TESTING + ENABLE_COVERAGE)
         run: cmake -S . -B build-p0 -G Ninja -DBUILD_TESTING=ON -DENABLE_COVERAGE=ON
 

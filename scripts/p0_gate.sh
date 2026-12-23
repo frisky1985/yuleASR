@@ -91,7 +91,13 @@ gate_werror() {
     errors=$(grep -c "error:" "$log_file" || true)
     compiled=$(grep -cE "Building (C|CXX|ASM) object" "$log_file" || true)
     if [ "$build_rc" -eq 0 ] && [ "$errors" -eq 0 ]; then
-        record G3 "-Werror 覆盖 49/49 + 构建 0 error" PASS "${covered}/${total} CMakeLists，error=0，编译单元=${compiled}"
+        # 编译单元=0 说明目录已是最新，本次"0 error"由前置构建提供，本地重复运行时据此说明，
+        # 避免把空增量误读成"已验证告警面"。
+        note="${covered}/${total} CMakeLists，error=0，编译单元=${compiled}"
+        if [ "$compiled" -eq 0 ]; then
+            note="$note（增量构建：本次无重编译，告警面以最初一次干净构建为准）"
+        fi
+        record G3 "-Werror 覆盖 49/49 + 构建 0 error" PASS "$note"
     else
         record G3 "-Werror 覆盖 49/49 + 构建 0 error" FAIL "build_rc=${build_rc} error=${errors} 条：见 $log_file"
     fi
