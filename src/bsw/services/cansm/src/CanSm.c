@@ -234,7 +234,7 @@ static void CanSm_StartTimer(uint8 NetworkIndex, uint16 TimeoutMs)
     netConfig = &CanSm_NetworkConfigs[NetworkIndex];
     
     /* Calculate ticks based on main function period */
-    ticks = (TimeoutMs + netConfig->MainFunctionPeriodMs - 1U) / netConfig->MainFunctionPeriodMs;
+    ticks = (uint16)((TimeoutMs + netConfig->MainFunctionPeriodMs - 1U) / netConfig->MainFunctionPeriodMs);
     
     CanSm_Global.Networks[NetworkIndex].ModeRequestTimer = ticks;
 }

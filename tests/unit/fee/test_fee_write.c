@@ -10,7 +10,6 @@
 static const uint8 test_data[32] = {0x01, 0x02, 0x03, 0x04};
 
 void setUp(void) {
-    extern const Fee_ConfigType Fee_Config;
     Fee_Init(&Fee_Config);
 }
 

@@ -165,9 +165,10 @@ Std_ReturnType E2E_P07Protect(
     /* Write CRC to data */
     E2E_P07_WriteCRC(Data, Config->CRCOffset, crc);
 
-    /* Increment counter */
-    State->Counter++;
-    if (State->Counter > E2E_P07_COUNTER_MAX) {
+    /* Increment counter (计数器为 uint8, 到达上限回卷到 0) */
+    if (State->Counter < E2E_P07_COUNTER_MAX) {
+        State->Counter++;
+    } else {
         State->Counter = 0U;
     }
 
@@ -232,7 +233,7 @@ Std_ReturnType E2E_P07Check(
         if (receivedCounter >= State->LastValidCounter) {
             delta = receivedCounter - State->LastValidCounter;
         } else {
-            delta = (E2E_P07_COUNTER_MAX - State->LastValidCounter) + receivedCounter + 1U;
+            delta = (uint8)((E2E_P07_COUNTER_MAX - State->LastValidCounter) + receivedCounter + 1U);
         }
 
         if (delta == 0U) {
@@ -242,7 +243,7 @@ Std_ReturnType E2E_P07Check(
             State->LastValidCounter = receivedCounter;
         } else if (delta <= State->MaxDeltaCounterInit) {
             State->Status = E2E_P_OKSOMELOST;
-            State->LostData = delta - 1U;
+            State->LostData = (uint8)(delta - 1U);
             State->LastValidCounter = receivedCounter;
         } else {
             State->Status = E2E_P_SYNC;

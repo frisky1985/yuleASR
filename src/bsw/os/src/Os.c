@@ -1007,7 +1007,9 @@ StatusType GetAlarmBase(AlarmType AlarmID, AlarmBaseRefType Info)
     }
     #endif
 
-    Info->maxallowedvalue = portMAX_DELAY;
+    /* portMAX_DELAY = ULONG_MAX (主机 64 位 long): 显式转换为 TickType(uint32),
+     * 与目标板 32 位 long 语义一致 (此前依赖隐式截断)。 */
+    Info->maxallowedvalue = (TickType)portMAX_DELAY;
     Info->ticksperbase = OS_TICKS_PER_MS;
     Info->mincycle = 1;
 

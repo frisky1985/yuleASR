@@ -230,7 +230,7 @@ STATIC void J1939Nm_ProcessAddressClaiming(J1939Nm_ChannelType Channel)
                 /* Try alternate address */
                 if (channelState->AcRetryCount < 10U) {
                     channelState->AcRetryCount++;
-                    channelState->Address = (channelConfig->PreferredAddress + channelState->AcRetryCount) % 254U;
+                    channelState->Address = (J1939Nm_AddressType)((channelConfig->PreferredAddress + channelState->AcRetryCount) % 254U);
                     channelState->AcDelayTimer = (uint16)(channelConfig->AcDelayMin);
                     channelState->AcState = J1939NM_AC_STATE_WAITING;
                 } else {

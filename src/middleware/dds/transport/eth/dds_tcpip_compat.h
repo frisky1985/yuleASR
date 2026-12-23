@@ -21,11 +21,15 @@ extern "C" {
 
 /* transport.c 期望的 API (兼容签名, 实现在 dds_tcpip_compat.c) */
 
-/* 签名与真实头一致, 直接转发 */
+/* 这两个原型与 tcpip_socket.h 一致: 若调用方已包含真实头 (如 soad 适配层),
+ * 则由其守卫 TCPIP_SOCKET_H 跳过, 避免 -Wredundant-decls; 只包含本兼容头
+ * 的调用方 (dds_eth_transport.c) 仍能拿到声明。 */
+#ifndef TCPIP_SOCKET_H
 tcpip_error_t tcpip_socket_create(tcpip_socket_type_t type,
                                   tcpip_socket_id_t *socket_id);
 
 tcpip_error_t tcpip_socket_close(tcpip_socket_id_t socket_id);
+#endif /* !TCPIP_SOCKET_H */
 
 tcpip_error_t tcpip_socket_bind(tcpip_socket_id_t socket_id,
                                 const tcpip_sockaddr_t *addr);

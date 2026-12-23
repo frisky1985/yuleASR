@@ -43,6 +43,7 @@
 #define FLS_COMPARE_API    STD_ON
 #define FLS_CANCEL_API    STD_ON
 #define FLS_SET_MODE_API    STD_ON
+#undef FLS_TOTAL_SIZE   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define FLS_TOTAL_SIZE    (1048576U)
 #define FLS_BASE_ADDRESS    (134217728U)
 #define FLS_SECTOR_0_START_ADDR    (134217728U)

@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# =============================================================================
+# P0 五项统一门禁 (production-readiness-plan §7.5 / T5.4)
+#
+# 五项门禁全部 fail-closed：任一项失败，本脚本退出码非 0。
+#   G1 MISRA      .yuleosh/tools/misra_full_scan.py --gate（全量扫描 + ratchet + 证据溯源）
+#   G2 覆盖率     tools/check_coverage_gate.py（证据有效性 + 全局/模块阈值）
+#   G3 -Werror    src/ 49 个 CMakeLists 全部注入 + 全量构建 0 error
+#   G4 配置门禁   config/tools/verify_all.sh --fast
+#   G5 回归用例   pytest tests/e2e/test_misra_ci.py tests/e2e/test_coverage_gate.py
+#
+# 用法:
+#   bash scripts/p0_gate.sh                # 默认构建目录 build-native
+#   P0_BUILD_DIR=build-p0 bash scripts/p0_gate.sh
+#
+# 注意: G1/G2 的两份证据都必须由**已提交**的 HEAD 产生（git_dirty=false），
+#       否则门禁会以 stale/dirty 阻断 —— 这是设计意图，不是缺陷。
+# =============================================================================
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT" || exit 1
+
+BUILD_DIR="${P0_BUILD_DIR:-build-native}"
+RESULTS=()
+FAILED=0
+
+log() { printf '%s\n' "$*"; }
+
+record() {
+    # $1 编号  $2 名称  $3 PASS/FAIL  $4 备注
+    RESULTS+=("$1|$2|$3|$4")
+    if [ "$3" != "PASS" ]; then
+        FAILED=1
+    fi
+}
+
+# ── G1: MISRA 基线 + 门禁 ────────────────────────────────────────────────────
+gate_misra() {
+    local log_file
+    log_file="$(mktemp /tmp/p0g_misra.XXXXXX.log)"
+    if python3 .yuleosh/tools/misra_full_scan.py \
+            --out=.yuleosh/reports/misra-scan.json --gate >"$log_file" 2>&1; then
+        record G1 "MISRA (cppcheck + ratchet + 证据溯源)" PASS "$(grep -m1 'GATE-PASS' "$log_file" | cut -c1-90)"
+    else
+        record G1 "MISRA (cppcheck + ratchet + 证据溯源)" FAIL "见 $log_file：$(grep -m1 'GATE-FAIL' "$log_file" | cut -c1-90)"
+    fi
+}
+
+# ── G2: 覆盖率证据 + 阈值 ────────────────────────────────────────────────────
+gate_coverage() {
+    local log_file
+    log_file="$(mktemp /tmp/p0g_cov.XXXXXX.log)"
+    if python3 tools/check_coverage_gate.py .yuleosh/reports/c-coverage.json >"$log_file" 2>&1; then
+        record G2 "覆盖率 (证据有效性 + 全局/13 模块阈值)" PASS "$(grep -m1 'Lines:' "$log_file" | sed 's/^ *//')"
+    else
+        record G2 "覆盖率 (证据有效性 + 全局/13 模块阈值)" FAIL "见 $log_file：$(grep -m1 '❌' "$log_file" | sed 's/^ *//' | cut -c1-90)"
+    fi
+}
+
+# ── G3: -Werror 覆盖 + 全量构建零 error ──────────────────────────────────────
+gate_werror() {
+    local total covered log_file errors
+    total=$(find src -name CMakeLists.txt | wc -l | tr -d ' ')
+    covered=$(grep -rl "Werror" $(find src -name CMakeLists.txt) 2>/dev/null | wc -l | tr -d ' ')
+    if [ "$total" -eq 0 ] || [ "$covered" -ne "$total" ]; then
+        record G3 "-Werror 覆盖 49/49 + 构建 0 error" FAIL "CMakeLists 带 -Werror: ${covered}/${total}"
+        return
+    fi
+    log_file="$(mktemp /tmp/p0g_build.XXXXXX.log)"
+    if [ ! -f "$BUILD_DIR/CMakeCache.txt" ]; then
+        if ! cmake -S . -B "$BUILD_DIR" -DBUILD_TESTING=ON >"$log_file" 2>&1; then
+            record G3 "-Werror 覆盖 49/49 + 构建 0 error" FAIL "configure 失败：见 $log_file"
+            return
+        fi
+    fi
+    cmake --build "$BUILD_DIR" -j"$(nproc)" -- -k >>"$log_file" 2>&1
+    errors=$(grep -c "error:" "$log_file")
+    if [ "$errors" -eq 0 ]; then
+        record G3 "-Werror 覆盖 49/49 + 构建 0 error" PASS "${covered}/${total} CMakeLists，error=0"
+    else
+        record G3 "-Werror 覆盖 49/49 + 构建 0 error" FAIL "构建告警/错误 ${errors} 条：见 $log_file"
+    fi
+}
+
+# ── G4: 配置/头文件一致性门禁 ────────────────────────────────────────────────
+gate_config() {
+    local log_file
+    log_file="$(mktemp /tmp/p0g_cfg.XXXXXX.log)"
+    if bash config/tools/verify_all.sh --fast >"$log_file" 2>&1; then
+        record G4 "配置门禁 (verify_all --fast)" PASS "全部检查通过"
+    else
+        record G4 "配置门禁 (verify_all --fast)" FAIL "见 $log_file"
+    fi
+}
+
+# ── G5: 门禁自身回归用例 ────────────────────────────────────────────────────
+gate_tests() {
+    local log_file
+    log_file="$(mktemp /tmp/p0g_pytest.XXXXXX.log)"
+    if python3 -m pytest tests/e2e/test_misra_ci.py tests/e2e/test_coverage_gate.py -q \
+            >"$log_file" 2>&1; then
+        record G5 "门禁回归用例 (pytest e2e)" PASS "$(tail -1 "$log_file" | tr -s ' ')"
+    else
+        record G5 "门禁回归用例 (pytest e2e)" FAIL "见 $log_file"
+    fi
+}
+
+log "P0 统一门禁 — HEAD $(git rev-parse --short HEAD 2>/dev/null || echo unknown) / build-dir=${BUILD_DIR}"
+log ""
+
+gate_misra
+gate_coverage
+gate_werror
+gate_config
+gate_tests
+
+log ""
+log "============================ P0 门禁矩阵 ============================"
+pass=0
+for r in "${RESULTS[@]}"; do
+    IFS='|' read -r id name status note <<<"$r"
+    [ "$status" = "PASS" ] && pass=$((pass + 1))
+    printf '%-4s %-46s %-5s %s\n' "$id" "$name" "$status" "$note"
+done
+log "--------------------------------------------------------------------"
+log "结果: ${pass}/${#RESULTS[@]} PASS"
+log "===================================================================="
+
+if [ "$FAILED" -ne 0 ]; then
+    log "P0 GATE: FAIL"
+    exit 1
+fi
+log "P0 GATE: PASS"
+exit 0

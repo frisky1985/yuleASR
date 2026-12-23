@@ -404,10 +404,9 @@ TEST_CASE_DECLARE(Dlt_MaxLengthMessage)
 /*                  Context 配置表测试 (ecual 合并, 2026-08-15)                */
 /* ========================================================================== */
 
-/* Dlt_Lcfg.c 导出的链接期配置符号 */
-extern const Dlt_ContextType Dlt_ContextConfig[DLT_MAX_CONTEXT_COUNT];
+/* Dlt_Lcfg.c 导出的链接期配置符号 (Dlt_ContextConfig / Dlt_ContextGroupCount
+ * 的原型已在 Dlt.h 中, 此处不再重复声明) */
 extern Dlt_ContextType Dlt_RuntimeContext[DLT_MAX_CONTEXT_COUNT];
-extern const uint16 Dlt_ContextGroupCount;
 extern const uint8 Dlt_EcuId[DLT_ECU_ID_LENGTH];
 extern const uint32 Dlt_DefaultSessionId;
 extern const uint8 Dlt_ProtocolVersionMajor;

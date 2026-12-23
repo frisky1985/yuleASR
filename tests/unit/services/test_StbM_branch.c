@@ -17,6 +17,8 @@
 #include "unity.h"
 #include "Std_Types.h"
 #include "Eth.h"
+/* 先取公共头原型再定义 mock (见 test_CanTSyn_branch.c 同注解) */
+#include "Det.h"
 
 /* ---- Mocks for external dependencies ------------------------------------ */
 

@@ -161,7 +161,7 @@ static boolean Os_CheckTaskArrivalTime(TaskType TaskID){
  ******************************************************************************/
 
 static void Os_StartResourceTiming(ResourceType ResID){
-    #if (OS_RESOURCE_LOCK_PROTECTION == STD_ON)
+    #if (OS_RESOURCE_LOCK_PROTECTION == STD_ON) && (OS_RESOURCE_COUNT > 0U)
     if (ResID < OS_RESOURCE_COUNT)
     {
         Os_ResourceMonitors[ResID].LockStartTime = OS_TIMING_GET_US();
@@ -171,7 +171,7 @@ static void Os_StartResourceTiming(ResourceType ResID){
 }
 
 static void Os_StopResourceTiming(ResourceType ResID){
-    #if (OS_RESOURCE_LOCK_PROTECTION == STD_ON)
+    #if (OS_RESOURCE_LOCK_PROTECTION == STD_ON) && (OS_RESOURCE_COUNT > 0U)
     if (ResID < OS_RESOURCE_COUNT)
     {
         Os_ResourceMonitors[ResID].IsLocked = FALSE;
@@ -180,7 +180,7 @@ static void Os_StopResourceTiming(ResourceType ResID){
 }
 
 static void Os_CheckResourceLockBudget(ResourceType ResID){
-    #if (OS_RESOURCE_LOCK_PROTECTION == STD_ON)
+    #if (OS_RESOURCE_LOCK_PROTECTION == STD_ON) && (OS_RESOURCE_COUNT > 0U)
     uint32 LockDuration;
     
     if ((ResID < OS_RESOURCE_COUNT) && Os_ResourceMonitors[ResID].IsLocked)
@@ -307,7 +307,7 @@ void Os_TimingProtectionMainFunction(void){
     }
     #endif
     
-    #if (OS_RESOURCE_LOCK_PROTECTION == STD_ON)
+    #if (OS_RESOURCE_LOCK_PROTECTION == STD_ON) && (OS_RESOURCE_COUNT > 0U)
     for (i = 0U; i < OS_RESOURCE_COUNT; i++)
     {
         Os_CheckResourceLockBudget(i);

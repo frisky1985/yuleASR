@@ -311,7 +311,7 @@ static void Boot_Update_ComputeHeaderHash(Boot_ImageHeader* hdr)
         (void)sha256_init(&hash_ctx);
         while (remaining > 0U) {
             uint32_t chunk = (remaining < sizeof(page_buf)) ? remaining : sizeof(page_buf);
-            (void)Boot_Flash_Read(g_ctx.slot_addr + sizeof(Boot_ImageHeader) + off, page_buf, chunk);
+            (void)Boot_Flash_Read((uint32_t)(g_ctx.slot_addr + sizeof(Boot_ImageHeader) + off), page_buf, chunk);
             (void)sha256_update(&hash_ctx, page_buf, chunk);
             off += chunk;
             remaining -= chunk;

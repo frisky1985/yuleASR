@@ -1781,7 +1781,7 @@ int main(void)
     printf("Total:   %d\n", tests_run);
     printf("Passed:  %d\n", tests_passed);
     printf("Failed:  %d\n", tests_failed);
-    printf("Coverage: %.1f%%\n", (tests_run > 0) ? ((float)tests_passed / tests_run * 100.0f) : 0.0f);
+    printf("Coverage: %.1f%%\n", (tests_run > 0) ? ((double)tests_passed / (double)tests_run * 100.0) : 0.0);
     
     if (tests_failed == 0) {
         printf("\nAll tests PASSED!\n");

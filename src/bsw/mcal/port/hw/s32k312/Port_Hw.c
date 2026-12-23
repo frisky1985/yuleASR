@@ -170,7 +170,7 @@ void Port_Hw_SetPinDirection(Port_PinType Pin, Port_PinDirectionType Direction)
     }
     else
     {
-        pddr &= ~(1UL << pinNum);
+        pddr &= (uint32)(~(1UL << pinNum));
     }
 
     REG_WRITE32(gpioBase + SIUL2_GPIO_PDDR_OFF, pddr);

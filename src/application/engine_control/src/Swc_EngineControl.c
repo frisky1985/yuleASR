@@ -40,7 +40,7 @@
 /* Engine control constants */
 #define ENG_MIN_IDLE_SPEED                  800U
 #define ENG_MAX_IDLE_SPEED                  1200U
-#define ENG_NORMAL_IDLE_SPEED               900U
+#define ENG_NORMAL_IDLE_SPEED               ((uint16)900U)
 #define ENG_MIN_OPERATING_TEMP              (-40)
 #define ENG_MAX_OPERATING_TEMP              120U
 #define ENG_OVERHEAT_THRESHOLD              110U
@@ -130,7 +130,7 @@ STATIC void Swc_EngineControl_UpdateParameters(void)
 
     /* Calculate engine load based on throttle and speed */
     if (vehicleSpeed > 0U ) {
-        swcEngineControl.parameters.engineLoad = (throttlePos * 100U) / vehicleSpeed;
+        swcEngineControl.parameters.engineLoad = (uint16)((throttlePos * 100U) / vehicleSpeed);
     } else {
         swcEngineControl.parameters.engineLoad = throttlePos;
     }
@@ -143,20 +143,20 @@ STATIC void Swc_EngineControl_UpdateParameters(void)
     /* Calculate engine speed based on control mode and load */
     switch (swcEngineControl.controlMode) {
         case ENGINE_MODE_ECO:
-            swcEngineControl.parameters.engineSpeed = ENG_NORMAL_IDLE_SPEED +
-                (swcEngineControl.parameters.engineLoad * 20U);
+            swcEngineControl.parameters.engineSpeed = (uint16)(ENG_NORMAL_IDLE_SPEED +
+                (swcEngineControl.parameters.engineLoad * 20U));
             break;
         case ENGINE_MODE_SPORT:
-            swcEngineControl.parameters.engineSpeed = ENG_NORMAL_IDLE_SPEED +
-                (swcEngineControl.parameters.engineLoad * 40U);
+            swcEngineControl.parameters.engineSpeed = (uint16)(ENG_NORMAL_IDLE_SPEED +
+                (swcEngineControl.parameters.engineLoad * 40U));
             break;
         case ENGINE_MODE_LIMP_HOME:
             swcEngineControl.parameters.engineSpeed = ENG_MIN_IDLE_SPEED;
             break;
         case ENGINE_MODE_NORMAL:
         default:
-            swcEngineControl.parameters.engineSpeed = ENG_NORMAL_IDLE_SPEED +
-                (swcEngineControl.parameters.engineLoad * 30U);
+            swcEngineControl.parameters.engineSpeed = (uint16)(ENG_NORMAL_IDLE_SPEED +
+                (swcEngineControl.parameters.engineLoad * 30U));
             break;
     }
 }

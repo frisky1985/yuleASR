@@ -657,7 +657,7 @@ Mqtt_ReturnType Mqtt_CertMgr_ImportFromPem(const char* pemData,
     (void)strncpy(entry.alias, alias, sizeof(entry.alias) - 1U);
     entry.type = type;
     entry.data = (uint8*)pemData;
-    entry.dataLen = strlen(pemData);
+    entry.dataLen = (uint32)(strlen(pemData));
     entry.storage = MQTT_CERT_STORAGE_RAM;
     
     return Mqtt_CertMgr_AddCert(&entry);
@@ -752,7 +752,7 @@ static Mqtt_ReturnType CertMgr_ParseCertInfo(const uint8* data,
     /* 提取扩展信息 */
     entry->extensions.notBefore = (uint32)crt.valid_from.year * 31536000U;
     entry->extensions.notAfter = (uint32)crt.valid_to.year * 31536000U;
-    entry->extensions.isCA = crt.ca_istrue;
+    entry->extensions.isCA = (boolean)(crt.ca_istrue);
     entry->extensions.serialNumber = crt.serial.p ? *crt.serial.p : 0;
     
     /* 提取Key Usage */
@@ -828,7 +828,7 @@ static void CertMgr_ParseExtensions(const mbedtls_x509_crt* crt,
     }
     
     /* 提取扩展信息 */
-    ext->isCA = crt->ca_istrue;
+    ext->isCA = (boolean)(crt->ca_istrue);
     ext->keyUsage = (uint8)crt->key_usage;
     ext->extKeyUsage = 0; /* mbedTLS 2.28中简化处理 */
     

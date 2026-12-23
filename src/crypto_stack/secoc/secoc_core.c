@@ -756,7 +756,7 @@ secoc_status_t secoc_verify_rx_pdu(secoc_context_t *ctx, uint32_t pdu_id,
     if (memcmp(auth_pdu.authenticator, computed_mac, auth_len) != 0) {
         *result = SECOC_VERIFY_MAC_FAILED;
         ctx->verify_failure_count++;
-        if ((ctx->on_verify_failure) != 0U) {
+        if ((ctx->on_verify_failure) != NULL) {
             ctx->on_verify_failure(pdu_id, *result);
         }
         return SECOC_OK;
@@ -790,10 +790,10 @@ void secoc_get_stats(secoc_context_t *ctx, uint64_t *tx_count, uint64_t *rx_coun
         return;
     }
     
-    if ((tx_count) != 0U) { *tx_count = ctx->tx_pdu_count; }
-    if ((rx_count) != 0U) { *rx_count = ctx->rx_pdu_count; }
-    if ((verify_success) != 0U) { *verify_success = ctx->verify_success_count; }
-    if ((verify_failure) != 0U) { *verify_failure = ctx->verify_failure_count; }
+    if ((tx_count) != NULL) { *tx_count = ctx->tx_pdu_count; }
+    if ((rx_count) != NULL) { *rx_count = ctx->rx_pdu_count; }
+    if ((verify_success) != NULL) { *verify_success = ctx->verify_success_count; }
+    if ((verify_failure) != NULL) { *verify_failure = ctx->verify_failure_count; }
 }
 
 void secoc_reset_stats(secoc_context_t *ctx) {

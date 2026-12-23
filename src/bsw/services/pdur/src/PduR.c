@@ -26,6 +26,9 @@
 /*==================================================================================================
 *                             FORWARD DECLARATIONS FOR UPPER/LOWER LAYERS
 ==================================================================================================*/
+/* PduR 是路由器: 上/下层 API 不通过本模块头文件引入 (PduR.h 只包含 ComStack 类型),
+ * 因此在此集中声明。注意: 若某 TU 已包含 CanIf.h/Com.h/Dcm.h (例如把 PduR.c 直接
+ * #include 进单测), 必须先包含这些头再定义 mock, 否则触发 -Wredundant-decls。 */
 extern Std_ReturnType CanIf_Transmit(PduIdType TxPduId, const PduInfoType* PduInfoPtr);
 extern Std_ReturnType CanIf_CancelTransmit(PduIdType TxPduId);
 extern void Com_RxIndication(PduIdType RxPduId, const PduInfoType* PduInfoPtr);
@@ -281,8 +284,8 @@ STATIC Std_ReturnType PduR_FifoPush(PduR_FifoQueueType* FifoPtr, const PduInfoTy
             /* Copy data if present */
             if ((PduInfoPtr->SduDataPtr != NULL_PTR) && (PduInfoPtr->SduLength > 0U))
             {
-                uint8 copyLength = (PduInfoPtr->SduLength < (PDUR_MAX_DESTINATIONS_PER_PATH * 8U)) ?
-                                   PduInfoPtr->SduLength : (PDUR_MAX_DESTINATIONS_PER_PATH * 8U);
+                uint8 copyLength = (uint8)((PduInfoPtr->SduLength < (PDUR_MAX_DESTINATIONS_PER_PATH * 8U)) ?
+                                   PduInfoPtr->SduLength : (PDUR_MAX_DESTINATIONS_PER_PATH * 8U));
 
                 (void)memcpy(entryPtr->SduData, PduInfoPtr->SduDataPtr, copyLength);
                 entryPtr->PduInfo.SduDataPtr = entryPtr->SduData;

@@ -8,6 +8,7 @@
 
 
 #include "isotp_canif.h"
+#include "isotp_core.h"   /* IsoTp_ProcessRxFrame 原型 (避免函数内嵌套 extern) */
 #include <string.h>
 #include <stddef.h>
 
@@ -323,7 +324,6 @@ CanIf_Isotp_ReturnType CanIf_Isotp_ProcessRxFrame(
     CanIf_IsotpChannelMapType *isotpMap = CanIf_Isotp_FindIsotpChannelByCanId(frame->canId, true);
     if (isotpMap != NULL && isotpMap->mapped) {
         /* Forward to IsoTp for processing */
-        extern Isotp_ReturnType IsoTp_ProcessRxFrame(uint8_t, const uint8_t*, uint8_t);
         IsoTp_ProcessRxFrame(isotpMap->channelId, frame->data, frame->dlc);
         return CANIF_OK;
     }

@@ -170,11 +170,11 @@ dds_auth_status_t dds_auth_sha256(const uint8_t *data, uint32_t len, uint8_t *ha
     (void)memset(buffer + buffer_len, 0, 56U - buffer_len);
 
     /* Append length */
-    buffer[56] = (bit_len_high >> 24) & 0xFFU;
+    buffer[56] = (uint8_t)((unsigned int)((bit_len_high >> 24) & 0xFFU));
     buffer[57] = (bit_len_high >> 16) & 0xFFU;
     buffer[58] = (bit_len_high >> 8) & 0xFFU;
     buffer[59] = bit_len_high & 0xFFU;
-    buffer[60] = (bit_len_low >> 24) & 0xFFU;
+    buffer[60] = (uint8_t)((unsigned int)((bit_len_low >> 24) & 0xFFU));
     buffer[61] = (bit_len_low >> 16) & 0xFFU;
     buffer[62] = (bit_len_low >> 8) & 0xFFU;
     buffer[63] = bit_len_low & 0xFFU;
@@ -183,7 +183,7 @@ dds_auth_status_t dds_auth_sha256(const uint8_t *data, uint32_t len, uint8_t *ha
 
     /* Output hash */
     for (int i = 0; i < 8; i++) {
-        hash[i * 4] = (state[i] >> 24) & 0xFFU;
+        hash[i * 4] = (uint8_t)((unsigned int)((state[i] >> 24) & 0xFFU));
         hash[(i * 4) + 1] = (state[i] >> 16) & 0xFFU;
         hash[(i * 4) + 2] = (state[i] >> 8) & 0xFFU;
         hash[(i * 4) + 3] = state[i] & 0xFFU;
@@ -272,7 +272,7 @@ void dds_auth_deinit(dds_auth_context_t *ctx)
         return;
     }
 
-    if ((ctx->handshakes) != 0U) {
+    if ((ctx->handshakes) != NULL) {
         /* Clear sensitive data */
         for (uint32_t i = 0; i < ctx->max_handshakes; i++) {
             if (ctx->handshakes[i].state != DDS_HANDSHAKE_STATE_NONE) {
@@ -302,7 +302,7 @@ dds_auth_status_t dds_auth_load_certificate(dds_auth_context_t *ctx,
         return DDS_AUTH_ERROR_INVALID_CERT;
     }
 
-    cert->length = fread(cert->data, 1, DDS_SECURITY_MAX_CERT_SIZE, fp);
+    cert->length = (uint32_t)((long unsigned int)(fread(cert->data, 1, DDS_SECURITY_MAX_CERT_SIZE, fp)));
     (void)fclose(fp);
 
     if (cert->length == 0U) {
@@ -345,8 +345,8 @@ dds_auth_status_t dds_auth_load_private_key(dds_auth_context_t *ctx,
     }
 
     FILE *fp = fopen(key_path, "rb");
-    if ((fp) != 0U) {
-        key->private_key_len = fread(key->private_key, 1, DDS_SECURITY_MAX_KEY_SIZE, fp);
+    if ((fp) != NULL) {
+        key->private_key_len = (uint32_t)((long unsigned int)(fread(key->private_key, 1, DDS_SECURITY_MAX_KEY_SIZE, fp)));
         (void)fclose(fp);
     } else {
         /* Generate key if file not found (for testing) */
@@ -583,7 +583,7 @@ dds_auth_status_t dds_auth_derive_key(dds_auth_context_t *ctx,
     uint8_t hash[32];
     (void)dds_auth_sha256(shared_secret, secret_len, hash);
 
-    if ((salt) != 0U) {
+    if ((salt) != NULL) {
         for (uint32_t i = 0; i < 32U; i++) {
             hash[i] ^= salt[i % 8U];
         }
@@ -766,7 +766,7 @@ dds_auth_status_t dds_auth_begin_handshake_request(dds_auth_context_t *ctx,
     (*handshake)->state = DDS_HANDSHAKE_STATE_REQUEST_SENT;
     ctx->active_handshakes++;
 
-    if ((ctx->on_handshake_begin) != 0U) {
+    if ((ctx->on_handshake_begin) != NULL) {
         ctx->on_handshake_begin((rtps_guid_t*)local_guid, (rtps_guid_t*)local_guid);
     }
 
@@ -922,7 +922,7 @@ dds_auth_status_t dds_auth_process_handshake_final(dds_auth_context_t *ctx,
 
     ctx->active_handshakes--;
 
-    if ((ctx->on_handshake_complete) != 0U) {
+    if ((ctx->on_handshake_complete) != NULL) {
         ctx->on_handshake_complete(&handshake->local_guid, &handshake->remote_guid, true);
     }
 
@@ -948,7 +948,7 @@ uint32_t dds_auth_check_handshake_timeouts(dds_auth_context_t *ctx, uint64_t cur
                 timeout_count++;
                 ctx->active_handshakes--;
 
-                if ((ctx->on_handshake_complete) != 0U) {
+                if ((ctx->on_handshake_complete) != NULL) {
                     ctx->on_handshake_complete(&handshake->local_guid,
                                                &handshake->remote_guid, false);
                 }

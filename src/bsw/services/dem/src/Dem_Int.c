@@ -184,7 +184,7 @@ uint8 Dem_IntFindOrCreateDTCEntry(Dem_DTCType DTC)
  */
 void Dem_IntResetDebounceCounter(Dem_EventIdType EventId)
 {
-    uint16 eventIndex = EventId - 1U;
+    uint16 eventIndex = (uint16)(EventId - 1U);
     
     if ((Dem_IntIsValidEventId(EventId)) != 0U)
     {
@@ -204,7 +204,7 @@ void Dem_IntUpdateDebounceCounter(Dem_EventIdType EventId, Dem_EventStatusType E
 {
     const Dem_EventParameterType* eventConfig;
     Dem_EventStateType* eventState;
-    uint16 eventIndex = EventId - 1U;
+    uint16 eventIndex = (uint16)(EventId - 1U);
 
     if (!Dem_IntIsValidEventId(EventId))
     {
@@ -242,12 +242,12 @@ void Dem_IntUpdateDebounceCounter(Dem_EventIdType EventId, Dem_EventStatusType E
             {
                 case DEM_EVENT_STATUS_PASSED:
                     eventState->DebounceCounter = eventConfig->DebounceCounterPassedThreshold;
-                    eventState->FaultDetectionCounter = eventConfig->DebounceCounterPassedThreshold;
+                    eventState->FaultDetectionCounter = (Dem_FaultDetectionCounterType)(eventConfig->DebounceCounterPassedThreshold);
                     break;
 
                 case DEM_EVENT_STATUS_FAILED:
                     eventState->DebounceCounter = eventConfig->DebounceCounterFailedThreshold;
-                    eventState->FaultDetectionCounter = eventConfig->DebounceCounterFailedThreshold;
+                    eventState->FaultDetectionCounter = (Dem_FaultDetectionCounterType)(eventConfig->DebounceCounterFailedThreshold);
                     break;
 
                 case DEM_EVENT_STATUS_PREPASSED:
@@ -306,7 +306,7 @@ void Dem_IntProcessTimeBasedDebounce(Dem_EventIdType EventId,
     const Dem_EventParameterType* eventConfig;
     Dem_EventStateType* eventState;
     Dem_TimeDebounceStateType* timeState;
-    uint16 eventIndex = EventId - 1U;
+    uint16 eventIndex = (uint16)(EventId - 1U);
 
     if (!Dem_IntIsValidEventId(EventId))
     {
@@ -612,8 +612,8 @@ void Dem_IntAgeDTCEntry(uint8 DtcIndex)
         return;
     }
 
-    Dem_InternalState.DTCEntries[DtcIndex].Status &= ~DEM_DTC_STATUS_CONFIRMED_DTC;
-    Dem_InternalState.DTCEntries[DtcIndex].Status &= ~DEM_DTC_STATUS_PENDING_DTC;
+    Dem_InternalState.DTCEntries[DtcIndex].Status &= (Dem_DTCStatusType)(~DEM_DTC_STATUS_CONFIRMED_DTC);
+    Dem_InternalState.DTCEntries[DtcIndex].Status &= (Dem_DTCStatusType)(~DEM_DTC_STATUS_PENDING_DTC);
     Dem_InternalState.DTCEntries[DtcIndex].IsAged = TRUE;
     
     /* Optionally clear freeze frame */
@@ -727,17 +727,17 @@ void Dem_IntUpdateDTCStatusFromDebounce(Dem_EventIdType EventId, boolean Debounc
     else
     {
         /* Test Passed */
-        dtcEntry->Status &= ~DEM_DTC_STATUS_TEST_FAILED;
+        dtcEntry->Status &= (Dem_DTCStatusType)(~DEM_DTC_STATUS_TEST_FAILED);
         
         if ((eventState->TestCompletedThisOperationCycle) != 0U)
         {
-            dtcEntry->Status &= ~DEM_DTC_STATUS_PENDING_DTC;
+            dtcEntry->Status &= (Dem_DTCStatusType)(~DEM_DTC_STATUS_PENDING_DTC);
         }
     }
 
     /* Update Test Not Completed flags */
-    dtcEntry->Status &= ~DEM_DTC_STATUS_TEST_NOT_COMPLETED_THIS_OPERATION_CYCLE;
-    dtcEntry->Status &= ~DEM_DTC_STATUS_TEST_NOT_COMPLETED_SINCE_LAST_CLEAR;
+    dtcEntry->Status &= (Dem_DTCStatusType)(~DEM_DTC_STATUS_TEST_NOT_COMPLETED_THIS_OPERATION_CYCLE);
+    dtcEntry->Status &= (Dem_DTCStatusType)(~DEM_DTC_STATUS_TEST_NOT_COMPLETED_SINCE_LAST_CLEAR);
 }
 
 /**

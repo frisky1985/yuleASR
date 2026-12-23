@@ -373,7 +373,7 @@ static void CanNm_ProcessNmTimeoutTimer(uint8 ChannelIndex)
     {
         if (ChState->NmTimeoutTimer > CANNM_MAIN_FUNCTION_PERIOD_MS)
         {
-            ChState->NmTimeoutTimer -= CANNM_MAIN_FUNCTION_PERIOD_MS;
+            ChState->NmTimeoutTimer = (uint16)(ChState->NmTimeoutTimer - CANNM_MAIN_FUNCTION_PERIOD_MS);
         }
         else
         {
@@ -406,7 +406,7 @@ static void CanNm_ProcessMessageCycleTimer(uint8 ChannelIndex)
     {
         if (ChState->MessageCycleTimer > CANNM_MAIN_FUNCTION_PERIOD_MS)
         {
-            ChState->MessageCycleTimer -= CANNM_MAIN_FUNCTION_PERIOD_MS;
+            ChState->MessageCycleTimer = (uint16)(ChState->MessageCycleTimer - CANNM_MAIN_FUNCTION_PERIOD_MS);
         }
         else
         {
@@ -449,7 +449,7 @@ static void CanNm_ProcessRepeatMessageTimer(uint8 ChannelIndex)
     {
         if (ChState->RepeatMessageTimer > CANNM_MAIN_FUNCTION_PERIOD_MS)
         {
-            ChState->RepeatMessageTimer -= CANNM_MAIN_FUNCTION_PERIOD_MS;
+            ChState->RepeatMessageTimer = (uint16)(ChState->RepeatMessageTimer - CANNM_MAIN_FUNCTION_PERIOD_MS);
         }
         else
         {
@@ -480,7 +480,7 @@ static void CanNm_ProcessWaitBusSleepTimer(uint8 ChannelIndex)
     {
         if (ChState->WaitBusSleepTimer > CANNM_MAIN_FUNCTION_PERIOD_MS)
         {
-            ChState->WaitBusSleepTimer -= CANNM_MAIN_FUNCTION_PERIOD_MS;
+            ChState->WaitBusSleepTimer = (uint16)(ChState->WaitBusSleepTimer - CANNM_MAIN_FUNCTION_PERIOD_MS);
         }
         else
         {
@@ -509,7 +509,7 @@ static void CanNm_ProcessRemoteSleepIndication(uint8 ChannelIndex)
         {
             if (ChState->RemoteSleepIndTimer > CANNM_MAIN_FUNCTION_PERIOD_MS)
             {
-                ChState->RemoteSleepIndTimer -= CANNM_MAIN_FUNCTION_PERIOD_MS;
+                ChState->RemoteSleepIndTimer = (uint16)(ChState->RemoteSleepIndTimer - CANNM_MAIN_FUNCTION_PERIOD_MS);
             }
             else
             {

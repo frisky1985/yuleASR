@@ -193,14 +193,12 @@ PduR_ReturnType PduR_Transmit(
     switch (path->destProtocol) {
         case PDUR_PROT_ISOTP: {
             /* Forward to IsoTp */
-            extern PduR_ReturnType PduR_IsotpTransmit(PduR_PduIdType, const uint8_t*, uint16_t);
             result = PduR_IsotpTransmit(path->destPduId, pduInfo->sduDataPtr, pduInfo->sduLength);
             break;
         }
         
         case PDUR_PROT_DOIP: {
             /* Forward to DoIP */
-            extern PduR_ReturnType PduR_DoIpTransmit(PduR_PduIdType, const uint8_t*, uint16_t);
             result = PduR_DoIpTransmit(path->destPduId, pduInfo->sduDataPtr, pduInfo->sduLength);
             break;
         }
@@ -461,7 +459,6 @@ PduR_ReturnType PduR_IsotpTransmit(
 )
 {
     /* Call IsoTp transmit */
-    extern Isotp_ReturnType IsoTp_Transmit(uint8_t, const uint8_t*, uint16_t, void*);
     Isotp_ReturnType result = IsoTp_Transmit((uint8_t)isoTpPduId, data, length, NULL);
     
     return (result == 0U) ? PDUR_OK : PDUR_ERROR;

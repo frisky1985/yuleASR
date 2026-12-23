@@ -78,9 +78,8 @@ bool DDS_PublishTelemetry(const TelDdsSample_t *sample)
  * 测试环境辅助
  * ============================================================================ */
 
-/* 注意: Tel_Dds_CyclicTask 在 telemetry_dds.c 中实现, 但 telemetry_dds.h
- * 未声明它 (头文件缺口)。此处补充 extern 声明以在 C99 下编译。 */
-extern void Tel_Dds_CyclicTask(void);
+/* Tel_Dds_CyclicTask 的原型由 telemetry_dds.h 提供 (此前头文件缺口已补齐),
+ * 此处不再重复声明。 */
 
 /* 重置 telemetry 全局状态: 使用内部静态缓冲区 (2KB), 全局级别放宽到 VERBOSE,
  * 所有模块启用。注意: 模块的 per-module min_level 无公共 API 可改, 保留默认值

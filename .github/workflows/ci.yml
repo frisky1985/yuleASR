@@ -1076,3 +1076,53 @@ jobs:
           name: api-documentation
           path: docs/api/html/
           retention-days: 30
+
+  # ============================================================
+  # P0 统一门禁 (T5.4) — scripts/p0_gate.sh 五项矩阵
+  #   G1 MISRA (cppcheck + ratchet + 证据溯源)
+  #   G2 覆盖率 (证据有效性 + 全局/13 模块阈值)
+  #   G3 -Werror 覆盖 49/49 + 全量构建 0 error
+  #   G4 配置/头文件一致性 (config/tools/verify_all.sh --fast)
+  #   G5 门禁自身回归用例 (pytest e2e)
+  # 任一 FAIL → 脚本 exit 1 (fail-closed, 无 `|| true`)
+  # ============================================================
+  p0-gate:
+    name: P0 unified gates (MISRA + coverage + -Werror + config + e2e)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-env
+        with:
+          pip-packages: gcovr pyyaml pytest
+          apt-packages: build-essential cmake ninja-build gcc g++ zlib1g-dev
+
+      - name: Configure (BUILD_TESTING + ENABLE_COVERAGE)
+        run: cmake -S . -B build-p0 -G Ninja -DBUILD_TESTING=ON -DENABLE_COVERAGE=ON
+
+      - name: Build with -Werror
+        run: cmake --build build-p0 -j"$(nproc)"
+
+      - name: Run unit tests (produce .gcda)
+        run: ctest --test-dir build-p0 --output-on-failure -j"$(nproc)"
+
+      - name: Coverage evidence (provenance-bound, repo-relative)
+        run: |
+          set -euo pipefail
+          mkdir -p coverage-reports
+          gcovr --root . \
+            --filter "src/.*" \
+            --exclude "tests/.*" \
+            --exclude "third_party/.*" \
+            --exclude "src/.*/tests/.*" \
+            --exclude "src/.*/test/.*" \
+            --exclude-unreachable-branches \
+            --json --output coverage-reports/coverage.json \
+            build-p0
+          python3 tools/generate_c_coverage_json.py \
+            coverage-reports/coverage.json .yuleosh/reports/c-coverage.json --root .
+
+      - name: P0 gate matrix
+        env:
+          P0_BUILD_DIR: build-p0
+        run: bash scripts/p0_gate.sh

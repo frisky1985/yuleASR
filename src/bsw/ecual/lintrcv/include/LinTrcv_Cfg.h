@@ -134,7 +134,7 @@
 *  NON-MACRO SEGMENT (preserved from handwritten header, merged by codegen splice)
 *  typedef(0) + struct(0) + extern config tables(1) — 依赖宏段计数宏, 故置于宏段之后
 *================================================================================================*/
-extern void EcuM_SetWakeupEvent(uint32 wakeupSource);
+/* EcuM_SetWakeupEvent 的原型由 EcuM.h 提供 (避免与 EcuM.h 重复声明) */
 #endif /* LINTRCV_CFG_H */
 
 /*==================[end of file]===========================================*/

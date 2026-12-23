@@ -303,11 +303,11 @@ Isotp_ReturnType IsoTp_BuildSingleFrame(
         outFrame[offset] = 0x00U;  /* Extended encoding */
         outFrame[offset + 1U] = (uint8_t)dataLen;
         (void)memcpy(&outFrame[offset + 2U], data, dataLen);
-        *outLen = offset + 2U + dataLen;
+        *outLen = (uint8_t)(offset + 2U + dataLen);
     } else {
         outFrame[offset] = ISOTP_N_PCI_SF | (uint8_t)dataLen;
         (void)memcpy(&outFrame[offset + 1U], data, dataLen);
-        *outLen = offset + 1U + dataLen;
+        *outLen = (uint8_t)(offset + 1U + dataLen);
     }
     
     /* CAN 2.0 requires 8-byte frame */
@@ -385,7 +385,7 @@ Isotp_ReturnType IsoTp_BuildConsecutiveFrame(
     outFrame[offset] = ISOTP_N_PCI_CF | (seqNum & 0x0FU);
     (void)memcpy(&outFrame[offset + 1U], data, dataLen);
     
-    *outLen = offset + 1U + dataLen;
+    *outLen = (uint8_t)(offset + 1U + dataLen);
     
     /* CAN 2.0 requires 8-byte frame */
     if (!isFd) {
@@ -1140,7 +1140,7 @@ uint16_t IsoTp_CalculateNumFrames(uint16_t dataLen, Isotp_AddressingModeType add
     uint8_t cfPayload = isFd ? (63U - offset) : (7U - offset);
     
     uint16_t remaining = dataLen - ffPayload;
-    uint16_t numCfFrames = (remaining + cfPayload - 1U) / cfPayload;
+    uint16_t numCfFrames = (uint16_t)((remaining + cfPayload - 1U) / cfPayload);
     
     return 1U + numCfFrames;  /* FF + CF frames */
 }

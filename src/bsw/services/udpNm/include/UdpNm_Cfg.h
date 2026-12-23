@@ -38,7 +38,7 @@
 /*==================================================================================================
 *                                    Timing Configuration
 *================================================================================================*/
-#define UDPNM_MAIN_FUNCTION_PERIOD    (10U)
+#define UDPNM_MAIN_FUNCTION_PERIOD    ((uint16)10U)
 #define UDPNM_MSG_TIMEOUT_TIME    (512U)
 #define UDPNM_TIMEOUT_TIME    (1024U)
 

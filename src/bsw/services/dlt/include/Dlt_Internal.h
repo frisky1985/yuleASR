@@ -20,7 +20,6 @@
 /**
  * @brief 最大应用数量
  */
-#define DLT_MAX_APPS  32U
 
 /**
  * @brief 最大消息队列大小

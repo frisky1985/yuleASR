@@ -743,7 +743,7 @@ Std_ReturnType DoIP_ProcessRoutingActivation(
 
     /* Authentication data */
     authDataPtr = &requestPtr[4];
-    authLen = requestLength - 7U; /* Subtract header (7 bytes) */
+    authLen = (uint16)(requestLength - 7U); /* Subtract header (7 bytes) */
 
     /* Find or allocate tester connection */
     for (connectionIdx = 0; connectionIdx < DOIP_MAX_TESTER_CONNECTIONS; connectionIdx++)

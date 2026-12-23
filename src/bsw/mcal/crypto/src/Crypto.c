@@ -55,13 +55,6 @@ STATIC boolean Crypto_HsmAvailable = FALSE;
 /* Software primitives are reached through the Crypto_Backend vtable
  * (Crypto_Backend.c), which selects mbedTLS by default. */
 #if (CRYPTO_CFG_HSM_ENABLED == STD_ON)
-extern Std_ReturnType Crypto_Hsm_Init(const Crypto_HsmConfigType* config);
-extern void Crypto_Hsm_DeInit(void);
-extern boolean Crypto_Hsm_IsAvailable(void);
-extern Crypto_HsmStateType Crypto_Hsm_GetState(void);
-extern Std_ReturnType Crypto_Hsm_ProcessJob(const Crypto_JobType* job);
-extern Std_ReturnType Crypto_Hsm_LoadKey(Crypto_KeyIdType keyId);
-extern Std_ReturnType Crypto_Hsm_SelfTest(void);
 #endif
 /** @req SWS_Crypto_00101 */
 /**********************************************************************************************************************

@@ -85,7 +85,7 @@ LinSlave_Uds_StatusType LinSlave_Uds_ProcessRequest(const uint8* DataPtr, uint16
     Request.Sid = DataPtr[0];
     Request.SubFunction = (Length > (uint16)1) ? DataPtr[1] : 0U;
     Request.DataPtr = (Length > (uint16)1) ? &DataPtr[1] : NULL_PTR;
-    Request.DataLength = (Length > (uint16)1) ? Length - 1U : 0U;
+    Request.DataLength = (uint16)((Length > (uint16)1) ? Length - 1U : 0U);
     /* 重置S3计时器 */
     UdsRuntime.S3ServerTimer = 0;
     /* 检查TesterPresent */

@@ -323,13 +323,11 @@ void FrTp_MainFunction(void)
             /* Call TX state machine for TX states */
             if (FrTp_IsTxState(runtime->state))
             {
-                extern void FrTp_TxStateMachine(FrTp_ConnectionIdxType connIdx);
                 FrTp_TxStateMachine(connIdx);
             }
             /* Call RX state machine for RX states */
             else if (FrTp_IsRxState(runtime->state))
             {
-                extern void FrTp_RxStateMachine(FrTp_ConnectionIdxType connIdx);
                 FrTp_RxStateMachine(connIdx);
             }
             else

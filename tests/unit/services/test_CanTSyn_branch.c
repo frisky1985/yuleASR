@@ -18,6 +18,10 @@
 #include "Std_Types.h"
 #include "StbM.h"
 #include "ComStack_Types.h"
+/* 先取公共头原型再定义 mock: 若在定义之后再 include 头文件会触发
+ * -Wredundant-decls (被 #include 的生产 .c 会再次引入这两个头)。 */
+#include "Det.h"
+#include "CanIf.h"
 
 /* ---- Mocks for external dependencies ------------------------------------ */
 

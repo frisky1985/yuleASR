@@ -49,6 +49,7 @@
 /**
  * @brief 模块ID (用于Det)
  */
+#undef CSM_MODULE_ID   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define CSM_MODULE_ID                           0x70U
 
 /**

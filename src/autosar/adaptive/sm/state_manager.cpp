@@ -229,13 +229,13 @@ void StateManager::RegisterFGStateCallback(FunctionGroupName fg, FGStateCallback
         /* Register C callback */
         StateMachine_RegisterFGCallback(
             static_cast<FunctionGroupNameType>(fg),
-            [](FunctionGroupNameType fg, FunctionGroupStateType state) {
+            [](FunctionGroupNameType cbFg, FunctionGroupStateType state) {
                 StateManager& sm = StateManager::GetInstance();
-                uint32_t idx = static_cast<uint32_t>(fg);
-                if (idx < static_cast<uint32_t>(FunctionGroupName::kCount) &&
-                    sm.pImpl_->fgCallbacks_[idx]) {
-                    sm.pImpl_->fgCallbacks_[idx](
-                        static_cast<FunctionGroupName>(fg),
+                uint32_t cbIdx = static_cast<uint32_t>(cbFg);
+                if (cbIdx < static_cast<uint32_t>(FunctionGroupName::kCount) &&
+                    sm.pImpl_->fgCallbacks_[cbIdx]) {
+                    sm.pImpl_->fgCallbacks_[cbIdx](
+                        static_cast<FunctionGroupName>(cbFg),
                         static_cast<FunctionGroupState>(state));
                 }
             });

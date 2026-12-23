@@ -260,7 +260,7 @@ static void EthTrcv_WakeupInd(uint8 TrcvIdx)
 {
     (void)TrcvIdx;
 #if (ETHTRCV_WAKEUP_SUPPORT == STD_ON)
-    EcuM_CheckWakeup(EthTrcv_TrcvConfig[TrcvIdx].WakeupSource);
+    EcuM_CheckWakeup((EcuM_WakeupSourceType)(EthTrcv_TrcvConfig[TrcvIdx].WakeupSource));
 #endif
 }
 

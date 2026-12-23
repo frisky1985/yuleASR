@@ -573,7 +573,7 @@ STATIC Std_ReturnType Dcm_TransferParseFormat(
     if (Length > (1U + *AddrLength + *SizeLength))
     {
         /* transferRequestParameterRecord contains compression/encryption methods */
-        uint8 paramIndex = 1U + *AddrLength + *SizeLength;
+        uint8 paramIndex = (uint8)(1U + *AddrLength + *SizeLength);
 
         /* First byte is compression method, second is encryption method */
         *CompressionMethod = Data[paramIndex];
@@ -882,7 +882,7 @@ STATIC Std_ReturnType Dcm_TransferHandleDownloadBlock(
         result = Dcm_TransferProcessDownloadBlock(
             ProtocolId,
             &Data[1],
-            Length - 1U
+            (uint16)(Length - 1U)
         );
 
         if (result != E_OK)
@@ -1054,10 +1054,12 @@ void Dcm_TransferReset(void)
  */
 void Dcm_IncrementBlockSequenceCounter(void)
 {
-    Dcm_TransferStatus.BlockSequenceCounter++;
-
-    /* Wrap around from 0xFF to 0x00 */
-    if (Dcm_TransferStatus.BlockSequenceCounter > DCM_TRANSFER_BLOCK_COUNTER_MAX)
+    /* Wrap around from 0xFF to 0x00 (计数为 uint8, 不足上限时自增) */
+    if (Dcm_TransferStatus.BlockSequenceCounter < DCM_TRANSFER_BLOCK_COUNTER_MAX)
+    {
+        Dcm_TransferStatus.BlockSequenceCounter++;
+    }
+    else
     {
         Dcm_TransferStatus.BlockSequenceCounter = 0U;
     }

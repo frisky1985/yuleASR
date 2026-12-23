@@ -41,7 +41,7 @@ extern "C" {
 #define MICRODDS_MAX_MULTICAST_GROUPS 4U
 
 /** @brief 默认DDS发现多播地址 */
-#define MICRODDS_DEFAULT_MULTICAST_ADDR "239.255.0.1"
+#define MICRODDS_DEFAULT_MULTICAST_ADDR 0xEFFF0001U  /* 239.255.0.1 (与 udp.c 的 uint32 用法一致) */
 
 /** @brief PDP宣告周期 (毫秒) */
 #define MICRODDS_PDP_ANNOUNCE_PERIOD_MS 3000U
@@ -114,7 +114,6 @@ bool MicroDDS_UDP_SendMulticast(const uint8_t* data, uint16_t length, const char
  * @return true 添加成功
  * @note 例如: MicroDDS_UDP_AddPeer(0xC0A80101, 7410) 添加 192.168.1.1:7410
  */
-bool MicroDDS_UDP_AddPeer(uint32_t address, uint16_t port);
 
 /**
  * @brief 移除对端节点

@@ -46,7 +46,7 @@
  *==================================================================================================*/
 #define MEM_HEADER_SIZE                 (sizeof(Mem_BlockType))
 #define MEM_ALIGN_MASK(align)           ((align) - 1u)
-#define MEM_ALIGN_UP(size, align)       (((size) + MEM_ALIGN_MASK(align)) & ~MEM_ALIGN_MASK(align))
+#define MEM_ALIGN_UP(size, align)       (uint32)((((size) + MEM_ALIGN_MASK(align)) & ~MEM_ALIGN_MASK(align)))
 #define MEM_IS_POWER_OF_2(n)            (((n) & ((n) - 1u)) == 0u)
 
 /*==================================================================================================
@@ -545,7 +545,7 @@ Mem_HandleType Mem_Reallocate(Mem_HandleType Handle, uint32 NewSize)
         while (block != NULL_PTR) {
             if ((block->handle == Handle) && (!block->isFree)) {
                 if ((Mem_ValidateBlock(block)) != 0U) {
-                    oldSize = block->size - MEM_HEADER_SIZE;
+                    oldSize = (uint32)(block->size - MEM_HEADER_SIZE);
                     oldPtr = (void*)((uint8*)block + MEM_HEADER_SIZE);
                 }
                 break;

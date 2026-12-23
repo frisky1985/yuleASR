@@ -44,6 +44,14 @@
 #endif
 
 /*==================================================================================================
+ *                          UPPER LAYER (NvM) NOTIFICATION PROTOTYPES
+ *==================================================================================================*/
+/* SWS_Fee_00163/00164: Fee 完成/失败时通知 NvM。声明放在文件作用域,
+ * 避免在通知函数体内使用嵌套 extern (-Wnested-externs 硬门禁)。 */
+extern void NvM_JobEndNotification(void);
+extern void NvM_JobErrorNotification(void);
+
+/*==================================================================================================
  *                                    LOCAL DEFINES
  *==================================================================================================*/
 /* Block header magic numbers */
@@ -765,7 +773,6 @@ void Fee_JobEndNotification(void)
 {
 #if (FEE_NVM_JOB_END_NOTIFICATION == STD_ON)
     /* Call upper layer notification (NvM) */
-    extern void NvM_JobEndNotification(void);
     NvM_JobEndNotification();
 #endif
 }
@@ -778,7 +785,6 @@ void Fee_JobErrorNotification(void)
 {
 #if (FEE_NVM_JOB_ERROR_NOTIFICATION == STD_ON)
     /* Call upper layer notification (NvM) */
-    extern void NvM_JobErrorNotification(void);
     NvM_JobErrorNotification();
 #endif
 }
@@ -1566,7 +1572,7 @@ static void Fee_FillWorkBuffer(Fee_BlockHeaderType* header, uint32 totalSize)
     /* Pad to page boundary */
     if (totalSize > (sizeof(Fee_BlockHeaderType) + Fee_CurrentJob.DataLength))
     {
-        padSize = totalSize - sizeof(Fee_BlockHeaderType) - Fee_CurrentJob.DataLength;
+        padSize = (uint32)(totalSize - sizeof(Fee_BlockHeaderType) - Fee_CurrentJob.DataLength);
         offset = sizeof(Fee_BlockHeaderType) + Fee_CurrentJob.DataLength;
         for (i = 0u; i < padSize; i++)
         {

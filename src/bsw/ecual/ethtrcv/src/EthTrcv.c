@@ -89,9 +89,6 @@ static const EthTrcv_ConfigType* EthTrcv_CfgPtr = NULL_PTR;
 #include "EthTrcv_MemMap.h"
 /*================================================================================================== * EXTERNAL
  * DECLARATIONS *==================================================================================================*/
-extern const EthTrcv_TrcvConfigType EthTrcv_TrcvConfig[ETHTRCV_NUMBER_OF_TRCVS];
-extern const EthTrcv_LinkStateChgCbkType EthTrcv_LinkStateChgCallback;
-extern const EthTrcv_WakeupIndicationCbkType EthTrcv_WakeupIndicationCallback;
 /*================================================================================================== * LOCAL FUNCTION
  * PROTOTYPES *==================================================================================================*/
 static Std_ReturnType EthTrcv_DetectTransceiver(uint8 TrcvIdx);
@@ -376,7 +373,7 @@ static Std_ReturnType EthTrcv_SetModeRTL8211(uint8 TrcvIdx, EthTrcv_ModeType Mod
             Bmcr |= ETHTRCV_BMCR_POWER_DOWN;
             break;
         case ETHTRCV_MODE_ACTIVE:
-            Bmcr &= ~ETHTRCV_BMCR_POWER_DOWN;
+            Bmcr &= (uint16)(~ETHTRCV_BMCR_POWER_DOWN);
             Bmcr |= ETHTRCV_BMCR_ANEG_ENABLE;
             break;
         default: /* RTL8211 doesn't support STANDBY/SLEEP modes */
@@ -403,7 +400,7 @@ static Std_ReturnType EthTrcv_SetModeGeneric(uint8 TrcvIdx, EthTrcv_ModeType Mod
             Bmcr |= ETHTRCV_BMCR_POWER_DOWN;
             break;
         case ETHTRCV_MODE_ACTIVE:
-            Bmcr &= ~ETHTRCV_BMCR_POWER_DOWN;
+            Bmcr &= (uint16)(~ETHTRCV_BMCR_POWER_DOWN);
             /* Configure auto-negotiation or fixed speed */
             if (TrcvCfg->AutoNegotiationEnable == TRUE)
             {
@@ -412,17 +409,17 @@ static Std_ReturnType EthTrcv_SetModeGeneric(uint8 TrcvIdx, EthTrcv_ModeType Mod
             }
             else
             {
-                Bmcr &= ~ETHTRCV_BMCR_ANEG_ENABLE;
+                Bmcr &= (uint16)(~ETHTRCV_BMCR_ANEG_ENABLE);
                 /* Set fixed speed */
                 switch (TrcvCfg->FixedSpeed)
                 {
                     case ETHTRCV_BAUD_RATE_10MBIT:
-                        Bmcr &= ~ETHTRCV_BMCR_SPEED100;
-                        Bmcr &= ~ETHTRCV_BMCR_SPEED1000;
+                        Bmcr &= (uint16)(~ETHTRCV_BMCR_SPEED100);
+                        Bmcr &= (uint16)(~ETHTRCV_BMCR_SPEED1000);
                         break;
                     case ETHTRCV_BAUD_RATE_100MBIT:
                         Bmcr |= ETHTRCV_BMCR_SPEED100;
-                        Bmcr &= ~ETHTRCV_BMCR_SPEED1000;
+                        Bmcr &= (uint16)(~ETHTRCV_BMCR_SPEED1000);
                         break;
                     case ETHTRCV_BAUD_RATE_1000MBIT:
                         Bmcr |= ETHTRCV_BMCR_SPEED100;
@@ -438,7 +435,7 @@ static Std_ReturnType EthTrcv_SetModeGeneric(uint8 TrcvIdx, EthTrcv_ModeType Mod
                 }
                 else
                 {
-                    Bmcr &= ~ETHTRCV_BMCR_DUPLEX_FULL;
+                    Bmcr &= (uint16)(~ETHTRCV_BMCR_DUPLEX_FULL);
                 }
             }
             break;

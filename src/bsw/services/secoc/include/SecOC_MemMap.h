@@ -26,9 +26,14 @@
 #ifndef SECOC_MEMMAP_H
 #define SECOC_MEMMAP_H
 
+/* `#pragma section` 为目标编译器 (Tasking/GHS) 专用; 与 clang 分支一致,
+ * 仅在主机 GCC 的本头文件范围内抑制 -Wunknown-pragmas (不放宽全局告警)。 */
 #if defined(__clang__)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wunknown-pragmas"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunknown-pragmas"
 #endif
 
 
@@ -89,6 +94,8 @@
 
 #if defined(__clang__)
 #pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
 #endif
 
 #endif /* SECOC_MEMMAP_H */

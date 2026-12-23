@@ -115,7 +115,7 @@ static void aes_key_expansion(uint8_t *round_key, const uint8_t *key, int key_bi
             temp[2] = sbox[temp[2]];
             temp[3] = sbox[temp[3]];
 
-            temp[0] ^= (rcon[i / nk] >> 24) & 0xFFU;
+            temp[0] ^= (uint8_t)((rcon[i / nk] >> 24) & 0xFFU);
         }
 
         if ((nk > 6) && ((i % nk) == 4)) {
@@ -303,13 +303,13 @@ void dds_crypto_deinit(dds_crypto_context_t *ctx)
     }
 
     /* Clear sensitive key data (静态表, 无需 free) */
-    if ((ctx->sessions) != 0U) {
+    if ((ctx->sessions) != NULL) {
         for (uint32_t i = 0; i < ctx->max_sessions; i++) {
             (void)memset(ctx->sessions[i].key_materials, 0, sizeof(ctx->sessions[i].key_materials));
         }
     }
 
-    if ((ctx->key_manager.key_sessions) != 0U) {
+    if ((ctx->key_manager.key_sessions) != NULL) {
         (void)memset(ctx->key_manager.key_sessions, 0,
                sizeof(dds_crypto_session_keys_t) * ctx->key_manager.max_sessions);
     }
@@ -516,7 +516,7 @@ dds_crypto_status_t dds_crypto_derive_session_keys(dds_crypto_context_t *ctx,
         for (int i = 0; i < 32; i++) {
             okm[((uint32_t)block * 32U) + (uint32_t)i] = prk[i];
             for (uint32_t j = 0; j < input_len; j++) {
-                okm[((uint32_t)block * 32U) + (uint32_t)i] ^= input[j] ^ ((j * 7U) + ((uint32_t)i * 13U));
+                okm[((uint32_t)block * 32U) + (uint32_t)i] ^= (uint8_t)(input[j] ^ ((j * 7U) + ((uint32_t)i * 13U)));
             }
         }
     }
@@ -562,7 +562,7 @@ dds_crypto_status_t dds_crypto_update_session_key(dds_crypto_context_t *ctx,
 
     ctx->key_rotations++;
 
-    if ((ctx->on_key_rotation) != 0U) {
+    if ((ctx->on_key_rotation) != NULL) {
         ctx->on_key_rotation(session_id);
     }
 
@@ -956,7 +956,7 @@ dds_crypto_status_t dds_crypto_decrypt_rtps_data(dds_crypto_context_t *ctx,
     }
 
     /* Calculate ciphertext length */
-    uint32_t ciphertext_len = input_len - sizeof(dds_crypto_transformation_header_t) - DDS_CRYPTO_GCM_TAG_SIZE;
+    uint32_t ciphertext_len = (uint32_t)(input_len - sizeof(dds_crypto_transformation_header_t) - DDS_CRYPTO_GCM_TAG_SIZE);
 
     if (plaintext_size < ciphertext_len) {
         return DDS_CRYPTO_ERROR_BUFFER_TOO_SMALL;
@@ -1032,7 +1032,7 @@ dds_crypto_status_t dds_crypto_create_transform_header(dds_crypto_context_t *ctx
 
     header->transformation_kind = transform_kind;
 
-    header->session_id[0] = (session->session_id >> 56) & 0xFFU;
+    header->session_id[0] = (uint8_t)((session->session_id >> 56) & 0xFFU);
     header->session_id[1] = (session->session_id >> 48) & 0xFFU;
     header->session_id[2] = (session->session_id >> 40) & 0xFFU;
     header->session_id[3] = (session->session_id >> 32) & 0xFFU;
@@ -1091,7 +1091,7 @@ uint32_t dds_crypto_get_decrypted_size(uint32_t ciphertext_len)
     if (ciphertext_len < sizeof(dds_crypto_transformation_header_t) + DDS_CRYPTO_GCM_TAG_SIZE) {
         return 0;
     }
-    return ciphertext_len - sizeof(dds_crypto_transformation_header_t) - DDS_CRYPTO_GCM_TAG_SIZE;
+    return (uint32_t)(ciphertext_len - sizeof(dds_crypto_transformation_header_t) - DDS_CRYPTO_GCM_TAG_SIZE);
 }
 
 void dds_crypto_get_stats(dds_crypto_context_t *ctx,
@@ -1103,7 +1103,7 @@ void dds_crypto_get_stats(dds_crypto_context_t *ctx,
         return;
     }
 
-    if ((encrypted) != 0U) { *encrypted = ctx->total_encrypted; }
-    if ((decrypted) != 0U) { *decrypted = ctx->total_decrypted; }
-    if ((failed) != 0U) { *failed = ctx->total_failed; }
+    if ((encrypted) != NULL) { *encrypted = ctx->total_encrypted; }
+    if ((decrypted) != NULL) { *decrypted = ctx->total_decrypted; }
+    if ((failed) != NULL) { *failed = ctx->total_failed; }
 }

@@ -1137,8 +1137,8 @@ static eth_status_t dds_eth_handle_rtps_packet(const uint8_t *data, uint32_t len
                 }
                 
                 /* 移到下一个子消息 */
-                offset += sizeof(dds_rtps_submsg_header_t) + 
-                         submsg_hdr->submessage_length;
+                offset += (uint32_t)(sizeof(dds_rtps_submsg_header_t) +
+                         submsg_hdr->submessage_length);
                 
                 /* 对齐到4字节边界 */
                 if ((offset % 4U) != 0U) {

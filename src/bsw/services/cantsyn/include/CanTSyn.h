@@ -40,7 +40,6 @@
 ==================================================================================================*/
 #define CANTSYN_VENDOR_ID                       (0x01U) /* YuleTech Vendor ID */
 #define CANTSYN_MODULE_ID                       (0xA4U) /* CANTSYN Module ID */
-#define CANTSYN_INSTANCE_ID                     (0x00U)
 
 #define CANTSYN_AR_RELEASE_MAJOR_VERSION        (0x22U)
 #define CANTSYN_AR_RELEASE_MINOR_VERSION        (0x11U)

@@ -576,7 +576,7 @@ Std_ReturnType NvM_EccHandler_RecoverFromRedundantCopy(
     
     /* 计算冗余副本地址 */
     redundantAddr = NvM_GetRedundantBlockAddress(blockId);
-    if (redundantAddr == 0U)
+    if (redundantAddr == NULL)
     {
         return E_NOT_OK;
     }

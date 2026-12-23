@@ -643,7 +643,7 @@ Std_ReturnType Dem_GetNextFilteredDTC(Dem_DtcType* DTC, Dem_UdsStatusByteType* D
     /* Find next matching DTC */
     while (Dem_InternalState.CurrentFilteredIndex < DEM_NUM_DTCS)
     {
-        if ((Dem_IntMatchDTCFilter(Dem_InternalState.CurrentFilteredIndex)) != 0U)
+        if ((Dem_IntMatchDTCFilter((uint8)(Dem_InternalState.CurrentFilteredIndex))) != 0U)
         {
             *DTC = Dem_InternalState.DTCEntries[Dem_InternalState.CurrentFilteredIndex].DTC;
             *DTCStatus = Dem_InternalState.DTCEntries[Dem_InternalState.CurrentFilteredIndex].Status;

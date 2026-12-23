@@ -17,7 +17,6 @@ void tearDown(void) {
 
 /* @req SWR-004.1-02 */
 void test_Fee_Init_ValidConfig(void) {
-    extern const Fee_ConfigType Fee_Config;
     Fee_Init(&Fee_Config);
     TEST_ASSERT_EQUAL(FEE_IDLE, Fee_GetStatus());
 }
@@ -29,7 +28,6 @@ void test_Fee_Init_NullConfig(void) {
 }
 
 void test_Fee_DeInit_AfterInit(void) {
-    extern const Fee_ConfigType Fee_Config;
     Fee_Init(&Fee_Config);
     Fee_DeInit();
     /* Uninitialized module reports DET FEE_E_UNINIT and returns FEE_IDLE

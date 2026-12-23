@@ -880,18 +880,18 @@ static void Mqtt_ComputeConnectFields(Mqtt_InternalConnectionType* conn,
                                       uint8* connectFlags)
 {
     /* 计算剩余长度 */
-    *clientIdLen = strlen(conn->config.clientId);
+    *clientIdLen = (uint16)(strlen(conn->config.clientId));
     *remainingLength = 10; /* 固定头长度 */
-    *remainingLength += 2U + *clientIdLen; /* 客户端ID */
+    *remainingLength += (uint16)(2U + *clientIdLen); /* 客户端ID */
 
     if (conn->config.username != NULL_PTR) {
         *connectFlags |= 0x80; /* 用户名标志 */
-        *remainingLength += 2U + strlen(conn->config.username);
+        *remainingLength += (uint16)(2U + strlen(conn->config.username));
     }
 
     if (conn->config.password != NULL_PTR) {
         *connectFlags |= 0x40; /* 密码标志 */
-        *remainingLength += 2U + strlen(conn->config.password);
+        *remainingLength += (uint16)(2U + strlen(conn->config.password));
     }
 
     if (conn->config.cleanSession == MQTT_CLEAN_SESSION_TRUE) {
@@ -913,12 +913,12 @@ static uint16 Mqtt_WriteConnectFixedHeader(Mqtt_InternalConnectionType* conn,
 
     /* 剩余长度编码 (支持多字节编码) */
     if (remainingLength < 128U) {
-        conn->sendBuffer[idx] = remainingLength;
+        conn->sendBuffer[idx] = (uint8)(remainingLength);
         idx++;
     } else {
         conn->sendBuffer[idx] = (remainingLength & 0x7FU) | 0x80U;
         idx++;
-        conn->sendBuffer[idx] = remainingLength >> 7;
+        conn->sendBuffer[idx] = (uint8)(remainingLength >> 7);
         idx++;
     }
 
@@ -970,7 +970,7 @@ static uint16 Mqtt_WriteConnectIdentity(Mqtt_InternalConnectionType* conn,
 
     /* 用户名 */
     if (conn->config.username != NULL_PTR) {
-        uint16 usernameLen = strlen(conn->config.username);
+        uint16 usernameLen = (uint16)(strlen(conn->config.username));
         conn->sendBuffer[idx] = (usernameLen >> 8) & 0xFFU;
         idx++;
         conn->sendBuffer[idx] = usernameLen & 0xFFU;
@@ -981,7 +981,7 @@ static uint16 Mqtt_WriteConnectIdentity(Mqtt_InternalConnectionType* conn,
 
     /* 密码 */
     if (conn->config.password != NULL_PTR) {
-        uint16 passwordLen = strlen(conn->config.password);
+        uint16 passwordLen = (uint16)(strlen(conn->config.password));
         conn->sendBuffer[idx] = (passwordLen >> 8) & 0xFFU;
         idx++;
         conn->sendBuffer[idx] = passwordLen & 0xFFU;
@@ -1026,7 +1026,7 @@ Mqtt_ReturnType Mqtt_EncodePublish(Mqtt_InternalConnectionType* conn,
 {
     uint16 idx = 0;
     uint16 remainingLength;
-    uint16 topicLen = strlen(msg->topic);
+    uint16 topicLen = (uint16)(strlen(msg->topic));
     uint8 fixedHeader = MQTT_PACKET_TYPE_PUBLISH;
     
     /* 设置固定头标志 */
@@ -1040,7 +1040,7 @@ Mqtt_ReturnType Mqtt_EncodePublish(Mqtt_InternalConnectionType* conn,
     if (msg->qos > MQTT_QOS_0) {
         remainingLength += 2U; /* 包ID */
     }
-    remainingLength += msg->payloadLength;
+    remainingLength += (uint16)(msg->payloadLength);
     
     if ((remainingLength + 5U) > MQTT_SEND_BUFFER_SIZE) {
         return MQTT_E_BUFFER_OVERFLOW;
@@ -1079,7 +1079,7 @@ Mqtt_ReturnType Mqtt_EncodePublish(Mqtt_InternalConnectionType* conn,
     
     /* 负载 */
     (void)memcpy(&conn->sendBuffer[idx], msg->payload, msg->payloadLength);
-    idx += msg->payloadLength;
+    idx += (uint16)(msg->payloadLength);
     
     conn->sendLength = idx;
     
@@ -1092,10 +1092,10 @@ Mqtt_ReturnType Mqtt_EncodeSubscribe(Mqtt_InternalConnectionType* conn,
 {
     uint16 idx = 0;
     uint16 remainingLength;
-    uint16 topicLen = strlen(sub->topicFilter);
+    uint16 topicLen = (uint16)(strlen(sub->topicFilter));
     
     remainingLength = 2; /* 包ID */
-    remainingLength += 2U + topicLen; /* 主题过滤器 */
+    remainingLength += (uint16)(2U + topicLen); /* 主题过滤器 */
     remainingLength += 1U; /* QoS */
     
     if ((remainingLength + 5U) > MQTT_SEND_BUFFER_SIZE) {
@@ -1107,7 +1107,7 @@ Mqtt_ReturnType Mqtt_EncodeSubscribe(Mqtt_InternalConnectionType* conn,
     idx++;
     
     /* 剩余长度 */
-    conn->sendBuffer[idx] = remainingLength;
+    conn->sendBuffer[idx] = (uint8)(remainingLength);
     idx++;
     
     /* 包ID */

@@ -324,7 +324,7 @@ STATIC void Swc_DiagnosticManager_ProcessReadDtc(const Swc_DiagnosticRequestType
     switch (subFunction) {
         case UDS_DTC_SUBFUNC_REPORT_BY_STATUS:  /* Report DTC by status mask */
             response->responseId = request->serviceId + UDS_POSITIVE_RESPONSE_OFFSET;
-            response->dataLength = 2U + (swcDiagManager.numDtcs * 4U);
+            response->dataLength = (uint8)(2U + (swcDiagManager.numDtcs * 4U));
             response->data[0] = UDS_AVAILABILITY_MASK_VAL;
             response->data[1] = swcDiagManager.numDtcs;
 

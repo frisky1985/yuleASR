@@ -56,7 +56,7 @@ static uint8 IpduM_ExtractSelector(const uint8* DataPtr, const IpduM_SelectorFie
         for (i = 0; i < BitLength; i++)
         {
             uint8 BitPos = (7U - ((BitOffset + i) % 8U));
-            uint8 BytePos = ByteIndex + ((BitOffset + i) / 8U);
+            uint8 BytePos = (uint8)(ByteIndex + ((BitOffset + i) / 8U));
             
             if ((DataPtr[BytePos] & (1U << BitPos)) != 0U)
             {
@@ -71,7 +71,7 @@ static uint8 IpduM_ExtractSelector(const uint8* DataPtr, const IpduM_SelectorFie
         for (i = 0; i < BitLength; i++)
         {
             uint8 BitPos = ((BitOffset + i) % 8U);
-            uint8 BytePos = ByteIndex + ((BitOffset + i) / 8U);
+            uint8 BytePos = (uint8)(ByteIndex + ((BitOffset + i) / 8U));
             
             if ((DataPtr[BytePos] & (1U << BitPos)) != 0U)
             {
@@ -100,7 +100,7 @@ static void IpduM_InsertSelector(uint8* DataPtr, const IpduM_SelectorFieldType* 
         for (i = 0; i < BitLength; i++)
         {
             uint8 BitPos = (7U - ((BitOffset + i) % 8U));
-            uint8 BytePos = ByteIndex + ((BitOffset + i) / 8U);
+            uint8 BytePos = (uint8)(ByteIndex + ((BitOffset + i) / 8U));
             
             if ((Value & (1U << (BitLength - 1U - i))) != 0U)
             {
@@ -108,7 +108,7 @@ static void IpduM_InsertSelector(uint8* DataPtr, const IpduM_SelectorFieldType* 
             }
             else
             {
-                DataPtr[BytePos] &= ~(1U << BitPos);
+                DataPtr[BytePos] &= (uint8)(~(1U << BitPos));
             }
         }
     }
@@ -119,7 +119,7 @@ static void IpduM_InsertSelector(uint8* DataPtr, const IpduM_SelectorFieldType* 
         for (i = 0; i < BitLength; i++)
         {
             uint8 BitPos = ((BitOffset + i) % 8U);
-            uint8 BytePos = ByteIndex + ((BitOffset + i) / 8U);
+            uint8 BytePos = (uint8)(ByteIndex + ((BitOffset + i) / 8U));
             
             if ((Value & (1U << i)) != 0U)
             {
@@ -127,7 +127,7 @@ static void IpduM_InsertSelector(uint8* DataPtr, const IpduM_SelectorFieldType* 
             }
             else
             {
-                DataPtr[BytePos] &= ~(1U << BitPos);
+                DataPtr[BytePos] &= (uint8)(~(1U << BitPos));
             }
         }
     }

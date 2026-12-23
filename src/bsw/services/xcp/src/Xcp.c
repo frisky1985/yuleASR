@@ -1135,7 +1135,7 @@ void Xcp_CmdStartStopDaqList(uint8 ChannelId, const uint8* Data)
     switch (mode) {
         case 0x00U:  /* Stop */
             Xcp_DaqLists[daqListNumber].State = XCP_DAQ_STATE_STOPPED;
-            Xcp_ChannelState[ChannelId].SessionStatus &= ~XCP_SESSION_DAQ_RUNNING;
+            Xcp_ChannelState[ChannelId].SessionStatus &= (Xcp_SessionStatusType)(~XCP_SESSION_DAQ_RUNNING);
             break;
         case 0x01U:  /* Start */
             Xcp_DaqLists[daqListNumber].State = XCP_DAQ_STATE_RUNNING;
@@ -1171,13 +1171,13 @@ void Xcp_CmdStartStopSynch(uint8 ChannelId, const uint8* Data)
             for (daq = 0U; daq < XCP_MAX_DAQ_LISTS; daq++) {
                 Xcp_DaqLists[daq].State = XCP_DAQ_STATE_STOPPED;
             }
-            Xcp_ChannelState[ChannelId].SessionStatus &= ~XCP_SESSION_DAQ_RUNNING;
+            Xcp_ChannelState[ChannelId].SessionStatus &= (Xcp_SessionStatusType)(~XCP_SESSION_DAQ_RUNNING);
             break;
         case 0x01U:  /* Start selected */
             for (daq = 0U; daq < XCP_MAX_DAQ_LISTS; daq++) {
                 if ((Xcp_DaqLists[daq].Mode & XCP_DAQ_MODE_SELECTED) != 0U) {
                     Xcp_DaqLists[daq].State = XCP_DAQ_STATE_RUNNING;
-                    Xcp_DaqLists[daq].Mode &= ~XCP_DAQ_MODE_SELECTED;
+                    Xcp_DaqLists[daq].Mode &= (uint8)(~XCP_DAQ_MODE_SELECTED);
                 }
             }
             Xcp_ChannelState[ChannelId].SessionStatus |= XCP_SESSION_DAQ_RUNNING;
@@ -1186,7 +1186,7 @@ void Xcp_CmdStartStopSynch(uint8 ChannelId, const uint8* Data)
             for (daq = 0U; daq < XCP_MAX_DAQ_LISTS; daq++) {
                 if ((Xcp_DaqLists[daq].Mode & XCP_DAQ_MODE_SELECTED) != 0U) {
                     Xcp_DaqLists[daq].State = XCP_DAQ_STATE_STOPPED;
-                    Xcp_DaqLists[daq].Mode &= ~XCP_DAQ_MODE_SELECTED;
+                    Xcp_DaqLists[daq].Mode &= (uint8)(~XCP_DAQ_MODE_SELECTED);
                 }
             }
             break;
@@ -1287,7 +1287,7 @@ void Xcp_CmdGetDaqListInfo(uint8 ChannelId, const uint8* Data)
         response[0] |= 0x08U;  /* TIMESTAMP mode */
     }
 
-    response[1] = Xcp_DaqLists[daqListNumber].EventChannel;  /* Fixed event */
+    response[1] = (uint8)(Xcp_DaqLists[daqListNumber].EventChannel);  /* Fixed event */
     response[2] = 0U;  /* Event (MSB) */
     response[3] = XCP_MAX_ODTS_PER_DAQ;  /* Max ODT */
     response[4] = 0U;  /* Max ODT (MSB) */
@@ -1542,7 +1542,7 @@ void Xcp_CmdProgramReset(uint8 ChannelId)
 {
     /* Stop PGM session */
     Xcp_PgmState = XCP_PGM_STATE_IDLE;
-    Xcp_ChannelState[ChannelId].SessionStatus &= ~XCP_SESSION_PGM_RUNNING;
+    Xcp_ChannelState[ChannelId].SessionStatus &= (Xcp_SessionStatusType)(~XCP_SESSION_PGM_RUNNING);
 
     Xcp_SendResponse(ChannelId, NULL_PTR, 0U);
 
@@ -1654,8 +1654,8 @@ void Xcp_DaqSample(uint16 DaqListIdx)
             if ((bitOffset == 0U) && ((eleLength % 8U) == 0U)) {
                 /* Byte-aligned access */
                 uint32 byteLength = eleLength / 8U;
-                if (byteLength > (XCP_MAX_DTO_SIZE - (bufferPtr - Xcp_DaqBuffer[DaqListIdx]))) {
-                    byteLength = XCP_MAX_DTO_SIZE - (bufferPtr - Xcp_DaqBuffer[DaqListIdx]);
+                if (byteLength > (uint32)(XCP_MAX_DTO_SIZE - (bufferPtr - Xcp_DaqBuffer[DaqListIdx]))) {
+                    byteLength = (uint32)(XCP_MAX_DTO_SIZE - (bufferPtr - Xcp_DaqBuffer[DaqListIdx]));
                 }
                 (void)Xcp_ReadMemory(addr, odtEntry->AddrExt, bufferPtr, byteLength);
                 bufferPtr += byteLength;

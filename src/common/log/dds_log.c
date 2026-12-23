@@ -260,7 +260,7 @@ static int queue_push(log_queue_t* queue, const dds_log_entry_t* entry) {
     (void)memcpy(&node->entry, entry, sizeof(dds_log_entry_t));
     node->next = NULL;
     
-    if ((queue->tail) != 0U) {
+    if ((queue->tail) != NULL) {
         queue->tail->next = node;
     } else {
         queue->head = node;
@@ -325,7 +325,7 @@ static void queue_destroy(log_queue_t* queue) {
     pthread_cond_broadcast(&queue->cond_not_full);
     
     pthread_mutex_lock(&queue->mutex);
-    while ((queue->head) != 0U) {
+    while ((queue->head) != NULL) {
         log_queue_node_t* node = queue->head;
         queue->head = node->next;
         /* 静态节点池回收 */
@@ -362,7 +362,7 @@ static int ensure_directory(const char* path) {
 }
 
 static int open_new_log_file(void) {
-    if ((g_log_state.log_fp) != 0U) {
+    if ((g_log_state.log_fp) != NULL) {
         (void)fclose(g_log_state.log_fp);
         g_log_state.log_fp = NULL;
     }
@@ -426,7 +426,7 @@ static int write_to_file(const char* buffer) {
         return -1;
     }
     
-    g_log_state.current_file_size += len;
+    g_log_state.current_file_size += (uint32_t)(len);
     
     pthread_mutex_lock(&g_log_state.stats_mutex);
     g_log_state.stats.bytes_written += len;
@@ -518,9 +518,9 @@ static void output_log(const dds_log_entry_t* entry) {
     
     /* 回调输出 */
     callback_node_t* node = g_log_state.output_callbacks;
-    while ((node) != 0U) {
+    while ((node) != NULL) {
         dds_log_output_callback_t cb = (dds_log_output_callback_t)node->callback;
-        if ((cb) != 0U) { cb(entry, node->user_data); }
+        if ((cb) != NULL) { cb(entry, node->user_data); }
         node = node->next;
     }
     
@@ -541,7 +541,7 @@ static void* flush_thread_func(void* arg) {
         
         /* 定期刷新文件 */
         pthread_mutex_lock(&g_log_state.mutex);
-        if ((g_log_state.log_fp) != 0U) {
+        if ((g_log_state.log_fp) != NULL) {
             (void)fflush(g_log_state.log_fp);
         }
         pthread_mutex_unlock(&g_log_state.mutex);
@@ -573,7 +573,7 @@ int dds_log_init(const dds_log_config_t* config) {
     (void)memset(&g_log_state, 0, sizeof(g_log_state));
     
     /* 复制配置 */
-    if ((config) != 0U) {
+    if ((config) != NULL) {
         (void)memcpy(&g_log_state.config, config, sizeof(dds_log_config_t));
     } else {
         /* 默认配置 */
@@ -654,7 +654,7 @@ void dds_log_deinit(void) {
     
     /* 关闭文件 */
     pthread_mutex_lock(&g_log_state.mutex);
-    if ((g_log_state.log_fp) != 0U) {
+    if ((g_log_state.log_fp) != NULL) {
         (void)fflush(g_log_state.log_fp);
         (void)fclose(g_log_state.log_fp);
         g_log_state.log_fp = NULL;
@@ -662,7 +662,7 @@ void dds_log_deinit(void) {
     pthread_mutex_unlock(&g_log_state.mutex);
     
     /* 清理模块级别 (静态池回收) */
-    while ((g_log_state.module_levels) != 0U) {
+    while ((g_log_state.module_levels) != NULL) {
         module_level_node_t* node = g_log_state.module_levels;
         g_log_state.module_levels = node->next;
         /* 静态池回收 */
@@ -679,7 +679,7 @@ void dds_log_deinit(void) {
     }
     
     /* 清理回调 (静态池回收) */
-    while ((g_log_state.output_callbacks) != 0U) {
+    while ((g_log_state.output_callbacks) != NULL) {
         callback_node_t* node = g_log_state.output_callbacks;
         g_log_state.output_callbacks = node->next;
         {
@@ -693,7 +693,7 @@ void dds_log_deinit(void) {
             }
         }
     }
-    while ((g_log_state.audit_callbacks) != 0U) {
+    while ((g_log_state.audit_callbacks) != NULL) {
         callback_node_t* node = g_log_state.audit_callbacks;
         g_log_state.audit_callbacks = node->next;
         {
@@ -733,7 +733,7 @@ void dds_log_flush(void) {
     }
     
     pthread_mutex_lock(&g_log_state.mutex);
-    if ((g_log_state.log_fp) != 0U) {
+    if ((g_log_state.log_fp) != NULL) {
         (void)fflush(g_log_state.log_fp);
     }
     pthread_mutex_unlock(&g_log_state.mutex);
@@ -755,7 +755,7 @@ void dds_log_vwrite(dds_log_level_t level, dds_log_type_t type,
     /* 检查模块级别 */
     pthread_rwlock_rdlock(&g_log_state.rwlock);
     module_level_node_t* mod_node = g_log_state.module_levels;
-    while ((mod_node) != 0U) {
+    while ((mod_node) != NULL) {
         if (strcmp(mod_node->module, module) == 0) {
             if (level > mod_node->level) {
                 pthread_rwlock_unlock(&g_log_state.rwlock);
@@ -778,9 +778,9 @@ void dds_log_vwrite(dds_log_level_t level, dds_log_type_t type,
     entry.line = line;
     entry.thread_id = get_thread_id();
     
-    if ((module) != 0U) { strncpy(entry.module, module, DDS_LOG_MAX_MODULE_LEN - 1); }
-    if ((tag) != 0U) { strncpy(entry.tag, tag, DDS_LOG_MAX_TAG_LEN - 1); }
-    if ((file) != 0U) { strncpy(entry.file, file, DDS_LOG_MAX_FILE_NAME - 1); }
+    if ((module) != NULL) { strncpy(entry.module, module, DDS_LOG_MAX_MODULE_LEN - 1); }
+    if ((tag) != NULL) { strncpy(entry.tag, tag, DDS_LOG_MAX_TAG_LEN - 1); }
+    if ((file) != NULL) { strncpy(entry.file, file, DDS_LOG_MAX_FILE_NAME - 1); }
     
     /* 复制ECU ID */
     (void)strncpy(entry.ecu_id, g_log_state.config.ecu_id, DDS_LOG_ECUID_LEN - 1);
@@ -810,7 +810,7 @@ void dds_log_vwrite(dds_log_level_t level, dds_log_type_t type,
     /* 致命错误处理 */
     if (level == DDS_LOG_LEVEL_FATAL) {
         dds_log_flush();
-        if ((g_log_state.fatal_handler) != 0U) {
+        if ((g_log_state.fatal_handler) != NULL) {
             g_log_state.fatal_handler(&entry);
         }
         abort();
@@ -866,9 +866,9 @@ void dds_log_audit(dds_audit_event_type_t event_type,
     event.severity = (event_type & DDS_AUDIT_EVENT_SECURITY_ALERT) ? 2 : 1;
     
     callback_node_t* node = g_log_state.audit_callbacks;
-    while ((node) != 0U) {
+    while ((node) != NULL) {
         dds_audit_callback_t cb = (dds_audit_callback_t)node->callback;
-        if ((cb) != 0U) { cb(&event, node->user_data); }
+        if ((cb) != NULL) { cb(&event, node->user_data); }
         node = node->next;
     }
 }
@@ -899,7 +899,7 @@ int dds_log_register_audit_callback(dds_audit_callback_t callback, void* user_da
 
 void dds_log_unregister_audit_callback(dds_audit_callback_t callback) {
     callback_node_t** current = &g_log_state.audit_callbacks;
-    while ((*current) != 0U) {
+    while ((*current) != NULL) {
         if ((*current)->callback == callback) {
             callback_node_t* to_delete = *current;
             *current = (*current)->next;
@@ -940,7 +940,7 @@ void dds_log_set_module_level(const char* module, dds_log_level_t level) {
     
     /* 查找现有 */
     module_level_node_t* node = g_log_state.module_levels;
-    while ((node) != 0U) {
+    while ((node) != NULL) {
         if (strcmp(node->module, module) == 0) {
             node->level = level;
             pthread_rwlock_unlock(&g_log_state.rwlock);
@@ -959,7 +959,7 @@ void dds_log_set_module_level(const char* module, dds_log_level_t level) {
             break;
         }
     }
-    if ((node) != 0U) {
+    if ((node) != NULL) {
         (void)strncpy(node->module, module, DDS_LOG_MAX_MODULE_LEN - 1);
         node->level = level;
         node->next = g_log_state.module_levels;
@@ -974,7 +974,7 @@ dds_log_level_t dds_log_get_module_level(const char* module) {
     
     pthread_rwlock_rdlock(&g_log_state.rwlock);
     module_level_node_t* node = g_log_state.module_levels;
-    while ((node) != 0U) {
+    while ((node) != NULL) {
         if (strcmp(node->module, module) == 0) {
             dds_log_level_t level = node->level;
             pthread_rwlock_unlock(&g_log_state.rwlock);
@@ -1012,13 +1012,13 @@ int dds_log_trigger_ota_upload(const char* session_id, bool compress) {
     (void)memset(&entry, 0, sizeof(entry));
     entry.timestamp_ns = get_timestamp_ns();
     (void)strncpy(entry.ecu_id, g_log_state.config.ecu_id, DDS_LOG_ECUID_LEN - 1);
-    if ((session_id) != 0U) {
+    if ((session_id) != NULL) {
         (void)strncpy(entry.uds_session, session_id, DDS_LOG_UDS_SESSION_ID_LEN - 1);
     }
     
     /* 读取日志文件 */
     pthread_mutex_lock(&g_log_state.mutex);
-    if ((g_log_state.log_fp) != 0U) {
+    if ((g_log_state.log_fp) != NULL) {
         (void)fflush(g_log_state.log_fp);
     }
     pthread_mutex_unlock(&g_log_state.mutex);
@@ -1029,7 +1029,7 @@ int dds_log_trigger_ota_upload(const char* session_id, bool compress) {
     entry.log_size = (uint32_t)g_log_state.stats.bytes_written;
     
     /* 触发回调 */
-    if ((g_log_state.ota_callback) != 0U) {
+    if ((g_log_state.ota_callback) != NULL) {
         g_log_state.ota_callback(&entry, true, g_log_state.ota_user_data);
     }
     
@@ -1053,7 +1053,7 @@ int dds_log_get_ota_buffer(uint8_t* buffer, uint32_t buffer_size, uint32_t* actu
 
 void dds_log_set_uds_session(const char* session_id) {
     pthread_mutex_lock(&g_log_state.uds_mutex);
-    if ((session_id) != 0U) {
+    if ((session_id) != NULL) {
         (void)strncpy(g_log_state.uds_session, session_id, DDS_LOG_UDS_SESSION_ID_LEN - 1);
         DDS_LOG_INFO("DDS_LOG", "UDS", "UDS session started: %s", session_id);
     } else {
@@ -1123,9 +1123,9 @@ int dds_log_get_file_list(char** files, uint32_t max_files, uint32_t* actual_cou
     
     struct dirent* entry;
     while (((entry = readdir(dir)) != NULL) && (*actual_count < max_files)) {
-        if ((strstr(entry->d_name, ".log")) != 0U) {
+        if ((strstr(entry->d_name, ".log")) != NULL) {
             files[*actual_count] = s_file_list_pool[*actual_count];
-            if ((files[*actual_count]) != 0U) {
+            if ((files[*actual_count]) != NULL) {
                 (void)Debug_Snprintf(files[*actual_count], DDS_LOG_MAX_PATH_LEN, "%s/%s",
                          g_log_state.config.log_dir, entry->d_name);
                 (*actual_count)++;
@@ -1167,7 +1167,7 @@ int dds_log_register_output_callback(dds_log_output_callback_t callback, void* u
 
 void dds_log_unregister_output_callback(dds_log_output_callback_t callback) {
     callback_node_t** current = &g_log_state.output_callbacks;
-    while ((*current) != 0U) {
+    while ((*current) != NULL) {
         if ((*current)->callback == callback) {
             callback_node_t* to_delete = *current;
             *current = (*current)->next;

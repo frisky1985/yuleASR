@@ -46,9 +46,9 @@ static inline void write_u32(uint8_t *p, uint32_t v, bool little_endian) {
         p[0] = v & 0xFFU;
         p[1] = (v >> 8) & 0xFFU;
         p[2] = (v >> 16) & 0xFFU;
-        p[3] = (v >> 24) & 0xFFU;
+        p[3] = (uint8_t)((v >> 24) & 0xFFU);
     } else {
-        p[0] = (v >> 24) & 0xFFU;
+        p[0] = (uint8_t)((v >> 24) & 0xFFU);
         p[1] = (v >> 16) & 0xFFU;
         p[2] = (v >> 8) & 0xFFU;
         p[3] = v & 0xFFU;
@@ -78,23 +78,23 @@ static inline int64_t read_i64(const uint8_t *p, bool little_endian) {
 
 static inline void write_i64(uint8_t *p, int64_t v, bool little_endian) {
     if (little_endian) {
-        p[0] = v & 0xFF;
-        p[1] = (v >> 8) & 0xFF;
-        p[2] = (v >> 16) & 0xFF;
-        p[3] = (v >> 24) & 0xFF;
-        p[4] = (v >> 32) & 0xFF;
-        p[5] = (v >> 40) & 0xFF;
-        p[6] = (v >> 48) & 0xFF;
-        p[7] = (v >> 56) & 0xFF;
+        p[0] = (uint8_t)(v & 0xFF);
+        p[1] = (uint8_t)((v >> 8) & 0xFF);
+        p[2] = (uint8_t)((v >> 16) & 0xFF);
+        p[3] = (uint8_t)((v >> 24) & 0xFF);
+        p[4] = (uint8_t)((v >> 32) & 0xFF);
+        p[5] = (uint8_t)((v >> 40) & 0xFF);
+        p[6] = (uint8_t)((v >> 48) & 0xFF);
+        p[7] = (uint8_t)((v >> 56) & 0xFF);
     } else {
-        p[0] = (v >> 56) & 0xFF;
-        p[1] = (v >> 48) & 0xFF;
-        p[2] = (v >> 40) & 0xFF;
-        p[3] = (v >> 32) & 0xFF;
-        p[4] = (v >> 24) & 0xFF;
-        p[5] = (v >> 16) & 0xFF;
-        p[6] = (v >> 8) & 0xFF;
-        p[7] = v & 0xFF;
+        p[0] = (uint8_t)((v >> 56) & 0xFF);
+        p[1] = (uint8_t)((v >> 48) & 0xFF);
+        p[2] = (uint8_t)((v >> 40) & 0xFF);
+        p[3] = (uint8_t)((v >> 32) & 0xFF);
+        p[4] = (uint8_t)((v >> 24) & 0xFF);
+        p[5] = (uint8_t)((v >> 16) & 0xFF);
+        p[6] = (uint8_t)((v >> 8) & 0xFF);
+        p[7] = (uint8_t)(v & 0xFF);
     }
 }
 
@@ -319,7 +319,7 @@ eth_status_t rtps_message_add_heartbeat(rtps_message_builder_t *builder,
     if (final) { flags |= RTPS_SUBMESSAGE_FLAG_FINAL; }
     builder->buffer[pos] = flags;
     pos++;
-    write_u16(&builder->buffer[pos], submsg_size - 4U, builder->little_endian);
+    write_u16(&builder->buffer[pos], (uint16_t)(submsg_size - 4U), builder->little_endian);
     pos += 2U;
     
     /* reader_id */
@@ -386,7 +386,7 @@ eth_status_t rtps_message_add_acknack(rtps_message_builder_t *builder,
     if (builder->little_endian) { flags |= RTPS_SUBMESSAGE_FLAG_ENDIANNESS; }
     builder->buffer[pos] = flags;
     pos++;
-    write_u16(&builder->buffer[pos], submsg_size - 4U, builder->little_endian);
+    write_u16(&builder->buffer[pos], (uint16_t)(submsg_size - 4U), builder->little_endian);
     pos += 2U;
     
     /* reader_id */
@@ -448,7 +448,7 @@ eth_status_t rtps_message_add_gap(rtps_message_builder_t *builder,
     uint8_t flags = builder->little_endian ? RTPS_SUBMESSAGE_FLAG_ENDIANNESS : 0U;
     builder->buffer[pos] = flags;
     pos++;
-    write_u16(&builder->buffer[pos], submsg_size - 4U, builder->little_endian);
+    write_u16(&builder->buffer[pos], (uint16_t)(submsg_size - 4U), builder->little_endian);
     pos += 2U;
     
     (void)memcpy(&builder->buffer[pos], reader_id, 4);
@@ -668,7 +668,7 @@ eth_status_t rtps_parse_data_submessage(const uint8_t *data,
                 break;
             }
             uint16_t param_len = read_u16(&data[pos + 2U], little_endian);
-            pos += 4U + param_len;
+            pos = (uint16_t)(pos + 4U + param_len);
             pos = (pos + 3U) & ~3U;
         }
     }

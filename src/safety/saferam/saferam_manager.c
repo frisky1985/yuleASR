@@ -234,7 +234,7 @@ Std_ReturnType SafeRam_PerformCheck(uint8_t check_type, uint32_t *error_count)
     
     *error_count = errors;
     
-    return (errors == 0) ? E_OK : E_NOT_OK;
+    return (Std_ReturnType)((errors == 0) ? E_OK : E_NOT_OK);
 }
 
 Std_ReturnType SafeRam_QuickCheck(uint32_t *error_count)

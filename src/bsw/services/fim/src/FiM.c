@@ -36,7 +36,6 @@
 /*==================================================================================================
 *                                  LOCAL CONSTANT DEFINITIONS
 ==================================================================================================*/
-#define FIM_INSTANCE_ID                 (0x00U)
 
 /* Module state */
 #define FIM_STATE_UNINIT                (0x00U)
@@ -244,7 +243,7 @@ STATIC void FiM_UpdateFunctionPermission(FiM_FunctionIdType FID)
 
     if ((FID >= FIM_FID_MIN) && (FID <= FIM_FID_MAX))
     {
-        functionIndex = FID - FIM_FID_MIN;
+        functionIndex = (uint16)(FID - FIM_FID_MIN);
 
         /* Calculate current inhibition mask */
         if (FiM_CalculateInhibitionMask(FID, &inhibitionMask) == E_OK)
@@ -274,7 +273,7 @@ STATIC void FiM_UpdateSummaryEventState(FiM_SummaryEventIdType SummaryEventId)
     if ((SummaryEventId >= FIM_SUMMARY_EVENT_ID_MIN) && 
         (SummaryEventId < FIM_SUMMARY_EVENT_ID_MAX + FIM_SUMMARY_EVENT_ID_MIN))
     {
-        uint16 index = SummaryEventId - FIM_SUMMARY_EVENT_ID_MIN;
+        uint16 index = (uint16)(SummaryEventId - FIM_SUMMARY_EVENT_ID_MIN);
         boolean isFailed = FALSE;
         
         /* Check if the summary event is a valid DEM event */
@@ -393,7 +392,7 @@ Std_ReturnType FiM_SetFunctionAvailable(FiM_FunctionIdType FID, boolean Availabi
 
     if ((FID >= FIM_FID_MIN) && (FID <= FIM_FID_MAX))
     {
-        uint16 functionIndex = FID - FIM_FID_MIN;
+        uint16 functionIndex = (uint16)(FID - FIM_FID_MIN);
         const FiM_FunctionConfigType* functionConfig = FiM_FindFunctionConfig(FID);
 
         if (functionConfig != NULL_PTR)
@@ -447,7 +446,7 @@ Std_ReturnType FiM_GetFunctionPermission(FiM_FunctionIdType FID, FiM_PermissionS
 
     if ((FID >= FIM_FID_MIN) && (FID <= FIM_FID_MAX) && (Permission != NULL_PTR))
     {
-        uint16 functionIndex = FID - FIM_FID_MIN;
+        uint16 functionIndex = (uint16)(FID - FIM_FID_MIN);
         const FiM_FunctionConfigType* functionConfig = FiM_FindFunctionConfig(FID);
 
         if (functionConfig != NULL_PTR)
@@ -492,7 +491,7 @@ Std_ReturnType FiM_SetFunctionPermission(FiM_FunctionIdType FID, FiM_PermissionS
 
     if ((FID >= FIM_FID_MIN) && (FID <= FIM_FID_MAX))
     {
-        uint16 functionIndex = FID - FIM_FID_MIN;
+        uint16 functionIndex = (uint16)(FID - FIM_FID_MIN);
         const FiM_FunctionConfigType* functionConfig = FiM_FindFunctionConfig(FID);
 
         if (functionConfig != NULL_PTR)

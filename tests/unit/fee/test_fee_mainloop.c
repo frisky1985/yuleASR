@@ -8,7 +8,9 @@
  *   #2: CheckFlsJobStatus → Fee_FlsJob = COMPLETED → Complete*Job → FinishJob
  */
 
+#ifndef UNIT_TEST
 #define UNIT_TEST
+#endif
 #include "Fee.h"
 #include "Fls.h"
 #include "Det.h"
@@ -68,7 +70,7 @@ extern uint16             FeeTest_DetCallCount;
 /*==================================================================================================
  *                                    SETUP / TEARDOWN
  *================================================================================================*/
-extern const Fee_ConfigType Fee_Config;
+/* Fee_Config 的原型由 Fee.h 提供 */
 
 static void setup(void)
 {

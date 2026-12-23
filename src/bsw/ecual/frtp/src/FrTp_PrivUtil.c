@@ -482,7 +482,7 @@ void FrTp_UpdateTimers(void)
             /* Decrement timer by main function period */
             if (runtime->timer > FRTP_MAIN_FUNCTION_PERIOD)
             {
-                runtime->timer -= FRTP_MAIN_FUNCTION_PERIOD;
+                runtime->timer = (uint16)(runtime->timer - FRTP_MAIN_FUNCTION_PERIOD);
             }
             else
             {

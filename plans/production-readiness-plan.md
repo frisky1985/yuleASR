@@ -371,7 +371,8 @@ python3 tools/check_coverage_gate.py .yuleosh/reports/c-coverage.json    # PASS�
 ```
 
 **T5.3 `-Werror` 全量**
-- 现状：`src/` 49 个 CMakeLists 仅 4 个带 `-Werror`。
+- 现状（整改前）：`src/` 49 个 CMakeLists 仅 4 个带 `-Werror`。
+- 结论（2026-12-24 完成）：**49/49 全部注入 `-Werror`，全量构建 `error:` = 0**。见 §7.10 的实测与豁免清单。
 - 验收：
 ```bash
 find src -name CMakeLists.txt | wc -l                                        # 49
@@ -380,7 +381,8 @@ cmake --build build-native -j"$(nproc)" 2>&1 | grep -c "error:"               # 
 ```
 
 **T5.4 五项统一门禁**
-- 改动：新增 `scripts/p0_gate.sh`，串联 T1.1–T5.3 的验收命令，输出 PASS/FAIL 矩阵；CI 引用。
+- 改动：新增 `scripts/p0_gate.sh`（G1 MISRA / G2 覆盖率 / G3 -Werror / G4 配置门禁 / G5 门禁回归用例），
+  任一 FAIL 即 exit 1；`.github/workflows/ci.yml` 新增 `p0-gate` job 引用该脚本。
 - 验收：
 ```bash
 bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
@@ -439,3 +441,41 @@ bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
 | M3 | 删掉 `min_files/min_lines/module_thresholds` 即可静默退回弱门禁 | `__main__` 强制要求这 4 个键存在；新增配置侧断言（模块下限 ≥13 个） |
 | N5 残留 | `yuleosh-ci` job 带 `if: c_files != ''`，改配置/门禁脚本时权威门禁被整段跳过 | 改为 `if: needs.detect-changes.result == 'success'`，一律执行 |
 | L2 | 文档/注释与实现不符（"只统计生效前缀" vs 实际两者都计；§7.5 残留 139） | 实现收敛为只认 `misra-c2012-`，文档与测试同步修正 |
+
+### 7.10 T5.3 `-Werror` 落地记录（2026-12-24）
+
+**覆盖范围**（`grep -rl Werror` 命中 49/49）
+
+| 目录类型 | 数量 | 注入方式 | 说明 |
+|:--|--:|:--|:--|
+| 生产模块目录 | 29 | `add_compile_options(-Werror)` | 目录级，覆盖其后 `add_subdirectory` 的全部生产目标 |
+| `src/**/tests|test` | 20 | `add_compile_options(-Werror ...)` + 4 类窄豁免 | 见下表 |
+| `third_party/**`（mbedtls / FreeRTOS） | — | 不注入 | 上游代码；`Os` 目标内的 FreeRTOS 源码改用**源码级** `-Werror`，只约束 `Os` 自身源码 |
+
+**测试目录的 4 类窄豁免**（仅作用于该目录测试目标，生产代码不适用）
+
+| 类别 | 原因 |
+|:--|:--|
+| `-Wno-error=format-truncation` | 仓库内 vendored 测试框架 `unity.h` 的断言格式化（`%s` 写满固定缓冲） |
+| `-Wno-error=deprecated-declarations` | 上游 OpenSSL 3 已弃用 API（测试桩用它生成密钥） |
+| `-Wno-error=conversion` / `-Wno-error=sign-compare` | 测试桩的 `size_t`/定宽类型互转与断言计数比较，非产品代码缺陷 |
+
+**生产代码告警治理（语义不变）**
+
+| 类别 | 处理 |
+|:--|:--|
+| AUTOSAR MemMap `#pragma section`（Cdd/WdgM/Mem/MemIf/Crypto/Csm/SecOC） | 在 MemMap 头内加 `#pragma GCC diagnostic ignored "-Wunknown-pragmas"`（与既有 clang 分支对称），不外溢 |
+| `-Wconversion` / `-Wtype-limits`（Dcm/Com/telemetry/eth_dma/Fee/E2E_P06/P07 等） | 显式转换；计数器回卷判定由 `>` 改为 `<` 等价写法 |
+| `-Wredundant-decls` / `-Wnested-externs`（Fee/PduR/LinNm/SomeIpTp/isotp_canif/LinTrcv_Cfg） | 删除与公共头重复的声明；函数内 `extern` 提升到文件作用域 |
+| 宏重定义（CanTSyn 等） | 同值重复定义删除或 `#undef` + 注释 |
+| `unused-but-set-variable`（SomeIp 三个发送函数） | `(void)message;` 显式消费（发送待网络栈集成） |
+| `-Wcomment`（Eth_Private.h） | 修复损坏的注释块 |
+| FreeRTOS `portMAX_DELAY`（Os.c `GetAlarmBase`） | 显式 `(TickType)` 转换（主机 64 位 `long` → 目标 32 位语义） |
+
+**新登记债务**
+
+| 编号 | 事项 | 关闭条件 |
+|:--|:--|:--|
+| D-DOIP-TIMEOUT | `DOIP_GENERAL_INACTIVITY_TIMEOUT=300000ms` 超出其 16 位字段（历史按 37856 截断生效）；本轮显式 `(uint16)` 保持行为不变 | 字段位宽改为 32 位或修正配置值（P0-1 范畴） |
+| D-MACRO | 同一宏在公共头与模块 `.c` 中取值不同（NvM/CanTSyn/MemIf/Srp/Fls/Csm 等），GCC 无对应 `-W` 开关，只能 `#undef` + 注释逐个保语义 | 统一宏来源（配置化）后删除 `#undef` |
+| T-DEBT-TESTS | 仓库顶层 `tests/`（非 `src/` 内）未纳入 `-Werror`，其告警仍可见但不阻断；T5.3 验收口径为 `src/` 49 个目录 | 清理 `tests/` 告警后对其注入 `-Werror` |

@@ -11,7 +11,9 @@
  * 覆盖错误分支、default 分支与通知回调。
  */
 
+#ifndef UNIT_TEST
 #define UNIT_TEST
+#endif
 #include "Fee.h"
 #include "Fls.h"
 #include "Det.h"
@@ -67,7 +69,7 @@ extern Std_ReturnType Fee_FindBlockAddress(Fee_BlockIdType BlockId, Fee_AddressT
 extern Std_ReturnType Fee_StartFlsRead(Fls_AddressType Address, uint8* DataPtr, uint32 Length);
 extern Std_ReturnType Fee_StartFlsWrite(Fls_AddressType Address, const uint8* DataPtr, uint32 Length);
 extern Std_ReturnType Fee_StartFlsErase(Fls_AddressType Address, uint32 Length);
-extern void          Fee_ProcessFlsJob(void);
+/* Fee_ProcessFlsJob / Fee_Config 的原型由 Fee.h 提供 */
 extern void          Fee_UpdateWearLeveling(void);
 extern boolean       Fee_IsAddressInSector(Fee_AddressType Address, uint8 SectorIndex);
 
@@ -77,7 +79,7 @@ extern Std_ReturnType     FeeTest_FlsEraseResult;
 extern Std_ReturnType     FeeTest_FlsWriteResult;
 extern uint8              FeeTest_FlsReadFillByte;
 
-extern const Fee_ConfigType Fee_Config;
+/* Fee_Config 的原型由 Fee.h 提供 */
 
 /*==================================================================================================
  *                                    SETUP

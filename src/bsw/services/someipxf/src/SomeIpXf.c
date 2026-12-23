@@ -141,7 +141,7 @@ STATIC uint16 SomeIpXf_AlignOffset(uint16 Offset, uint16 Alignment)
     uint16 remainder = Offset % Alignment;
     if (remainder != 0U)
     {
-        Offset += (Alignment - remainder);
+        Offset += (uint16)((Alignment - remainder));
     }
     return Offset;
 }

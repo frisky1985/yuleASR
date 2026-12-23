@@ -35,15 +35,23 @@
 /*******************************************************************************
  * Local Definitions
  ******************************************************************************/
+#undef CANTSYN_MODULE_ID   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define CANTSYN_MODULE_ID                   (0xDAU)
+#undef CANTSYN_VENDOR_ID   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define CANTSYN_VENDOR_ID                   (0x00U)
+#undef CANTSYN_INSTANCE_ID   /* 公共头同名宏 (0U vs 0x00U, 取值相同) 重复定义会产生
+                              * "redefined" 告警而 GCC 无 -W 开关可关 (债务 D-MACRO) */
 #define CANTSYN_INSTANCE_ID                 (0x00U)
 
 #define CANTSYN_SID_INIT                    (0x01U)
+#undef CANTSYN_SID_GETVERSIONINFO   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define CANTSYN_SID_GETVERSIONINFO          (0x02U)
 #define CANTSYN_SID_TRANSMIT                (0x03U)
+#undef CANTSYN_SID_RXINDICATION   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define CANTSYN_SID_RXINDICATION            (0x04U)
+#undef CANTSYN_SID_TXCONFIRMATION   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define CANTSYN_SID_TXCONFIRMATION          (0x05U)
+#undef CANTSYN_SID_MAINFUNCTION   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define CANTSYN_SID_MAINFUNCTION            (0x06U)
 
 /* SYNC Message Types */
@@ -423,31 +431,34 @@ static void CanTSyn_ProcessOfsMessage(
     uint8 TimeDomainId,
     const PduInfoType* PduInfoPtr)
 {
-    StbM_TimeStampType OffsetTimeStamp;
     const uint8* DataPtr = PduInfoPtr->SduDataPtr;
-    
+
+#if (CANTSYN_TIME_MASTER_SUPPORT == STD_OFF)
+    StbM_TimeStampType OffsetTimeStamp;
+
     /* Extract nanoseconds */
     OffsetTimeStamp.nanoseconds = ((uint32)DataPtr[1] << 24U) |
                                   ((uint32)DataPtr[2] << 16U) |
                                   ((uint32)DataPtr[3] << 8U) |
                                   (uint32)DataPtr[4];
-    
+
     /* Extract seconds */
     OffsetTimeStamp.seconds = ((uint32)DataPtr[5] << 24U) |
                               ((uint32)DataPtr[6] << 16U) |
                               ((uint32)DataPtr[7] << 8U) |
                               (uint32)DataPtr[8];
-    
+
     /* Extract time base status */
     OffsetTimeStamp.timeBaseStatus = DataPtr[9];
-    
+#endif
+
     /* Extract user data */
     CanTSyn_TimeDomains[TimeDomainId].UserData[0] = DataPtr[10];
     CanTSyn_TimeDomains[TimeDomainId].UserData[1] = (DataPtr[11] >> 4U) & 0x0FU;
-    
+
     /* Update sequence counter */
     CanTSyn_TimeDomains[TimeDomainId].SequenceCounter = DataPtr[11] & 0x0FU;
-    
+
     /* Apply offset correction via StbM */
     #if (CANTSYN_TIME_MASTER_SUPPORT == STD_OFF)
     StbM_UpdateGlobalTimeOffset(TimeDomainId, &OffsetTimeStamp);
