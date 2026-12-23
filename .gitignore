@@ -226,3 +226,6 @@ projects/
 .pnpm-store/
 .yuleosh/reports/c-coverage.json
 .yuleosh/reports/c-coverage-phase2.json
+# CI 产物 (2026-12-24: 门禁要求 git_dirty=false, 这些文件在 gate 步骤之前生成)
+coverage-reports/
+.pytest_cache/

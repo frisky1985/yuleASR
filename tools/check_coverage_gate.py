@@ -170,6 +170,20 @@ def detect_format(report):
     return "lcov"  # default to lcov
 
 
+def per_file_line_totals(report):
+    """逐文件行数汇总 (同时支持 gcovr 的 list 与 lcov 的 dict 两种格式)。"""
+    hit = found = 0
+    for f in report.get("files", []):
+        lines = f.get("lines", {})
+        if isinstance(lines, dict):
+            hit += lines.get("hit", 0)
+            found += lines.get("found", 0)
+        elif isinstance(lines, list):
+            found += len(lines)
+            hit += sum(1 for ln in lines if ln.get("count", 0) > 0)
+    return hit, found
+
+
 def validate_evidence(report, report_path, limits=None):
     """WP2: reject untrustworthy evidence before checking thresholds.
 
@@ -224,6 +238,19 @@ def validate_evidence(report, report_path, limits=None):
     if min_lines and found < min_lines:
         failures.append(f"lines.found={found} < min_lines={min_lines} "
                         f"— too few instrumented lines measured to be trustworthy")
+
+    # 4) 内联 totals 必须与逐文件数据一致 (2026-12-24 第三轮验收 M1):
+    # 此前 compute_totals_lcov 直接信任 totals, 只改 totals 就能让全局阈值失真,
+    # 例如把 59 个文件的命中清零而 totals 保持 73.8% → 门禁 PASS。
+    # 仅对"自带 totals 块"的报告做交叉校验 (gcovr 原始格式没有 totals)。
+    inline = report.get("totals")
+    if inline:
+        hit_sum, found_sum = per_file_line_totals(report)
+        tot_hit = inline.get("lines", {}).get("hit", 0)
+        tot_found = inline.get("lines", {}).get("found", 0)
+        if (hit_sum, found_sum) != (tot_hit, tot_found):
+            failures.append(f"inconsistent evidence: per-file lines {hit_sum}/{found_sum} "
+                            f"!= totals {tot_hit}/{tot_found}")
 
     return len(failures) == 0, failures
 
@@ -370,7 +397,6 @@ if __name__ == "__main__":
 
     # Defaults: Phase 2 line=20%, branch=10%
     # Overridden by ci-config.yaml if present
-    # Hard gate (c_fail_under) is enforced by ci.yml inline, not here
     thresholds = {"line": 20.0, "branch": 10.0}
     module_mins = {}
     limits = {}
@@ -404,6 +430,15 @@ if __name__ == "__main__":
         # c_fail_under: CI pipeline 硬阻断线, 必须真正参与判定 (此前是死配置)
         if cov.get("c_fail_under") is not None:
             thresholds["hard"] = float(cov["c_fail_under"])
+
+        # 2026-12-24 (第三轮验收 M3): 三道防线不能靠"配置里恰好写了"才生效。
+        # 删掉 min_files/min_lines/module_thresholds 就能静默退回 fail-open,
+        # 因此这里强制要求这些键存在 (缺失即失败, 而不是降级)。
+        missing = [k for k in ("module_thresholds", "min_files", "min_lines", "c_fail_under")
+                   if not cov.get(k)]
+        if missing:
+            print(f"  ❌ coverage 门禁配置缺少必需键 {missing} — 不允许静默降级为弱门禁")
+            sys.exit(1)
 
     result = check_coverage_gate(check_json, thresholds, module_mins, limits)
     sys.exit(0 if result else 1)

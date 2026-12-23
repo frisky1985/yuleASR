@@ -53,7 +53,12 @@ def provenance(scanned: int) -> dict:
         "schema": 2,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "git_sha": sha,
-        "git_dirty": bool(_git("status", "--porcelain")) if sha != "unknown" else None,
+        # 2026-12-24 (第三轮验收 H1): 只看**已跟踪文件**的改动。
+        # 用 `git status --porcelain` 会把 CI 自己生成的未跟踪产物
+        # (coverage-reports/*.html、.pytest_cache/、reports/*) 算成"脏",
+        # 导致干净 runner 上证据被自己的门禁阻断。
+        "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no"))
+        if sha != "unknown" else None,
         "root": str(PROJECT),
         "scanned_files": scanned,
         "tool": {"cppcheck": version},
@@ -103,6 +108,12 @@ def run(rules_filter=None, out=None):
         print("FATAL[4]: cppcheck addon failed — scan output is not valid evidence",
               file=sys.stderr)
         sys.exit(4)
+    # 2026-12-24 (第三轮验收 H2): 非零退出码说明 cppcheck 本身出错/被截断,
+    # 此前从不读取 returncode —— 部分扫描依然会被当成完整证据。
+    if r.returncode != 0:
+        print(f"FATAL[6]: cppcheck exited {r.returncode} — partial/failed scan, "
+              f"not valid evidence", file=sys.stderr)
+        sys.exit(6)
     counts = Counter()
     detail = {}
     for line in out_text.splitlines():
@@ -119,7 +130,7 @@ def run(rules_filter=None, out=None):
         print("FATAL[2]: no C sources found — scan produced no input", file=sys.stderr)
         sys.exit(2)
     res = {"total": sum(counts.values()), "by_rule": dict(counts), "detail": detail,
-           "provenance": provenance(len(files))}
+           "provenance": dict(provenance(len(files)), cppcheck_returncode=r.returncode)}
     if out:
         with open(out, "w") as f:
             json.dump(res, f, indent=1)
@@ -159,12 +170,20 @@ def _load_gate_config():
     misra = cfg.get("misra", {}) or {}
     gate = misra.get("gate", {}) or {}
     baseline = misra.get("baseline", {}) or {}
+    # 2026-12-24 (第三轮验收 M2): 偏差必须带"可审查的三件套"(理由/批准人/失效日)。
+    # 否则可以给同一条规则按模块拆成多条裸偏差, 逐个模块根合规、合起来把整条规则抹掉。
+    required_meta = ("reason", "approved_by", "expiry")
+
+    def _missing(d):
+        return [k for k in required_meta if not d.get(k)]
+
     raw = []
     for d in misra.get("deviations", []) or []:
         if d.get("status") == "approved":
             raw.append({"id": d.get("id", f"{d.get('rule')} @ {d.get('file')}"),
                         "rule": d.get("rule", ""), "pattern": d.get("file", ""),
-                        "occurrences": d.get("occurrences")})
+                        "occurrences": d.get("occurrences"),
+                        "missing_meta": _missing(d)})
     safety = (misra.get("profiles", {}) or {}).get("safety", {}) or {}
     for d in safety.get("deviations", []) or []:
         if d.get("status") == "approved":
@@ -172,7 +191,8 @@ def _load_gate_config():
                 if scope.strip():
                     raw.append({"id": d.get("id", f"{d.get('rule')} @ {scope.strip()}"),
                                 "rule": d.get("rule", ""), "pattern": scope.strip(),
-                                "occurrences": d.get("occurrences")})
+                                "occurrences": d.get("occurrences"),
+                                "missing_meta": _missing(d)})
     return gate, raw, baseline
 
 
@@ -283,10 +303,10 @@ def _count_rule_wide_suppressions(supp_path):
       即可绕过 max_rule_wide_suppressions (第三方验收实证)。
     - 只统计 `misra-c<年份>-` 前缀: 工具级条目 (unusedFunction 等) 不会隐藏 MISRA
       违规, 计入会把预算稀释。
-    - **只统计生效前缀**: cppcheck 2.13 的 misra addon 只输出 `misra-c2012-*`,
-      `misra-c2023-*` 形同注释 (实测: 抑制 c2023-8.4 后 8.4 违规仍在)。若把惰性条目
-      计入额度, "删一条惰性 + 加一条生效"即可原地上限内换一条规则关闭 (第三方实证),
-      故此类条目必须直接删除, 而不是计数。
+    - 只统计生效前缀 `misra-c2012-`: cppcheck 2.13 的 misra addon 只输出 c2012 编号,
+      `misra-c2023-*` 形同注释 (实测: 抑制 `misra-c2023-8.4` 后 8.4 违规仍在)。
+      若把惰性条目计入额度, "删一条惰性 + 加一条生效"即可在上限内换掉一条规则关闭
+      (第二轮验收 N1 实证), 故只认 c2012 前缀; 惰性条目应直接删除。
     """
     path = Path(supp_path)
     if not path.is_file():
@@ -296,7 +316,7 @@ def _count_rule_wide_suppressions(supp_path):
         t = ln.strip()
         if not t or t.startswith("#") or t.startswith("//"):
             continue
-        if ":" in t or not t.startswith("misra-c"):
+        if ":" in t or not t.startswith("misra-c2012-"):
             continue
         out.append(t)
     return out
@@ -354,6 +374,11 @@ def gate_check(res, enforce=True):
     if pending:
         fails.append("catch-all deviation (always forbidden): " +
                      "; ".join(sorted({f"{d['id']}: {d['rule']} @ {d['pattern']}" for d in pending})))
+    # 偏差缺少理由/批准人/失效日 → 不可审查, 一律阻断 (M2: 防止按模块拆分洗白整条规则)
+    bare = sorted({f"{d['id']}: {d['rule']} missing {','.join(d['missing_meta'])}"
+                   for d in devs if d.get("missing_meta")})
+    if bare:
+        fails.append("deviation permits missing justification metadata: " + "; ".join(bare))
 
     required, deviated = Counter(), Counter()
     for rule, items in res["detail"].items():
@@ -370,6 +395,12 @@ def gate_check(res, enforce=True):
     max_total = int(gate.get("max_total", 0))
     if max_total and res["total"] > max_total:
         fails.append(f"total violations {res['total']} > ratchet baseline {max_total}")
+    # 2026-12-24 (第三轮验收 H2): 只堵 total==0 不够 —— 截断/部分扫描只要吐出 1 条就绿。
+    # 违规总数是棘轮指标, 出现数量级下跌同样需要人工确认后下调基线。
+    min_total = int(gate.get("min_total_violations", 0))
+    if min_total and res["total"] < min_total:
+        fails.append(f"total violations {res['total']} < min_total_violations {min_total} "
+                     f"— scan looks truncated (confirm and lower the ratchet explicitly)")
 
     # 2026-12-24 (P0-5/T5.1): 规则级全局抑制会整体隐藏规则违规，必须受上限约束，
     # 否则"门禁绿"可能只是"规则被关掉"。只允许下降 (ratchet)。
@@ -388,6 +419,7 @@ def gate_check(res, enforce=True):
         "git_sha": prov["git_sha"],
         "tool": prov["tool"],
         "gates": {"max_required": max_req, "max_total": max_total,
+                  "min_total_violations": min_total,
                   "min_files_scanned": min_files,
                   "max_rule_wide_suppressions": max_supp},
         "rule_wide_suppressions": len(rule_wide),

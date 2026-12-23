@@ -35,8 +35,12 @@ def _provenance(root: str) -> dict:
     try:
         sha = subprocess.check_output(["git", "rev-parse", "HEAD"],
                                       cwd=root, text=True).strip()
-        dirty = bool(subprocess.check_output(["git", "status", "--porcelain"],
-                                             cwd=root, text=True).strip())
+        # 2026-12-24 (第三轮验收 H1): 只看已跟踪文件 —— CI 会在 gate 之前生成
+        # coverage-reports/*.html|txt、.pytest_cache/ 等未跟踪产物, 用
+        # `git status --porcelain` 会把干净 runner 误判成脏树, 让门禁自我阻断。
+        dirty = bool(subprocess.check_output(
+            ["git", "status", "--porcelain", "--untracked-files=no"],
+            cwd=root, text=True).strip())
     except Exception:
         sha, dirty = "unknown", False
     tool = {}

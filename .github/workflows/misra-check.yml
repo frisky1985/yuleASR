@@ -374,7 +374,10 @@ jobs:
   yuleosh-ci:
     runs-on: ubuntu-latest
     needs: detect-changes
-    if: needs.detect-changes.outputs.c_files != ''
+    # 2026-12-24 (第三轮验收 N5): 原先只在"改动含 .c/.h"时运行, 于是改
+    # ci-config.yaml (偏差/阈值) 或 misra_full_scan.py 时权威门禁被整段跳过 ——
+    # 门禁自身的改动反而不过门禁。workflow 的 paths 已过滤触发面, 这里一律执行。
+    if: needs.detect-changes.result == 'success'
     
     steps:
       - uses: actions/checkout@v7

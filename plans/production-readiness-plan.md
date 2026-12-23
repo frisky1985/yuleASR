@@ -355,7 +355,7 @@ python3 tools/check_tool_qualification.py --report          # 报告章节齐全
 
 **T5.1 MISRA 基线与门禁对齐**
 - 原状：实测 25,136（Required 5,534，**2026-11-02 评审口径**：含 `.h` 重复扫描后再去重，与本次 cppcheck 2.13.0 全量口径不同源），`ci-config.yaml` 为 `max_total 1547 / max_required 58`；92 条偏差中大量 `**/src/**` 通配。
-- 改动：HEAD 全量重扫 → 阈值改为实测基线并登记棘轮计划；通配偏差拆到文件级；**所有通配豁免一律禁止**（含绑定 `occurrences` 的形式，`DP-AUTOSAR-026` 降级 `open-debt`）；规则级抑制上限按"非注释条目"计 139 条。
+- 改动：HEAD 全量重扫 → 阈值改为实测基线并登记棘轮计划；通配偏差拆到文件级；**所有通配豁免一律禁止**（含绑定 `occurrences` 的形式，`DP-AUTOSAR-026` 降级 `open-debt`）；规则级抑制上限 64 条（只计生效前缀 `misra-c2012-`，注释/惰性 c2023 条目不计数）；新增 `min_total_violations` 防截断、偏差必须带理由/批准人/失效日。
 - 验收：
 ```bash
 python3 .yuleosh/tools/misra_full_scan.py --print-baseline     # 输出的 total/required 与 ci-config 完全一致
@@ -425,3 +425,17 @@ bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
 | E1/E2/E3 | 仓库内仍有多套历史证据：`.yuleosh/evidence-bundle/misra-reports/*`（3266 条 / 298 文件 / cppcheck 2.17.1 / macOS 绝对路径）、`.yuleosh/reports/misra-report.md`（74 条 / 2.21.0）、`.yuleosh/reports/layer1-report.json`（`line 91.6% / misra-check skipped`） | 均为历史归档，重新生成需要跑完整 yuleosh L1（含全树扫描），本轮不重跑；但**测试已不再引用**它们（改为断言 `ci-config.misra.baseline` + 本地扫描报告），因此不会误导门禁 | 重跑 yuleosh L1 后原地覆盖，或在文件头标注 `status: stale` |
 | E5 | `.github/workflows/misra-check.yml` 旧增量预检的 `C2023_REQUIRED_RULES` 表缺 10.5 / 21.16 / 21.5 / 21.7 / 21.9 / 22.8 / 22.9 | 本地无 MISRA C:2023 官方严重度表（`.yuleosh/misra_c2023_texts.txt` 仅 53 条），凭印象补会把 Advisory 误判为 Required；权威判定已由 `yuleosh-ci` job 的 `misra_full_scan.py --gate` 承担 | 引入 MISRA C:2023 官方规则表后再补齐该清单，或删除旧增量 job |
 | F4 | `tools/misra/cppcheck_suppressions.xml`（旧增量 job 用）与 `.cppcheck_suppressions`（权威门禁用）并存 | 两套清单作用域不同（前者只作用于改动的单文件预检）；合并需先确认 XML 清单里没有授权项在新口径下非法 | 统一到 `.cppcheck_suppressions` 并删掉 XML 清单 |
+| L1 | `misra.gate.wildcard_deviations: "forbidden"` 只是装饰性键（行为已硬编码），偏差过期（`deviation_expiry_days: 180`）无消费方 | 行为方向安全（更严）；实现过期自动失效需要引入"当前日期 vs expiry"判定与宽限期设计，属独立变更 | 在 `gate_check` 中消费该键并加到期告警 |
+| L3 | `DP-AUTOSAR-002 (src/**/det*)`、`DP-AUTOSAR-004 (src/**/cfg/*)` 目前"不广域"靠的是违规恰好只落在一个模块根 | 方向安全（一旦扩散会变红而不是放行），属脆弱接线而非漏洞 | 改为显式模块前缀，或按"每规则豁免占比"设上限（当前 6 条规则 100% 被豁免，直接设上限会误伤） |
+
+### 7.9 第三轮验收（HEAD `5d8f9fc`）新发现与处置
+
+| 编号 | 问题 | 处置 |
+|:--|:--|:--|
+| H1 | `git_dirty` 用 `git status --porcelain` 判定，CI 在 gate 之前生成的 `coverage-reports/*.html`、`.pytest_cache/` 属未跟踪文件 → 干净 runner 被判"脏"，覆盖率门禁必然自我阻断 | 两处 provenance 改为 `--untracked-files=no`（只看已跟踪文件），并补 `.gitignore` |
+| H2 | 扫描截断仍可全绿：`total` 无下界、cppcheck 返回码从不读取 | 新增 `min_total_violations: 800`；`run()` 校验 `returncode == 0` 并写入 provenance |
+| M1 | lcov 内联 `totals` 与逐文件数据不交叉校验，只改 totals 即可让阈值失真 | `validate_evidence` 增加逐文件汇总与 totals 的一致性断言 |
+| M2 | 同一规则按模块拆成多条裸偏差可整体洗白 | 偏差必须带 `reason/approved_by/expiry`，缺失即失败（现有 70 条全部齐全） |
+| M3 | 删掉 `min_files/min_lines/module_thresholds` 即可静默退回弱门禁 | `__main__` 强制要求这 4 个键存在；新增配置侧断言（模块下限 ≥13 个） |
+| N5 残留 | `yuleosh-ci` job 带 `if: c_files != ''`，改配置/门禁脚本时权威门禁被整段跳过 | 改为 `if: needs.detect-changes.result == 'success'`，一律执行 |
+| L2 | 文档/注释与实现不符（"只统计生效前缀" vs 实际两者都计；§7.5 残留 139） | 实现收敛为只认 `misra-c2012-`，文档与测试同步修正 |

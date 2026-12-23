@@ -84,3 +84,76 @@ def test_clean_report_passes_evidence():
     ok, fails = cg.validate_evidence(_report(provenance=_clean_prov()), "x")
     assert ok, fails
     print(f"  ✅ evidence validation passes on a clean, HEAD-bound report")
+
+
+def test_totals_must_match_per_file_data():
+    """内联 totals 与逐文件数据必须一致 (第三轮验收 M1)。
+
+    此前 compute_totals_lcov 直接信任 totals —— 只改 totals 就能让全局阈值失真
+    (把文件命中清零、totals 保持 73.8% → PASS)。
+    """
+    rep = _report(provenance=_clean_prov(),
+                  totals={"lines": {"found": 10, "hit": 5},
+                          "functions": {"found": 1, "hit": 1},
+                          "branches": {"found": 2, "hit": 1}})
+    ok, fails = cg.validate_evidence(rep, "x")
+    assert ok, fails
+
+    rep_bad = _report(provenance=_clean_prov(),
+                      totals={"lines": {"found": 10, "hit": 9},   # 逐文件只有 5
+                              "functions": {"found": 1, "hit": 1},
+                              "branches": {"found": 2, "hit": 1}})
+    ok2, fails2 = cg.validate_evidence(rep_bad, "x")
+    assert not ok2 and any("inconsistent" in f for f in fails2), fails2
+
+
+def _module_report(prefix_missing=True):
+    """两个模块的报告: 只给 ecual 数据, platform 配置了却 0 行。"""
+    files = [{"file": "src/bsw/ecual/x.c", "lines": {"found": 100, "hit": 80}}]
+    if not prefix_missing:
+        files.append({"file": "src/platform/y.c", "lines": {"found": 100, "hit": 50}})
+    return _report(total_files=len(files), files=files,
+                   totals={"lines": {"found": 200 if not prefix_missing else 100,
+                                     "hit": 130 if not prefix_missing else 80},
+                           "functions": {"found": 2, "hit": 1},
+                           "branches": {"found": 2, "hit": 1}},
+                   provenance=_clean_prov())
+
+
+def test_module_floor_fails_when_no_data():
+    """声明了模块下限但报告里 0 行 → 必须失败, 不能 skip (第三轮验收 N4)。"""
+    import tempfile
+    rep = _module_report()
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+        import json as _json
+        _json.dump(rep, fh)
+        path = fh.name
+    try:
+        ok = cg.check_coverage_gate(path, {"line": 10.0, "branch": 10.0},
+                                    {"src/bsw/ecual": 50.0, "src/platform": 20.0},
+                                    {"min_files": 1, "min_lines": 10})
+    finally:
+        os.unlink(path)
+    assert ok is False, "模块 0 行必须判失败, 否则模块被移出报告即免检"
+
+
+def test_hard_floor_c_fail_under_enforced():
+    """c_fail_under 必须真正参与判定 (E10: 此前是死配置)。"""
+    import tempfile
+    from collections import Counter  # noqa: F401
+    import json as _json
+    files = [{"file": "src/x.c", "lines": {"found": 100, "hit": 70}}]
+    rep = _report(total_files=1, files=files,
+                  totals={"lines": {"found": 100, "hit": 70},
+                          "functions": {"found": 1, "hit": 1},
+                          "branches": {"found": 2, "hit": 1}},
+                  provenance=_clean_prov())
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+        _json.dump(rep, fh)
+        path = fh.name
+    try:
+        # 软阈值 60 通过, 但硬线 73 必须拦
+        ok = cg.check_coverage_gate(path, {"line": 60.0, "branch": 10.0, "hard": 73.0})
+    finally:
+        os.unlink(path)
+    assert ok is False, "line 70% 低于 c_fail_under 73% 时必须失败"

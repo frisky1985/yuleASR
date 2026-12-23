@@ -252,9 +252,10 @@ def test_rule_wide_suppression_count_ignores_comments():
         "// slash comment",
         "   // indented slash comment",
         "",
-        "misra-c2023-11.9",
-        "misra-c2023-10.4",
-        "misra-c2023-11.9:src/bsw/mcal/can/src/Can.c",   # file-scoped, not rule-wide
+        "misra-c2012-11.9",
+        "misra-c2012-10.4",
+        "misra-c2023-13.4",                              # 惰性: cppcheck 2.13 只输出 c2012
+        "misra-c2012-11.9:src/bsw/mcal/can/src/Can.c",   # file-scoped, not rule-wide
     ])
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as fh:
         fh.write(body)
@@ -264,9 +265,31 @@ def test_rule_wide_suppression_count_ignores_comments():
     finally:
         os.unlink(tmp)
 
-    assert rule_wide == ["misra-c2023-11.9", "misra-c2023-10.4"], \
-        f"comments and file-scoped entries must be excluded, got {rule_wide}"
+    assert rule_wide == ["misra-c2012-11.9", "misra-c2012-10.4"], \
+        f"注释/文件级/惰性 c2023 条目都必须排除, got {rule_wide}"
     print("  ✅ rule-wide suppression counting ignores // and # comments")
+
+
+def test_gate_config_has_trust_guards():
+    """门禁的可信度开关必须在配置里显式存在 (第三轮验收 M3/L1)。
+
+    删掉这些键就能静默退回弱门禁: 覆盖率侧的 min_files/min_lines/module_thresholds/
+    c_fail_under 缺失时脚本会直接失败; 这里再从配置侧加一道断言, 防止有人"顺手"删掉。
+    """
+    cfg = _ci_config()
+    gate = cfg.get("misra", {}).get("gate", {})
+    for key in ("max_required", "max_total", "min_total_violations",
+                "min_files_scanned", "max_rule_wide_suppressions"):
+        assert key in gate, f"misra.gate 缺少 {key}"
+    assert int(gate["min_total_violations"]) > 0, "min_total_violations 必须 > 0 (防截断扫描)"
+    assert gate.get("wildcard_deviations") == "forbidden"
+
+    cov = cfg.get("coverage", {})
+    for key in ("module_thresholds", "min_files", "min_lines", "c_fail_under"):
+        assert cov.get(key), f"coverage.{key} 缺失 — 会静默退化为弱门禁"
+    assert len(cov["module_thresholds"]) >= 13, \
+        f"模块下限只剩 {len(cov['module_thresholds'])} 个 (<13), 塌陷模块会失去保护"
+    print(f"  ✅ gate 信任开关齐全 (模块下限 {len(cov['module_thresholds'])} 个)")
 
 
 def test_ci_layer1_misra_check():
