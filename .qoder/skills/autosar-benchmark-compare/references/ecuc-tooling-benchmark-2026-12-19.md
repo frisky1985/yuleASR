@@ -1648,3 +1648,108 @@ Com 成为第 4 个"生成即交付"的产物（Os_Cfg.c、RamSafety_Cfg.c、Bsw
 2. 24 项野键决算：Can 4、CanIf 6、Com 8（含 `gateway_support` 与 5 项 timing）、Mcu 3、
    Det 1、Dlt 1、Spi 1，逐项给"删配置 / 补实现"与 SWS 依据。
 3. `MemIf.h` 同名头归属裁决；`dds_log` flaky 归因。
+
+## 二十二、第十六轮：组引用方向 + 野键清算 + 同名头归一 + flaky 归因（2026-12-23）
+
+按 21.7 的四项逐条闭环，四轮改动各自独立提交，每轮 `verify_all.sh` 11/11 全绿。
+
+### 22.1 Com IPDU 组：方向改为 AUTOSAR 的"IPDU → 组"
+
+| 项 | 改前 | 改后 |
+|:---|:-----|:-----|
+| 契约方向 | `ComIPduGroup.references.ipdus`（组 → IPDU，反向） | `ComIPdu.references.ipdu_group_ref`（IPDU → 组，AUTOSAR `ComIPduGroupRef` 语义） |
+| 实例 | `com_ipdu_group[0] = {group_id:0, enabled:true, ipdus:["ComIPdu.0"]}` | `com_ipdu_group[0] = {group_id:0}`；`com_ipdu[0].ipdu_group_ref = "ComIPduGroup.0"` |
+| C 落地 | `.IpduGroupRef` 未写，靠指定初始化器默认 0 | 模板 `{{ ipdu.ipdu_group_ref \| ecuc_index }}` → `.IpduGroupRef = 0U`，与 `src/.../Com_Lcfg.c` 逐字节同源 |
+| 删项依据 | `enabled` 无任何消费点；`ipdus` 反向引用与 `ComIPduGroupRef` 构成双真源 | 组容器保留为引用目标（`group_id` 即目标标识），引用完整性由 `check_config_instances.py` 校验 |
+
+结论：组归属只保留一条真源（IPDU 上的引用），`Com_IpduGroupControl` 消费的 `IpduGroupRef` 从"隐式默认 0"变成"契约显式声明"。
+
+### 22.2 24 项野键逐项决算：24 → 0
+
+先按"宏名 / 语义标识符"全仓 grep（`src`、`tests`、`config/templates`），证据显示 24 项均无消费点
+（唯一命中的 `COM_GATEWAY_SUPPORT` 只出现在 `Com.c` 的一段 `#if` 死代码里，宏本身从未定义）。
+决算结果：**23 项删除配置，1 项补实现**。
+
+| 模块 | 野键 | 决算 | 依据 |
+|:-----|:-----|:-----|:-----|
+| Can | `fifo_enable`、`hw_transmit_cancellation`、`multiplexed_transmission` | 删除 | 驱动无 FIFO/发送取消/多路复用实现；`Can_Config = {0U}` 占位，无控制器表 |
+| Can | `wakeup_support` | 删除 | `Can.h` 有 `WakeupSupport` 字段但无 Lcfg 表装配，也无 `CAN_WAKEUP_SUPPORT` 宏 |
+| CanIf | `default_baudrate_config` | 删除 | `CanIf_ConfigType` 无该字段，`CanIf_SetBaudrate` 由调用者传参 |
+| CanIf | `dlc_check`、`software_filter` | 删除 | 结构体有 `DLCCheck`/`SoftwareFilter` 字段，但 `CanIf_Lcfg.c` 无 `CanIf_Config` 实例，从未赋值 |
+| CanIf | `readrxpdu_data_api`、`readrxpdu_notify_status_api`、`readtxpdu_notify_status_api` | 删除 | 后两者代码按字段读取，但同样无 Lcfg 实例 → 契约侧不建模假开关；待装配 `CanIf_Config` 时再进契约 |
+| Com | `enable_mdt_for_cyclic_transmission`、`retry_failed_transmit_requests` | 删除 | 无 MDT / 重传实现 |
+| Com | `gateway_support` | 删除 | 网关分支被 `#if (COM_GATEWAY_SUPPORT == STD_ON)` 编译掉，且块内 `COM_NUM_SIGNAL_GW_MAPPINGS` 未定义，一旦打开即编译失败 |
+| Com | `timing.*`（5 项） | 删除 | 主函数周期由调度方决定；`TimeoutLimit` 是 per-signal 参数（当前未建模），与这 5 项无关 |
+| Mcu | `clock.default_setting` | 删除 | `Mcu_Lcfg.c` 的 `ClockSetting` 硬编码 0U |
+| Mcu | `core_count`、`reset_reasons` | 删除 | 全仓无 `MCU_CORE_COUNT` / 复位原因数量宏；`Mcu_GetResetReason` 返回枚举值 |
+| Det | `dev_error_detect` | 删除 | Det 自身不检测自身错误；`Det_Cfg.h` 只有 `DET_VERSION_INFO_API` |
+| Dlt | `version_info_api` | **补实现** | 代码已有 `Dlt_GetVersionInfo` 且 Dlt 是标准可选 API：契约新增 `general.version_info_api` → `DLT_VERSION_INFO_API`，`Dlt.h`/`Dlt.c` 用它包住声明与定义 |
+| Spi | `level_delivered` | 删除 | `Spi` 无 `SpiLevelDelivered` 概念实现 |
+
+证据：`audit_alignment.py` 的"死配置（野键）"由 24 降到 0，基线随之收紧为全 0
+（`config/audit-baseline.json` 的 `dead_wild_keys` 变为空数组）；趋势门禁输出
+`[INFO] 优于基线 死配置（野键）: 24 -> 0`。
+
+### 22.3 MemIf 同名头归属：收敛到 services 一份
+
+改前两套同名头共存（`MEMIF_H` / `MEMIF_CFG_H` 守卫相同），且**两边都被编译**：
+
+| 位置 | 内容 | 消费方 |
+|:-----|:-----|:-------|
+| `ecual/memif/include/MemIf.h`（223 行） | `MemIf_Read(… uint16 BlockOffset, uint16 Length)` 等 | ECUAL 目标（`CROSS_INCLUDE_DIRS` 里 ecual 排在 services 前） |
+| `services/memif/include/MemIf.h`（354 行） | 与 `MemIf.c` 实现签名一致，另有 `MainFunction/DeInit/GetNumberOfDevices/EraseBlock` | `service_memif`、NvM |
+| `ecual/memif/include/MemIf_Cfg.h` | 契约产物（`defaultsSource`，设备表宏） | 无（`MemIf.c` 用的是 services 那份） |
+| `services/memif/include/MemIf_Cfg.h` | `MEMIF_FEE_ENABLED`、`MEMIF_NUMBER_OF_DEVICES` 等真实开关 | `MemIf.c`、`MemIf_Lcfg.c` |
+
+裁决与落地：
+
+1. **实现所在层胜出**：`ecual/memif` 早在 Phase 2 就被列为 shim（源码已排除编译），
+   `tools/build/CMakeLists.txt` 甚至引用了不存在的 `ecual/memif/src/MemIf.c` → 该目录是遗留副本，整目录删除。
+2. **契约改指真实配置头**：`defaultsSource` 改为 `src/bsw/services/memif/include/MemIf_Cfg.h`，
+   并把 `MemIf.c`/`MemIf_Lcfg.c` 真正消费的 21 个宏全部进契约（设备数、Fee/Ea 设备索引与块数、
+   `FEE/EA_ENABLED`、`FEE/EA_USED`、读写擦超时、轮询模式、`USE_RTE`），模板与交付头逐宏一致。
+3. **删掉无人消费的开关**：`*_API` 开关、多核、`PATH_*`、`SID_INIT`、`INSTANCE_ID`、
+   `DEFAULT_MODE`、`UNDERLYING_*`、`DEVICE_0_*` 设备表（`MemIf_Lcfg.c` 自己建表）不再出现在配置头。
+4. 配置头不再 `#include "Fee.h"/"Ea.h"`（`MemIf.c`/`MemIf_Lcfg.c` 已各自按开关包含），
+   测试改为自行包含驱动头。
+
+附带修掉的构建残留：`tests/CMakeLists.txt` 去掉已不存在的 `ecual_memif` 链接，
+`tests/unit/{fee,nvm}`、`tools/build` 的 include/source 路径改指 services。
+结果：`ctest 241/241`，`_Cfg.h` 交付头 95 份与契约覆盖仍持平（差值 0）。
+
+### 22.4 dds_log 偶发 `Subprocess aborted`：两处测试未定义行为
+
+复现方式：`./bin/test_dds_log` 连续跑，约 1/5 概率在用例 13 之后中止。
+core 回溯定位到 glibc `_IO_free_backup_area` 里的 `free()`：
+
+| # | 位置 | 问题 | 修法 |
+|:--|:-----|:-----|:-----|
+| 1 | `dds_log_expose.c: dds_log_test_trigger_fputs_eof` | 故意把 `log_fp` 指向**已 fclose 的 FILE\***，再 `fputs` → UB（glibc 对已释放的备份区二次 free） | 改用 `/dev/full`（流有效、写入必然 ENOSPC），`fputs` 稳定返回 EOF，覆盖同一分支 |
+| 2 | `dds_log_expose.c: dds_log_test_stop_flush_thread` | 用例 20 先手动停一次、`force_cleanup` 再停一次 → 对同一 `pthread_t` **二次 join**（ASAN 报 `ThreadArgRetval::BeforeJoin (t)==0`） | join 成功后把句柄清零作哨兵，重复调用直接返回 |
+
+验证：普通构建连续 60 次全通过；`ctest -R '^dds_log$' --repeat until-fail:30` 全通过；
+`verify_all.sh` 11/11、ctest 241/241。结论：这不是"偶发环境抖动"，而是测试助手自身的 UB，
+修的是测试而非模块语义。
+
+### 22.5 本轮指标
+
+| 维度 | 二十一轮末 | 本轮 | 说明 |
+|:-----|:-----------|:-----|:-----|
+| 野键 | 24 | **0** | 23 删 + 1 补实现；基线收紧为 0 |
+| 已建模待接线 | 30 | 30 | 容器实例键仍计入该桶（非门禁项） |
+| 引用校验 | 31 | **31** | 组引用换向：删 1 条、增 1 条 |
+| 契约参数 | 数值参数 1502 | **1509** | MemIf 净增 7 个数值参数（新增 12、移除 5），全部带 `min` |
+| 同名配置头 | 2 组（MemIf 头 + 配置头） | **0** | MemIf 只保留 services 一份 |
+| ctest | 241 | 241 | dds_log 稳定通过（60 次 + ctest 30 次） |
+| 门禁 | 11/11 | **11/11** | 契约 91 份、漂移 0、同源 92/92、审计合计 0 |
+
+### 22.6 下一轮
+
+1. `CanIf_Config` / `Can_Config` 仍无真实 Lcfg 实例（`{0U}` 占位），删除的 CanIf 读状态开关应有归宿：
+   装配 `CanIf_Config` 时把 `DLCCheck`/`SoftwareFilter`/`Read*NotifyStatusApi` 重新纳入契约。
+2. `Com.c` 里 `#if (COM_GATEWAY_SUPPORT == STD_ON)` 的死代码块（引用了未定义宏）建议随 `com_gw_mapping`
+   容器一并裁决：要么补网关表生成，要么删块。
+3. 遗留 `config/templates/*.h` 与 `config/templates/templates/`（10+10 份旧头，非 `*.j2`、无消费方）
+   仍在仓内，是这批野键的历史来源，待清理。
+4. `src/bsw/ecual/memif` 删除后，`ecual/CMakeLists.txt` 的 shim 名单仍留着 `memif` 字样（无害），
+   下轮统一收敛注释。
