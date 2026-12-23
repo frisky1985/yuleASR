@@ -23,13 +23,10 @@
         "system_frequency_hz": 1000000000,
         "bus_frequency_hz": 500000000,
         "flash_frequency_hz": 100000000,
-        "num_configs": 1,
-        "default_setting": 0
+        "num_configs": 1
       },
       "ram_sectors": 1,
-      "modes": 4,
-      "reset_reasons": 8,
-      "core_count": 4
+      "modes": 4
     },
     "Can": {
       "name": "Can",
@@ -37,11 +34,7 @@
       "version": "1.0.0",
       "general": {
         "dev_error_detect": true,
-        "version_info_api": true,
-        "multiplexed_transmission": false,
-        "hw_transmit_cancellation": false,
-        "fifo_enable": true,
-        "wakeup_support": true
+        "version_info_api": true
       },
       "controllers": 2,
       "hoh": 16,
@@ -75,8 +68,7 @@
         "version_info_api": true,
         "interruptible_seq_allowed": true,
         "hw_status_api": true,
-        "cancel_api": true,
-        "level_delivered": 2
+        "cancel_api": true
       },
       "channels": 4,
       "jobs": 8,
@@ -182,14 +174,8 @@
       "version": "1.0.0",
       "general": {
         "dev_error_detect": true,
-        "version_info_api": true,
-        "dlc_check": true,
-        "software_filter": true,
-        "readrxpdu_data_api": true,
-        "readtxpdu_notify_status_api": false,
-        "readrxpdu_notify_status_api": false
+        "version_info_api": true
       },
-      "default_baudrate_config": 0,
       "counts": {
         "controllers": 1,
         "tx_pdus": 4,
@@ -228,17 +214,7 @@
       "version": "1.0.0",
       "general": {
         "dev_error_detect": true,
-        "version_info_api": true,
-        "enable_mdt_for_cyclic_transmission": true,
-        "retry_failed_transmit_requests": true,
-        "gateway_support": true
-      },
-      "timing": {
-        "main_function_period_ms": 10,
-        "main_function_rx_period_ms": 10,
-        "main_function_tx_period_ms": 10,
-        "first_timeout_factor": 10,
-        "timeout_factor": 100
+        "version_info_api": true
       },
       "counts": {
         "ipdu_groups": 16,
@@ -1568,7 +1544,6 @@
       "enabled": true,
       "version": "1.0.0",
       "general": {
-        "dev_error_detect": true,
         "version_info_api": true
       }
     },

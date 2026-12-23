@@ -423,6 +423,7 @@ void Dlt_MainFunction(void)
 /**
  * @brief 获取 DLT 模块版本信息
  */
+#if (DLT_VERSION_INFO_API == STD_ON)
 void Dlt_GetVersionInfo(Std_VersionInfoType* VersionInfoPtr)
 {
     /* 检查开发错误 */
@@ -441,6 +442,7 @@ void Dlt_GetVersionInfo(Std_VersionInfoType* VersionInfoPtr)
         VersionInfoPtr->sw_patch_version = DLT_SW_PATCH_VERSION;
     }
 }
+#endif /* DLT_VERSION_INFO_API */
 
 /** @req SWS_Dlt_00008 */
 /**

@@ -276,11 +276,13 @@ void Dlt_MainFunction(void);
  * 
  * AUTOSAR SWS DLT_00008
  */
+#if (DLT_VERSION_INFO_API == STD_ON)
 /**
  * @brief Get module version information
  * @param[in] VersionInfoPtr Pointer reference
  */
 void Dlt_GetVersionInfo(Std_VersionInfoType* VersionInfoPtr);
+#endif /* DLT_VERSION_INFO_API */
 
 /** @req SWS_Dlt_00008 */
 /**

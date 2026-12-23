@@ -14,6 +14,7 @@
   "dependencies": ["Com", "Det"],
   "parameters": [
     { "key": "general.dev_error_detect", "macro": "DLT_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
+    { "key": "general.version_info_api", "macro": "DLT_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口开关，控制 Dlt_GetVersionInfo" },
     { "key": "general.runtime_error_report", "macro": "DLT_RUNTIME_ERROR_REPORT", "type": "boolean", "default": true, "description": "运行时错误上报" },
     { "key": "general.message_loss_report", "macro": "DLT_MESSAGE_LOSS_REPORT", "type": "boolean", "default": true, "description": "报文丢失上报" },
     { "key": "transport.protocol", "macro": "DLT_TRANSPORT_PROTOCOL", "type": "string", "default": "DLT_TRANSPORT_UDP", "description": "传输协议（UDP/TCP/串口）" },
