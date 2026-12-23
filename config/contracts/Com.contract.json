@@ -54,6 +54,9 @@
         { "key": "time_between_repetitions", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "Com_IPduConfigType.TimeBetweenRepetitions（主函数周期数）" },
         { "key": "time_period", "type": "integer", "default": 100, "min": 0, "max": 65535, "description": "Com_IPduConfigType.TimePeriod（主函数周期数）" }
       ],
+      "references": [
+        { "key": "ipdu_group_ref", "target": "ComIPduGroup", "multiplicity": "1", "description": "所属 IPDU 组（AUTOSAR ComIPduGroupRef 方向：IPDU → 组），生成 Com_IPduConfigType.IpduGroupRef" }
+      ],
       "containers": [
         {
           "key": "com_signal",
@@ -83,13 +86,9 @@
       "name": "ComIPduGroup",
       "multiplicity": "0..*",
       "unique": ["group_id"],
-      "description": "IPDU 组配置，对应 Com_IPduGroupConfigType；通过引用聚合 ComIPdu 实例",
+      "description": "IPDU 组配置（ECUC ComIPduGroup 容器，成员关系由 ComIPdu.ipdu_group_ref 单向声明，与此处 AUTOSAR 语义一致）",
       "parameters": [
-        { "key": "group_id", "type": "integer", "default": 0, "min": 0, "max": 15, "description": "IPDU 组编号（Com_IpduGroupIdType）" },
-        { "key": "enabled", "type": "boolean", "default": true, "description": "该组是否在初始化后立即使能" }
-      ],
-      "references": [
-        { "key": "ipdus", "target": "ComIPdu", "multiplicity": "0..*", "description": "组内 IPDU（ECUC-REFERENCE-DEF），引用 ComIPdu 实例" }
+        { "key": "group_id", "type": "integer", "default": 0, "min": 0, "max": 15, "description": "IPDU 组编号（Com_IpduGroupIdType），作为 ComIPdu.ipdu_group_ref 的引用目标标识" }
       ]
     },
     {

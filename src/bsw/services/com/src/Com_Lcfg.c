@@ -55,7 +55,8 @@ static const Com_IPduConfigType Com_IPdus[COM_MAX_IPDUS] = {
         .RepeatingEnabled = FALSE,
         .NumRepetitions = 0U,
         .TimeBetweenRepetitions = 0U,
-        .TimePeriod = 100U
+        .TimePeriod = 100U,
+        .IpduGroupRef = 0U
     }
 };
 

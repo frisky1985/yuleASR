@@ -44,7 +44,8 @@ static const Com_IPduConfigType Com_IPdus[COM_MAX_IPDUS] = {
         .RepeatingEnabled = {{ "TRUE" if ipdu.repeating_enabled else "FALSE" }},
         .NumRepetitions = {{ ipdu.num_repetitions }}U,
         .TimeBetweenRepetitions = {{ ipdu.time_between_repetitions }}U,
-        .TimePeriod = {{ ipdu.time_period }}U
+        .TimePeriod = {{ ipdu.time_period }}U,
+        .IpduGroupRef = {{ ipdu.ipdu_group_ref | ecuc_index }}U
     }{{ "," if not loop.last }}
 {% endfor %}};
 

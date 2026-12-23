@@ -259,6 +259,7 @@
           "num_repetitions": 0,
           "time_between_repetitions": 0,
           "time_period": 100,
+          "ipdu_group_ref": "ComIPduGroup.0",
           "com_signal": [
             {
               "signal_id": 0,
@@ -292,7 +293,7 @@
         }
       ],
       "com_ipdu_group": [
-        { "group_id": 0, "enabled": true, "ipdus": ["ComIPdu.0"] }
+        { "group_id": 0 }
       ]
     },
     "PduR": {
