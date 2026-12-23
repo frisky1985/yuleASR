@@ -20,11 +20,12 @@
 
 #include "Dcm.h"
 
-/* OBD-II Service IDs */
-#define DCM_OBD_SID_CURRENT_DATA            (0x41U) /* Service 0x01 response */
-#define DCM_OBD_SID_STORED_DTCS             (0x43U) /* Service 0x03 response */
-#define DCM_OBD_SID_CLEAR_DTCS              (0x44U) /* Service 0x04 response */
-#define DCM_OBD_SID_VEHICLE_INFO            (0x49U) /* Service 0x09 response */
+/* OBD-II Service IDs：正响应 SID = 请求 SID + DCM_POSITIVE_RESPONSE_SID_OFFSET
+ * （与 UDS 同一规则，ISO 14229-1 / ISO 15031-5；勿再硬编码 0x41/0x43/0x44/0x49） */
+#define DCM_OBD_SID_CURRENT_DATA            (0x01U + DCM_POSITIVE_RESPONSE_SID_OFFSET) /* Service 0x01 response */
+#define DCM_OBD_SID_STORED_DTCS             (0x03U + DCM_POSITIVE_RESPONSE_SID_OFFSET) /* Service 0x03 response */
+#define DCM_OBD_SID_CLEAR_DTCS              (0x04U + DCM_POSITIVE_RESPONSE_SID_OFFSET) /* Service 0x04 response */
+#define DCM_OBD_SID_VEHICLE_INFO            (0x09U + DCM_POSITIVE_RESPONSE_SID_OFFSET) /* Service 0x09 response */
 
 /* OBD-II PIDs for Service 0x01 */
 #define DCM_OBD_PID_SUPPORTED_01_20         (0x00U)

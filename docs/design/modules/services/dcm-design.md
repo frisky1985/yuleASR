@@ -63,7 +63,7 @@ The Diagnostic Communication Manager (Dcm) is a Service Layer module that implem
 | Session Manager | Tracks current diagnostic session, S3 timeout, default-session fallback |
 | Security Manager | Seed/key access control, attempt counter, delay timer |
 | DID/RID Manager | Looks up configured Data Identifiers and Routine Identifiers |
-| Response Builder | Constructs positive (SID+0x40) and negative (0x7F + SID + NRC) responses |
+| Response Builder | Constructs positive (SID + `DCM_POSITIVE_RESPONSE_SID_OFFSET`, 0x40) and negative (0x7F + SID + NRC) responses |
 | Transfer Manager | Handles UDS RequestDownload / TransferData / RequestTransferExit |
 | OBD Handler | OBD-II services 0x01, 0x03, 0x04, 0x09 (stub interface) |
 | Timer Manager | Decrements P2, S3, and security delay timers in `Dcm_MainFunction` |
@@ -306,7 +306,7 @@ switch (serviceId) {
 ### 7.3 Positive Response Construction
 
 ```c
-TxBuffer[0] = SID + 0x40;   /* positive response SID */
+TxBuffer[0] = (uint8)(SID + DCM_POSITIVE_RESPONSE_SID_OFFSET);   /* positive response SID: SID + 0x40 (0x22 -> 0x62) */
 TxBuffer[1..n] = response data;
 TxDataLength = n + 1;
 PduR_Transmit(ProtocolId, &pduInfo);

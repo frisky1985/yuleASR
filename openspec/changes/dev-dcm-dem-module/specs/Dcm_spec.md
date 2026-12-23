@@ -106,7 +106,6 @@ typedef enum {
 ### 4.4 Dcm_NegativeResponseCodeType
 ```c
 typedef enum {
-    DCM_E_POSITIVERESPONSE = 0x00,
     DCM_E_SERVICENOTSUPPORTED = 0x11,
     DCM_E_SUBFUNCTIONNOTSUPPORTED = 0x12,
     DCM_E_INCORRECTMESSAGELENGTHORINVALIDFORMAT = 0x13,
@@ -118,6 +117,8 @@ typedef enum {
     /* ... additional NRCs ... */
 } Dcm_NegativeResponseCodeType;
 ```
+
+正响应 SID 不属于 NRC 枚举，由 `Dcm.h` 中的 `DCM_POSITIVE_RESPONSE_SID_OFFSET (0x40U)` 计算：**正响应 SID = 请求 SID + 0x40**（如 `0x22` → `0x62`）。历史实现曾把 `DCM_E_POSITIVERESPONSE = 0x00` 当作该偏移，导致正响应原样回显请求 SID，已修复于 2026-12-23。
 
 ### 4.5 Dcm_DIDConfigType
 ```c

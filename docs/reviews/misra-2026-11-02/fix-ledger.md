@@ -105,7 +105,7 @@
 
 | 套件 | 失败/未构建 | 根因 | 处置 |
 |------|-----------|------|------|
-| dcm_legacy_test | 3 FAIL（期望正响应 SID 0x50/0x62/0x7E，实得请求 SID 0x10/0x22/0x3E） | `Dcm_SendPositiveResponse` 写 `SID + DCM_E_POSITIVERESPONSE`(=0)，与注释"+0x40"不符；`tests/unit/dcm/test_dcm_uds_matrix.c:22` 已记为已知偏差 | 不改生产行为，先构建不注册；待决策 |
+| dcm_legacy_test | 3 FAIL（期望正响应 SID 0x50/0x62/0x7E，实得请求 SID 0x10/0x22/0x3E） | `Dcm_SendPositiveResponse` 写 `SID + DCM_E_POSITIVERESPONSE`(=0)，与注释"+0x40"不符；`tests/unit/dcm/test_dcm_uds_matrix.c:22` 已记为已知偏差 | 不改生产行为，先构建不注册；待决策。**已于 2026-12-23 修复**：改用 `DCM_POSITIVE_RESPONSE_SID_OFFSET (0x40U)`，旧常量已从 `Dcm.h` 移除（见 M-1） |
 | docan_legacy_test | 1 FAIL（RxIndication 未路由到 Dcm） | 用例期望的 PduMapping 在生产 `DoCan_Lcfg.c` 中不存在 | 同上 |
 | nvm_legacy_test | 4 FAIL（DET 错误码、SetRamBlockStatus、CancelJobs 行为差异） | `NvM.c` 本地重复定义 `NVM_E_PARAM_POINTER 0x01U`，与公共头 `NvM.h` 的 `0x0E` 冲突，`Det_ReportError` 的 err 恒等于 api id | 同上（属对外行为变化） |
 | doip_legacy_cases.c | 未构建 | 调用已移除的 `DoIp_*` API，生产现为 `src/bsw/ecual/doIP` 的 `DoIP_*`；等价覆盖见 `tests/unit/netcom/test_doip.c` | 保留文件 + 文件头迁移说明，不编译 |
@@ -253,7 +253,7 @@
 
 | 套件 | 结果 | 定性 | 规范依据 / 证据 | 处置 |
 |------|------|------|-----------------|------|
-| DCM | 4 PASS / **3 FAIL** | **实现错**（未改） | 三个失败均为肯定响应 SID：测试期望 `0x50/0x62/0x7E`（= 请求 SID\|0x40，符合 ISO 14229-1），实现返回 `0x10/0x22/0x3E`。根因 `Dcm.c:191`：`SID + (uint32_t)DCM_E_POSITIVERESPONSE`，而 `Dcm.h:164` 中 `DCM_E_POSITIVERESPONSE == 0x00`；`dcm_transfer.c` 正确使用 `DCM_TRANSFER_RESPONSE_SID_OFFSET (0x40U)`。**测试正确、实现错误** | 待批准（改则改变对外响应字节） |
+| DCM | 4 PASS / **3 FAIL** | **实现错**（未改） | 三个失败均为肯定响应 SID：测试期望 `0x50/0x62/0x7E`（= 请求 SID\|0x40，符合 ISO 14229-1），实现返回 `0x10/0x22/0x3E`。根因 `Dcm.c:191`：`SID + (uint32_t)DCM_E_POSITIVERESPONSE`，而 `Dcm.h:164` 中 `DCM_E_POSITIVERESPONSE == 0x00`；`dcm_transfer.c` 正确使用 `DCM_TRANSFER_RESPONSE_SID_OFFSET (0x40U)`。**测试正确、实现错误** | 待批准（改则改变对外响应字节）。**已于 2026-12-23 修复**：见 M-1，`Dcm.h` 删 `DCM_E_POSITIVERESPONSE`，新增 `DCM_POSITIVE_RESPONSE_SID_OFFSET (0x40U)` |
 | NvM | **15 PASS / 1 FAIL**（原 4 FAIL） | 3 修测试、1 为实现错（未改） | ①`NvM.c` 本地重复定义 `NVM_E_PARAM_POINTER/BLOCK_ID/NOT_INITIALIZED/BLOCK_PENDING/BLOCK_CONFIG` = 0x01~0x05，遮蔽公共头 0x0E/0x0A/0x14/0x15/0x16 → **删除本地定义**（以公共头为准）；②`NvM_CancelJobs` 取消成功按 SWS 返回 `E_OK`，测试旧注释期望 `E_NOT_OK` → 修期望；③SWS 无 `NvM_DeInit`，未初始化用例须先运行（静态状态持久）→ 调整顺序；④`test_nvm_setramblockstatus`：`NvM_WriteBlock` 入队只置 `jobEntry.Result = NVM_REQ_PENDING`/`JobPending`，**未更新 `LastResult`**，`NvM_GetErrorStatus` 返回陈旧 `NVM_REQ_OK` → 实现缺口，待批准 | ①~③已改（仅测试/重复定义），④待批准 |
 | DoCan | 8 PASS / **1 FAIL** | **配置缺陷**（未改） | `test_docan_rxindication_routes_to_dcm` 期望 Dcm 回调 1 次，实际 0。临时插桩（已完全回退，`grep DBG` = 0）显示 `id=0 mappings=4 enabled=1`，`DoCan_FindPduMappingByCanTpId` 先命中 `cand 0 = 0`：`DoCan_Cfg.h` 中 `DOCAN_CANTP_TX_DIAG_PHYSICAL (0U)` 与 `DOCAN_CANTP_RX_DIAG_PHYSICAL (0U)` **取值相同**，TX 映射（`RxIndicationEnabled=FALSE`）遮挡 RX 映射。**测试正确、配置错误** | 待批准（补夹具=改配置数据，优先方案） |
 | DoIP | 旧套件不参与构建 | 过期套件 | 目标 API `DoIp_*` 已从生产树移除；等量覆盖在 `tests/unit/netcom/test_doip.c` | `tests/unit/doip/legacy_doip_cases.c` → `.archived`（**不复活旧 API**） |
@@ -319,7 +319,7 @@
 
 ### M-1 Dcm 正响应 SID
 
-- 改动：`src/bsw/services/dcm/src/Dcm.c` — `protocolState->TxBuffer[0] = (uint8)(SID + 0x40U);`（原 `SID + (uint32_t)DCM_E_POSITIVERESPONSE`，而该宏为 0x00）。
+- 改动：`src/bsw/services/dcm/src/Dcm.c` — `protocolState->TxBuffer[0] = (uint8)(SID + 0x40U);`（原 `SID + (uint32_t)DCM_E_POSITIVERESPONSE`，而该宏为 0x00）。**2026-12-23 后续**：该字面量已抽为 `DCM_POSITIVE_RESPONSE_SID_OFFSET (0x40U)`，`Dcm.c` 处代码现为 `SID + (uint32_t)(DCM_POSITIVE_RESPONSE_SID_OFFSET)`。
 - 依据：**ISO 14229-1:2020 §10.2** —— 肯定响应 SID = 请求 SID | 0x40；与 `dcm_transfer.c` 的 `DCM_TRANSFER_RESPONSE_SID_OFFSET (0x40U)` 一致。
 - 同步修正**编码了旧错误行为**的测试期望（测试侧，非放宽）：
   - `tests/unit/dcm/test_dcm_uds_matrix.c` 21 处 → `(SID | 0x40U)`，并更正文件头 NOTE；

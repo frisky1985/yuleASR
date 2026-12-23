@@ -1965,6 +1965,55 @@ protocolState->TxBuffer[0] = SID + (uint32_t)(DCM_E_POSITIVERESPONSE);  /* 0x22 
 
 ### 26.4 下一轮
 
-1. `DCM_E_POSITIVERESPONSE` 从 NRC 枚举移除后，若外部脚本/文档仍引用该名字需同步（仓内已零引用）；
+1. `DCM_E_POSITIVERESPONSE` 从 NRC 枚举移除后，若外部脚本/文档仍引用该名字需同步（`src/`、`tests/` 已零引用；文档侧已于 2026-12-23 同步：`openspec/changes/dev-dcm-dem-module/specs/Dcm_spec.md` 移除该枚举成员，改述为 `DCM_POSITIVE_RESPONSE_SID_OFFSET (0x40U)`）；
 2. OS/LIN 两份 `Std_Types.h` 仍是独立副本（同名、同 guard，靠 include 顺序择一生效），建议长期收敛到 `include/autosar/Std_Types.h`；
 3. `dcm_transfer.c` 之外是否还有模块自算 `SID + 0x40`，建议统一走 `DCM_POSITIVE_RESPONSE_SID_OFFSET`（下轮 grep 收口）。
+
+## 二十七、第二十一轮：Std_Types 语义收敛 + SID 偏移统一 + 文档同步（2026-12-23）
+
+三项并发执行（3 个 agent，分别只改类型头/门禁、DCM 源码、文档）。
+
+### 27.1 `Std_Types.h` 三副本：不删，改为机器门禁
+
+评估结论：**不能删副本**，证据三条：
+
+1. `src/bsw/os/include` 在根 `CMakeLists.txt:161` 与 `src/bsw/mcal/CMakeLists.txt:22` 都排在 `include/autosar` 之前，同名同 guard 时它才是实际生效副本（`gcc -H` 实测确认）；删它等于换掉全仓 100+ 头文件的类型环境。
+2. OS 副本独有 `REG_READ/WRITE*`、`SET_BIT/CLEAR_BIT`、`MIN/MAX`、`ENTER_CRITICAL_SECTION`、`PACKED` 等被 OS/MCAL 依赖的 API，中央头没有。
+3. LIN 副本是唯一 stdint-free 的裸机版本，且 LIN 单测把它排在 OS 副本之前；沙箱无 `arm-none-eabi-gcc`，无法证明 ARM 构建安全。
+
+因此改为**语义门禁**：新增 [`check_std_types_consistency.py`](file:///workspace/config/tools/check_std_types_consistency.py)，比对 3 份副本的 9 项（`Std_ReturnType` 底层类型、`E_OK/E_NOT_OK`、`Std_VersionInfoType` 字段名/顺序/位宽、`STD_ON/STD_OFF`、`TRUE/FALSE`、`NULL_PTR`），已接入 `verify_all.sh`（第 8 步），门禁从 **11 步 → 12 步**。
+
+负向验证 6 例全部被拦截：`E_NOT_OK` 改值、结构体字段换序、删宏、删结构体、`Std_ReturnType` 改 `uint16`、`NULL_PTR=0xFFU`。
+
+### 27.2 正响应 SID：最后一处硬编码收敛
+
+| 站点 | 改前 | 改后 |
+|:---|:-----|:-----|
+| `Dcm_Obd.h` 4 个 OBD 正响应 SID | `0x41/0x43/0x44/0x49` 字面量 | `(0x01U + DCM_POSITIVE_RESPONSE_SID_OFFSET)` 等，值经静态断言证明不变 |
+
+跨层站点（**未改**，避免 MCAL/ASW 依赖 `Dcm.h`）：
+
+- `src/application/diagnostic_manager/src/Swc_DiagnosticManager.c` 自带 `UDS_POSITIVE_RESPONSE_OFFSET (0x40U)`（7 处使用）；
+- `src/bsw/mcal/lin/src/LinSlave_Uds.c:141` 直接 `Sid + 0x40U`。
+
+建议单独立项：在 `include/autosar/` 提供与模块无关的 `UDS_POSITIVE_RSP_OFFSET`，由 Dcm/MCAL/ASW 三方引用（本轮不新增公共头）。
+
+### 27.3 文档同步
+
+`openspec/.../Dcm_spec.md` 删除枚举成员并改述新宏；`docs/design/modules/services/dcm-design.md` 代码片段改用新宏；`docs/reviews/misra-2026-11-02/fix-ledger.md` 追加"已于 2026-12-23 修复"；本轮报告 §26.4 待办标记完成。历史记录（带日期的缺陷复现）保留原貌。
+
+### 27.4 新发现（未改，建议下轮）
+
+1. **负响应 SID 语义隐患**：`Dcm.c:246` 用 `DCM_E_SERVICENOTSUPPORTEDINACTIVESESSION`（枚举值恰为 0x7F）充当负响应首字节，数值正确但语义是"NRC"，建议引入 `DCM_NEGATIVE_RESPONSE_SID (0x7FU)`。
+2. **`uint8_least/uint16_least` 位宽漂移**：LIN 副本 8/16 bit，OS/中央副本 32 bit，未纳入本轮 9 项门禁，仍属 include 顺序敏感项。
+3. `src/bsw/services/dcm/src/Dcm_test.c` 是遗留测试副本（旧框架、函数名过期、无法独立编译），与 `tests/` 下的正式测试重复，建议删除或迁出。
+
+### 27.5 指标
+
+| 维度 | 上轮 | 本轮 |
+|:-----|:-----|:-----|
+| 门禁步骤 | 11 | **12**（新增类型一致性） |
+| 类型副本 | 3（无校验） | 3（**9 项机器校验**） |
+| ctest | 243 | 243 |
+| 审计八维 | 0 | 0 |
+| 正响应 SID 硬编码点（dcm 内） | 1（`Dcm_Obd.h`） | **0** |
