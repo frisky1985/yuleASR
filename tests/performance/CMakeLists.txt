@@ -15,10 +15,11 @@
 #     (tests/bsw/services/com/Com_Cfg.h, COM_NUM_OF_SIGNALS=255U) via -include,
 #     because the production value (256U) overflows Com_Init's uint8 loop
 #     counter. These targets therefore do NOT link service_com.
-#   - CanIf.c is compiled against the local shadow CanIf_Cfg.h
-#     (CANIF_NUM_RX_PDUS=64U) via -include, to benchmark Rx dispatch over a
-#     64-entry lookup bucket. Both shadow headers are force-included into
-#     every TU of comstack_benchmark (the macros do not overlap).
+#   - CanIf.c is compiled against the benchmark wrapper CanIf_BenchCfg.h, which
+#     INCLUDES the production CanIf_Cfg.h and only redefines
+#     CANIF_NUM_RX_PDUS to 64U (benchmark of Rx dispatch over a 64-entry
+#     lookup bucket). Type/macro drift is impossible by construction — the
+#     former hand-copied shadow header was removed.
 #   - memstack_benchmark #includes NvM.c directly (no service_nvm link) so
 #     the STATIC CRC helpers stay reachable for the micro-benchmarks.
 #
@@ -28,7 +29,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 set(PERF_COM_SHADOW_CFG   ${CMAKE_SOURCE_DIR}/tests/bsw/services/com/Com_Cfg.h)
-set(PERF_CANIF_SHADOW_CFG ${CMAKE_CURRENT_SOURCE_DIR}/CanIf_Cfg.h)
+set(PERF_CANIF_SHADOW_CFG ${CMAKE_CURRENT_SOURCE_DIR}/CanIf_BenchCfg.h)
 
 # ------------------------------------------------------------------
 # os_benchmark

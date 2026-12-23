@@ -70,6 +70,14 @@
       "description": "支持的波特率集合（仅供工具展示/ECUC 导出，运行时只使用 baudrate；多档位时序尚未实现）"
     }
   ],
+  "constraints": [
+    {
+      "type": "product",
+      "target": "hoh",
+      "factors": ["hoh_per_controller", "controllers"],
+      "message": "硬件对象总数必须等于每控制器邮箱数 × 控制器数（Can_Write 的 Hth→controller/mailbox 映射依赖该等式）"
+    }
+  ],
   "containers": [
     {
       "key": "can_controller",

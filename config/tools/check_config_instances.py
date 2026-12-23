@@ -48,7 +48,7 @@ class Checker:
         self.config = config
         self.contracts = contracts
         self.errors: List[str] = []
-        self.stats = {"containers": 0, "unique": 0, "references": 0}
+        self.stats = {"containers": 0, "unique": 0, "references": 0, "constraints": 0}
 
     def run(self) -> None:
         for module, contract in sorted(self.contracts.items()):
@@ -56,6 +56,61 @@ class Checker:
             for container in contract.get("containers", []):
                 instances = node.get(container["key"]) or []
                 self.check_container(module, container, instances, f"{module}.{container['key']}")
+        self.check_constraints()
+
+    # -- 跨参数约束 -------------------------------------------------------
+    def check_constraints(self) -> None:
+        """校验契约声明的模块级跨参数约束（当前支持乘积关系）。
+
+        约束形如：
+            "constraints": [
+              {"type": "product", "target": "hoh",
+               "factors": ["hoh_per_controller", "controllers"],
+               "message": "..."}
+            ]
+        取值优先读 bsw_config.json，缺失时回落到契约参数的 default。
+        """
+        for module, contract in sorted(self.contracts.items()):
+            node = self.config.get(module, {})
+            for rule in contract.get("constraints", []):
+                if rule.get("type") != "product":
+                    self.errors.append(f"{module}.constraints: 未知约束类型 {rule.get('type')}")
+                    continue
+                self.stats["constraints"] += 1
+                target = rule["target"]
+                factors = rule.get("factors", [])
+                target_value = self.param_value(node, contract, target)
+                factor_values = [self.param_value(node, contract, f) for f in factors]
+                values = [target_value] + factor_values
+                if any(v is None or isinstance(v, bool) or not isinstance(v, int) for v in values):
+                    self.errors.append(
+                        f"{module}.constraints: {target} = {' × '.join(factors)} 的取值不是整数（{values}）"
+                    )
+                    continue
+                expected = 1
+                for value in factor_values:
+                    expected *= value
+                if target_value != expected:
+                    detail = " × ".join(f"{f}={v}" for f, v in zip(factors, factor_values))
+                    self.errors.append(
+                        f"{module}.constraints: {rule.get('message', '')}"
+                        f"（{target}={target_value}，{detail}，期望 {target}={expected}）"
+                    )
+
+    @staticmethod
+    def param_value(node: Dict[str, Any], contract: Dict[str, Any], key: str) -> Any:
+        current: Any = node
+        for part in key.split("."):
+            if not isinstance(current, dict) or part not in current:
+                current = None
+                break
+            current = current[part]
+        if current is not None:
+            return current
+        for parameter in contract.get("parameters", []):
+            if parameter.get("key") == key:
+                return parameter.get("default")
+        return None
 
     # -- 容器 -------------------------------------------------------------
     def check_container(
@@ -218,6 +273,7 @@ def main() -> int:
     print(f"契约容器              : {checker.stats['containers']}")
     print(f"带 unique 校验的容器  : {checker.stats['unique']}")
     print(f"引用字段校验          : {checker.stats['references']}")
+    print(f"跨参数约束校验        : {checker.stats['constraints']}")
     if checker.errors:
         print(f"\n实例违规 {len(checker.errors)} 处：")
         for error in checker.errors:

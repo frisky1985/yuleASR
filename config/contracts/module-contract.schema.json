@@ -93,9 +93,43 @@
         "$ref": "#/$defs/container"
       },
       "description": "ECUC 容器（对应 AUTOSAR ECUC-PARAM-CONF-CONTAINER-DEF）；容器不产生宏，只进 ECUC/ARXML。"
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/constraint"
+      },
+      "description": "模块级跨参数约束（由 check_config_instances.py 校验）。"
     }
   },
   "$defs": {
+    "constraint": {
+      "type": "object",
+      "required": ["type", "target", "factors"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": ["product"],
+          "description": "product：target 必须等于 factors 中所有参数的乘积。"
+        },
+        "target": {
+          "type": "string",
+          "description": "被约束的模块级参数 key（可含点号路径）。"
+        },
+        "factors": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string"
+          },
+          "description": "乘积因子（模块级参数 key）。"
+        },
+        "message": {
+          "type": "string",
+          "description": "违规时输出的业务解释。"
+        }
+      }
+    },
     "container": {
       "type": "object",
       "required": [
