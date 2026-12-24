@@ -332,9 +332,9 @@ Std_ReturnType E2E_SM_Check(
     result->isValid = E2E_SM_IsDataValid(newState);
     result->isAvailable = state->isAvailable;
     result->errorCounter = state->errorCounter;
-    result->windowFillLevel = ((state->okCounter + state->errorCounter) > config->window.windowSize) ?
+    result->windowFillLevel = (uint8_t)(((state->okCounter + state->errorCounter) > config->window.windowSize) ?
                               config->window.windowSize :
-                              (state->okCounter + state->errorCounter);
+                              (state->okCounter + state->errorCounter));
 
     return E_OK;
 }

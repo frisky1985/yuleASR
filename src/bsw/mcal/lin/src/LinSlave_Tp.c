@@ -135,7 +135,7 @@ static LinSlave_Tp_StatusType LinSlave_Tp_ProcessFF(uint8 ChannelId, uint8 Pci, 
     /* 初始化接收状态 */
     Channel->State = LINSLAVE_TP_STATE_RX_FF;
     Channel->RxTotalLength = TotalLength;
-    Channel->RxLength = Length - 1U;  /* 减去长度字节 */
+    Channel->RxLength = (uint16)(Length - 1U);  /* 减去长度字节 */
     Channel->RxSN = 0;
     
     /* 复制第一批数据 (FF中剩余的数据) */
@@ -310,7 +310,7 @@ LinSlave_Tp_StatusType LinSlave_Tp_Transmit(
         /* 发送单帧 (SF) */
         FirstFrame[0] = (uint32_t)(LINSLAVE_TP_PCI_SF) | (Length & 0x0FU);
         (void)memcpy(&FirstFrame[1], DataPtr, Length);
-        LinSlave_Hal_UartSendBuffer(FirstFrame, Length + 1U);
+        LinSlave_Hal_UartSendBuffer(FirstFrame, (uint8)(Length + 1U));
         
         /* 发送完成 */
         if (TpTxConfirmation != NULL_PTR) {

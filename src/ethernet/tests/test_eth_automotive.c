@@ -114,8 +114,8 @@ static int test_run_diagnostics_unavailable_values(void)
     return 0;
 }
 
-/* 访问 mdio 存根写入的控制寄存器 (PHY_REG_CONTROL = 0x00) */
-extern uint16_t g_mdio_regs[256];
+/* 访问 mdio 存根写入的控制寄存器 (PHY_REG_CONTROL = 0x00):
+ * g_mdio_regs 的原型由 eth 存根头提供, 此处不再重复声明。 */
 
 #define PHY_REG_CONTROL_EXTERNAL   0x00U
 #define PHY_CTRL_POWER_DOWN_EXTERNAL 0x0800U

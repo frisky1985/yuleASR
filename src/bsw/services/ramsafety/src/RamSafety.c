@@ -475,7 +475,7 @@ void RamSafety_MainFunction(void)
         if ((region->runtimeTest) != 0U)
         {
             /* 运行时检查: CRC验证 */
-            if (E_OK != RamSafety_VerifyRegion(RamSafety_NextRegionIndex - 1U))
+            if (E_OK != RamSafety_VerifyRegion((uint8)(RamSafety_NextRegionIndex - 1U)))
             {
                 /* CRC验证失败，执行更详细的检查 */
                 (void)RamSafety_RunMarchC(region, NULL_PTR);
@@ -1093,7 +1093,7 @@ STATIC Std_ReturnType RamSafety_RunAddrLineTest(const RamSafety_RegionType* regi
     /* 逐位检查地址线 */
     for (i = 0U; i < addrBits; i++)
     {
-        testAddr = addr + (1UL << i);
+        testAddr = (uint32)(addr + (1UL << i));
         if (testAddr < (addr + size))
         {
             ptr = (volatile uint8*)(uintptr)testAddr;

@@ -32,8 +32,6 @@
 
 #define SOMEIPIF_MAX_SDUS               8U
 
-#define SOMEIP_PROTOCOL_VERSION         0x01U
-#define SOMEIP_INTERFACE_VERSION        0x01U
 #define SOMEIP_HEADER_LEN               16U
 #define SOMEIP_TP_HEADER_LEN            4U
 
@@ -117,7 +115,7 @@ Std_ReturnType SomeIpIf_Transmit(PduIdType TxPduId, const PduInfoType* PduInfoPt
 
     SomeIpIf_TxBufferType* buf = &SomeIpIf_State.txBuffers[SomeIpIf_State.txBufferCount];
     uint16 totalLen = (PduInfoPtr->SduLength < sizeof(buf->data) - SOMEIP_HEADER_LEN)
-                      ? PduInfoPtr->SduLength : (uint16)(sizeof(buf->data) - SOMEIP_HEADER_LEN);
+                      ? (uint16)PduInfoPtr->SduLength : (uint16)(sizeof(buf->data) - SOMEIP_HEADER_LEN);
 
     /* Find service configuration */
     uint16 serviceId = 0U;

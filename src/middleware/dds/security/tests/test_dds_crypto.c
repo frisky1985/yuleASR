@@ -135,7 +135,7 @@ void test_dds_crypto_encrypt_decrypt_aes_gcm(void)
     uint8_t iv[12] = {0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55};
     
     const char *plaintext = "Hello, DDS-Security!";
-    uint32_t plaintext_len = strlen(plaintext);
+    uint32_t plaintext_len = (uint32_t)strlen(plaintext);
     
     uint8_t ciphertext[256];
     uint8_t tag[16];
@@ -176,7 +176,7 @@ void test_dds_crypto_decrypt_with_wrong_key(void)
     uint8_t iv[12] = {0};
     
     const char *plaintext = "Test data";
-    uint32_t plaintext_len = strlen(plaintext);
+    uint32_t plaintext_len = (uint32_t)strlen(plaintext);
     
     uint8_t ciphertext[256];
     uint8_t tag[16];

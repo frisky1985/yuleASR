@@ -115,12 +115,12 @@ static eth_status_t eth_dma_validate_config(const eth_dma_config_t *config)
  */
 static inline uint16_t eth_dma_next_rx_desc(uint16_t current, uint16_t count)
 {
-    return (current + 1U) % count;
+    return (uint16_t)((current + 1U) % count);
 }
 
 static inline uint16_t eth_dma_next_tx_desc(uint16_t current, uint16_t count)
 {
-    return (current + 1U) % count;
+    return (uint16_t)((current + 1U) % count);
 }
 
 /**
@@ -531,7 +531,7 @@ eth_status_t eth_dma_rx_check_available(uint16_t *available)
 
     /* 计算可用的描述符数量 */
     for (uint16_t i = 0; i < desc_count; i++) {
-        uint16_t idx = (head + i) % desc_count;
+        uint16_t idx = (uint16_t)((head + i) % desc_count);
         if (!eth_dma_rx_desc_owned_by_dma(&g_dma_ctx.rx_desc_ring[idx])) {
             count++;
         } else {
@@ -706,10 +706,10 @@ eth_status_t eth_dma_tx_get_available(uint16_t *available)
     if (tail >= head) {
         used = tail - head;
     } else {
-        used = g_dma_ctx.config.tx_desc_count - head + tail;
+        used = (uint16_t)(g_dma_ctx.config.tx_desc_count - head + tail);
     }
 
-    *available = g_dma_ctx.config.tx_desc_count - used - 1U;
+    *available = (uint16_t)(g_dma_ctx.config.tx_desc_count - used - 1U);
     return ETH_OK;
 }
 

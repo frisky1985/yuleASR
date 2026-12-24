@@ -205,3 +205,14 @@ set_target_properties(test_memory PROPERTIES
 target_compile_options(test_memory PRIVATE -Wall -Wextra -O2)
 add_test(NAME test_memory COMMAND test_memory)
 message(STATUS "  Perf test: test_memory (NvM block memory profiling)")
+
+# ------------------------------------------------------------------
+# 基准用例串行执行 (RUN_SERIAL)
+# 这些用例断言的是绝对时延/抖动阈值 (如 p99 抖动 < 5 ms), 在 `ctest -j N` 下
+# 会被其他用例的 CPU 争抢推过阈值: 实测 os_benchmark 在 -j2 下偶发失败、
+# 单独运行稳定通过。RUN_SERIAL 让 ctest 把它们放在无并发的时间片里执行 ——
+# 不跳过、不改断言阈值, 只是保证测量环境干净。
+# ------------------------------------------------------------------
+set_tests_properties(os_benchmark comstack_benchmark memstack_benchmark
+                     test_latency test_throughput
+                     PROPERTIES RUN_SERIAL TRUE)

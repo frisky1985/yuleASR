@@ -21,7 +21,7 @@ extern uint8  FeeTest_DetLastErrorId;
 static const Fee_ConfigType* g_config;
 
 void setUp(void) {
-    extern const Fee_ConfigType Fee_Config;
+    /* Fee_Config 由 Fee.h 声明, 此处不再重复 (避免 -Wredundant-decls / 嵌套 extern) */
     g_config = &Fee_Config;
     FeeTest_DetCallCount = 0u;
     FeeTest_DetLastApiId = 0xFFu;

@@ -92,8 +92,8 @@ typedef uint8 Eth_BufStateType;
 #define ETH_BUF_STATE_TRANSMITTING         0x03u
 
 /*==================================================================================================
-/* TX BUFFER DESCRIPTOR
-==================================================================================================*/
+ * TX BUFFER DESCRIPTOR
+ *==================================================================================================*/
 typedef struct {
     uint8* DataPtr;                    /* Pointer to buffer data */
     uint16 Len;                        /* Data length */

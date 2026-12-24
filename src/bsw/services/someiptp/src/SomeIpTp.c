@@ -32,6 +32,10 @@
 #include "MemMap.h"
 #include <string.h>
 
+/* 上层 (SomeIpXf) 接收指示: 该 API 未在公共头中声明, 原实现用函数内嵌套 extern,
+ * 现提升到文件作用域 (-Wnested-externs 硬门禁)。 */
+extern void SomeIpXf_RxIndication(PduIdType RxPduId, const PduInfoType* PduInfoPtr);
+
 /*==================================================================================================
 *                                  LOCAL CONSTANT DEFINITIONS
 ==================================================================================================*/
@@ -206,7 +210,6 @@ STATIC Std_ReturnType SomeIpTp_SendNextSegment(uint16 ChannelId)
                 pduInfo.MetaDataPtr = NULL_PTR;
 
                 /* Call SoAd_Transmit */
-                extern Std_ReturnType SoAd_Transmit(PduIdType TxPduId, const PduInfoType* PduInfoPtr);
                 result = SoAd_Transmit(configPtr->TxPduId, &pduInfo);
 
                 if (result == E_OK)
@@ -254,7 +257,7 @@ STATIC void SomeIpTp_ProcessReassembly(uint16 ChannelId, const PduInfoType* PduI
         {
             /* Parse TP header */
             SOMEIPTP_GET_TP_OFFSET(PduInfoPtr->SduDataPtr, offset, moreSeg);
-            payloadLen = PduInfoPtr->SduLength - SOMEIPTP_HDR_SIZE;
+            payloadLen = (uint16)(PduInfoPtr->SduLength - SOMEIPTP_HDR_SIZE);
 
             /* Check if this is a new session or continuation */
             if (offset == 0U)
@@ -289,7 +292,6 @@ STATIC void SomeIpTp_ProcessReassembly(uint16 ChannelId, const PduInfoType* PduI
                         channelPtr->State = SOMEIPTP_CHANNEL_RX_COMPLETED;
                         
                         /* Notify upper layer (SomeIpXf) via callback */
-                        extern void SomeIpXf_RxIndication(PduIdType RxPduId, const PduInfoType* PduInfoPtr);
                         PduInfoType completePdu;
                         completePdu.SduDataPtr = rxBufPtr->Data;
                         completePdu.SduLength = (PduLengthType)rxBufPtr->Length;

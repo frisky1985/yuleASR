@@ -36,14 +36,6 @@
 /*==================================================================================================
 *                                    TASK ENTRY POINT DECLARATIONS
 ==================================================================================================*/
-extern void OsTask_Init_Entry(void);
-extern void OsTask_10ms_Entry(void);
-extern void OsTask_50ms_Entry(void);
-extern void OsTask_100ms_Entry(void);
-extern void OsTask_Background_Entry(void);
-extern void OsTask_ComMainFunctionRx_Entry(void);
-extern void OsTask_ComMainFunctionTx_Entry(void);
-extern void OsTask_Diagnostic_Entry(void);
 #if (OS_CFG_UARTSX_SENDER_TASK == STD_ON)
 extern void OsTask_UartSxSender_Entry(void);
 #endif

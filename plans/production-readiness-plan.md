@@ -222,3 +222,307 @@
 | ctest | 209/209 | **209/209** | 保持全绿 |
 
 > **说明**：① `content_filtered_topic.c` 拆分出的 `cft_read_predicate_field`(CCN 13) 与 `cft_compare_numeric_field`(CCN 15) 属 switch 分支助手，落在 ≤15 的偏差带内，未突破"助手 ≤15"约定；主逻辑函数 `evaluate_predicate` 32→6、`lexer_read_token` 31→6。② `SomeIpXf.c` 拆分出 8 个助手函数，其中 `SerializeScalar`/`DeserializeScalar`(CCN 14、len 57/58) 同为分支助手，落在 ≤15 偏差带内；两个主函数降至 ≤10。全仓 CCN>10 净降有限即因拆分助手从原大函数中独立计数所致，属预期现象；函数 >50 行 +2 亦为此原因（但 >100 行 −2，收益真实）。③ 修复了一处命名冲突：静态助手原名 `SomeIpXf_DeserializeString` 与公共 API 同名，改为 `SomeIpXf_DeserializeStrElem`。④ **B2 行为修正记录**：`NvM_MainFunction` 原实现中 READ 冗余副本 CRC 不匹配路径的 `jobComplete = FALSE;` 处于注释状态（标记 `[MISRA Advisory] Redundant`），即原行为是该路径当周期完结作业；重构严格保留此语义（`Nvm_ValidateReadCrc` 冗余路径返回 TRUE），差异曾导致 3 个 nvm_test 用例失败，修正后 209/209 全绿。⑤ `CanTp_ProcessRxFrame` 拆分出 `CanTp_StoreRxMetaData` 与 `CanTp_ProcessRxSF/FF/CF/FC` 共 5 个助手，`CanTp_ProcessRxCF`(CCN 15) 落在 ≤15 偏差带。⑥ **B3 加密栈语义保留记录**：`Csm_KeyDerive` 软件 KDF 成功路径中 `hashOutLen` 截断赋值被注释（`[MISRA Advisory] Redundant`），即原语义为成功路径恒按 `CSM_MAX_HASH_LENGTH` 拷贝——重构以 `Csm_KdfHash(clampHwLen=FALSE)` 严格保留；PubVal/Secret 两函数该赋值有效，走 `clampHwLen=TRUE`。三处 XOR 回退系数各异（KeyDerive `counter+j`、PubVal `j*0x37`、Secret `j*0x53`），统一由 `Csm_KdfXorFallback(mul, add)` 参数化保留。⑦ B3 拆分助手 `Csm_KeyDeriveTryHw`(14)、`Csm_KeyExchangePubValTryHw`(13)、`Csm_KeyExchangeSecretTryHw`(13) 落在 ≤15 偏差带；三个主函数均降至 ≤10。⑧ 函数 >50 行较 B2 快照 +5（588→593）为拆分助手独立计数所致，>100 行 −6（59→53）收益真实。⑨ **B4 语义保留记录**：`Xcp_ProcessCommand` 保留原死代码路由（`cmd >= 0xC0` 先行短路使 DAQ/PGM 分支不可达）；`RamSafety_TriggerTest` QUICK 路径保留原实现"末尾 `result = E_OK;` 覆盖校验结果"的行为并加注释；`Csm_KeyGenerate` 保留"异步入队失败不做软件回退"语义；`S32K312_Hsm_SelfTest` 保留 Test1 未启用=整体失败、Test2/3 未启用=中性跳过的门控差异；`RamTst_ExecuteMarchC` 以函数指针表保留 M0–M5 各相位校验模式/方向切换/降序地址三元式；`tcpip_socket_setopt` 与 `Tel_Diag_ReadData` 首批拆分助手（CCN 20/18）超出 ≤15 偏差带，均已返工二次拆分达标。⑩ 全仓 CCN 16–20 带现存 63 个，属 ≤20 目标带内的棘轮观察项。⑪ 行数口径沿用量产报告权威命令（`lizard src --csv`，col2=CCN、col5=函数跨行 length，含空行与注释），与 6.1 基线一致；>100 行 63→29 中 B1–B3 贡献 −10、B4 贡献 −24。⑫ **B5 语义保留记录**：`DoIP_SendVehicleAnnouncement` 保留"声明头部 payload=32 但 syncStatus 非零会写第 33 字节"的原实现越界疑点（加注释，未修复）；`HeapProtection_Malloc` 保留冗余 `free_size` 检查；`Boot_Loader_Main`/`sbl_main_boot` 保留 goto fail 失败路径转换顺序；测试函数拆分将 `TEST_ASSERT` 宏内 `return -1` 的失败传播改为助手返回值逐级透传，断言文本与执行顺序逐字保留。⑬ 组2 验收时同文件顺带拆分 `EccSign`(CCN 19→4) 与 `sbl_main_init`(CCN 16→8)，超出 B5 行数范围但消除 CCN>15 残留，属低风险附加收益。⑭ **B5 完成后全仓**：CCN 峰值 20（`dds_security_error_string`、`CanSM_MainFunction`），CCN 16–20 带剩 49 个，平均 CCN 3.92（7,410 函数）；6.1 三项阻断门禁（CCN>30=0、CCN>20≤10、>100 行=0）全部达标，CCN>10/>50 行两项棘轮持续下降。
+
+---
+
+## 7. P0 可执行任务清单（2026-12-24 对标评估后重建）
+
+> **替代关系**：本节替代 §1 的 F11/F12/F14（旧基线）与 §4 的 P0 列表。旧数字 `MISRA required 58 / total 1546` 已被 2026-11-02 全量扫描（`docs/reviews/misra-2026-11-02/summary.json`：Required 5,534 / Total 25,136）推翻；覆盖率 63.53% 的产物已 stale（`git_sha e68bc95d ≠ HEAD`）。
+> **来源**：`.qoder/skills/autosar-benchmark-compare/references/asr-asrcfg-production-readiness-2026-12-23.md`
+> **统一规则**：分支 `feat/p0-<n>-<slug>`；先写失败验收再实现；**不得**用 `|| true`、放宽阈值、删除测试来变绿；每任务完成 = `verify_all.sh` 全绿 + `ctest` 全绿 + 审计八维 0 + 报告追加一节 + commit/push。
+> **总验收**：`bash config/tools/verify_all.sh && bash scripts/p0_gate.sh`
+
+### 7.1 P0-1 安全机制闭环（工作量 L，硬件依赖最高）
+
+**T1.1 HSM 信任根后端注入**
+- 现状：`src/bsw/mcal/crypto/src/Crypto_Hsm.c:130-166` 服务分支仅存注释；`Crypto_Hsm_SecureBootVerify`（L235-255）参数 `(void)` 后固定 `return E_NOT_OK`；`src/bsw/boot/src/Boot_Hsm.c:84` 固定返回 `BOOT_E_HSM_VERIFY`。
+- 改动：定义 `Crypto_Hsm_BackendType` 函数指针表（AesGcm / MacVerify / Random / KeyImport）；host 后端接 mbedtls（`src/crypto_stack` 已有），target 后端保留 S32K3 HSM 驱动；未注入后端时 **fail-closed**（拒绝服务 + Det），不再静默成功。
+- 验收：
+```bash
+grep -c "Not implemented" src/bsw/mcal/crypto/src/Crypto_Hsm.c src/bsw/boot/src/Boot_Hsm.c   # 期望 0 0
+grep -n "return E_NOT_OK" src/bsw/mcal/crypto/src/Crypto_Hsm.c | grep -c "void"             # 期望 0（无条件失败路径清零）
+ctest -R crypto_hsm --output-on-failure                                                     # 新增 ≥3 用例（成功/失败/篡改），全绿
+```
+
+**T1.2 SecOC 验证失败上报 Dem**
+- 现状：`src/bsw/services/secoc/src/SecOC.c:364` 的 `Dem_ReportErrorStatus` 被注释；`secoc_optimized.c:143` 仍以 CRC32 占位。
+- 改动：恢复 Dem 上报（事件 ID 走契约参数 `SecOC.general.dem_event_id`）；用弱符号避免 SecOC→Dem 反向依赖；删除 CRC32 占位或标注为仅测试后端。
+- 验收：
+```bash
+grep -c "Dem_ReportErrorStatus" src/bsw/services/secoc/src/SecOC.c    # 期望 ≥1
+grep -c "CRC32 as placeholder" src/bsw/services/secoc/src/secoc_optimized.c  # 期望 0
+ctest -R secoc --output-on-failure                                     # 全绿，含 mock 断言"MAC 失败 → Dem 计数 +1"
+```
+
+**T1.3 密钥句柄化（明文不出后端）**
+- 现状：`src/bsw/services/keym/src/keym_core.c` 用普通静态数组 `s_keym_key_storage` 存密钥。
+- 改动：KeyM 只持有 `Crypto_Hsm_KeyHandleType`；明文仅存在于 HSM 后端内部（host 后端用后立即零化）；导出 API 不返回明文指针。
+- 验收：
+```bash
+grep -rln "s_keym_key_storage" src/bsw/services/keym/src          # 期望仅后端实现 1 个文件
+ctest -R "keym|hsm" --output-on-failure                           # 全绿，且含"API 无明文导出"断言
+```
+
+**T1.4 FFI/MPU 决策落地（实现或登记偏差，二选一）**
+- 现状：`src/bsw/os/include/FreeRTOSConfig.h:66,68` 均为 `0`；安全案例 D-FFI-001 自承"无 MPU 隔离"。
+- 改动：A) 启用 Cortex-M MPU + 任务区域隔离测试；或 B) 在 `docs/safety/ffi-decision.md` 登记偏差（编号/理由/审批人/到期日）+ 单任务无共享写论证。
+- 验收：
+```bash
+python3 tools/check_ffi_decision.py            # 新脚本：配置=0 时必须存在有效偏差登记，否则 exit 1
+bash config/tools/verify_all.sh                # 13/13（新增该检查为第 13 步）
+```
+
+### 7.2 P0-2 配置工具进入标准 ECUC（工作量 L，可独立开工）
+
+**T2.1 导出符合标准 ECUC 元模型**
+- 现状：`tools/yuleasr-configurator/yuleasr/core/arxml_handler.py:237,274` 根为 `AUTOSAR/ECU-EXTRACTORS/ECUC-VALUE`，`DEFINITION-REF` 为拼造路径。
+- 改动：vendor AUTOSAR 4.4.0 ECUC XSD（`schemas/ecuc/`）；导出改为 `AR-PACKAGES → ECUC-MODULE-CONFIGURATION-VALUES`，`DEFINITION-REF` 指向真实容器定义路径。
+- 验收：
+```bash
+grep -c "ECU-EXTRACTORS" tools/yuleasr-configurator/yuleasr/core/arxml_handler.py   # 期望 0
+python3 tools/yuleasr-configurator/scripts/validate_arxml.py                        # lxml XSD 校验，exit 0
+```
+
+**T2.2 导入 reference / CHOICE / 多实例**
+- 现状：仅解析 3 类参数值，多实例被拍平（`arxml_handler.py:109-150`）。
+- 改动：解析 `ECUC-REFERENCE-VALUE`、`ECUC-CHOICE-CONTAINER`、多实例 `DEFINITION-REF` 索引路径。
+- 验收：
+```bash
+pytest tools/yuleasr-configurator/tests/test_arxml_import.py -q    # 引用/CHOICE/多实例 各 1 用例
+```
+
+**T2.3 往返无损门禁**
+- 验收：
+```bash
+python3 tools/yuleasr-configurator/scripts/arxml_roundtrip.py --strict   # 88 模块 import→export→import 结构 diff=0
+```
+
+**T2.4 修复自带配置校验 198 错**
+- 现状：`CodeGenerator.run(validate=True)` → `ok=False errors=198 rendered=0`（schema `name.const` 小写 vs 配置 `LinTp` 大写；`Mcu.clock` 缺 `default_setting`）。
+- 验收：
+```bash
+python3 tools/yuleasr-configurator/scripts/self_check.py     # 期望 ok=True errors=0 rendered=92
+```
+
+### 7.3 P0-3 变体管理与 .c 生成（工作量 M）
+
+**T3.1 变体元模型**
+- 改动：schema 增加 `variant: preCompile|linkTime|postBuild`（模块级 + 参数级）；契约同步字段。
+- 验收：
+```bash
+grep -rl '"variant"' tools/yuleasr-configurator/schemas | wc -l     # 期望 >0
+python3 config/tools/check_contracts.py                              # 0 error
+```
+
+**T3.2 生成 `.c` 配置实例（先 Dem + Pwm）**
+- 改动：新增 `*_Lcfg.c.j2` / `*_PBcfg.c.j2`，复用 `config/templates` 现有 artifact 机制（`kind=source`）。
+- 验收：
+```bash
+ls /tmp/gen/Ecuc_Dem_Lcfg.c /tmp/gen/Ecuc_Pwm_PBcfg.c                # 均存在
+gcc -std=c99 -Wall -Wextra -Werror -c /tmp/gen/Ecuc_Pwm_PBcfg.c -o /tmp/x.o   # 0 error
+grep -c "postBuild" /tmp/gen/Ecuc_Dem_Lcfg.c                         # 期望 0（postBuild 参数不入 Lcfg）
+```
+
+**T3.3 变体互斥性测试**
+- 验收：
+```bash
+python3 tools/yuleasr-configurator/scripts/check_variant_exclusivity.py   # exit 0：postBuild 参数仅出现在 PBcfg
+```
+
+### 7.4 P0-4 工具鉴定（工作量 L，依赖 P0-2/P0-3 产物）
+
+**T4.1 工具清单 + TCL/TQL 定级**
+- 现状：`docs/compliance/tool-limitations.md §6.2` 仅有 TCL 表，无 TQL、无鉴定套件。
+- 验收：
+```bash
+python3 tools/check_tool_qualification.py          # 每个工具 5 字段（用途/版本/TCL/TQL/鉴定方法）齐全，无 TBD
+```
+
+**T4.2 生成器验证套件（golden + 变异）**
+- 验收：
+```bash
+pytest tools/yuleasr-configurator/tests/test_golden.py -q    # ≥91 用例（每契约 1 个 golden sha256）
+python3 tools/yuleasr-configurator/scripts/mutation_check.py # 10/10 变异被检出
+```
+
+**T4.3 鉴定报告与限制声明**
+- 验收：
+```bash
+python3 tools/check_tool_qualification.py --report          # 报告章节齐全，且与 tool-limitations 交叉引用一致
+```
+
+### 7.5 P0-5 质量证据重建（工作量 M，最高性价比，建议先做）
+
+**T5.1 MISRA 基线与门禁对齐**
+- 原状：实测 25,136（Required 5,534，**2026-11-02 评审口径**：含 `.h` 重复扫描后再去重，与本次 cppcheck 2.13.0 全量口径不同源），`ci-config.yaml` 为 `max_total 1547 / max_required 58`；92 条偏差中大量 `**/src/**` 通配。
+- 改动：HEAD 全量重扫 → 阈值改为实测基线并登记棘轮计划；通配偏差拆到文件级；**所有通配豁免一律禁止**（含绑定 `occurrences` 的形式，`DP-AUTOSAR-026` 降级 `open-debt`）；规则级抑制上限 64 条（只计生效前缀 `misra-c2012-`，注释/惰性 c2023 条目不计数）；新增 `min_total_violations` 防截断、偏差必须带理由/批准人/失效日。
+- 验收：
+```bash
+python3 .yuleosh/tools/misra_full_scan.py --print-baseline     # 输出的 total/required 与 ci-config 完全一致
+python3 .yuleosh/tools/misra_full_scan.py --gate               # exit 0
+grep -c '\*\*/src/\*\*' .yuleosh/ci-config.yaml                # 期望 0
+```
+
+**T5.2 覆盖率证据非 stale**
+- 改动：HEAD 重建 gcovr → 覆盖 `.yuleosh/reports/c-coverage.json`；`git_sha` 与 HEAD 一致、`git_dirty=false`；阈值取实测向下取整留 ~0.3pt 余量；分母剔除 `src/**/tests`（48 个测试源文件、自身 97.96%，曾把行覆盖率抬高 3.4pt）；新增模块级下限（13 个前缀）防"总量达标、单模块塌陷"。
+- 验收：
+```bash
+python3 tools/check_coverage_gate.py .yuleosh/reports/c-coverage.json    # PASS（不再 EVIDENCE FAIL）
+```
+
+**T5.3 `-Werror` 全量**
+- 现状（整改前）：`src/` 49 个 CMakeLists 仅 4 个带 `-Werror`。
+- 结论（2026-12-24 完成）：**49/49 全部注入 `-Werror`，全量构建 `error:` = 0**。见 §7.10 的实测与豁免清单。
+- 验收：
+```bash
+find src -name CMakeLists.txt | wc -l                                        # 49
+grep -rl "Werror" $(find src -name CMakeLists.txt) | wc -l                    # 期望 49
+cmake --build build-native -j"$(nproc)" 2>&1 | grep -c "error:"               # 期望 0
+```
+
+**T5.4 五项统一门禁**
+- 改动：新增 `scripts/p0_gate.sh`（G1 MISRA / G2 覆盖率 / G3 -Werror / G4 配置门禁 / G5 门禁回归用例），
+  任一 FAIL 即 exit 1；`.github/workflows/ci.yml` 新增 `p0-gate` job 引用该脚本。
+- 验收：
+```bash
+bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
+```
+
+### 7.6 执行顺序与依赖
+
+| 顺序 | 任务组 | 依赖 | 可并行 |
+|:--|:--|:--|:--|
+| 1 | P0-5（T5.1→T5.2→T5.3→T5.4） | 无 | 与其他组并行 |
+| 2 | P0-2（T2.1→T2.4） | 无 | 与 P0-5 并行 |
+| 3 | P0-1（T1.1→T1.3→T1.2→T1.4） | 硬件后端（host 可先做） | 与 P0-2 并行 |
+| 4 | P0-3（T3.1→T3.3） | P0-2 的元数据（可先行占位） | 否 |
+| 5 | P0-4（T4.1→T4.3） | P0-2 + P0-3 产物 | 否 |
+
+**禁止事项**：为过门禁放宽 `.yuleosh/ci-config.yaml` 阈值（T5.1 的基线对齐须留评审记录）；用 `|| true` 包裹新增检查；删除或跳过失败用例；把 `Not implemented` 改成注释而非实现。
+
+**回滚策略**：每组独立分支 + 独立提交；P0-1 涉及安全机制，若后端注入导致既有 247 用例回归，整组回滚而不做局部降级。
+
+### 7.7 实测基线记录（2026-12-24，T5.1/T5.2）
+
+| 指标 | 旧值 | 实测（2026-12-24, HEAD 现场复测） | 备注 |
+|:-----|:-----|:-----------------------------------|:-----|
+| MISRA total | 1547（门禁值，从未对齐） | **1588** | cppcheck 2.13.0，446 文件 |
+| MISRA required | 58（旧口径） | **538** | = 86（模块级豁免后残值）+ 452（DP-AUTOSAR-026 降级 open-debt） |
+| 通配偏差 | 43 + 13 条 `src/**` | **0** | 通配豁免一律禁止（含绑定 `occurrences` 的形式） |
+| 规则级全局抑制 | 177（无约束） | **64（锁定上限）** | 只统计生效前缀 `misra-c2012-*`；注释与惰性 c2023 条目不计数，新增即失败 |
+| 行覆盖率 | 63.53%（stale） | **73.83%**（47580/64445） | 247 用例全跑（ctest），gcovr 8.6；已剔除 `src/**/tests` |
+| 分支覆盖率 | 51.0%（stale） | **63.94%**（22212/34739） | 同上 |
+| 覆盖文件数 | 295 | **308** | 同上（剔除测试源码后） |
+| 最低模块行覆盖 | 未度量 | **src/platform 11.90%**（69/580） | 13 个模块前缀设有下限（只降不升），CAN 63.29% 亦在内 |
+
+### 7.8 第二轮第三方验收后仍未关闭的事项（有据可查的债务）
+
+> 2026-12-24 第二轮独立验收（对抗式，含 /tmp 篡改实验）结论：A/B/C 三门禁 PASS，
+> D/E/F 共提出 10 项新发现，其中 6 项已在本轮关闭（子树通配 N3、惰性抑制额度 N1、
+> 模块下限覆盖面 N2、覆盖率 fail-open N4、c_fail_under 死配置 E10、文档数字 E4/E7/E9、
+> workflow 解析失败与触发面 N5、回归用例未入 CI N8）。以下为**明确保留**的债务：
+
+| 编号 | 事项 | 为什么保留 | 关闭条件 |
+|:--|:--|:--|:--|
+| E1/E2/E3 | 仓库内仍有多套历史证据：`.yuleosh/evidence-bundle/misra-reports/*`（3266 条 / 298 文件 / cppcheck 2.17.1 / macOS 绝对路径）、`.yuleosh/reports/misra-report.md`（74 条 / 2.21.0）、`.yuleosh/reports/layer1-report.json`（`line 91.6% / misra-check skipped`） | 均为历史归档，重新生成需要跑完整 yuleosh L1（含全树扫描），本轮不重跑；但**测试已不再引用**它们（改为断言 `ci-config.misra.baseline` + 本地扫描报告），因此不会误导门禁 | 重跑 yuleosh L1 后原地覆盖，或在文件头标注 `status: stale` |
+| E5 | `.github/workflows/misra-check.yml` 旧增量预检的 `C2023_REQUIRED_RULES` 表缺 10.5 / 21.16 / 21.5 / 21.7 / 21.9 / 22.8 / 22.9 | 本地无 MISRA C:2023 官方严重度表（`.yuleosh/misra_c2023_texts.txt` 仅 53 条），凭印象补会把 Advisory 误判为 Required；权威判定已由 `yuleosh-ci` job 的 `misra_full_scan.py --gate` 承担 | 引入 MISRA C:2023 官方规则表后再补齐该清单，或删除旧增量 job |
+| F4 | `tools/misra/cppcheck_suppressions.xml`（旧增量 job 用）与 `.cppcheck_suppressions`（权威门禁用）并存 | 两套清单作用域不同（前者只作用于改动的单文件预检）；合并需先确认 XML 清单里没有授权项在新口径下非法 | 统一到 `.cppcheck_suppressions` 并删掉 XML 清单 |
+| L1 | `misra.gate.wildcard_deviations: "forbidden"` 只是装饰性键（行为已硬编码），偏差过期（`deviation_expiry_days: 180`）无消费方 | 行为方向安全（更严）；实现过期自动失效需要引入"当前日期 vs expiry"判定与宽限期设计，属独立变更 | 在 `gate_check` 中消费该键并加到期告警 |
+| L3 | `DP-AUTOSAR-002 (src/**/det*)`、`DP-AUTOSAR-004 (src/**/cfg/*)` 目前"不广域"靠的是违规恰好只落在一个模块根 | 方向安全（一旦扩散会变红而不是放行），属脆弱接线而非漏洞 | 改为显式模块前缀，或按"每规则豁免占比"设上限（当前 6 条规则 100% 被豁免，直接设上限会误伤） |
+
+### 7.9 第三轮验收（HEAD `5d8f9fc`）新发现与处置
+
+| 编号 | 问题 | 处置 |
+|:--|:--|:--|
+| H1 | `git_dirty` 用 `git status --porcelain` 判定，CI 在 gate 之前生成的 `coverage-reports/*.html`、`.pytest_cache/` 属未跟踪文件 → 干净 runner 被判"脏"，覆盖率门禁必然自我阻断 | 两处 provenance 改为 `--untracked-files=no`（只看已跟踪文件），并补 `.gitignore` |
+| H2 | 扫描截断仍可全绿：`total` 无下界、cppcheck 返回码从不读取 | 新增 `min_total_violations: 800`；`run()` 校验 `returncode == 0` 并写入 provenance |
+| M1 | lcov 内联 `totals` 与逐文件数据不交叉校验，只改 totals 即可让阈值失真 | `validate_evidence` 增加逐文件汇总与 totals 的一致性断言 |
+| M2 | 同一规则按模块拆成多条裸偏差可整体洗白 | 偏差必须带 `reason/approved_by/expiry`，缺失即失败（现有 70 条全部齐全） |
+| M3 | 删掉 `min_files/min_lines/module_thresholds` 即可静默退回弱门禁 | `__main__` 强制要求这 4 个键存在；新增配置侧断言（模块下限 ≥13 个） |
+| N5 残留 | `yuleosh-ci` job 带 `if: c_files != ''`，改配置/门禁脚本时权威门禁被整段跳过 | 改为 `if: needs.detect-changes.result == 'success'`，一律执行 |
+| L2 | 文档/注释与实现不符（"只统计生效前缀" vs 实际两者都计；§7.5 残留 139） | 实现收敛为只认 `misra-c2012-`，文档与测试同步修正 |
+
+### 7.10 T5.3 `-Werror` 落地记录（2026-12-24）
+
+**覆盖范围**（`grep -rl Werror` 命中 49/49）
+
+| 目录类型 | 数量 | 注入方式 | 说明 |
+|:--|--:|:--|:--|
+| 生产模块目录 | 29 | `add_compile_options(-Werror)` | 目录级，覆盖其后 `add_subdirectory` 的全部生产目标 |
+| `src/**/tests|test` | 20 | `add_compile_options(-Werror ...)` + 3 类窄豁免 | 见下表 |
+| `third_party/**`（mbedtls / FreeRTOS） | — | 不注入 | 上游代码；`Os` 目标内的 FreeRTOS 源码改用**源码级** `-Werror`，只约束 `Os` 自身源码 |
+
+**测试目录的 3 类窄豁免**（仅作用于该目录测试目标，生产代码不适用）
+
+| 类别 | 原因 |
+|:--|:--|
+| `-Wno-error=format-truncation` | 仓库内 vendored 测试框架 `unity.h` 的断言格式化（`%s` 写满固定缓冲） |
+| `-Wno-error=deprecated-declarations` | 上游 OpenSSL 3 已弃用 API（测试桩用它生成密钥） |
+| `-Wno-error=conversion` | 共享测试框架 `tests/unit/framework/unity.h` 的 `TEST_ASSERT_EQUAL` / `NOT_EQUAL` / `GREATER_THAN` 宏把操作数收敛成 `const int`，64 位句柄与 `uint64_t` 在调用点被隐式截断——属框架限制 |
+
+> `-Wno-error=sign-compare` **已移除**：原先 2 处（`test_bootloader.c` / `test_e2e_antrollback.c`）
+> 属测试自身缺陷，已改为 `uint32_t` 循环变量与 `> 0` 比较，现由 `-Werror` 直接阻断。
+
+**生产代码告警治理（语义不变）**
+
+| 类别 | 处理 |
+|:--|:--|
+| AUTOSAR MemMap `#pragma section`（Cdd/WdgM/Mem/MemIf/Crypto/Csm/SecOC） | 在 MemMap 头内加 `#pragma GCC diagnostic ignored "-Wunknown-pragmas"`（与既有 clang 分支对称），不外溢 |
+| `-Wconversion` / `-Wtype-limits`（Dcm/Com/telemetry/eth_dma/Fee/E2E_P06/P07 等） | 显式转换；计数器回卷判定由 `>` 改为 `<` 等价写法 |
+| `-Wredundant-decls` / `-Wnested-externs`（Fee/PduR/LinNm/SomeIpTp/isotp_canif/LinTrcv_Cfg） | 删除与公共头重复的声明；函数内 `extern` 提升到文件作用域 |
+| 宏重定义（CanTSyn 等） | 同值重复定义删除或 `#undef` + 注释 |
+| `unused-but-set-variable`（SomeIp 三个发送函数） | `(void)message;` 显式消费（发送待网络栈集成） |
+| `-Wcomment`（Eth_Private.h） | 修复损坏的注释块 |
+| FreeRTOS `portMAX_DELAY`（Os.c `GetAlarmBase`） | 显式 `(TickType)` 转换（主机 64 位 `long` → 目标 32 位语义） |
+
+**新登记债务**
+
+| 编号 | 事项 | 关闭条件 |
+|:--|:--|:--|
+| D-DOIP-TIMEOUT | `DOIP_GENERAL_INACTIVITY_TIMEOUT=300000ms` 超出其 16 位字段（历史按 37856 截断生效）；本轮显式 `(uint16)` 保持行为不变 | 字段位宽改为 32 位或修正配置值（P0-1 范畴） |
+| D-MACRO | 同一宏在公共头与模块 `.c` 中取值不同（NvM/CanTSyn/MemIf/Srp/Fls/Csm 等），GCC 无对应 `-W` 开关，只能 `#undef` + 注释逐个保语义 | 统一宏来源（配置化）后删除 `#undef` |
+| T-DEBT-TESTS | 仓库顶层 `tests/`（非 `src/` 内）未纳入 `-Werror`，其告警仍可见但不阻断；T5.3 验收口径为 `src/` 49 个目录 | 清理 `tests/` 告警后对其注入 `-Werror` |
+
+### 7.11 覆盖率证据可复现性缺陷（2026-12-24 发现并修复）
+
+**发现**：把覆盖率证据放到"只跑 `ctest`"的干净构建目录复测，行覆盖率只有 **71.36%~71.67%**
+（`build-cov` 45987/64445、`build-coverage` 45980/64152），低于 73.5% 阈值 →
+`p0_gate.sh` 的 G2 在"干净复现"下必红，而 committed 证据显示 73.83%。
+
+**根因**：`tests/unit/ddstrans/CMakeLists.txt` 只写了 `add_executable`，**没有 `add_test`**。
+4 个用例（`test_ddstrans_eth_transport` / `eth_discovery` / `tsn` / `soad`，直接编译
+`src/middleware/dds/transport/**` 共约 1600 行产品代码）因此从不被 `ctest` 执行；
+其 `.gcda` 只在有人手工运行可执行文件时产生。此前记录的 73.83% 依赖这种手工执行，
+属于**不可复现证据**。
+
+**修复**：
+
+| 项 | 改动 | 验证 |
+|:--|:--|:--|
+| 测试注册 | `add_ddstrans_test()` 内新增 `add_test`（非交叉编译时） | `ctest -N` 243 → **247**；4 个用例通过 |
+| 证据复测 | 干净目录 `-DENABLE_COVERAGE=ON` 构建 + `ctest` + `gcovr` | 行 **73.83%**（47580/64445）、分支 **63.94%**（22212/34739）、308 文件、247 用例 |
+| G3 硬化 | `-Werror` 覆盖改用 `^[^#]*Werror`（注释里写 `-Werror` 不再计数）；构建判定改为 **退出码 0 且 `error:` 计数 0** 双条件（此前只看日志 grep，`cmake` 用法错误/`No rule to make target` 之类失败会被漏判） | 见 `scripts/p0_gate.sh` G3 |
+
+**教训（纳入验收口径）**：覆盖率证据必须可由 `ctest` 单独复现；任何"手工跑一下才有的
+覆盖率"都视为无效证据。后续核对方式：干净构建目录 → `ctest` → `gcovr`，
+结果须与 `.yuleosh/reports/c-coverage.json` 一致。
+
+### 7.12 验收中发现并修复的产品缺陷与测试质量问题（2026-12-24）
+
+| 编号 | 问题 | 证据 | 处置 |
+|:--|:--|:--|:--|
+| **B-FEE-READ** | `Fee_ProcessReadJob()` 把 `Fee_FindBlockAddress()`（已返回**数据首地址** = 块头地址 + 头长）又减了一次块头长度，导致 `Fee_Read` 读出的是块头（首字节是 magic `"FEEV"` 的 `'V'` = 0x56），块数据完全读不到 | 在测试里补 `TEST_ASSERT_EQUAL_UINT8_ARRAY` 后：写 0x5A 读回 0x56（改为读头前是 0x00，因为异步作业未驱动） | 删除多余的 `- headerSize`，并删除因此不再使用的 `headerSize` 变量；`Fee_test_fee_read` 读回内容断言通过 |
+| **T-FEE-STUB** | Fee 单测的 Fls 桩 `Fls_Read` 永远返回填充字节、`Fls_Write` 丢弃数据，因此"写什么读什么"无法验证（此前用例只断言 `E_OK`，掩盖了 B-FEE-READ） | 同上 | `fee_test_support.c` 改为 RAM 伪闪存（数据 + 有效位）：`Fls_Erase` 置未写、`Fls_Write` 保存、`Fls_Read` 优先返回已写数据，未写区域仍返回 `FeeTest_FlsReadFillByte`（既有用例预期不变） |
+| **T-PERF-FLAKY** | `os_benchmark` 在 `ctest -j2` 下偶发失败（断言 p99 调度抖动 < 5 ms），单跑必过——并行争抢 CPU 使绝对时延断言失真 | 247 用例并行跑出现 1 例失败，`ctest -R os_benchmark` 通过 | `tests/performance/CMakeLists.txt` 给 5 个基准用例加 `RUN_SERIAL TRUE`：不跳过、不改阈值，只保证测量时无并发 |
+| **W-TESTS** | `src/**/tests` 原先对 `sign-compare`/`conversion` 做了宽豁免 | 重编测试目标后：`src/` 生产代码 **0 条**告警；`src/**/tests` 仅剩 `unity.h` 宏的 `conversion`/`format-truncation` 与 OpenSSL 3 `deprecated-declarations` | 修掉测试自身的 8 条（`size_t→uint32_t`、`uint64→uint32`、指针比较、`int` 循环变量），移除 `-Wno-error=sign-compare` 豁免；仅保留 3 类确有外部原因的豁免（见 §7.10） |
+| **G3-NINJA** | `p0_gate.sh` G3 用 `cmake --build … -- -k`；CI 的 `p0-gate` job 用 `-G Ninja` 配置，Ninja 的 `-k` 需要参数，会以 `option requires an argument` 直接失败 → **CI 上 G3 恒红** | 本地 Makefiles 构建通过、Ninja 下 `ninja -k` 返回 rc=1 | 按 `CMAKE_GENERATOR` 判定：Ninja 传 `-k 0`，Make 传 `-k`（见脚本 G3 注释） |
+| **CI-CPPCHECK** | `p0-gate` job 的 `apt-packages` 未安装 `cppcheck`，G1 依赖 runner 镜像自带（版本不确定，偏离 2.13.0 会让 MISRA 计数漂移） | `ci.yml` p0-gate 步骤清单 | `apt-packages` 增加 `cppcheck`，并新增 `cppcheck --version` 步骤把实际版本打进日志；版本与 baseline 口径不一致时由 `misra_full_scan.py` 比对失败阻断（方向安全） |
+
+**告警分布实测（干净构建 `build-werror`，1177 个编译单元，`BUILD_EXIT=0` / `ERR=0`）**：
+`src/` 生产代码 **0 条**告警；`src/**/tests` 共 **7 条**，全部来自非本次可修改的框架/
+上游代码——`src/middleware/microdds/tests/unity/unity.h` 的 `%s` 断言格式化（4 条
+`format-truncation`）与测试桩使用的 OpenSSL 3 弃用 API（3 条 `deprecated-declarations`）；
+在 `ENABLE_COVERAGE=ON` 配置下还会出现共享 `tests/unit/framework/unity.h` 的
+`TEST_ASSERT_*` 宏把 64 位操作数收敛成 `int` 的 `conversion` 告警（同属框架）。
+**我们自己的测试代码 0 条**。其余为 `tests/` 顶层（见债务 `T-DEBT-TESTS`）与
+`third_party/`（mbedtls / FreeRTOS 上游代码）。

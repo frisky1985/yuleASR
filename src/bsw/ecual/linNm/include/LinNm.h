@@ -363,19 +363,8 @@ Std_ReturnType LinNm_GetUserData(NetworkHandleType nmChannelHandle,
 
 /* LinIf Call-back Functions */
 
-/**
- * @brief Function called by LinIf to indicate a transmission confirmation.
- * @param Channel LinIf channel handle
- * @param LinTxPduId PDU ID of the transmitted PDU
- */
-void LinIf_TxConfirmation(uint8 Channel, uint8 LinTxPduId);
-
-/**
- * @brief Function called by LinIf to indicate a schedule switch.
- * @param Channel LinIf channel handle
- * @param ScheduleIndex Index of the new active schedule
- */
-void LinIf_ScheduleRequestConfirmation(uint8 Channel, uint8 ScheduleIndex);
+/* LinIf_TxConfirmation / LinIf_ScheduleRequestConfirmation 的原型由 LinIf.h
+ * 声明 (本模块只负责实现, 见 LinNm.c); 此处重复声明会触发 -Wredundant-decls。 */
 
 /* ComM Call-back Functions */
 
@@ -395,25 +384,14 @@ void LinNm_ComM_NetworkMode(NetworkHandleType Channel);
 /* Nm Call-back Functions (for communication with Nm module if used) */
 
 /**
- * @brief Callback function to indicate state changes.
- * @param nmNetworkHandle Network handle
- * @param nmState New NM state
- */
-void Nm_StateChangeNotification(NetworkHandleType nmNetworkHandle,
-                                 Nm_StateType nmPreviousState,
-                                 Nm_StateType nmCurrentState);
-
-/**
  * @brief Callback function for remote sleep indication.
  * @param nmNetworkHandle Network handle
  */
-void Nm_RemoteSleepIndication(NetworkHandleType nmNetworkHandle);
 
 /**
  * @brief Callback function for remote sleep cancellation.
  * @param nmNetworkHandle Network handle
  */
-void Nm_RemoteSleepCancellation(NetworkHandleType nmNetworkHandle);
 
 /**
  * @brief Callback function for synchronization point.

@@ -634,7 +634,7 @@ STATIC Std_ReturnType Dcm_ProcessWriteDataByIdentifier(uint8 ProtocolId, const u
                     /* Write data */
                     if (didConfig->WriteDataFnc != NULL_PTR)
                     {
-                        if (didConfig->WriteDataFnc(&Data[2], Length - 2U) == E_OK)
+                        if (didConfig->WriteDataFnc(&Data[2], (uint16)(Length - 2U)) == E_OK)
                         {
                             /* Build response: DID */
                             uint8 responseData[2];
@@ -935,7 +935,7 @@ STATIC Std_ReturnType Dcm_RoutineRunStart(uint8 ProtocolId, uint8 SubFunction, u
         return E_NOT_OK;
     }
 
-    if (RidConfig->StartFnc(&Data[3], Length - 3U, &ResponseData[3], ResponseLength) == E_OK)
+    if (RidConfig->StartFnc(&Data[3], (uint16)(Length - 3U), &ResponseData[3], ResponseLength) == E_OK)
     {
         Dcm_RoutineSendPositive(ProtocolId, SubFunction, Rid, ResponseData, *ResponseLength);
         return E_OK;
@@ -955,7 +955,7 @@ STATIC Std_ReturnType Dcm_RoutineRunStop(uint8 ProtocolId, uint8 SubFunction, ui
         return E_NOT_OK;
     }
 
-    if (RidConfig->StopFnc(&Data[3], Length - 3U, &ResponseData[3], ResponseLength) == E_OK)
+    if (RidConfig->StopFnc(&Data[3], (uint16)(Length - 3U), &ResponseData[3], ResponseLength) == E_OK)
     {
         Dcm_RoutineSendPositive(ProtocolId, SubFunction, Rid, ResponseData, *ResponseLength);
         return E_OK;
@@ -1141,7 +1141,7 @@ STATIC Std_ReturnType Dcm_ProcessTransferData(uint8 ProtocolId, const uint8* Dat
     if (Length >= 1U)
     {
         blockSequenceCounter = Data[0];
-        dataLength = Length - 1U;
+        dataLength = (uint16)(Length - 1U);
 
         /* Validate block sequence counter */
         if (blockSequenceCounter == (uint8)(Dcm_InternalState.BlockSequenceCounter + 1U))
@@ -1215,51 +1215,51 @@ STATIC void Dcm_ProcessRequest(uint8 ProtocolId)
         switch (serviceId)
         {
             case DCM_SERVICE_DIAGNOSTIC_SESSION_CONTROL:
-                (void)Dcm_ProcessDiagnosticSessionControl(ProtocolId, &protocolState->RxBuffer[1], protocolState->RxDataLength - 1U);
+                (void)Dcm_ProcessDiagnosticSessionControl(ProtocolId, &protocolState->RxBuffer[1], (uint16)(protocolState->RxDataLength - 1U));
                 break;
 
             case DCM_SERVICE_ECU_RESET:
-                (void)Dcm_ProcessEcuReset(ProtocolId, &protocolState->RxBuffer[1], protocolState->RxDataLength - 1U);
+                (void)Dcm_ProcessEcuReset(ProtocolId, &protocolState->RxBuffer[1], (uint16)(protocolState->RxDataLength - 1U));
                 break;
 
             case DCM_SERVICE_SECURITY_ACCESS:
-                (void)Dcm_ProcessSecurityAccess(ProtocolId, &protocolState->RxBuffer[1], protocolState->RxDataLength - 1U);
+                (void)Dcm_ProcessSecurityAccess(ProtocolId, &protocolState->RxBuffer[1], (uint16)(protocolState->RxDataLength - 1U));
                 break;
 
             case DCM_SERVICE_TESTER_PRESENT:
-                (void)Dcm_ProcessTesterPresent(ProtocolId, &protocolState->RxBuffer[1], protocolState->RxDataLength - 1U);
+                (void)Dcm_ProcessTesterPresent(ProtocolId, &protocolState->RxBuffer[1], (uint16)(protocolState->RxDataLength - 1U));
                 break;
 
             case DCM_SERVICE_READ_DATA_BY_IDENTIFIER:
-                (void)Dcm_ProcessReadDataByIdentifier(ProtocolId, &protocolState->RxBuffer[1], protocolState->RxDataLength - 1U);
+                (void)Dcm_ProcessReadDataByIdentifier(ProtocolId, &protocolState->RxBuffer[1], (uint16)(protocolState->RxDataLength - 1U));
                 break;
 
             case DCM_SERVICE_WRITE_DATA_BY_IDENTIFIER:
-                (void)Dcm_ProcessWriteDataByIdentifier(ProtocolId, &protocolState->RxBuffer[1], protocolState->RxDataLength - 1U);
+                (void)Dcm_ProcessWriteDataByIdentifier(ProtocolId, &protocolState->RxBuffer[1], (uint16)(protocolState->RxDataLength - 1U));
                 break;
 
             case DCM_SERVICE_READ_DTC_INFORMATION:
-                (void)Dcm_ProcessReadDTCInformation(ProtocolId, &protocolState->RxBuffer[1], protocolState->RxDataLength - 1U);
+                (void)Dcm_ProcessReadDTCInformation(ProtocolId, &protocolState->RxBuffer[1], (uint16)(protocolState->RxDataLength - 1U));
                 break;
 
             case DCM_SERVICE_CLEAR_DIAGNOSTIC_INFORMATION:
-                (void)Dcm_ProcessClearDiagnosticInformation(ProtocolId, &protocolState->RxBuffer[1], protocolState->RxDataLength - 1U);
+                (void)Dcm_ProcessClearDiagnosticInformation(ProtocolId, &protocolState->RxBuffer[1], (uint16)(protocolState->RxDataLength - 1U));
                 break;
 
             case DCM_SERVICE_ROUTINE_CONTROL:
-                (void)Dcm_ProcessRoutineControl(ProtocolId, &protocolState->RxBuffer[1], protocolState->RxDataLength - 1U);
+                (void)Dcm_ProcessRoutineControl(ProtocolId, &protocolState->RxBuffer[1], (uint16)(protocolState->RxDataLength - 1U));
                 break;
 
             case DCM_UDS_SID_REQUEST_DOWNLOAD:
-                (void)Dcm_ProcessRequestDownload(ProtocolId, &protocolState->RxBuffer[1], protocolState->RxDataLength - 1U);
+                (void)Dcm_ProcessRequestDownload(ProtocolId, &protocolState->RxBuffer[1], (uint16)(protocolState->RxDataLength - 1U));
                 break;
 
             case DCM_UDS_SID_TRANSFER_DATA:
-                (void)Dcm_ProcessTransferData(ProtocolId, &protocolState->RxBuffer[1], protocolState->RxDataLength - 1U);
+                (void)Dcm_ProcessTransferData(ProtocolId, &protocolState->RxBuffer[1], (uint16)(protocolState->RxDataLength - 1U));
                 break;
 
             case DCM_UDS_SID_REQUEST_TRANSFER_EXIT:
-                (void)Dcm_ProcessRequestTransferExit(ProtocolId, &protocolState->RxBuffer[1], protocolState->RxDataLength - 1U);
+                (void)Dcm_ProcessRequestTransferExit(ProtocolId, &protocolState->RxBuffer[1], (uint16)(protocolState->RxDataLength - 1U));
                 break;
 
             default:
@@ -1470,14 +1470,14 @@ void Dcm_RxIndication(PduIdType RxPduId, const PduInfoType* PduInfoPtr)
         if ((PduInfoPtr->SduDataPtr != NULL_PTR) && (PduInfoPtr->SduLength > 0U))
         {
             uint16 copyLength = (PduInfoPtr->SduLength < DCM_RX_BUFFER_SIZE) ?
-                                PduInfoPtr->SduLength : DCM_RX_BUFFER_SIZE;
+                                (uint16)PduInfoPtr->SduLength : (uint16)DCM_RX_BUFFER_SIZE;
 
             (void)memcpy(protocolState->RxBuffer, PduInfoPtr->SduDataPtr, copyLength);
             protocolState->RxDataLength = copyLength;
             protocolState->State = DCM_PROTOCOL_PROCESSING;
 
             /* Process the request */
-            Dcm_ProcessRequest(RxPduId);
+            Dcm_ProcessRequest((uint8)RxPduId);
         }
     }
 }

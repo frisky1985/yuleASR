@@ -3,6 +3,12 @@
 
 cmake_minimum_required(VERSION 3.16)
 
+# ── T5.3: 生产源码全量 -Werror（告警即构建失败）───────────────────────────
+# 本目录的 Os 目标同时编译 third_party/freertos 上游源码, 上游代码不在本仓库
+# 可修改范围内 (port.c 自行 #define __USE_GNU、const 丢弃等), 因此以**源码级**
+# -Werror 精确作用于 Os 自身源码, 而不是目录级 (否则会连带上游文件)。
+
+
 file(GLOB OS_SOURCES 
     ${CMAKE_CURRENT_SOURCE_DIR}/src/*.c
 )
@@ -31,6 +37,8 @@ else()
 endif()
 
 add_library(Os STATIC ${OS_SOURCES} ${FREERTOS_SOURCES} ${FREERTOS_PORT_SOURCES})
+
+set_source_files_properties(${OS_SOURCES} PROPERTIES COMPILE_OPTIONS "-Werror")
 
 target_include_directories(Os
     PUBLIC 

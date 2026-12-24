@@ -44,7 +44,7 @@ static void test_hash_known(void)
 {
     const char *data = "abc";   /* NIST SHA-256 标准测试向量 */
     uint8_t digest[32];
-    Boot_Verify_Hash((const uint8_t *)data, strlen(data), digest);
+    Boot_Verify_Hash((const uint8_t *)data, (uint32_t)strlen(data), digest);
     /* Pre-computed SHA-256 ("abc" → ba7816bf...) */
     uint8_t expected[32] = {
         0xBA, 0x78, 0x16, 0xBF, 0x8F, 0x01, 0xCF, 0xEA,

@@ -108,12 +108,10 @@ extern void WdgM_SafetyEventCallback(
 /**
  * @brief 默认配置
  */
-extern const WdgM_ConfigType WdgM_Config;
 
 /**
  * @brief 调试配置 (较低监督强度)
  */
-extern const WdgM_ConfigType WdgM_ConfigDebug;
 
 #define WDGM_STOP_SEC_CONFIG_DATA_UNSPECIFIED
 #include "WdgM_MemMap.h"

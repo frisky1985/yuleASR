@@ -98,6 +98,7 @@ Std_ReturnType SomeIp_SendRequest(
 /*     message.PayloadLength = PayloadLength; */
     
     /* NOTE: Socket send pending network stack integration */
+    (void)message;   /* 组包结果待网络栈集成后发送; 显式消费避免 -Wunused-but-set-variable */
     
     return E_OK;
 }
@@ -129,6 +130,7 @@ Std_ReturnType SomeIp_SendResponse(
 /*     message.PayloadLength = PayloadLength; */
     
     /* NOTE: Socket send pending network stack integration */
+    (void)message;
     
     return E_OK;
 }
@@ -161,6 +163,7 @@ Std_ReturnType SomeIp_SendNotification(
 /*     message.PayloadLength = PayloadLength; */
     
     /* NOTE: Send to all subscribed clients pending network stack integration */
+    (void)message;
     
     return E_OK;
 }

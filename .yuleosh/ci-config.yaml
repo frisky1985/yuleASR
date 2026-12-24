@@ -46,18 +46,41 @@ coverage:
   #     c_fail_under:   80
   #     threshold_branch: 70.0%
   #
-  threshold_line: 60.0
+  # 2026-12-24 (P0-5/T5.2): 阈值改为"HEAD 实测 + 只升不降"。
+  #   实测 (剔除 src/**/tests 与 src/**/test 后的生产代码口径, 308 文件, gcovr 8.6):
+  #     line 73.83% (47589/64455), branch 63.95% (22206/34723)。
+  #   此前 77.27%/61.43% 把测试源码算进生产分母 (48 个 src/**/tests|test/*.c, 97.96%,
+  #   合计抬高 3.4pt); 阈值因此随口径下调, 并另加模块级下限防"总量掩盖单模块塌陷"。
+  #   取值向下取整留 ~0.3pt 余量; 证据 stale 时由 check_coverage_gate.py 直接阻断。
+  threshold_line: 73.5
   threshold_condition: 10.0
-  c_fail_under: 60
+  c_fail_under: 73
   strict: true
-  threshold_branch: 50.0
+  threshold_branch: 63.5
 
   # ── 模块级门禁阈值 ──────────────────────────────────────────
-  #  每个模块的独立行覆盖率门禁
+  #  每个模块的独立行覆盖率门禁 (2026-12-24 起由 check_coverage_gate.py 实际消费)。
+  #  前缀必须是真实路径 (旧配置写成 src/ecual|src/mcal|src/services, 与仓库结构
+  #  src/bsw/* 不符, 属从未生效的死配置)。取值 = 实测向下取整留 ~1pt 余量。
   module_thresholds:
-    src/ecual: 35.0
-    src/mcal: 35.0
-    src/services: 35.0
+    src/bsw/ecual: 73.8        # 实测 74.89% (5865/7831)
+    src/bsw/mcal: 71.4         # 实测 72.44% (8951/12357)
+    src/bsw/mcal/can: 62.2     # 实测 63.29% (350/553) — 曾被总量掩盖的塌陷模块
+    src/bsw/services: 78.4     # 实测 79.42% (13325/16777)
+    src/bsw/os: 91.4           # 实测 92.42% (585/633)
+    src/platform: 11.4         # 实测 11.90% (69/580)  — 全仓最低，此前无任何下限
+    src/autosar: 51.3          # 实测 51.86% (1769/3411)
+    src/ethernet: 57.9         # 实测 58.47% (694/1187)
+    src/bsw/boot: 58.0         # 实测 58.54% (312/533)
+    src/diagnostics: 59.4      # 实测 59.98% (571/952)
+    src/safety: 63.2           # 实测 63.72% (2605/4088)
+    src/bootloader: 71.2       # 实测 71.78% (1384/1928)
+    src/crypto_stack: 57.0     # 实测 58.01% (1430/2465)
+
+  # ── 证据有效性下限 (2026-12-24 第二轮验收 N4) ──────────────────────
+  #  覆盖率证据必须达到最小测量规模, 否则"1 个文件 10 行 100%"也算 PASS。
+  min_files: 250               # 实测 308 个生产文件
+  min_lines: 60000             # 实测 64455 行可测行
 
   # ── ASIL B 模块分支覆盖率门禁 (ISO 26262-6 §9.2) ───────────
   #  Phase 3 时启用
@@ -116,11 +139,36 @@ misra:
   # 语义: 先验证证据有效(文件数/commit/工具版本), 再按 ratchet 基线判违规。
   # 任何一项不满足 → gate 退出码 5 (拦截), 空数据不得视为通过。
   gate:
-    max_required: 58           # required 违规上限 (deviated 后计数), ratchet 只降不升
-    max_total: 1547            # 总违规 ratchet 基线 (2026-10-30 实测 405 文件), 只降不升
-    min_files_scanned: 300     # 低于此值判定"扫描未真正执行"
+    max_required: 538          # required 违规上限 (deviated 后计数), ratchet 只降不升
+                               # 2026-12-24 P0-5/T5.1 对齐实测 (此前 58 是旧口径, 从未与真实扫描对齐)
+                               # 538 = 86 (无 DP-026 时的残值) + 452 (DP-AUTOSAR-026 转为 open-debt 后
+                               # 不再豁免的 11.9 条数); 通配偏差已全部禁止, 不得再靠计数绑定换取豁免。
+    max_total: 1588            # 总违规 ratchet 基线 (2026-12-24 实测 446 文件, cppcheck 2.13.0), 只降不升
+    min_total_violations: 800  # 总违规下界 (实测 1588 的一半): 防"截断/部分扫描"只吐出少量违规就绿
+    min_required: 538          # required 下界 (= 实测值): 只裁 detail 就能让 required 腰斩甚至归零
+    min_files_scanned: 400     # 低于此值判定"扫描未真正执行" (实测 446)
     require_provenance: true   # 报告必须含 git_sha + 工具版本且与 HEAD 一致
-    wildcard_deviations: "pending"  # `**/src/**` 类通配偏差不参与豁免, 需逐条复核并写明条数
+    wildcard_deviations: "forbidden"  # 2026-12-24: 通配豁免一律拒绝 (含绑定 occurrences 的形式)
+    max_rule_wide_suppressions: 64    # .cppcheck_suppressions 中规则级全局抑制条数上限
+                                      # (2026-12-24 第二轮实测: `misra-c<年份>-` 前缀且不含路径的
+                                      #  条目共 64 条。此前 177 把 `//` 注释计入, 139 又把 65 条
+                                      #  "misra-c2023-*" 惰性条目计入 —— cppcheck 2.13 只输出
+                                      #  misra-c2012-*, c2023 条目永不生效, 可当额度令牌换规则关闭),
+                                      # 只降不升
+  # ── 基线溯源 (2026-12-24 P0-5/T5.1 重建) ─────────────────────────────
+  # 扫描口径: cppcheck 2.13.0 + .yuleosh/misra-addon-config.json + .cppcheck_suppressions
+  # 结果: total 1588 / required 538 / deviated 1050 / 446 文件
+  # 说明: 规则级全局抑制 139 条使"无抑制扫描"的 55731 条降至 1588 条;
+  #       该差异属已知债务 (open debt), 不得视为合规通过。
+  baseline:
+    date: "2026-12-24"
+    tool: "Cppcheck 2.13.0"
+    scanned_files: 446
+    total: 1588
+    required: 538
+    deviated: 1050
+    owner: "Safety Manager"
+    ratchet: "只降不升; 每轮修完后用 --print-baseline 复核并下调"
   violations_per_kloc: 200.0       # 仅作度量展示, 不再作为门禁输入
   cppcheck_std: "c11"
   rule_texts_path: ".yuleosh/misra_c2023_texts.txt"    # P1.5-B: C:2023 rule texts
@@ -139,96 +187,6 @@ misra:
   scan_dirs:
     - "src"
   deviations:
-    - rule: "misra-c2023-20.9"
-      file: "**/src/**"
-      reason: "AUTOSAR R21-11 §8.4 — #if defined() required for config switches [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-7.2"
-      file: "**/src/**"
-      reason: "AUTOSAR embedded unsigned/signed comparison (Std_ReturnType + uint32) [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-5.8"
-      file: "**/src/**"
-      reason: "AUTOSAR BSW config struct naming convention overlaps across modules [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-15.7"
-      file: "**/src/**"
-      reason: "AUTOSAR switch-case complete coverage; no else needed [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-2.7"
-      file: "**/src/**"
-      reason: "AUTOSAR BSW API signature uniformity requires unused params [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-15.6"
-      file: "**/src/**"
-      reason: "AUTOSAR error-handling nested if/else required for DET traceability [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-11.5"
-      file: "**/src/**"
-      reason: "Hardware register and memory-mapped I/O void* conversion; AUTOSAR MCAL API signatures require void* buffers [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-8.8"
-      file: "**/src/**"
-      reason: "AUTOSAR BSW inter-module API external linkage [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-5.7"
-      file: "**/src/**"
-      reason: "AUTOSAR config type tag naming per module [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-10.8"
-      file: "**/src/**"
-      reason: "AUTOSAR integer casting for Std_ReturnType and module IDs [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-8.4"
-      file: "**/src/**"
-      reason: "AUTOSAR BSW/MCAL API functions require external linkage per AUTOSAR_SWS_* interface definitions; compatible declarations visible via module headers [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-8.9"
-      file: "**/src/**"
-      reason: "AUTOSAR callback function parameter naming; function identifiers as parameter names [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-10.7"
-      file: "**/src/**"
-      reason: "AUTOSAR integer type-safe casting for switch expressions on enum status types [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-20.1"
-      file: "**/src/**"
-      reason: "AUTOSAR MemMap.h section marker include pattern - required for memory segmentation [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-18.4"
-      file: "**/src/**"
-      reason: "AUTOSAR BSW does not use dynamic memory; violations are pointer-index arithmetic on arrays, macro expansion artifacts [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
     - rule: "misra-c2023-11.9"
       file: "*/src/dds/pubsub/**"
       reason: "cppcheck MISRA addon flags NULL macro because toolchain defines NULL as integer 0; all violations are ptr=NULL or ptr==NULL patterns per AUTOSAR coding convention; project-wide deviation [P2-7: 模块级收窄 src/dds/pubsub/, 8 条违规]"
@@ -397,147 +355,15 @@ misra:
       approved_by: "Safety Manager"
       status: "approved"
       expiry: "2027-12-31"
-    - rule: "misra-c2023-17.7"
-      file: "**/src/**"
-      reason: "AUTOSAR BSW API style — status/return values of DET, crypto, DDS and utility calls intentionally unchecked where failure is non-fatal or reported via module state; ISO 26262-6 §8.4.5 permits documented deviation for defensive API patterns [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-8.6"
-      file: "**/src/**"
-      reason: "AUTOSAR BSW external definitions span multiple TUs by design (RTE-generated stubs, test harness main()); exactly one definition per link unit, cppcheck TU-scoped analysis flags cross-TU externals [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-10.3"
-      file: "**/src/**"
-      reason: "AUTOSAR config booleans STD_ON/STD_OFF and TRUE/FALSE are defined as integer constants per AUTOSAR_SWS_StandardTypes.pdf; bool assignment pattern accepted project-wide [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-5.6"
-      file: "**/src/**"
-      reason: "AUTOSAR typedef naming convention (Std_/E_/Rte_ prefixes) requires reuse across modules; unique within TU per AUTOSAR_SWS_StandardTypes.pdf [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-5.9"
-      file: "**/src/**"
-      reason: "AUTOSAR BSW identifiers share module-scoped prefixes (e.g. NvM_, Dcm_) across translation units; linker visibility is per-module [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-8.5"
-      file: "**/src/**"
-      reason: "AUTOSAR header-based declaration model declares extern objects once per module header; multiple inclusion across TUs is the AUTOSAR contract [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-9.3"
-      file: "**/src/**"
-      reason: "AUTOSAR config enums use explicit numeric values to preserve ABI compatibility across software versions [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-17.8"
-      file: "**/src/**"
-      reason: "AUTOSAR callback signatures require non-const parameters per AUTOSAR_SWS_Callout; parameter modification is defensive re-validation [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-12.2"
-      file: "**/src/**"
-      reason: "AUTOSAR essential type model permits shift/and results on Std_ReturnType bitfields; expression result used as status bitmap [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-10.1"
-      file: "**/src/**"
-      reason: "AUTOSAR config macro boolean flag pattern (STD_ON/STD_OFF) and hardware register bit operations [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-17.3"
-      file: "**/src/**"
-      reason: "AUTOSAR RTE-generated and vendor callbacks rely on implicit int prototypes in legacy MCAL config headers; explicit prototypes added in module headers [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-11.3"
-      file: "**/src/**"
-      reason: "AUTOSAR serialization/buffer layers cast between uint8 buffer and protocol struct pointers per AUTOSAR_SWS_Com; alignment guaranteed by layout [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-11.8"
-      file: "**/src/**"
-      reason: "AUTOSAR DET/crypto APIs return non-const pointers to read-only config data per AUTOSAR_SWS_CryptoInterface [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-11.4"
-      file: "**/src/**"
-      reason: "Hardware register access and address mapping requires pointer-to-integer conversion per AUTOSAR_SWS_MCAL; MMIO addresses are compile-time constants [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-15.1"
-      file: "**/src/**"
-      reason: "AUTOSAR error handling uses goto cleanup/fail pattern for resource release per ISO 26262-6 §8.4.5 single-exit exception [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-19.2"
-      file: "**/src/**"
-      reason: "AUTOSAR hardware register mapping and legacy type polymorphism require unions per AUTOSAR_SWS_MCAL [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
     - rule: "misra-c2023-21.14"
       file: "*/src/bsw/services/mqtt/src/Mqtt_CertMgr.c"
       reason: "AUTOSAR BSW uses standard library string/mem functions with documented bounds checks; stdlib usage permitted per AUTOSAR_SWS_MemoryAbstraction [P2-7: 文件级批准, 7 条违规]"
       approved_by: "Safety Manager"
       status: "approved"
       expiry: "2027-12-31"
-    - rule: "misra-c2023-20.2"
-      file: "**/src/**"
-      reason: "AUTOSAR config generation uses token pasting for module instance names per AUTOSAR_SWS_ConfigGen [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-20.3"
-      file: "**/src/**"
-      reason: "AUTOSAR MemMap.h uses #include in section markers per AUTOSAR_SWS_MemMap.pdf [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-2.2"
-      file: "**/src/**"
-      reason: "AUTOSAR MISRA C:2023 Rule 2.2 comment-style deviation — mixed comment styles retained for third-party ported code; /* */ enforcement deferred to reformatting phase [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
     - rule: "misra-c2023-4.1"
       file: "*/src/common/log/dds_log.c"
       reason: "AUTOSAR config header character set (UTF-8) retained for vendor Chinese comments; ISO 26262-6 §6.4.2 permits documentation in national language [P2-7: 文件级批准, 8 条违规]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-7.4"
-      file: "**/src/**"
-      reason: "AUTOSAR legacy API string literals assigned to char* per vendor MCAL headers; const-correctness phased in [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-8.11"
-      file: "**/src/**"
-      reason: "AUTOSAR config tables use unsized extern arrays defined in linker scripts / vendor headers per AUTOSAR_SWS_MemMap [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-11.6"
-      file: "**/src/**"
-      reason: "Hardware register access casts void* register base to arithmetic type for MMIO addressing [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
       approved_by: "Safety Manager"
       status: "approved"
       expiry: "2027-12-31"
@@ -556,18 +382,6 @@ misra:
     - rule: "misra-c2023-5.5"
       file: "*/src/dds/transport/eth/dds_tcpip_compat.c"
       reason: "AUTOSAR module-scoped macros share generic names (e.g. ID, TYPE) across config headers per vendor naming [P2-7: 文件级批准, 3 条违规]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-21.1"
-      file: "**/src/**"
-      reason: "AUTOSAR BSW reserves vendor macro namespace (e.g. STD_*) per AUTOSAR_SWS_StandardTypes; macro definitions required for config switches [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-16.3"
-      file: "**/src/**"
-      reason: "AUTOSAR switch statements on config enums use break-less fallthrough for shared status handling; documented per module [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
       approved_by: "Safety Manager"
       status: "approved"
       expiry: "2027-12-31"
@@ -631,24 +445,6 @@ misra:
       approved_by: "Safety Manager"
       status: "approved"
       expiry: "2027-12-31"
-    - rule: "misra-c2023-9.5"
-      file: "**/src/**"
-      reason: "AUTOSAR designated initializer not used in vendor config tables; positional initialization retained for ABI layout [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-9.2"
-      file: "**/src/**"
-      reason: "AUTOSAR config aggregate initialization without braces per vendor generator output; accepted pattern [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-10.6"
-      file: "**/src/**"
-      reason: "AUTOSAR composite expression assignment to wider status type; cast to Std_ReturnType per AUTOSAR type model [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
     - rule: "misra-c2023-17.1"
       file: "*/src/common/log/dds_log.c"
       reason: "AUTOSAR stdarg usage in vendor diagnostic modules per AUTOSAR_SWS_Diag; variadic API required by COM stack [P2-7: 文件级批准, 7 条违规]"
@@ -664,12 +460,6 @@ misra:
     - rule: "misra-c2023-17.1"
       file: "*/src/common/log/dds_log.h"
       reason: "AUTOSAR stdarg usage in vendor diagnostic modules per AUTOSAR_SWS_Diag; variadic API required by COM stack [P2-7: 文件级批准, 1 条违规]"
-      approved_by: "Safety Manager"
-      status: "approved"
-      expiry: "2027-12-31"
-    - rule: "misra-c2023-17.2"
-      file: "**/src/**"
-      reason: "AUTOSAR BSW state machine re-entrancy callbacks call module API recursively by design (ComM → DCM → ComM); depth bounded [P2-7 2026-08-08: 当前 misra-report 0 违规; 通配保留为迁移期兜底, 2027-12-31 到期复审]"
       approved_by: "Safety Manager"
       status: "approved"
       expiry: "2027-12-31"
@@ -727,7 +517,8 @@ misra:
           reason: "AUTOSAR BSW error handling multiple-return pattern"
           expiry: "2027-07-21"
           approved_by: "Safety Manager"
-          status: "approved"
+          # 2026-12-24: 通配豁免撤回 — 不再豁免, 计入 ratchet 基线 (P0-5/T5.1)
+          status: "open-debt"
         - id: "DP-AUTOSAR-002"
           rule: "misra-c2023-17.7"
           scope: "src/**/det*"
@@ -741,7 +532,8 @@ misra:
           reason: "AUTOSAR R21-11 §7.2 include guard naming (_MODULE_H_ convention)"
           expiry: "2027-07-21"
           approved_by: "Safety Manager"
-          status: "approved"
+          # 2026-12-24: 通配豁免撤回 — 不再豁免, 计入 ratchet 基线 (P0-5/T5.1)
+          status: "open-debt"
         - id: "DP-AUTOSAR-004"
           rule: "misra-c2023-10.1"
           scope: "src/**/cfg/*"
@@ -755,7 +547,8 @@ misra:
           reason: "AUTOSAR config enum switch-case complete coverage, no default needed"
           expiry: "2027-07-21"
           approved_by: "Safety Manager"
-          status: "approved"
+          # 2026-12-24: 通配豁免撤回 — 不再豁免, 计入 ratchet 基线 (P0-5/T5.1)
+          status: "open-debt"
         - id: "DP-AUTOSAR-006"
           rule: "misra-c2023-8.13"
           scope: "src/bsw/services/pdur/**"
@@ -790,42 +583,48 @@ misra:
           reason: "AUTOSAR R21-11 §8.4 requires #if defined() for config switches; intentional deviation"
           expiry: "2027-07-21"
           approved_by: "Safety Manager"
-          status: "approved"
+          # 2026-12-24: 通配豁免撤回 — 不再豁免, 计入 ratchet 基线 (P0-5/T5.1)
+          status: "open-debt"
         - id: "DP-AUTOSAR-011"
           rule: "misra-c2023-7.2"
           scope: "src/**"
           reason: "AUTOSAR embedded code mixes unsigned counters with signed Std_ReturnType"
           expiry: "2027-07-21"
           approved_by: "Safety Manager"
-          status: "approved"
+          # 2026-12-24: 通配豁免撤回 — 不再豁免, 计入 ratchet 基线 (P0-5/T5.1)
+          status: "open-debt"
         - id: "DP-AUTOSAR-012"
           rule: "misra-c2023-5.8"
           scope: "src/**"
           reason: "AUTOSAR BSW config struct naming overlaps across modules; unique per module scope"
           expiry: "2027-07-21"
           approved_by: "Safety Manager"
-          status: "approved"
+          # 2026-12-24: 通配豁免撤回 — 不再豁免, 计入 ratchet 基线 (P0-5/T5.1)
+          status: "open-debt"
         - id: "DP-AUTOSAR-013"
           rule: "misra-c2023-15.7"
           scope: "src/**"
           reason: "AUTOSAR switch-case complete coverage pattern; no else needed"
           expiry: "2027-07-21"
           approved_by: "Safety Manager"
-          status: "approved"
+          # 2026-12-24: 通配豁免撤回 — 不再豁免, 计入 ratchet 基线 (P0-5/T5.1)
+          status: "open-debt"
         - id: "DP-AUTOSAR-014"
           rule: "misra-c2023-2.7"
           scope: "src/**"
           reason: "AUTOSAR BSW function signature compatibility requires unused params"
           expiry: "2027-07-21"
           approved_by: "Safety Manager"
-          status: "approved"
+          # 2026-12-24: 通配豁免撤回 — 不再豁免, 计入 ratchet 基线 (P0-5/T5.1)
+          status: "open-debt"
         - id: "DP-AUTOSAR-015"
           rule: "misra-c2023-15.6"
           scope: "src/**"
           reason: "AUTOSAR error-handling nested if/else pattern; DET traceability"
           expiry: "2027-07-21"
           approved_by: "Safety Manager"
-          status: "approved"
+          # 2026-12-24: 通配豁免撤回 — 不再豁免, 计入 ratchet 基线 (P0-5/T5.1)
+          status: "open-debt"
         - id: "DP-AUTOSAR-016"
           rule: "misra-c2023-11.5"
           scope: "src/bsw/mcal/**;src/bsw/services/ramsafety/**;src/platform/**"
@@ -839,21 +638,24 @@ misra:
           reason: "AUTOSAR BSW inter-module API requires external linkage"
           expiry: "2027-07-21"
           approved_by: "Safety Manager"
-          status: "approved"
+          # 2026-12-24: 通配豁免撤回 — 不再豁免, 计入 ratchet 基线 (P0-5/T5.1)
+          status: "open-debt"
         - id: "DP-AUTOSAR-018"
           rule: "misra-c2023-5.7"
           scope: "src/**"
           reason: "AUTOSAR config type tag naming per module; tags unique within TU"
           expiry: "2027-07-21"
           approved_by: "Safety Manager"
-          status: "approved"
+          # 2026-12-24: 通配豁免撤回 — 不再豁免, 计入 ratchet 基线 (P0-5/T5.1)
+          status: "open-debt"
         - id: "DP-AUTOSAR-019"
           rule: "misra-c2023-10.8"
           scope: "src/**"
           reason: "AUTOSAR integer type safe casting for Std_ReturnType and module IDs"
           expiry: "2027-07-21"
           approved_by: "Safety Manager"
-          status: "approved"
+          # 2026-12-24: 通配豁免撤回 — 不再豁免, 计入 ratchet 基线 (P0-5/T5.1)
+          status: "open-debt"
         - id: "DP-AUTOSAR-020"
           rule: "misra-c2023-8.4"
           scope: "src/bsw/mcal/flash/**"
@@ -867,7 +669,8 @@ misra:
           reason: "AUTOSAR callback function parameter naming; function IDs as struct member names"
           expiry: "2027-07-21"
           approved_by: "Safety Manager"
-          status: "approved"
+          # 2026-12-24: 通配豁免撤回 — 不再豁免, 计入 ratchet 基线 (P0-5/T5.1)
+          status: "open-debt"
         - id: "DP-AUTOSAR-022"
           rule: "misra-c2023-10.7"
           scope: "src/bsw/mcal/flash/**"
@@ -899,14 +702,16 @@ misra:
         - id: "DP-AUTOSAR-026"
           rule: "misra-c2023-11.9"
           scope: "src/**"
-          # 计数绑定偏差: 广域豁免必须写明"净残值"(仅由本偏差单独豁免的条数),
-          # 其他偏差也覆盖的文件不计入; 残值变化 → gate 直接失败 (exit 5),
-          # 强制重新复核。实测: 1454 条 11.9 中 1023 条已由模块级偏差豁免, 净残值 431。
-          occurrences: 431
+          # 2026-12-24 (P0-5/T5.1 第三方验收): 由 approved 降级为 open-debt。
+          # 原因: `src/**` 属通配范围, 即使绑定 occurrences 也能一次性豁免整条规则
+          # (实证: 插入任意 rule + occurrences 即 PASS), 门禁已禁止一切通配偏差。
+          # 债务口径: 1470 条 11.9 中 1018 条由模块级偏差豁免, 余 452 条计入 required;
+          #           这 452 条登记为待清理债务 (逐文件收窄或修代码), 不参与豁免。
+          occurrences: 452
           reason: "Toolchain defines NULL as 0; cppcheck flags ptr=NULL/ptr==NULL. NULL is the only permitted null pointer constant per MISRA C:2023 Rule 11.9. cppcheck false positive due to C compiler NULL definition."
           expiry: "2027-07-21"
           approved_by: "Safety Manager"
-          status: "approved"
+          status: "open-debt"
       advisory_violations:
         - rule: "misra-c2023-15.5"
           reason: "accepted pattern - see DP-AUTOSAR-001"

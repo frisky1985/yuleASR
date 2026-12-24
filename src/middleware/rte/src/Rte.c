@@ -28,7 +28,6 @@
 #include "string.h"
 
 /* Provided by Rte_SwcPortApi.c - connects all configured SWC ports */
-extern void Rte_SwcPortApi_ConnectAllPorts(void);
 
 /*==================================================================================================
 *                                  LOCAL CONSTANT DEFINITIONS

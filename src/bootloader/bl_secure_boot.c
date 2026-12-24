@@ -945,7 +945,7 @@ bl_secure_boot_error_t bl_secure_boot_verify_strict(
     }
 
     const uint8_t *payload = firmware_data + FIRMWARE_HEADER_SIZE;
-    uint32_t payload_size = firmware_size - FIRMWARE_HEADER_SIZE;
+    uint32_t payload_size = (uint32_t)(firmware_size - FIRMWARE_HEADER_SIZE);
 
     /* 步骤①: 签名验证 — 版本号在签名内容内 */
     result = bl_secure_boot_verify_signature_bound(
@@ -1040,7 +1040,7 @@ bl_secure_boot_error_t bl_secure_boot_verify(
         result = bl_secure_boot_verify_hash(
             ctx,
             firmware_data + FIRMWARE_HEADER_SIZE,
-            firmware_size - FIRMWARE_HEADER_SIZE,
+            (uint32_t)(firmware_size - FIRMWARE_HEADER_SIZE),
             header.hash,
             header.hash_type
         );
@@ -1055,7 +1055,7 @@ bl_secure_boot_error_t bl_secure_boot_verify(
         result = bl_secure_boot_verify_signature(
             ctx,
             firmware_data + FIRMWARE_HEADER_SIZE,
-            firmware_size - FIRMWARE_HEADER_SIZE,
+            (uint32_t)(firmware_size - FIRMWARE_HEADER_SIZE),
             header.signature,
             header.sign_type
         );
@@ -1189,7 +1189,7 @@ const char* bl_secure_boot_version_to_string(
     }
     
     /* 版本格式: major(8).minor(8).patch(16) */
-    uint8_t major = (version >> 24) & 0xFFU;
+    uint8_t major = (uint8_t)((version >> 24) & 0xFFU);
     uint8_t minor = (version >> 16) & 0xFFU;
     uint16_t patch = version & 0xFFFFU;
     

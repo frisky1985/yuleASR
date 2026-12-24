@@ -6,16 +6,22 @@ on:
     paths:
       - '**.c'
       - '**.h'
-      - 'tools/misra/**'
+      # 2026-12-24 (第二轮验收 N5): 改门禁脚本/加抑制也必须触发, 否则"门禁自身的改动"
+      # 永远不经过门禁验证。
+      - '.cppcheck_suppressions'
+      - '.yuleosh/**'
+      - 'tools/**'
       - '.github/workflows/misra-check.yml'
       - '.misra_config'
-      - '.yuleosh/ci-config.yaml'
   pull_request:
     branches: [ master, develop ]
     paths:
       - '**.c'
       - '**.h'
-      - 'tools/misra/**'
+      - '.cppcheck_suppressions'
+      - '.yuleosh/**'
+      - 'tools/**'
+      - '.github/workflows/misra-check.yml'
 
 env:
   BUILD_TYPE: Release
@@ -161,14 +167,23 @@ jobs:
           try:
               tree = ET.parse(report_file)
               root = tree.getroot()
-          except:
-              print("Could not parse cppcheck report")
-              sys.exit(0)
+          except Exception as exc:
+              # 2026-12-24 (第二轮验收 N5): 解析失败曾 exit 0 = "解析不了就算通过"
+              print(f"FAIL: cannot parse cppcheck report: {exc}")
+              sys.exit(1)
           
           errors = root.findall('.//error')
           
           # MISRA C:2023 rule severity classification
           # Required rules (must pass with deviation permits)
+          #
+          # ⚠️ 2026-12-24 (第二轮验收 E5): 本表是**旧版增量预检**自维护的分级清单,
+          # 与权威门禁不同源 (权威: yuleosh-ci job 的 misra_full_scan.py --gate +
+          # ci-config.yaml 的 deviations)。已知缺口: 10.5 / 21.16 / 21.5 / 21.7 /
+          # 21.9 / 22.8 / 22.9 未列入 —— 其中 10.5 为 Advisory, 其余需按 MISRA
+          # C:2023 官方严重度表逐条核对后再补, 不得凭印象填。补齐前:
+          #   - 阻断结论只能来自 yuleosh-ci job (它覆盖全树 + 读 approve 偏差 + ratchet);
+          #   - 本表仅用于"改动的单个 .c 文件"的快速回显。
           C2023_REQUIRED_RULES = [
               '1.1', '1.2', '1.3', '1.4', '2.1', '2.2', '2.6', '2.7',
               '3.1', '3.2',
@@ -359,7 +374,10 @@ jobs:
   yuleosh-ci:
     runs-on: ubuntu-latest
     needs: detect-changes
-    if: needs.detect-changes.outputs.c_files != ''
+    # 2026-12-24 (第三轮验收 N5): 原先只在"改动含 .c/.h"时运行, 于是改
+    # ci-config.yaml (偏差/阈值) 或 misra_full_scan.py 时权威门禁被整段跳过 ——
+    # 门禁自身的改动反而不过门禁。workflow 的 paths 已过滤触发面, 这里一律执行。
+    if: needs.detect-changes.result == 'success'
     
     steps:
       - uses: actions/checkout@v7
@@ -371,6 +389,13 @@ jobs:
           if [ -f ".yuleosh/yuleosh" ]; then
             chmod +x .yuleosh/yuleosh
           fi
+
+      - name: Gate regression tests (pytest)
+        # 2026-12-24 (第二轮验收 N8): 门禁语义的回归护栏此前只在本地跑,
+        # "把 catch-all 判定改回去"这类回退 CI 不会报警。这里纳入 CI。
+        run: |
+          pip install -q pytest pyyaml
+          python3 -m pytest tests/e2e/test_misra_ci.py tests/e2e/test_coverage_gate.py -q
 
       - name: Run yuleOSH MISRA Check (authoritative hard gate)
         run: |
@@ -434,7 +459,7 @@ jobs:
           
           - **From:** MISRA C:2012 → **To:** MISRA C:2023
           - **Migration Date:** __MIGRATION_DATE__
-          - **Baseline (2026-10-31, 405 files):** 1547 total / 58 required; NULL false positives bound by DP-AUTOSAR-026 = 431 net residual (occurrences=431)
+          - **Baseline (2026-12-24, 446 files, cppcheck 2.13.0):** 1588 total / 538 required; DP-AUTOSAR-026 (`src/**`, 11.9) demoted to open-debt — catch-all deviations are rejected outright
           - **Gate:** `misra_full_scan.py --gate` (evidence validity + ratchet baseline)
           
           ## Quick Links

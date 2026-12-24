@@ -40,7 +40,6 @@ static boolean Nm_ModuleInitialized = FALSE;
 
 /* Version Info */
 #define NM_VENDOR_ID                      0x0001
-#define NM_INSTANCE_ID                    0x00
 
 /** @req SWS_Nm_00001 */
 void Nm_Init(const Nm_ConfigType* ConfigPtr)

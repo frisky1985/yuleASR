@@ -107,7 +107,7 @@ static void generate_guid(rtps_guid_t *guid, const rtps_guid_prefix_t prefix,
                           uint32_t entity_kind, uint32_t entity_id)
 {
     (void)memcpy(guid->prefix, prefix, RTPS_GUID_PREFIX_SIZE);
-    guid->entity_id[0] = (entity_kind >> 24) & 0xFFU;
+    guid->entity_id[0] = (uint8_t)((entity_kind >> 24) & 0xFFU);
     guid->entity_id[1] = (entity_kind >> 16) & 0xFFU;
     guid->entity_id[2] = (entity_kind >> 8) & 0xFFU;
     guid->entity_id[3] = entity_id & 0xFFU;
@@ -174,8 +174,8 @@ eth_status_t dds_runtime_init(const dds_runtime_config_t *config)
     rtps_discovery_config_t discovery_config = {
         .type = RTPS_DISCOVERY_TYPE_SIMPLE,
         .domain_id = DDS_DEFAULT_DOMAIN_ID,
-        .max_participants = g_runtime.config.max_participants,
-        .max_endpoints_per_participant = g_runtime.config.max_endpoints,
+        .max_participants = (unsigned char)(g_runtime.config.max_participants),
+        .max_endpoints_per_participant = (unsigned char)(g_runtime.config.max_endpoints),
         .autosar_mode = g_runtime.config.autosar_mode,
         .deterministic_window_ms = g_runtime.config.deterministic_window_ms,
         .enable_fast_startup = g_runtime.config.enable_fast_startup,

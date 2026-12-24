@@ -295,7 +295,7 @@ void test_double_bit_error_statistics(void)
     /* Inject and detect several double-bit errors */
     for (int i = 0; i < 5; i++) {
         uint32_t corrupted_data = original_data;
-        inject_double_bit_error_uint32(&corrupted_data, i * 2, i * 2 + 1);
+        inject_double_bit_error_uint32(&corrupted_data, (uint8_t)(i * 2), (uint8_t)(i * 2 + 1));
         
         EccEncoder_Encode32(original_data, &ecc_code);
         EccChecker_Check32(corrupted_data, ecc_code, &result);

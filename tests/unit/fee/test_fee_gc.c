@@ -8,7 +8,9 @@
  *       + GC 优先于正常 job
  */
 
+#ifndef UNIT_TEST
 #define UNIT_TEST
+#endif
 #include "Fee.h"
 #include "Fls.h"
 #include "Det.h"
@@ -88,7 +90,7 @@ extern uint8              FeeTest_FlsReadFillByte;
 /*==================================================================================================
  *                                    SETUP
  *================================================================================================*/
-extern const Fee_ConfigType Fee_Config;
+/* Fee_Config 的原型由 Fee.h 提供 */
 
 /** 构造 IsGcNeeded=TRUE + FindActive + FindFree 都能找到的 sector 布局 */
 static void setup_gc_scarcity(void)

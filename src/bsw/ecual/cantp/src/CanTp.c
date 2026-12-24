@@ -771,7 +771,7 @@ Std_ReturnType CanTp_Transmit(PduIdType CanTpTxSduId, const PduInfoType* CanTpTx
     }
     #endif
 
-    uint16 dataLength = CanTpTxInfoPtr->SduLength;
+    uint16 dataLength = (uint16)(CanTpTxInfoPtr->SduLength);
 
     if (dataLength == 0U) {
         return E_NOT_OK;

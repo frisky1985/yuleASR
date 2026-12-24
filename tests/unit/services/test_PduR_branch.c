@@ -16,6 +16,12 @@
 #include "PduR_Cfg.h"
 #include "Det.h"
 
+/* ── Include PduR source directly to access STATIC functions ─────────────── */
+/* 必须在 mock 定义之前包含: PduR.c 里声明了 CanIf/Com/Dcm 的下层原型,
+ * 若先定义 mock 再包含, 原型会被判为 -Wredundant-decls。 */
+#include "PduR.c"
+#include "PduR_Lcfg.c"
+
 /* ── Det mock tracking ───────────────────────────────────────────────────── */
 static uint16 det_last_error = 0xFFFF;
 static uint8  det_last_api_id = 0xFF;
@@ -119,10 +125,6 @@ Std_ReturnType Dcm_TriggerTransmit(PduIdType TxPduId, PduInfoType* PduInfoPtr)
     mock_Dcm_TriggerTransmit_Count++;
     return E_OK;
 }
-
-/* ── Include PduR source directly to access STATIC functions ─────────────── */
-#include "PduR.c"
-#include "PduR_Lcfg.c"
 
 /* ── Custom test routing configurations ──────────────────────────────────── */
 static uint8 test_sdu_buf[64];

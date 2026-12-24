@@ -32,6 +32,7 @@
 #define SRP_E_PARAM_STREAM          0x30U
 #define SRP_E_NO_RESOURCES          0x40U
 
+#undef SRP_MAX_STREAMS   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define SRP_MAX_STREAMS             16U
 
 typedef enum { SRP_INTERNAL_UNINIT = 0, SRP_INTERNAL_INIT } Srp_InternalStateType;

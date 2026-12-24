@@ -32,7 +32,6 @@
 
 /* Rte_Scheduler_MainFunction is defined in Rte_Scheduler.c but not exposed
  * through a public header - declare it here for the OS task loop. */
-extern void Rte_Scheduler_MainFunction(void);
 
 /*==================================================================================================
 *                                   LOCAL HELPERS

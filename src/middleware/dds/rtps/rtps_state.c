@@ -869,55 +869,55 @@ eth_status_t rtps_reader_sm_build_acknack(rtps_reader_state_machine_t *reader,
     pos += RTPS_ENTITY_ID_SIZE;
     
     /* ACK位图基准序列号 */
-    buffer[pos] = reader->next_expected_seq.high >> 24;
+    buffer[pos] = (uint8_t)(reader->next_expected_seq.high >> 24);
     pos++;
-    buffer[pos] = reader->next_expected_seq.high >> 16;
+    buffer[pos] = (uint8_t)(reader->next_expected_seq.high >> 16);
     pos++;
-    buffer[pos] = reader->next_expected_seq.high >> 8;
+    buffer[pos] = (uint8_t)(reader->next_expected_seq.high >> 8);
     pos++;
-    buffer[pos] = reader->next_expected_seq.high;
+    buffer[pos] = (uint8_t)(reader->next_expected_seq.high);
     pos++;
-    buffer[pos] = reader->next_expected_seq.low >> 24;
+    buffer[pos] = (uint8_t)(reader->next_expected_seq.low >> 24);
     pos++;
-    buffer[pos] = reader->next_expected_seq.low >> 16;
+    buffer[pos] = (uint8_t)(reader->next_expected_seq.low >> 16);
     pos++;
-    buffer[pos] = reader->next_expected_seq.low >> 8;
+    buffer[pos] = (uint8_t)(reader->next_expected_seq.low >> 8);
     pos++;
-    buffer[pos] = reader->next_expected_seq.low;
+    buffer[pos] = (uint8_t)(reader->next_expected_seq.low);
     pos++;
     
     /* 构建位图 */
     uint32_t num_bits = writer->missing_changes.num_bits;
-    buffer[pos] = num_bits >> 24;
+    buffer[pos] = (uint8_t)(num_bits >> 24);
     pos++;
-    buffer[pos] = num_bits >> 16;
+    buffer[pos] = (uint8_t)(num_bits >> 16);
     pos++;
-    buffer[pos] = num_bits >> 8;
+    buffer[pos] = (uint8_t)(num_bits >> 8);
     pos++;
-    buffer[pos] = num_bits;
+    buffer[pos] = (uint8_t)(num_bits);
     pos++;
     
     /* 位图数据 */
     uint32_t num_words = (unsigned int)(((unsigned int)(num_bits) + 31U)) / 32U;
     for (uint32_t i = 0; (i < num_words) && (i < 8U); i++) {
-        buffer[pos] = writer->missing_changes.bitmap[i] >> 24;
+        buffer[pos] = (uint8_t)(writer->missing_changes.bitmap[i] >> 24);
         pos++;
-        buffer[pos] = writer->missing_changes.bitmap[i] >> 16;
+        buffer[pos] = (uint8_t)(writer->missing_changes.bitmap[i] >> 16);
         pos++;
-        buffer[pos] = writer->missing_changes.bitmap[i] >> 8;
+        buffer[pos] = (uint8_t)(writer->missing_changes.bitmap[i] >> 8);
         pos++;
-        buffer[pos] = writer->missing_changes.bitmap[i];
+        buffer[pos] = (uint8_t)(writer->missing_changes.bitmap[i]);
         pos++;
     }
     
     /* ACKNACK计数 */
-    buffer[pos] = reader->acknack_count >> 24;
+    buffer[pos] = (uint8_t)(reader->acknack_count >> 24);
     pos++;
-    buffer[pos] = reader->acknack_count >> 16;
+    buffer[pos] = (uint8_t)(reader->acknack_count >> 16);
     pos++;
-    buffer[pos] = reader->acknack_count >> 8;
+    buffer[pos] = (uint8_t)(reader->acknack_count >> 8);
     pos++;
-    buffer[pos] = reader->acknack_count;
+    buffer[pos] = (uint8_t)(reader->acknack_count);
     pos++;
     
     *actual_len = pos;

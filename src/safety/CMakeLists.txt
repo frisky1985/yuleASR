@@ -7,6 +7,11 @@
 # default ON) gates the whole src/safety subtree from the top-level build.
 
 # RAM ECC module (SECDED)
+
+# ── T5.3: 全量 -Werror（告警即构建失败）────────────────────────────────────
+# 覆盖本目录及其后 add_subdirectory 的所有目标（生产库 + 本目录内单测）。
+# third_party/（mbedtls / FreeRTOS 上游代码）不在本仓库可修改范围内，不注入。
+add_compile_options(-Werror)
 option(ENABLE_SAFETY_RAM "Build safety RAM ECC module" ON)
 
 # NVM module — no nvm/ sub-directory exists in-tree (only ram/ + saferam/);

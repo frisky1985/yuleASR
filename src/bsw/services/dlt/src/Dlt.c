@@ -58,12 +58,10 @@ static Dlt_AppHandleType g_NextAppHandle = 1U;
 /**
  * @brief 链接期 context 配置表 (Dlt_Lcfg.c 定义)
  */
-extern const Dlt_ContextType Dlt_ContextConfig[DLT_MAX_CONTEXT_COUNT];
 
 /**
  * @brief 运行时 context 表 (Dlt_Lcfg.c 定义, Dlt_Init 时由配置表初始化)
  */
-extern Dlt_ContextType Dlt_RuntimeContext[DLT_MAX_CONTEXT_COUNT];
 
 /* ========================================================================== */
 /*                          API 函数实现                                       */
@@ -267,7 +265,7 @@ Std_ReturnType Dlt_SendLogMessage(
 
     /* 添加时间戳和会话ID */
 #if (DLT_TIMESTAMP_ENABLED == STD_ON)
-    header.timestamp = Dlt_GetTimestampUs();
+    header.timestamp = (uint32)(Dlt_GetTimestampUs());
 #endif
 
 #if (DLT_SESSION_ID_ENABLED == STD_ON)
@@ -339,7 +337,7 @@ Std_ReturnType Dlt_SendTraceMessage(
 
     /* 添加时间戳和会话ID */
 #if (DLT_TIMESTAMP_ENABLED == STD_ON)
-    header.timestamp = Dlt_GetTimestampUs();
+    header.timestamp = (uint32)(Dlt_GetTimestampUs());
 #endif
 
 #if (DLT_SESSION_ID_ENABLED == STD_ON)
@@ -540,7 +538,7 @@ void Dlt_BuildMessageHeader(
     /* 填充应用 ID (安全复制，防止溢出) */
     const char* appId = appEntry->info.appId;
     if (appId != NULL_PTR) {
-        uint32 appIdLen = strlen(appId);
+        uint32 appIdLen = (uint32)(strlen(appId));
         if (appIdLen > 4U) {
             appIdLen = 4U;
         }

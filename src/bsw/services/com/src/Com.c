@@ -62,7 +62,7 @@
         if (Value) { \
             (ByteArray)[byteIdx] |= (1U << bitIdx); \
         } else { \
-            (ByteArray)[byteIdx] &= ~(1U << bitIdx); \
+            (ByteArray)[byteIdx] &= (uint8)(~(1U << bitIdx)); \
         } \
     } while(0)
 
@@ -207,7 +207,7 @@ STATIC void Com_PackSignal(const Com_SignalConfigType* SignalPtr, const void* Si
 
             for (i = 0U; i < bitSize; i++)
             {
-                uint16 byteIdx = startByte + ((startBit + i) / 8U);
+                uint16 byteIdx = (uint16)(startByte + ((startBit + i) / 8U));
                 uint8 bitIdx = (startBit + i) % 8U;
                 uint8 bitValue = (value >> i) & 0x01U;
 
@@ -217,7 +217,7 @@ STATIC void Com_PackSignal(const Com_SignalConfigType* SignalPtr, const void* Si
                 }
                 else
                 {
-                    IPduDataPtr[byteIdx] &= ~(1U << bitIdx);
+                    IPduDataPtr[byteIdx] &= (uint8)(~(1U << bitIdx));
                 }
             }
         }
@@ -228,7 +228,7 @@ STATIC void Com_PackSignal(const Com_SignalConfigType* SignalPtr, const void* Si
 
             for (i = 0U; i < bitSize; i++)
             {
-                uint16 byteIdx = startByte + ((startBit + i) / 8U);
+                uint16 byteIdx = (uint16)(startByte + ((startBit + i) / 8U));
                 uint8 bitIdx = 7U - ((startBit + i) % 8U);
                 uint8 bitValue = (value >> (bitSize - 1U - i)) & 0x01U;
 
@@ -238,7 +238,7 @@ STATIC void Com_PackSignal(const Com_SignalConfigType* SignalPtr, const void* Si
                 }
                 else
                 {
-                    IPduDataPtr[byteIdx] &= ~(1U << bitIdx);
+                    IPduDataPtr[byteIdx] &= (uint8)(~(1U << bitIdx));
                 }
             }
         }
@@ -301,7 +301,7 @@ STATIC void Com_UnpackSignal(const Com_SignalConfigType* SignalPtr, const uint8*
 
             for (i = 0U; i < bitSize; i++)
             {
-                uint16 byteIdx = startByte + ((startBit + i) / 8U);
+                uint16 byteIdx = (uint16)(startByte + ((startBit + i) / 8U));
                 uint8 bitIdx = (startBit + i) % 8U;
                 uint8 bitValue = (IPduDataPtr[byteIdx] >> bitIdx) & 0x01U;
 
@@ -315,7 +315,7 @@ STATIC void Com_UnpackSignal(const Com_SignalConfigType* SignalPtr, const uint8*
 
             for (i = 0U; i < bitSize; i++)
             {
-                uint16 byteIdx = startByte + ((startBit + i) / 8U);
+                uint16 byteIdx = (uint16)(startByte + ((startBit + i) / 8U));
                 uint8 bitIdx = 7U - ((startBit + i) % 8U);
                 uint8 bitValue = (IPduDataPtr[byteIdx] >> bitIdx) & 0x01U;
 
@@ -1096,8 +1096,8 @@ void Com_RxIndication(PduIdType RxPduId, const PduInfoType* PduInfoPtr)
         /* Copy received data to IPDU buffer */
         if (PduInfoPtr->SduDataPtr != NULL_PTR)
         {
-            uint16 copyLength = (PduInfoPtr->SduLength < COM_MAX_IPDU_BUFFER_SIZE) ?
-                                PduInfoPtr->SduLength : COM_MAX_IPDU_BUFFER_SIZE;
+            uint16 copyLength = (uint16)((PduInfoPtr->SduLength < COM_MAX_IPDU_BUFFER_SIZE) ?
+                                PduInfoPtr->SduLength : COM_MAX_IPDU_BUFFER_SIZE);
 
             (void)memcpy(Com_InternalState.IPduBuffer[RxPduId], PduInfoPtr->SduDataPtr, copyLength);
 
@@ -1289,7 +1289,7 @@ void Com_SetIpduGroup(Com_IpduGroupVector ipduGroupVector, Com_IpduGroupIdType i
 void Com_ClearIpduGroup(Com_IpduGroupVector ipduGroupVector, Com_IpduGroupIdType ipduGroupId){
     if (ipduGroupId < COM_NUM_OF_IPDU_GROUPS)
     {
-        ipduGroupVector[ipduGroupId / 8U] &= ~(1U << (ipduGroupId % 8U));
+        ipduGroupVector[ipduGroupId / 8U] &= (uint8)(~(1U << (ipduGroupId % 8U)));
     }
 }
 

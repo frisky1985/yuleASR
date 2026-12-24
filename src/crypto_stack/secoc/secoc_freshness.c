@@ -421,7 +421,7 @@ secoc_status_t secoc_freshness_verify_trip(secoc_freshness_manager_t *mgr,
     entry->rx_count++;
     
     /* 解析收到的Freshness值 */
-    uint32_t received_trip = (freshness >> 32) & 0xFFFFFFFF;
+    uint32_t received_trip = (uint32_t)((freshness >> 32) & 0xFFFFFFFF);
     uint32_t received_reset = (freshness >> 24) & 0xFFU;
     uint64_t received_counter = freshness & 0xFFFFFFU;
     
@@ -676,7 +676,7 @@ secoc_status_t secoc_freshness_force_sync(secoc_freshness_manager_t *mgr, uint32
     entry->synchronized = false;
     
     /* 触发同步请求回调 */
-    if ((mgr->on_sync_request) != 0U) {
+    if ((mgr->on_sync_request) != NULL) {
         secoc_sync_request_t request;
         (void)secoc_freshness_create_sync_request(mgr, pdu_id, &request);
         mgr->on_sync_request(pdu_id, &request);
@@ -819,10 +819,10 @@ void secoc_freshness_get_stats(secoc_fv_entry_t *entry,
         return;
     }
     
-    if ((tx_count) != 0U) { *tx_count = entry->tx_count; }
-    if ((rx_count) != 0U) { *rx_count = entry->rx_count; }
-    if ((sync_count) != 0U) { *sync_count = entry->sync_count; }
-    if ((replay_count) != 0U) { *replay_count = entry->replay_count; }
+    if ((tx_count) != NULL) { *tx_count = entry->tx_count; }
+    if ((rx_count) != NULL) { *rx_count = entry->rx_count; }
+    if ((sync_count) != NULL) { *sync_count = entry->sync_count; }
+    if ((replay_count) != NULL) { *replay_count = entry->replay_count; }
 }
 
 const char* secoc_freshness_state_str(secoc_fv_state_t state) {

@@ -73,13 +73,13 @@ uint16_t Tel_RB_GetUsed(const TelRingBuffer_t *rb) {
     if (write >= read) {
         return write - read;
     } else {
-        return rb->capacity - read + write;
+        return (uint16_t)(rb->capacity - read + write);
     }
 }
 
 uint16_t Tel_RB_GetFree(const TelRingBuffer_t *rb) {
     if (!rb) return 0;
-    return rb->capacity - Tel_RB_GetUsed(rb) - 1;
+    return (uint16_t)(rb->capacity - Tel_RB_GetUsed(rb) - 1U);
 }
 
 bool Tel_RB_Write(TelRingBuffer_t *rb, const uint8_t *data, uint8_t len) {
@@ -94,12 +94,12 @@ bool Tel_RB_Write(TelRingBuffer_t *rb, const uint8_t *data, uint8_t len) {
     
     /* 写入长度字节 */
     rb->buffer[rb->write_idx] = len;
-    rb->write_idx = (rb->write_idx + 1) % rb->capacity;
+    rb->write_idx = (uint16_t)((rb->write_idx + 1U) % rb->capacity);
     
     /* 写入数据 */
     for (uint8_t i = 0; i < len; i++) {
         rb->buffer[rb->write_idx] = data[i];
-        rb->write_idx = (rb->write_idx + 1) % rb->capacity;
+        rb->write_idx = (uint16_t)((rb->write_idx + 1U) % rb->capacity);
     }
     
     Tel_Platform_MemoryBarrier();
@@ -119,16 +119,16 @@ bool Tel_RB_Read(TelRingBuffer_t *rb, uint8_t *data, uint8_t max_len, uint8_t *a
     }
     
     uint8_t len = rb->buffer[rb->read_idx];
-    rb->read_idx = (rb->read_idx + 1) % rb->capacity;
+    rb->read_idx = (uint16_t)((rb->read_idx + 1U) % rb->capacity);
     
     uint8_t to_read = TEL_MIN(len, max_len);
     for (uint8_t i = 0; i < to_read; i++) {
         data[i] = rb->buffer[rb->read_idx];
-        rb->read_idx = (rb->read_idx + 1) % rb->capacity;
+        rb->read_idx = (uint16_t)((rb->read_idx + 1U) % rb->capacity);
     }
     
     for (uint8_t i = to_read; i < len; i++) {
-        rb->read_idx = (rb->read_idx + 1) % rb->capacity;
+        rb->read_idx = (uint16_t)((rb->read_idx + 1U) % rb->capacity);
     }
     
     *actual_len = to_read;
@@ -203,12 +203,12 @@ TelStatus_t Tel_LogEvent(TelModuleId_t module, uint8_t event_id,
 #if TEL_ENABLE_TIMESTAMP
     uint32_t now = Tel_Platform_GetTickMs();
     uint16_t relative = (uint16_t)(now - s_tel_state.base_timestamp);
-    event.header.ts_lo = relative & 0xFF;
+    event.header.ts_lo = (uint8_t)(relative & 0xFFU);
     
     if (relative > 255) {
         TelEvent_t ts_event;
         ts_event.header.event_id = 0xFF;
-        ts_event.header.ts_lo = (relative >> 8) & 0xFF;
+        ts_event.header.ts_lo = (uint8_t)((relative >> 8) & 0xFFU);
         (void)Tel_RB_Write(&s_tel_state.ring_buffer, (uint8_t*)&ts_event, 2);
         
         s_tel_state.base_timestamp = now;
@@ -228,8 +228,8 @@ TelStatus_t Tel_LogEvent(TelModuleId_t module, uint8_t event_id,
     
     if (written) {
         s_tel_state.stats.total_events++;
-        s_tel_state.stats.avg_event_size = 
-            ((s_tel_state.stats.avg_event_size * 7) + total_len) / 8;
+        s_tel_state.stats.avg_event_size =
+            (uint8_t)(((s_tel_state.stats.avg_event_size * 7U) + total_len) / 8U);
     } else {
         s_tel_state.stats.dropped_events++;
         return TEL_ERROR_BUFFER_FULL;
@@ -250,10 +250,10 @@ TelStatus_t Tel_LogState(TelModuleId_t module, uint8_t event_id, TelLevel_t leve
 
 TelStatus_t Tel_LogMetric(TelModuleId_t module, uint8_t event_id, TelLevel_t level, uint32_t value) {
     uint8_t data[4] = {
-        (value >> 24) & 0xFF,
-        (value >> 16) & 0xFF,
-        (value >> 8) & 0xFF,
-        value & 0xFF
+        (uint8_t)((value >> 24) & 0xFFU),
+        (uint8_t)((value >> 16) & 0xFFU),
+        (uint8_t)((value >> 8) & 0xFFU),
+        (uint8_t)(value & 0xFFU)
     };
     return Tel_LogEvent(module, event_id, level, data, 4);
 }

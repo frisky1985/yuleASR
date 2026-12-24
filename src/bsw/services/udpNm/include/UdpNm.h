@@ -148,7 +148,6 @@ typedef uint16 UdpNm_TimerType;
 #define UDPNM_PDU_BYTE_USER_DATA_END        (0x07U)
 
 /* Default PDU Length */
-#define UDPNM_PDU_LENGTH                    (0x08U)
 
 /*==================================================================================================
 *                                    CHANNEL CONFIGURATION TYPE

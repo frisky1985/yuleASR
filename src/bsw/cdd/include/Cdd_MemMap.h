@@ -34,9 +34,15 @@
 #ifndef CDD_MEMMAP_H
 #define CDD_MEMMAP_H
 
+/* `#pragma section` 是 AUTOSAR MemMap 的目标编译器 (Tasking/GHS) 专用写法;
+ * 主机 GCC 在 -Werror 下会因未知 pragma 阻断, 故与 clang 分支一样在本头文件
+ * 范围内抑制 (不外溢到调用方)。 */
 #if defined(__clang__)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wunknown-pragmas"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunknown-pragmas"
 #endif
 
 /*==================================================================================================
@@ -381,6 +387,8 @@ extern "C" {
 
 #if defined(__clang__)
 #pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
 #endif
 
 #endif /* CDD_MEMMAP_H */

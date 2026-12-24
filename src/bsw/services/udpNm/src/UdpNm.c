@@ -174,7 +174,7 @@ static void UdpNm_DecrementTimer(UdpNm_TimerType *Timer)
 {
     if (*Timer >= UDPNM_MAIN_FUNCTION_PERIOD)
     {
-        *Timer -= UDPNM_MAIN_FUNCTION_PERIOD;
+        *Timer -= (UdpNm_TimerType)UDPNM_MAIN_FUNCTION_PERIOD;
     }
     else
     {

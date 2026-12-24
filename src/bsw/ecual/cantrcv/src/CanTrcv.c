@@ -74,7 +74,7 @@ static void CanTrcv_HwSetMode(uint8 channelIndex, CanTrcv_TrcvModeType Mode)
                 if (ChCfg->PinConfig.StbPin != DIO_INVALID_CHANNEL)
                 {
                     Dio_WriteChannel(ChCfg->PinConfig.StbPin, 
-                        ChCfg->PinConfig.StbPinInverted ? STD_LOW : STD_HIGH);
+                        (Dio_LevelType)(ChCfg->PinConfig.StbPinInverted ? STD_LOW : STD_HIGH));
                 }
                 /* EN pin HIGH */
                 if (ChCfg->PinConfig.EnPin != DIO_INVALID_CHANNEL)

@@ -31,7 +31,7 @@ static uint8 CalculateClassicChecksum(const uint8* DataPtr, uint8 Length)
     for (i = 0; i < Length; i++) {
         Sum += DataPtr[i];
         if (Sum >= 256U) {
-            Sum -= 255U;
+            Sum -= (uint16)(255U);
         }
     }
     
@@ -50,7 +50,7 @@ static uint8 CalculateEnhancedChecksum(uint8 Pid, const uint8* DataPtr, uint8 Le
     for (i = 0; i < Length; i++) {
         Sum += DataPtr[i];
         if (Sum >= 256U) {
-            Sum -= 255U;
+            Sum -= (uint16)(255U);
         }
     }
     

@@ -97,6 +97,9 @@ static uint32_t ref_crc32(const uint8_t* data, uint32_t len)
 
 static uint32_t mock_DetCalls = 0u;
 
+/* 先取公共头原型再定义 mock (被 #include 的 NvM.c 会再次引入 Det.h) */
+#include "Det.h"
+
 Std_ReturnType Det_ReportError(uint16 ModuleId, uint8 InstanceId, uint8 ApiId, uint8 ErrorId)
 {
     (void)ModuleId;

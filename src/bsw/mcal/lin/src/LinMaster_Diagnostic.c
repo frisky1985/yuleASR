@@ -166,7 +166,7 @@ static LinMaster_Diag_StatusType LinMaster_Diag_ProcessResponse(const uint8* Dat
     DiagRuntime.PendingResponse.Nrc = 0;
     
     if (Length > 1U) {
-        uint16 dataLen = Length - 1U;
+        uint16 dataLen = (uint16)(Length - 1U);
         if (dataLen > LINMASTER_DIAG_MAX_BUFFER_SIZE) {
             dataLen = LINMASTER_DIAG_MAX_BUFFER_SIZE;
         }

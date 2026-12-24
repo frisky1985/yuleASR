@@ -114,7 +114,7 @@ static inline Std_ReturnType safe_strcpy(char* dest, const char* src, uint32_t d
     }
     dest[i] = '\0';
     
-    return (src[i] == '\0') ? E_OK : E_NOT_OK;
+    return (Std_ReturnType)((src[i] == '\0') ? E_OK : E_NOT_OK);
 }
 
 /**
@@ -126,7 +126,7 @@ static inline Std_ReturnType safe_strcat(char* dest, const char* src, uint32_t d
         return E_NOT_OK;
     }
     
-    uint32_t destLen = strlen(dest);
+    uint32_t destLen = (uint32_t)strlen(dest);
     if (destLen >= destSize - 1) {
         return E_NOT_OK;
     }

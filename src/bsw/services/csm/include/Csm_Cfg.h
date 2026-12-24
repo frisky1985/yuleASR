@@ -170,7 +170,6 @@ extern uint32 Csm_Cfg_GetTimestamp(void);
 /**
  * @brief 默认配置
  */
-extern const Csm_ConfigType Csm_Config;
 
 #define CSM_STOP_SEC_CONFIG_DATA_UNSPECIFIED
 #include "Csm_MemMap.h"

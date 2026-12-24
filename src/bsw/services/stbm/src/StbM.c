@@ -146,7 +146,7 @@ STATIC StbM_VirtualLocalTimeType StbM_GetVirtualLocalTime(uint8 timeBaseId)
     /* Get time from Ethernet hardware timestamp */
     if (StbM_FindTimeBaseConfig(timeBaseId, &configPtr) == E_OK)
     {
-        if (Eth_GetCurrentTime(configPtr->ethControllerId, &ethTimeStamp, &ethStatus) == E_OK)
+        if (Eth_GetCurrentTime((uint8)(configPtr->ethControllerId), &ethTimeStamp, &ethStatus) == E_OK)
         {
             /* Convert Eth_TimeStampType to VirtualLocalTimeType */
             localTime = ((StbM_VirtualLocalTimeType)ethTimeStamp.seconds * STBM_NS_PER_SECOND) +

@@ -187,7 +187,7 @@ Std_ReturnType J1939Tp_Transmit(PduIdType TxSduId, const PduInfoType* TxInfoPtr)
                         if (J1939Tp_ConfigPtr->Connections[j].SduId == TxSduId) {
                             /* Initialize channel for transmission */
                             J1939Tp_TxChannels[i].State = J1939TP_STATE_RTS_TX;
-                            J1939Tp_TxChannels[i].TotalBytes = TxInfoPtr->SduLength;
+                            J1939Tp_TxChannels[i].TotalBytes = (uint16)(TxInfoPtr->SduLength);
                             J1939Tp_TxChannels[i].PacketsToSend = (uint16)((TxInfoPtr->SduLength + 6U) / 7U);
                             J1939Tp_TxChannels[i].SeqNumber = 1U;
                             J1939Tp_TxChannels[i].SentBytes = 0U;

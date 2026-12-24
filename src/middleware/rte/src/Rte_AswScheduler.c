@@ -169,14 +169,9 @@ STATIC const Rte_AswComponentEntryType Rte_AswComponentTable[SWC_ID_COUNT] = {
 *                                  EXTERNAL SCHEDULER API DECLARATIONS
 *
 * These functions are implemented in Rte_Scheduler.c and called by the ASW scheduler
-* to register components as periodic tasks.
+* to register components as periodic tasks.  The prototypes are declared once in
+* Rte.h (included above); repeating them here produced redundant redeclarations.
 ==================================================================================================*/
-extern void Rte_Scheduler_Init(void);
-extern void Rte_Scheduler_Start(void);
-extern void Rte_Scheduler_Stop(void);
-extern Std_ReturnType Rte_SchedulerCreateTask(uint8 taskId, uint8 priority,
-                                              uint32 periodMs,
-                                              void (*entryPoint)(void));
 
 /*==================================================================================================
 *                                  GLOBAL FUNCTIONS
@@ -265,7 +260,7 @@ Rte_StatusType Rte_AswScheduler_Stop(void)
     /* Deinitialize all components in reverse order */
     for (i = SWC_ID_COUNT; i > 0U; i--)
     {
-        uint8 idx = i - 1U;
+        uint8 idx = (uint8)(i - 1U);
         if (Rte_AswComponentTable[idx].Deinit != NULL_PTR)
         {
             Rte_AswComponentTable[idx].Deinit();

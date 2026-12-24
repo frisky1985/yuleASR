@@ -324,6 +324,7 @@ static const MemIf_BlockConfigType MemIf_FeeBlockConfig[] = {
     {4,  1024, MEMIF_FEE_DEVICE_INDEX, FALSE},   /* Block 4: 1KB */
 };
 
+#undef MEMIF_FEE_NUM_BLOCKS   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define MEMIF_FEE_NUM_BLOCKS    (sizeof(MemIf_FeeBlockConfig) / sizeof(MemIf_BlockConfigType))
 #endif
 
@@ -337,6 +338,7 @@ static const MemIf_BlockConfigType MemIf_EaBlockConfig[] = {
     {4,  128,  MEMIF_EA_DEVICE_INDEX, FALSE},    /* Block 4: 128 bytes */
 };
 
+#undef MEMIF_EA_NUM_BLOCKS   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define MEMIF_EA_NUM_BLOCKS     (sizeof(MemIf_EaBlockConfig) / sizeof(MemIf_BlockConfigType))
 #endif
 

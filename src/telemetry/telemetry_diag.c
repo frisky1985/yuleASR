@@ -29,7 +29,7 @@ static Std_ReturnType Tel_Diag_ReadU32Field(uint8_t *data, uint16_t max_len,
     if (max_len < 4U) {
         return E_NOT_OK;
     }
-    data[0] = (value >> 24) & 0xFFU;
+    data[0] = (uint8_t)((value >> 24) & 0xFFU);
     data[1] = (value >> 16) & 0xFFU;
     data[2] = (value >> 8) & 0xFFU;
     data[3] = value & 0xFFU;

@@ -210,7 +210,7 @@ static void rtps_discovery_match_endpoints(rtps_discovery_context_t *ctx,
                     endpoint->state = RTPS_DISCOVERY_STATE_MATCHED;
                     ctx->endpoints_matched++;
                     
-                    if ((ctx->on_endpoint_matched) != 0U) {
+                    if ((ctx->on_endpoint_matched) != NULL) {
                         ctx->on_endpoint_matched(endpoint, true);
                     }
                 }
@@ -276,7 +276,7 @@ static uint32_t serialize_participant_data(const rtps_participant_proxy_t *parti
     pos += 3U; /* padding */
     
     /* Available Builtin Endpoints */
-    buffer[pos] = (participant->available_builtin_endpoints >> 24) & 0xFFU;
+    buffer[pos] = (uint8_t)((participant->available_builtin_endpoints >> 24) & 0xFFU);
     pos++;
     buffer[pos] = (participant->available_builtin_endpoints >> 16) & 0xFFU;
     pos++;
@@ -286,7 +286,7 @@ static uint32_t serialize_participant_data(const rtps_participant_proxy_t *parti
     pos++;
     
     /* Lease Duration */
-    buffer[pos] = (participant->lease_duration_ms >> 24) & 0xFFU;
+    buffer[pos] = (uint8_t)((participant->lease_duration_ms >> 24) & 0xFFU);
     pos++;
     buffer[pos] = (participant->lease_duration_ms >> 16) & 0xFFU;
     pos++;
@@ -489,7 +489,7 @@ eth_status_t rtps_discovery_handle_packet(rtps_discovery_context_t *ctx,
         ctx->participants = participant;
         ctx->participants_discovered++;
         
-        if ((ctx->on_participant_discovered) != 0U) {
+        if ((ctx->on_participant_discovered) != NULL) {
             ctx->on_participant_discovered(participant);
         }
     }
@@ -665,13 +665,13 @@ eth_status_t rtps_discovery_get_stats(rtps_discovery_context_t *ctx,
         return ETH_INVALID_PARAM;
     }
     
-    if ((participants_discovered) != 0U) {
+    if ((participants_discovered) != NULL) {
         *participants_discovered = ctx->participants_discovered;
     }
-    if ((endpoints_matched) != 0U) {
+    if ((endpoints_matched) != NULL) {
         *endpoints_matched = ctx->endpoints_matched;
     }
-    if ((time_elapsed_ms) != 0U) {
+    if ((time_elapsed_ms) != NULL) {
         /* 以最近一次 process 的时间为基准, 不引入额外时钟依赖 */
         uint64_t last = (ctx->last_process_timestamp > ctx->start_timestamp)
                             ? ctx->last_process_timestamp
@@ -698,9 +698,9 @@ uint16_t rtps_discovery_get_port(uint32_t domain_id,
                                   uint32_t participant_id,
                                   bool is_metatraffic)
 {
-    uint16_t port = RTPS_DISCOVERY_PORT_BASE +
+    uint16_t port = (uint16_t)(RTPS_DISCOVERY_PORT_BASE +
                     (domain_id * RTPS_DISCOVERY_PORT_DOMAIN_GAIN) +
-                    (participant_id * RTPS_DISCOVERY_PORT_PARTICIPANT_GAIN);
+                    (participant_id * RTPS_DISCOVERY_PORT_PARTICIPANT_GAIN));
     
     if (is_metatraffic) {
         port += 0U; /* 元数据单播 */
@@ -720,7 +720,7 @@ eth_status_t rtps_guid_prefix_generate(rtps_guid_prefix_t prefix,
     }
     
     /* 使用MAC地址和域ID生成唯一的GUID前缀 */
-    prefix[0] = (domain_id >> 24) & 0xFFU;
+    prefix[0] = (uint8_t)((domain_id >> 24) & 0xFFU);
     prefix[1] = (domain_id >> 16) & 0xFFU;
     prefix[2] = (domain_id >> 8) & 0xFFU;
     prefix[3] = domain_id & 0xFFU;
@@ -804,8 +804,8 @@ eth_status_t rtps_discovery_create_endpoint_data(rtps_discovery_context_t *ctx,
     pos += RTPS_ENTITY_ID_SIZE;
     
     /* 主题名称 */
-    uint32_t topic_len = strlen(endpoint->topic_name);
-    buffer[pos] = (topic_len >> 24) & 0xFFU;
+    uint32_t topic_len = (uint32_t)(strlen(endpoint->topic_name));
+    buffer[pos] = (uint8_t)((topic_len >> 24) & 0xFFU);
     pos++;
     buffer[pos] = (topic_len >> 16) & 0xFFU;
     pos++;
@@ -819,8 +819,8 @@ eth_status_t rtps_discovery_create_endpoint_data(rtps_discovery_context_t *ctx,
     while ((pos % 4U) != 0U) { buffer[pos] = 0; pos++; }
     
     /* 类型名称 */
-    uint32_t type_len = strlen(endpoint->type_name);
-    buffer[pos] = (type_len >> 24) & 0xFFU;
+    uint32_t type_len = (uint32_t)(strlen(endpoint->type_name));
+    buffer[pos] = (uint8_t)((type_len >> 24) & 0xFFU);
     pos++;
     buffer[pos] = (type_len >> 16) & 0xFFU;
     pos++;
@@ -833,7 +833,7 @@ eth_status_t rtps_discovery_create_endpoint_data(rtps_discovery_context_t *ctx,
     while ((pos % 4U) != 0U) { buffer[pos] = 0; pos++; }
     
     /* 可靠性 */
-    buffer[pos] = (endpoint->reliability_kind >> 24) & 0xFFU;
+    buffer[pos] = (uint8_t)((endpoint->reliability_kind >> 24) & 0xFFU);
     pos++;
     buffer[pos] = (endpoint->reliability_kind >> 16) & 0xFFU;
     pos++;
@@ -843,7 +843,7 @@ eth_status_t rtps_discovery_create_endpoint_data(rtps_discovery_context_t *ctx,
     pos++;
     
     /* 持久性 */
-    buffer[pos] = (endpoint->durability_kind >> 24) & 0xFFU;
+    buffer[pos] = (uint8_t)((endpoint->durability_kind >> 24) & 0xFFU);
     pos++;
     buffer[pos] = (endpoint->durability_kind >> 16) & 0xFFU;
     pos++;

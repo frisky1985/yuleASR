@@ -106,10 +106,7 @@ boolean Boot_Hsm_IsAvailable(void) { return FALSE; }
 #include <openssl/pem.h>
 #include <openssl/x509.h>
 #include <openssl/err.h>
-boolean Boot_Hsm_IsAvailable(void);
-Boot_Result Boot_Hsm_Random(uint8_t *b, uint32_t l);
-Boot_Result Boot_Hsm_VerifySignature(const uint8_t *h, const uint8_t *s, uint32_t k);
-Boot_Result Boot_Hsm_Init(void);
+/* Boot_Hsm_* 的原型由 HSM 公共头提供, 此处不再重复声明。 */
 
 /* Constant-time compare needed by Boot_Image.c */
 int32_t Boot_Verify_ConstantCmp(const uint8_t *a, const uint8_t *b, uint32_t len)
@@ -140,7 +137,7 @@ static int test_gen_keys(void)
     g_test_pubkey_len = i2d_PUBKEY(pkey, &p);
 
     FILE *f = fopen("/tmp/boot_test_priv.pem", "wb");
-    if ((f) != 0U) { PEM_write_PrivateKey(f, pkey, NULL_PTR, NULL_PTR, 0, NULL_PTR, NULL_PTR); fclose(f); }
+    if ((f) != NULL) { PEM_write_PrivateKey(f, pkey, NULL_PTR, NULL_PTR, 0, NULL_PTR, NULL_PTR); fclose(f); }
     EVP_PKEY_free(pkey);
     return (g_test_pubkey_len > 0U) ? 0 : -1;
 }
@@ -330,7 +327,7 @@ static void test_end_to_end(void)
 
     /* Create test app payload */
     uint8_t app[4096];
-    for (int i = 0U; i < 4096; i++) { app[i] = i & 0xFF; }
+    for (int i = 0U; i < 4096; i++) { app[i] = (uint8_t)(i & 0xFF); }
 
     /* Sign */
     uint8_t sig[64];
@@ -367,7 +364,7 @@ static void test_end_to_end(void)
     bib.anti_rollback_counter = 0;
     Boot_Flash_Write(BOOT_BIB_ADDR, (uint8_t*)&bib, sizeof(bib));
 
-    printf("  [WRITE] App at 0x%08X, %u bytes\n", base, sizeof(app));
+    printf("  [WRITE] App at 0x%08X, %zu bytes\n", base, sizeof(app));
 
     /* Read back and verify */
     Boot_ImageHeader rhdr;

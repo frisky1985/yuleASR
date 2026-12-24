@@ -28,7 +28,6 @@
 ================================================================================*/
 
 /* Vehicle Identification Number (VIN) - Example: WBA1234567890ABCD */
-extern const DoIP_ConfigType DoIP_Config;
 static const uint8 DoIP_VIN[DOIP_VIN_LENGTH] =
 {
     'W', 'B', 'A', '1', '2', '3', '4', '5', '6', '7',
@@ -287,7 +286,10 @@ static const PduIdType DoIP_PduRRoutingTable[] =
 /* Connection timeout values (in milliseconds) */
 static const uint16 DoIP_ConnectionTimeouts[] =
 {
-    DOIP_GENERAL_INACTIVITY_TIMEOUT,  /* General inactivity timeout */
+    /* 债务 D-DOIP-TIMEOUT: DOIP_GENERAL_INACTIVITY_TIMEOUT=300000ms 超出该 16 位字段
+     * 可表示范围(最大 65535), 历史上一直按 37856 截断生效。此处显式截断以保持
+     * 既有行为不变, 字段位宽/配置值的修正属 P0-1 范畴, 不在本轮告警治理内。 */
+    (uint16)DOIP_GENERAL_INACTIVITY_TIMEOUT,  /* General inactivity timeout */
     DOIP_ALIVE_CHECK_RESPONSE_TIMEOUT, /* Alive check response timeout */
     DOIP_INITIAL_INACTIVITY_TIME,      /* Initial inactivity time */
     DOIP_ALIVE_CHECK_INTERVAL          /* Alive check interval */

@@ -26,6 +26,42 @@ uint8              FeeTest_DetLastApiId = 0xFFu;
 uint8              FeeTest_DetLastErrorId = 0xFFu;
 
 /*==================================================================================================
+*                                  Fls 伪闪存（保存写入内容）
+*
+* 只做"读回 0xFF"的桩无法验证 Fee 的写-读数据通路：Fee_Read 异步作业跑完后
+* 缓冲区内容是 Fls_Read 给的，若不保存写入数据，任何"写什么读什么"的断言都
+* 必然失败或永远得不到验证。这里用一块 RAM 镜像 + 有效位标记实现：
+*   - Fls_Erase 把区域标记为未写，读回 FeeTest_FlsReadFillByte
+*   - Fls_Write 保存数据并置有效位
+*   - Fls_Read  有效位为 1 返回保存的数据，否则返回填充字节
+* 语义与真实 FLS 一致（擦除后为擦除态），不改变任何既有用例对"未写区域"的预期。
+*================================================================================================*/
+#define FEE_TEST_FLASH_BASE  (0x10000000u)
+#define FEE_TEST_FLASH_SIZE  (4u * 65536u)
+
+static uint8 FeeTest_FlashData[FEE_TEST_FLASH_SIZE];
+static uint8 FeeTest_FlashValid[FEE_TEST_FLASH_SIZE];
+
+static boolean FeeTest_FlashRange(Fls_AddressType Address, Fls_LengthType Length,
+                                  uint32* Offset, uint32* Count)
+{
+    uint32 offset;
+
+    if (Address < FEE_TEST_FLASH_BASE)
+    {
+        return FALSE;
+    }
+    offset = (uint32)(Address - FEE_TEST_FLASH_BASE);
+    if ((offset >= FEE_TEST_FLASH_SIZE) || ((offset + Length) > FEE_TEST_FLASH_SIZE))
+    {
+        return FALSE;
+    }
+    *Offset = offset;
+    *Count  = (uint32)Length;
+    return TRUE;
+}
+
+/*==================================================================================================
 *                                  Fee configuration
 *================================================================================================*/
 #define FEE_TEST_BLOCK_COUNT   (16u)
@@ -99,26 +135,50 @@ void Fls_Init(const Fls_ConfigType* ConfigPtr)
 
 Std_ReturnType Fls_Erase(Fls_AddressType TargetAddress, Fls_LengthType Length)
 {
-    (void)TargetAddress;
-    (void)Length;
+    uint32 offset = 0u;
+    uint32 count = 0u;
+
+    if (FeeTest_FlashRange(TargetAddress, Length, &offset, &count) == TRUE)
+    {
+        (void)memset(&FeeTest_FlashValid[offset], 0, (size_t)count);
+    }
     return FeeTest_FlsEraseResult;
 }
 
 Std_ReturnType Fls_Write(Fls_AddressType TargetAddress, const uint8* SourceAddress, Fls_LengthType Length)
 {
-    (void)TargetAddress;
-    (void)SourceAddress;
-    (void)Length;
+    uint32 offset = 0u;
+    uint32 count = 0u;
+
+    if ((SourceAddress != NULL_PTR) &&
+        (FeeTest_FlashRange(TargetAddress, Length, &offset, &count) == TRUE))
+    {
+        (void)memcpy(&FeeTest_FlashData[offset], SourceAddress, (size_t)count);
+        (void)memset(&FeeTest_FlashValid[offset], 1, (size_t)count);
+    }
     return FeeTest_FlsWriteResult;
 }
 
 void Fls_Read(Fls_AddressType SourceAddress, uint8* TargetAddressPtr, Fls_LengthType Length)
 {
-    (void)SourceAddress;
+    uint32 offset = 0u;
+    uint32 count = 0u;
+    uint32 i;
 
-    if (TargetAddressPtr != NULL_PTR)
+    if (TargetAddressPtr == NULL_PTR)
+    {
+        return;
+    }
+    if (FeeTest_FlashRange(SourceAddress, Length, &offset, &count) == FALSE)
     {
         (void)memset(TargetAddressPtr, FeeTest_FlsReadFillByte, (size_t)Length);
+        return;
+    }
+    for (i = 0u; i < count; i++)
+    {
+        TargetAddressPtr[i] = (FeeTest_FlashValid[offset + i] != 0u)
+                                ? FeeTest_FlashData[offset + i]
+                                : FeeTest_FlsReadFillByte;
     }
 }
 

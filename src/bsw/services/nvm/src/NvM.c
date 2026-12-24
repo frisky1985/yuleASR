@@ -31,10 +31,15 @@
 #define NVM_INSTANCE_ID                 (0x00U)
 
 /* Development error codes */
+#undef NVM_E_PARAM_POINTER   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define NVM_E_PARAM_POINTER             (0x01U)
+#undef NVM_E_PARAM_BLOCK_ID   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define NVM_E_PARAM_BLOCK_ID            (0x02U)
+#undef NVM_E_NOT_INITIALIZED   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define NVM_E_NOT_INITIALIZED           (0x03U)
+#undef NVM_E_BLOCK_PENDING   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define NVM_E_BLOCK_PENDING             (0x04U)
+#undef NVM_E_BLOCK_CONFIG   /* 公共头同名宏取值不同: 保留本文件语义 (债务 D-MACRO, 见 plans/production-readiness-plan.md §7.9) */
 #define NVM_E_BLOCK_CONFIG              (0x05U)
 
 /* Module state */
@@ -335,7 +340,7 @@ STATIC Std_ReturnType NvM_QueuePush(NvM_JobQueueEntryType* Queue, uint8* Head, u
         if (*Count < MaxSize)
         {
             Queue[*Tail] = *Entry;
-            *Tail = (*Tail + 1U) % MaxSize;
+            *Tail = (uint8)((*Tail + 1U) % MaxSize);
             (*Count)++;
             result = E_OK;
         }
@@ -357,7 +362,7 @@ STATIC Std_ReturnType NvM_QueuePop(NvM_JobQueueEntryType* Queue, uint8* Head, ui
         if (*Count > 0U)
         {
             *Entry = Queue[*Head];
-            *Head = (*Head + 1U) % MaxSize;
+            *Head = (uint8)((*Head + 1U) % MaxSize);
             (*Count)--;
             result = E_OK;
         }
@@ -2778,9 +2783,9 @@ Std_ReturnType NvM_RepairDamagedBlocks(void)
             }
             else
             {
-                primaryValid = (0 != memcmp(blockDesc->RamBlockData,
+                primaryValid = (boolean)((0 != memcmp(blockDesc->RamBlockData,
                                              blockDesc->MirrorBlockData,
-                                             blockDesc->NvBlockLength)) ? FALSE : TRUE;
+                                             blockDesc->NvBlockLength)) ? FALSE : TRUE);
                 mirrorValid = primaryValid;
             }
 

@@ -78,8 +78,8 @@ dds_access_context_t* dds_access_init(const dds_security_config_t *config)
     if ((uint8_t)ctx->permissions_ca_cert_path[0] != 0U) {
         /* Load certificate from file */
         FILE *fp = fopen(ctx->permissions_ca_cert_path, "rb");
-        if ((fp) != 0U) {
-            ctx->permissions_ca_cert.length = fread(
+        if ((fp) != NULL) {
+            ctx->permissions_ca_cert.length = (uint32_t)fread(
                 ctx->permissions_ca_cert.data, 1, DDS_SECURITY_MAX_CERT_SIZE, fp);
             (void)fclose(fp);
         }
@@ -95,10 +95,10 @@ void dds_access_deinit(dds_access_context_t *ctx)
     }
 
     /* 静态权限数据库: 清状态即可 (无动态内存) */
-    if ((ctx->permissions_db) != 0U) {
+    if ((ctx->permissions_db) != NULL) {
         for (uint32_t i = 0; i < ctx->max_subjects; i++) {
             dds_security_permissions_t *perms = &ctx->permissions_db[i];
-            if ((perms->subjects) != 0U) {
+            if ((perms->subjects) != NULL) {
                 for (uint32_t j = 0; j < perms->subject_count; j++) {
                     perms->subjects[j].domain_perms = NULL;
                 }
@@ -213,7 +213,7 @@ static void parse_publish_rules(struct dds_access_subject *subject,
 
         uint32_t topic_len;
         char *topic_tag = xml_find_tag(pub_tag, "topic", &topic_len);
-        if ((topic_tag) != 0U) {
+        if ((topic_tag) != NULL) {
             xml_extract_value(topic_tag, topic_len,
                               subject->domains[domain_idx].publish[
                                   subject->domains[domain_idx].publish_count].topic_pattern,
@@ -240,7 +240,7 @@ static void parse_subscribe_rules(struct dds_access_subject *subject,
 
         uint32_t topic_len;
         char *topic_tag = xml_find_tag(sub_tag, "topic", &topic_len);
-        if ((topic_tag) != 0U) {
+        if ((topic_tag) != NULL) {
             xml_extract_value(topic_tag, topic_len,
                               subject->domains[domain_idx].subscribe[
                                   subject->domains[domain_idx].subscribe_count].topic_pattern,
@@ -269,7 +269,7 @@ static void parse_domain_rules(struct dds_access_subject *subject,
         /* Parse domain ID */
         uint32_t id_len;
         char *id_tag = xml_find_tag(domain_tag, "id", &id_len);
-        if ((id_tag) != 0U) {
+        if ((id_tag) != NULL) {
             char id_str[16];
             xml_extract_value(id_tag, id_len, id_str, sizeof(id_str));
             char *end_ptr = NULL;
@@ -296,7 +296,7 @@ static const char *parse_subject_entry(dds_permissions_config_t *config,
 {
     uint32_t subject_len;
     char *subject_tag = xml_find_tag(search_pos, "subject", &subject_len);
-    if (subject_tag == 0U) {
+    if (subject_tag == NULL) {
         return NULL;
     }
 
@@ -305,7 +305,7 @@ static const char *parse_subject_entry(dds_permissions_config_t *config,
     /* Parse subject name */
     uint32_t name_len;
     char *name_tag = xml_find_tag(subject_tag, "subject_name", &name_len);
-    if ((name_tag) != 0U) {
+    if ((name_tag) != NULL) {
         xml_extract_value(name_tag, name_len,
                           subject->subject_name,
                           sizeof(subject->subject_name));
@@ -314,16 +314,16 @@ static const char *parse_subject_entry(dds_permissions_config_t *config,
     /* Parse validity */
     uint32_t validity_len;
     char *validity_tag = xml_find_tag(subject_tag, "validity", &validity_len);
-    if ((validity_tag) != 0U) {
+    if ((validity_tag) != NULL) {
         uint32_t from_len, to_len;
         char *from_tag = xml_find_tag(validity_tag, "not_before", &from_len);
         char *to_tag = xml_find_tag(validity_tag, "not_after", &to_len);
-        if ((from_tag) != 0U) {
+        if ((from_tag) != NULL) {
             char from_str[32];
             xml_extract_value(from_tag, from_len, from_str, sizeof(from_str));
             (void)strncpy(subject->validity_from, from_str, sizeof(subject->validity_from) - 1U);
         }
-        if ((to_tag) != 0U) {
+        if ((to_tag) != NULL) {
             char to_str[32];
             xml_extract_value(to_tag, to_len, to_str, sizeof(to_str));
             (void)strncpy(subject->validity_until, to_str, sizeof(subject->validity_until) - 1U);
@@ -356,7 +356,7 @@ dds_access_status_t dds_access_parse_permissions_xml(dds_access_context_t *ctx,
     /* Parse version */
     uint32_t version_len;
     char *version_tag = xml_find_tag(xml_data, "dds", &version_len);
-    if ((version_tag) != 0U) {
+    if ((version_tag) != NULL) {
         /* Extract version info */
         config->version_major = DDS_PERMISSIONS_VERSION_MAJOR;
         config->version_minor = DDS_PERMISSIONS_VERSION_MINOR;
@@ -372,7 +372,7 @@ dds_access_status_t dds_access_parse_permissions_xml(dds_access_context_t *ctx,
 
     /* 静态暂存缓冲无需释放 */
 
-    if ((ctx->on_permissions_loaded) != 0U) {
+    if ((ctx->on_permissions_loaded) != NULL) {
         ctx->on_permissions_loaded(config->subjects[0].subject_name,
                                    config->subject_count > 0U);
     }
@@ -433,7 +433,7 @@ dds_access_status_t dds_access_parse_governance_xml(dds_access_context_t *ctx,
         /* Parse domain ID */
         uint32_t id_len;
         char *id_tag = xml_find_tag(domain_tag, "id", &id_len);
-        if ((id_tag) != 0U) {
+        if ((id_tag) != NULL) {
             char id_str[16];
             xml_extract_value(id_tag, id_len, id_str, sizeof(id_str));
             char *end_ptr = NULL;
@@ -445,7 +445,7 @@ dds_access_status_t dds_access_parse_governance_xml(dds_access_context_t *ctx,
         /* Parse security policies */
         uint32_t policy_len;
         char *policy_tag = xml_find_tag(domain_tag, "allow_unauthenticated_participants", &policy_len);
-        if ((policy_tag) != 0U) {
+        if ((policy_tag) != NULL) {
             char value[16];
             xml_extract_value(policy_tag, policy_len, value, sizeof(value));
             domain->allow_unauthenticated_participants = (strcmp(value, "true") == 0);
@@ -526,7 +526,7 @@ dds_access_status_t dds_access_load_participant_permissions(dds_access_context_t
 
     ctx->active_subjects++;
 
-    if ((ctx->on_permissions_loaded) != 0U) {
+    if ((ctx->on_permissions_loaded) != NULL) {
         ctx->on_permissions_loaded(subject_name, true);
     }
 
@@ -547,7 +547,7 @@ dds_access_status_t dds_access_unload_participant_permissions(dds_access_context
             (strcmp(perms->subjects[0].subject_name, subject_name) == 0)) {
 
             /* 释放权限: 静态槽回收 (subject_name 清空即标记空闲) */
-            if ((perms->subjects) != 0U) {
+            if ((perms->subjects) != NULL) {
                 for (uint32_t j = 0; j < perms->subject_count; j++) {
                     perms->subjects[j].domain_perms = NULL;
                     perms->subjects[j].subject_name[0] = '\0';
@@ -675,7 +675,7 @@ dds_access_decision_t dds_access_check_permission(dds_access_context_t *ctx,
                 break;
             }
         }
-        if ((subject_perm) != 0U) { break; }
+        if ((subject_perm) != NULL) { break; }
     }
 
     /* Check ASIL level requirement */
@@ -686,7 +686,7 @@ dds_access_decision_t dds_access_check_permission(dds_access_context_t *ctx,
     /* Default deny if strict mode */
     if (ctx->default_policy.default_deny && !subject_perm) {
         ctx->access_denied++;
-        if ((ctx->on_access_denied) != 0U) {
+        if ((ctx->on_access_denied) != NULL) {
             ctx->on_access_denied(request->subject_name, request->topic_name, request->requested_action);
         }
         return DDS_ACCESS_DECISION_DENY;
@@ -903,7 +903,7 @@ void dds_access_get_stats(dds_access_context_t *ctx,
         return;
     }
 
-    if ((checks) != 0U) { *checks = ctx->access_checks; }
-    if ((denied) != 0U) { *denied = ctx->access_denied; }
-    if ((granted) != 0U) { *granted = ctx->access_granted; }
+    if ((checks) != NULL) { *checks = ctx->access_checks; }
+    if ((denied) != NULL) { *denied = ctx->access_denied; }
+    if ((granted) != NULL) { *granted = ctx->access_granted; }
 }

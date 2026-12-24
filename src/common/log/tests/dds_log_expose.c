@@ -58,7 +58,7 @@ void dds_log_test_fill_static_pool_and_push(void) {
     memset(s_queue_node_used, 0xFF, sizeof(s_queue_node_used));
 
     /* 手动调 queue_push (static 已去掉), queue 应该已有 capacity 检查通过 (capacity > size) */
-    dds_log_entry_t entry;
+    dds_log_entry_t entry = {0};   /* 用例只验证入队路径, 内容未使用 */
     queue_push(&g_log_state.queue, &entry);  /* for 循环找不到 free slot → !node → return -1 (行 252-253) */
 
     /* 恢复 bitmap — 否则 force_cleanup 里 queue_destroy 处理节点时会误判 */
@@ -210,14 +210,14 @@ void dds_log_test_force_cleanup(void) {
     }
 
     pthread_mutex_lock(&g_log_state.mutex);
-    if ((g_log_state.log_fp) != 0U) {
+    if ((g_log_state.log_fp) != NULL) {
         (void)fflush(g_log_state.log_fp);
         (void)fclose(g_log_state.log_fp);
         g_log_state.log_fp = NULL;
     }
     pthread_mutex_unlock(&g_log_state.mutex);
 
-    while ((g_log_state.output_callbacks) != 0U) {
+    while ((g_log_state.output_callbacks) != NULL) {
         callback_node_t* node = g_log_state.output_callbacks;
         g_log_state.output_callbacks = node->next;
         uintptr_t base = (uintptr_t)s_cb_node_pool;
@@ -229,7 +229,7 @@ void dds_log_test_force_cleanup(void) {
             }
         }
     }
-    while ((g_log_state.audit_callbacks) != 0U) {
+    while ((g_log_state.audit_callbacks) != NULL) {
         callback_node_t* node = g_log_state.audit_callbacks;
         g_log_state.audit_callbacks = node->next;
         uintptr_t base = (uintptr_t)s_cb_node_pool;
@@ -241,7 +241,7 @@ void dds_log_test_force_cleanup(void) {
             }
         }
     }
-    while ((g_log_state.module_levels) != 0U) {
+    while ((g_log_state.module_levels) != NULL) {
         module_level_node_t* node = g_log_state.module_levels;
         g_log_state.module_levels = node->next;
         uintptr_t base = (uintptr_t)s_module_node_pool;

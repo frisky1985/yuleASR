@@ -262,7 +262,7 @@ Std_ReturnType SafeData_ReadElement(
         }
     }
     
-    return result->is_valid ? E_OK : E_NOT_OK;
+    return (Std_ReturnType)(result->is_valid ? E_OK : E_NOT_OK);
 }
 
 Std_ReturnType SafeData_ValidateElement(
@@ -456,7 +456,7 @@ Std_ReturnType SafeData_ReadArrayElement(
         }
     }
     
-    return result->is_valid ? E_OK : E_NOT_OK;
+    return (Std_ReturnType)(result->is_valid ? E_OK : E_NOT_OK);
 }
 
 Std_ReturnType SafeData_ValidateArray(
@@ -658,7 +658,7 @@ Std_ReturnType SafeData_Vote2of3(
     }
     
     /* Need at least 2 matches for 2-out-of-3 voting */
-    return (matches >= 2) ? E_OK : E_NOT_OK;
+    return (Std_ReturnType)((matches >= 2U) ? E_OK : E_NOT_OK);
 }
 
 /******************************************************************************
