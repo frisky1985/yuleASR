@@ -42,6 +42,7 @@ run "交付头宏冲突检查（strict）" python3 config/tools/check_macro_conf
 run "Std_Types.h 副本语义一致性" python3 config/tools/check_std_types_consistency.py
 run "位表分配唯一性（EcuM 唤醒源 / Os 事件）" python3 config/tools/check_mask_tables.py
 run "容器实例唯一性 / 多重性" python3 config/tools/check_config_instances.py
+run "FFI/MPU 决策（启用隔离或有效偏差登记）" python3 tools/check_ffi_decision.py
 
 if [ "$FAST" -eq 0 ]; then
   CTEST_LOG="${TMPDIR:-/tmp}/verify_all_ctest.log"
