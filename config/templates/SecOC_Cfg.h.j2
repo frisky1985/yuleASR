@@ -18,6 +18,7 @@
 *================================================================================================*/
 #define SECOC_DEV_ERROR_DETECT    {% if module.general.dev_error_detect | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
 #define SECOC_VERSION_INFO_API    {% if module.general.version_info_api | default(true) %}STD_ON{% else %}STD_OFF{% endif %}
+#define SECOC_DEM_EVENT_ID    ({{ module.general.dem_event_id | default(1) }}U)
 
 /*==================================================================================================
 *                                    Module Configuration Counts

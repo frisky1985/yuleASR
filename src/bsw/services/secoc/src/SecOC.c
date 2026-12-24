@@ -48,6 +48,27 @@
 #define SECOC_FRESHNESS_BYTE_LEN            (SECOC_FRESHNESS_VALUE_LENGTH / 8u)
 #define SECOC_FRESHNESS_TX_BYTE_LEN         (SECOC_FRESHNESS_VALUE_TX_LENGTH / 8u)
 
+/*--------------------------------------------------------------------------------------------------
+ * Dem hook (weak symbol)
+ * SecOC must not hard-link the Dem module: the hook is declared weak, so builds without Dem
+ * keep working and the call is skipped.  The Dem integration provides the strong definition.
+ * The event id comes from the configuration contract (SecOC.general.dem_event_id).
+ *------------------------------------------------------------------------------------------------*/
+#ifndef SECOC_DEM_EVENT_ID
+#define SECOC_DEM_EVENT_ID                  (1u)
+#endif
+#ifndef DEM_EVENT_STATUS_FAILED
+#define DEM_EVENT_STATUS_FAILED             (0x20u)  /* AUTOSAR Dem_EventStatusType */
+#endif
+
+#if defined(__GNUC__) || defined(__clang__)
+#define SECOC_DEM_WEAK                      __attribute__((weak))
+#else
+#define SECOC_DEM_WEAK
+#endif
+
+extern Std_ReturnType Dem_ReportErrorStatus(uint16 EventId, uint8 EventStatus) SECOC_DEM_WEAK;
+
 /*==================================================================================================
  *                                    LOCAL TYPES
  *==================================================================================================*/
@@ -474,8 +495,12 @@ static void SecOC_VerifyRxBuffer(sint16 idx, PduIdType pduId,
         SecOC_RxPduState[idx].retryCount++;
 
         if (SecOC_RxPduState[idx].retryCount >= SECOC_VERIFICATION_RETRY_COUNT) {
-            /* Report failure to DEM */
-            /* Dem_ReportErrorStatus(SECOC_E_CRYPTO_AUTH_FAILED, DEM_EVENT_STATUS_FAILED); */
+            /* MAC verification keeps failing: report the event to Dem.
+             * The hook is weak, so builds without Dem skip the report. */
+            if (Dem_ReportErrorStatus != NULL_PTR) {
+                (void)Dem_ReportErrorStatus((uint16)SECOC_DEM_EVENT_ID,
+                                            (uint8)DEM_EVENT_STATUS_FAILED);
+            }
         }
     }
 }

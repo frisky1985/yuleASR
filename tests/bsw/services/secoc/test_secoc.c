@@ -38,6 +38,8 @@ extern Std_ReturnType stub_NvMWriteBlockReturn;
 extern uint32 PduR_SecOCTransmit_callCount;
 extern PduLengthType PduR_SecOCTransmit_lastLength;
 extern uint8 PduR_SecOCTransmit_lastData[512];
+extern uint32 Dem_ReportErrorStatus_callCount;
+extern uint16 Dem_ReportErrorStatus_lastEventId;
 
 static SecOC_ConfigType testConfig;
 
@@ -466,6 +468,31 @@ void test_SecOC_MainFunctionRx_VerifyReturnNotOk(void) {
     TEST_ASSERT_EQUAL(SECOC_VERIFICATIONFAILURE_STATUS, status);
 }
 
+/* T1.2: MAC verification failure above the retry threshold must reach Dem once */
+void test_SecOC_VerifyFailure_ShouldReportDemEvent(void) {
+    PduInfoType pduInfo;
+    uint8 data[32];
+    uint32 attempt;
+
+    SecOC_Init(&testConfig);
+    memset(data, 0xEE, sizeof(data));
+    pduInfo.SduDataPtr = data;
+    pduInfo.SduLength = 32U;
+
+    stub_CsmMacVerifyResult = 1U; /* CSM_E_VER_NOT_OK */
+    Dem_ReportErrorStatus_callCount = 0U;
+
+    for (attempt = 0U; attempt < SECOC_VERIFICATION_RETRY_COUNT; attempt++) {
+        SecOC_IfRxIndication(0U, &pduInfo);
+        SecOC_MainFunctionRx();
+    }
+
+    /* Exactly one report at the retry threshold, carrying the contract event id */
+    TEST_ASSERT_EQUAL_UINT32(1U, Dem_ReportErrorStatus_callCount);
+    TEST_ASSERT_EQUAL_UINT16((uint16)SECOC_DEM_EVENT_ID,
+                             Dem_ReportErrorStatus_lastEventId);
+}
+
 /* --- Freshness persistence tests --- */
 
 void test_SecOC_Init_NvMRestore_Success(void) {
@@ -772,6 +799,7 @@ int main(void) {
     RUN_TEST(test_SecOC_MainFunctionRx_ProcessShortPdu_ShouldFailVerification);
     RUN_TEST(test_SecOC_MainFunctionRx_ValidPdu_VerifySuccess);
     RUN_TEST(test_SecOC_MainFunctionRx_VerifyFailure_ShouldIncrementRetryCount);
+    RUN_TEST(test_SecOC_VerifyFailure_ShouldReportDemEvent);
     RUN_TEST(test_SecOC_MainFunctionRx_VerifyReturnNotOk);
     RUN_TEST(test_SecOC_Init_NvMRestore_Success);
     RUN_TEST(test_SecOC_Init_NvMRestore_BadMagic);

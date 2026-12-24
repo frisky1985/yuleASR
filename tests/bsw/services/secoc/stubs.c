@@ -97,3 +97,16 @@ Std_ReturnType NvM_WriteBlock(uint16 BlockId, const void* SrcPtr) {
     NvM_WriteBlock_callCount++;
     return stub_NvMWriteBlockReturn;
 }
+
+/* --- Dem hook: strong definition overriding SecOC.c's weak declaration --- */
+uint32 Dem_ReportErrorStatus_callCount = 0U;
+uint16 Dem_ReportErrorStatus_lastEventId = 0U;
+
+Std_ReturnType Dem_ReportErrorStatus(uint16 EventId, uint8 EventStatus);
+
+Std_ReturnType Dem_ReportErrorStatus(uint16 EventId, uint8 EventStatus) {
+    (void)EventStatus;
+    Dem_ReportErrorStatus_callCount++;
+    Dem_ReportErrorStatus_lastEventId = EventId;
+    return E_OK;
+}

@@ -18,6 +18,7 @@
 *================================================================================================*/
 #define SECOC_DEV_ERROR_DETECT    STD_ON
 #define SECOC_VERSION_INFO_API    STD_ON
+#define SECOC_DEM_EVENT_ID    (1U)
 
 /*==================================================================================================
 *                                    Module Configuration Counts

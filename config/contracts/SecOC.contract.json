@@ -15,6 +15,7 @@
   "parameters": [
     { "key": "general.dev_error_detect", "macro": "SECOC_DEV_ERROR_DETECT", "type": "boolean", "default": true, "description": "开发错误检测开关" },
     { "key": "general.version_info_api", "macro": "SECOC_VERSION_INFO_API", "type": "boolean", "default": true, "description": "版本信息接口" },
+    { "key": "general.dem_event_id", "macro": "SECOC_DEM_EVENT_ID", "type": "integer", "default": 1, "min": 0, "max": 65535, "description": "MAC 验证失败上报 Dem 的事件 ID" },
     { "key": "general.ar_release_major_version", "macro": "SECOC_CFG_AR_RELEASE_MAJOR_VERSION", "type": "integer", "default": 4, "min": 0, "max": 255, "description": "AUTOSAR 主版本号" },
     { "key": "general.ar_release_minor_version", "macro": "SECOC_CFG_AR_RELEASE_MINOR_VERSION", "type": "integer", "default": 7, "min": 0, "max": 255, "description": "AUTOSAR 次版本号" },
     { "key": "general.ar_release_revision_version", "macro": "SECOC_CFG_AR_RELEASE_REVISION_VERSION", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "AUTOSAR 修订号" },
