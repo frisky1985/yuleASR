@@ -46,7 +46,34 @@ def infer_json_schema(value: Any, key: str = "") -> Dict[str, Any]:
         return {}
 
 
-def generate_module_schema(module_name: str, module_config: Dict[str, Any]) -> Dict[str, Any]:
+VARIANT_VALUES = ("pre-compile", "link-time", "post-build")
+
+
+def contract_variants() -> Dict[str, str]:
+    """Map lower-case module names to the ``variant`` declared by their contract.
+
+    ``config/contracts/<Module>.contract.json`` is the authoritative source of
+    the AUTOSAR variant (T3.1); modules without a contract fall back to
+    ``pre-compile`` so the generated schema still exposes the enum.
+    """
+    variants: Dict[str, str] = {}
+    for path in sorted((REPO / "config" / "contracts").glob("*.contract.json")):
+        try:
+            contract = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        module = contract.get("module")
+        variant = contract.get("variant")
+        if isinstance(module, str) and variant in VARIANT_VALUES:
+            variants[module.lower()] = variant
+    return variants
+
+
+def generate_module_schema(
+    module_name: str,
+    module_config: Dict[str, Any],
+    variant: str = "pre-compile",
+) -> Dict[str, Any]:
     """Generate JSON Schema for a single module."""
     schema = {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -54,7 +81,15 @@ def generate_module_schema(module_name: str, module_config: Dict[str, Any]) -> D
         "title": f"{module_name} Configuration Schema",
         "description": f"Configuration schema for AUTOSAR {module_name} module",
         "type": "object",
-        "properties": {},
+        "properties": {
+            "variant": {
+                "type": "string",
+                "enum": list(VARIANT_VALUES),
+                "default": variant,
+                "description": "AUTOSAR variant (T3.1): pre-compile -> macros; "
+                "link-time -> config objects; post-build -> runtime changeable",
+            },
+        },
         "required": ["enabled"],
     }
 
@@ -128,12 +163,14 @@ def main():
     print(f"Unique modules (case-insensitive): {len(unique_modules)}")
 
     # Generate schemas
+    variants = contract_variants()
     generated = 0
     for module_name, module_config in sorted(unique_modules.items()):
         if not isinstance(module_config, dict):
             continue
 
-        schema = generate_module_schema(module_name, module_config)
+        schema = generate_module_schema(module_name, module_config,
+                                        variants.get(module_name.lower(), "pre-compile"))
 
         # Determine layer based on module name
         layer = determine_layer(module_name)
@@ -162,14 +199,16 @@ def determine_layer(module_name: str) -> str:
     os_set = {"Os"}
     integration = {"BswM", "EcuM", "EcuC"}
 
+    # 集合内混用大小写（Can/Mcu/xcp...），统一按小写比较，否则 MCAL/ECUAL
+    # 模块会被错误地写进 services/（生成器与已提交目录不一致）。
     lower = module_name.lower()
-    if lower in mcal:
+    if lower in {name.lower() for name in mcal}:
         return "mcal"
-    elif lower in ecual:
+    elif lower in {name.lower() for name in ecual}:
         return "ecual"
-    elif lower in os_set:
-        return "Os"
-    elif lower in integration:
+    elif lower in {name.lower() for name in os_set}:
+        return "os"
+    elif lower in {name.lower() for name in integration}:
         return "integration"
     else:
         return "services"

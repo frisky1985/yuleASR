@@ -245,9 +245,13 @@
         "description": {
           "type": "string"
         },
-        "postBuild": {
-          "type": "boolean",
-          "description": "post-build 可修改（VariantPostBuild）。"
+        "variant": {
+          "enum": [
+            "pre-compile",
+            "link-time",
+            "post-build"
+          ],
+          "description": "参数级变体（T3.1）。缺省继承模块级 variant；不允许比模块级更宽（pre-compile < link-time < post-build）。"
         },
         "bitfield": {
           "type": "object",

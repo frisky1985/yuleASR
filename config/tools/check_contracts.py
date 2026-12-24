@@ -193,6 +193,49 @@ def collect_container_names(containers, names):
         collect_container_names(container.get("containers", []), names)
 
 
+# ---------------------------------------------------------------------------
+# 变体元模型（T3.1）：模块级 variant 必须在枚举内；参数级 variant 缺省继承
+# 模块级，且不得比模块级更宽（pre-compile < link-time < post-build）。
+# ---------------------------------------------------------------------------
+VARIANT_ORDER = ("pre-compile", "link-time", "post-build")
+
+
+def check_variants(contract, add):
+    """校验模块级/参数级 variant 的取值与单调性。"""
+    module_variant = contract.get("variant")
+    if module_variant not in VARIANT_ORDER:
+        add("error", "E_VARIANT_MODULE", "variant", f"未知模块变体: {module_variant!r}")
+        return
+
+    module_rank = VARIANT_ORDER.index(module_variant)
+
+    def check_parameter_list_variant(parameters, field):
+        for index, parameter in enumerate(parameters):
+            parameter_variant = parameter.get("variant")
+            if parameter_variant is None:
+                continue
+            subfield = f"{field}[{index}].variant"
+            if parameter_variant not in VARIANT_ORDER:
+                add("error", "E_VARIANT_PARAM", subfield, f"未知参数变体: {parameter_variant!r}")
+                continue
+            if VARIANT_ORDER.index(parameter_variant) > module_rank:
+                add(
+                    "error",
+                    "E_VARIANT_WIDER",
+                    subfield,
+                    f"参数变体 {parameter_variant} 比模块变体 {module_variant} 更宽",
+                )
+
+    def walk_containers(containers, field):
+        for index, container in enumerate(containers):
+            subfield = f"{field}[{index}].parameters"
+            check_parameter_list_variant(container.get("parameters", []), subfield)
+            walk_containers(container.get("containers", []), f"{field}[{index}].containers")
+
+    check_parameter_list_variant(contract.get("parameters", []), "parameters")
+    walk_containers(contract.get("containers", []), "containers")
+
+
 def check_container_tree(containers, field, add, all_names=None):
     """容器树校验：同级 key/name 唯一；容器内参数只做结构校验。
 
@@ -404,6 +447,7 @@ def check_contract(path, schema, root, issues):
         add("error", "E_MODULE_NAME", "module", f"module={contract['module']} 与文件名不一致")
 
     check_parameter_list(contract["parameters"], "parameters", add)
+    check_variants(contract, add)
     check_constraints(contract["parameters"], add)
     check_bitfields(contract["parameters"], add)
     container_names = set()

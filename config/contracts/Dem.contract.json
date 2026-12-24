@@ -3,12 +3,16 @@
   "module": "Dem",
   "moduleVersion": "1.0.0",
   "arRelease": "4.4.0",
-  "variant": "link-time",
+  "variant": "post-build",
   "defaultsSource": "src/bsw/services/dem/include/Dem_Cfg.h",
   "artifacts": [
     {
       "kind": "header",
       "path": "config/generated/Dem_Cfg.h"
+    },
+    {
+      "kind": "manual-header",
+      "path": "src/bsw/services/dem/include/Dem_Pbcfg.h"
     }
   ],
   "dependencies": [
@@ -68,12 +72,12 @@
     { "key": "memory.primary_size", "macro": "DEM_PRIMARY_MEMORY_SIZE", "type": "integer", "default": 4096, "min": 1, "description": "主事件存储区大小" },
     { "key": "memory.mirror_size", "macro": "DEM_MIRROR_MEMORY_SIZE", "type": "integer", "default": 2048, "min": 1, "description": "镜像事件存储区大小" },
     { "key": "memory.permanent_size", "macro": "DEM_PERMANENT_MEMORY_SIZE", "type": "integer", "default": 1024, "min": 1, "description": "永久事件存储区大小" },
-    { "key": "post_build.nvm_block_id_event_status", "type": "integer", "default": 1, "min": 1, "postBuild": true, "description": "事件状态 NvM 块 ID（对应 Dem_Pbcfg.h）" },
-    { "key": "post_build.nvm_block_id_dtc_data", "type": "integer", "default": 2, "min": 1, "postBuild": true, "description": "DTC 数据 NvM 块 ID" },
-    { "key": "post_build.nvm_block_id_freeze_frame", "type": "integer", "default": 3, "min": 1, "postBuild": true, "description": "冻结帧 NvM 块 ID" },
-    { "key": "post_build.nvm_block_id_extended_data", "type": "integer", "default": 4, "min": 1, "postBuild": true, "description": "扩展数据 NvM 块 ID" },
-    { "key": "post_build.nvm_storage_enabled", "type": "boolean", "default": true, "postBuild": true, "description": "NvM 持久化使能" },
-    { "key": "post_build.nvm_immediate_storage_threshold", "type": "integer", "default": 2, "min": 1, "max": 255, "postBuild": true, "description": "立即存储发生次数阈值" }
+    { "key": "post_build.nvm_block_id_event_status", "type": "integer", "default": 1, "min": 1, "variant": "post-build", "description": "事件状态 NvM 块 ID（对应 Dem_Pbcfg.h）" },
+    { "key": "post_build.nvm_block_id_dtc_data", "type": "integer", "default": 2, "min": 1, "variant": "post-build", "description": "DTC 数据 NvM 块 ID" },
+    { "key": "post_build.nvm_block_id_freeze_frame", "type": "integer", "default": 3, "min": 1, "variant": "post-build", "description": "冻结帧 NvM 块 ID" },
+    { "key": "post_build.nvm_block_id_extended_data", "type": "integer", "default": 4, "min": 1, "variant": "post-build", "description": "扩展数据 NvM 块 ID" },
+    { "key": "post_build.nvm_storage_enabled", "type": "boolean", "default": true, "variant": "post-build", "description": "NvM 持久化使能" },
+    { "key": "post_build.nvm_immediate_storage_threshold", "type": "integer", "default": 2, "min": 1, "max": 255, "variant": "post-build", "description": "立即存储发生次数阈值" }
   ],
   "containers": [
     {

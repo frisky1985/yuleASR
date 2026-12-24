@@ -79,14 +79,14 @@
       "description": "NVRAM 块配置，对应 NvM_BlockDescriptorType（link-time 生成 ECUC 配置对象）",
       "parameters": [
         { "key": "block_id", "type": "integer", "default": 0, "min": 0, "max": 65535, "description": "块标识（NvM_BlockIdType）" },
-        { "key": "block_size", "type": "integer", "default": 0, "min": 0, "max": 65535, "postBuild": true, "description": "块字节数" },
+        { "key": "block_size", "type": "integer", "default": 0, "min": 0, "max": 65535, "variant": "link-time", "description": "块字节数" },
         { "key": "dataset_index", "type": "integer", "default": 0, "min": 0, "max": 255, "description": "数据集索引" },
-        { "key": "management_type", "type": "enum", "default": 0, "values": [0, 1, 2, 3], "postBuild": true, "description": "0=NVM_BLOCK_MANAGEMENT_TYPE_NATIVE, 1=REDUNDANT, 2=DATASET, 3=NONE" },
-        { "key": "priority", "type": "integer", "default": 0, "min": 0, "max": 255, "postBuild": true, "description": "块作业优先级" },
+        { "key": "management_type", "type": "enum", "default": 0, "values": [0, 1, 2, 3], "variant": "link-time", "description": "0=NVM_BLOCK_MANAGEMENT_TYPE_NATIVE, 1=REDUNDANT, 2=DATASET, 3=NONE" },
+        { "key": "priority", "type": "integer", "default": 0, "min": 0, "max": 255, "variant": "link-time", "description": "块作业优先级" },
         { "key": "write_protection", "type": "boolean", "default": false, "description": "写保护标志" },
         { "key": "crc_enabled", "type": "boolean", "default": true, "description": "块 CRC 校验使能" },
         { "key": "ram_block_crc", "type": "boolean", "default": true, "description": "RAM 块 CRC 计算使能" },
-        { "key": "immediate_data", "type": "boolean", "default": false, "postBuild": true, "description": "立即写数据标志" },
+        { "key": "immediate_data", "type": "boolean", "default": false, "variant": "link-time", "description": "立即写数据标志" },
         { "key": "resistant_to_changed_software", "type": "boolean", "default": false, "description": "软件变更后数据保留" }
       ]
     }

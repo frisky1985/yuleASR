@@ -747,3 +747,48 @@ bash config/tools/verify_all.sh --fast                 -> 12/12 通过
    `Crypto_Hsm.c` 的目标出现重复符号，注入 `const Crypto_Hsm_BackendType*` 更稳）。两项都需单独立项。
 2. S32K3 目标板派生能力仍为 0，需 HSM 固件提供 KDF 服务后替换 `Hsm_S32K3_KeyDerive`。
 3. MISRA（G1）/ 覆盖率（G2）未重跑（环境无 `cppcheck 2.13.0`）。
+
+### 7.17 P0-3 T3.1 变体元模型落地记录（2026-12-24）
+
+> 口径：数字均来自本轮命令输出。
+
+**现状纠正（与 §7.3 T3.1 描述不一致的地方）**
+
+- 契约层**已有**模块级 `variant`（`module-contract.schema.json` 必填，枚举 `pre-compile` / `link-time` / `post-build`，kebab-case，
+  不是 §7.3 写的 camelCase）：91 份契约实际分布 `pre-compile 86 / link-time 3 / post-build 2`。
+- 参数级只有布尔 `postBuild`（`Dem` 6 处 + `NvM` 4 处），语义窄于变体；`tools/yuleasr-configurator/schemas/*` 里**完全没有** variant。
+
+**改动**
+
+| 位置 | 改动 |
+|:---|:---|
+| `config/contracts/module-contract.schema.json` | 参数定义用 `variant` 枚举替换 `postBuild` 布尔（同一组三值；缺省继承模块级） |
+| 10 处参数迁移 | `Dem` 6 处 → `variant: post-build`；`NvM` 4 处容器块参数 → `variant: link-time` |
+| `Dem.contract.json` | 模块变体 `link-time → post-build`（证据：`src/bsw/services/dem/include/Dem_Pbcfg.h` 与 `src/.../Dem_Pbcfg.c` 存在，`DEM_NVM_BLOCK_ID_*` 宏由 PB 头提供），并补 `manual-header` 产物登记该手写头 |
+| `NvM.contract.json` | 4 个容器块参数 `post-build → link-time`（证据：仓内无 NvM PB 配置产物，容器描述本身即"link-time 生成 ECUC 配置对象"），避免参数比模块更宽的矛盾 |
+| `config/tools/check_contracts.py` | 新增 `check_variants()`：模块/参数变体枚举校验 + 单调性（参数不得比模块更宽，`pre-compile < link-time < post-build`），容器参数递归校验 |
+| `tools/yuleasr-configurator/scripts/generate_schemas.py` | 每份生成 schema 增加 `variant` 属性（枚举 + 默认值取自契约，缺契约回落 `pre-compile`）；顺带修复 `determine_layer()` 大小写缺陷（原逻辑把 `Can`/`Mcu` 等误判进 `services/`、`Os` 写成 `Os/`，生成引擎完全不可复现） |
+| 92 份已提交 schema | 定向插入 `variant` 属性（默认值取对应契约值；CanM/LdCom/LntM/Tm 无契约且不在 JSON 快照内，回落 `pre-compile`） |
+| `tools/yuleasr-configurator/tests/test_variant_model.py`（新增） | 7 例：参数不得更宽、缺省继承、容器递归、未知枚举拒绝、91 份契约枚举合法、92 份 schema 枚举一致、生成器按契约取默认值 |
+
+**验收实测**
+
+```text
+python3 config/tools/check_contracts.py                     -> 检查 91 份契约：0 error / 1 warning
+python3 tools/yuleasr-configurator/scripts/self_check.py    -> ok=True errors=0 rendered=92
+python3 -m pytest tools/yuleasr-configurator/tests -q       -> 28 passed（含新增 7 例）
+ctest（全量）                                                -> 249/249 passed
+bash config/tools/verify_all.sh --fast                      -> 12/12 通过
+grep -rl '"variant"' tools/yuleasr-configurator/schemas | wc -l  -> 92
+```
+
+**本轮发现但未修（不得声称已完成）**
+
+- **生成器数据源已过期**：`generate_schemas.py` 读 `config/bsw_config.json`（88 模块），而权威源 `config/bsw_config.yaml` 有 92 模块，
+  且 26 个同名模块内容不同。本轮曾整批重跑生成器，结果 `services/bswm_schema.json` 等回退到旧快照并令
+  `self_check.py` 报 BswM `expressions` 缺字段（FAIL），已回滚改为"定向插入 variant"。**结论：切换数据源（yaml）前不得整批重跑**；
+  仓库当前也无门禁调用该脚本，故不影响 CI。
+- 4 份孤儿 schema（`ecual/canm`、`ecual/lntm`、`services/ldcom`、`services/tm`）既无契约也不在 JSON 快照内，`variant` 默认值只能回落 `pre-compile`，
+  需随数据源切换一并纳入生成。
+- 参数级 variant 目前仅 10 处（Dem/NvM）；其余模块参数默认继承模块级，逐参数分类待 T3.2 生成 `.c` 时按实际产物核对。
+- MISRA（G1）/ 覆盖率（G2）未重跑（环境无 `cppcheck 2.13.0`）。

@@ -5,6 +5,16 @@
   "description": "Configuration schema for AUTOSAR lin module",
   "type": "object",
   "properties": {
+    "variant": {
+      "type": "string",
+      "enum": [
+        "pre-compile",
+        "link-time",
+        "post-build"
+      ],
+      "default": "pre-compile",
+      "description": "AUTOSAR variant (T3.1): pre-compile -> macros; link-time -> config objects; post-build -> runtime changeable"
+    },
     "name": {
       "type": "string",
       "const": "Lin",
