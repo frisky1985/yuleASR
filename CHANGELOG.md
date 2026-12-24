@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **P0 五项统一门禁** — `scripts/p0_gate.sh`（MISRA / 覆盖率 / `-Werror` / 配置一致性 / 门禁回归用例），接入 CI `p0-gate` job，任一项失败即阻断
+- **ddstrans 4 个用例注册进 ctest** — 此前只有 `add_executable` 没有 `add_test`，CI 无法执行，用例数 243 → 247
+
+### Fixed
+
+- **Fee_Read 读出块头而非块数据** — `Fee_ProcessReadJob()` 对已含块头偏移的地址再减一次头长，读回首字节是 magic `FEEV` 的 `'V'`
+- **配置门禁回归** — `Os_Cfg.c` 模板与源不同源（8 条与 `Os.h` 重复的任务入口声明）、`UDPNM_MAIN_FUNCTION_PERIOD` 宏破坏契约默认值
+- **基准用例并行抖动** — 5 个性能基准加 `RUN_SERIAL`，避免 `ctest -j` 争抢 CPU 导致绝对时延断言偶发失败
+
+### Changed
+
+- **`-Werror` 全量接入** — `src/` 下 49 个 `CMakeLists.txt`（29 个生产目录严格；20 个单测目录保留 3 类外部原因窄豁免），生产代码 0 告警
+- **门禁证据可复现性** — 覆盖率证据须能由 `ctest` 单独复现，并与提交（`git_sha` + `git_dirty=false`）绑定
+
 ## [1.7.0] - 2026-10-25
 
 93 commits since v1.6.0 (f9b547ff). 主线：Configurator 工作区/项目全生命周期、ECU 模块配置链路、npm 依赖漏洞清零。
