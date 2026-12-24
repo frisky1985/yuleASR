@@ -560,3 +560,21 @@ bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
 **登记债务**：
 - **D-ECUC-BSWMD**（open-debt）：仓库未携带厂商 ECUC 参数定义文件（BSWMD），`DEFINITION-REF` 只能按 AUTOSAR 命名约定生成并由 `validate_arxml.py` 做前缀/`DEST` 一致性校验，**未被厂商定义文件解析验证**；待 P0-4（工具鉴定）/ P0-3（变体元模型）一并补齐。
 - **D-ECUC-LEGACY-IMPORT**（closed）：旧的非标准布局（`ECUC-VALUES/ECUC-VALUE/CONTAINER`、`ECUC-BOOLEAN-PARAM-VALUE`）不再支持导入，API 冒烟夹具已改为标准 ECUC。
+
+**第三方对抗验收（第 1 轮）与修复**
+
+| 验收发现 | 严重度 | 处置（本轮已修） | 复验证据 |
+|:--|:--|:--|:--|
+| `DEFINITION-REF` 指向的定义不存在（自造 `<Module>Config`、仓内无 BSWMD），只能算"外观标准" | high | 新增 `EcucDefinitionExporter`：导出配套 `ECUC-MODULE-DEF` 定义文档（`/AUTOSAR/EcucDefs/**`，972 个定义），值文档的每个 `DEFINITION-REF` 都可在定义文档中解析 | `validate_arxml.py` → `definition refs: PASS (972 definitions, 0 problem(s))`；定义文档 XSD PASS |
+| 校验器只查前缀，伪造路径/错误 `DEST` 仍全绿 | medium | `check_definition_refs` 改为**真解析**：路径必须命中定义文档、`DEST` 必须与定义元素类型严格一致、`INDEX` 必须与定义的 `REQUIRES-INDEX` 一致、数值与定义类型必须可解析 | 注入 `/AUTOSAR/EcucDefs/Com/ComGeneral/MadeUpParam` → unresolved；容器 `DEST` 改 `ECUC-CHOICE-CONTAINER-DEF` → DEST 不匹配；删 `INDEX` → INDEX 不匹配 |
+| 嵌套子容器/参数的 `DEFINITION-REF` 只有两层（`.../BswM/BswMActions`），与定义树嵌套路径不一致（BswM 12 处） | high（本轮自查发现） | 导出改为逐层传递 `container_path`，子容器/参数引用带完整父路径 | 定义解析 0 problem；`BswMActions` 路径变为 `.../BswMActionLists/BswMActions` |
+| 空字符串参数导出为 `<VALUE />` 后被导入器当成"缺 VALUE"丢弃 | medium | 导入按元素存在性判空，`text or ""` | 新增用例 `test_empty_string_value_survives_roundtrip` |
+| 模块级 `$ref` 被当作容器导出（引用丢失、往返变成嵌套 `ref.ref`） | medium（本轮自查发现） | `_is_structured()` 排除 `$ref` 字典，引用统一落到 `REFERENCE-VALUES` | 新增用例 `test_reference_has_matching_definition` |
+| `jsonschema` 缺失时校验降级为 warning，`error_count=0` 可能假绿 | medium | `self_check.py` 缺 `jsonschema` 直接 exit 1 | 见脚本 `try: import jsonschema` 分支 |
+| 导入器读不了仓内既有样例 ARXML（`config/input/arxml/bsw_config_sample.arxml` 等） | low | 这些样例是 ECU 提取/系统描述，不含 `ECUC-MODULE-CONFIGURATION-VALUES`，属 RTE 工具输入，不在本任务范围 | 已登记为范围说明 |
+| 导出文档 0 条 `ECUC-REFERENCE-VALUE`、0 个 CHOICE 容器，T2.2 仅单测覆盖 | low | 仓内配置本身无引用/CHOICE；以单测 + 定义文档解析覆盖，集成覆盖待 P0-3 变体/引用接入 | `pytest` 21 passed |
+
+复验口径：`pytest tools/yuleasr-configurator/tests -q`（21 passed）、
+`python3 tools/yuleasr-configurator/scripts/validate_arxml.py`（值/定义双文档 XSD PASS + 4 个反例全拒绝）、
+`python3 tools/yuleasr-configurator/scripts/arxml_roundtrip.py --strict`（92 模块差异 0）、
+`python3 tools/yuleasr-configurator/scripts/self_check.py`（errors=0 rendered=92）。

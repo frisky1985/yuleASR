@@ -8,7 +8,7 @@ multi-instance containers/parameters identified by ``INDEX``.
 
 import pytest
 
-from yuleasr.core.arxml_handler import ArxmlExporter, ArxmlParser
+from yuleasr.core.arxml_handler import ArxmlExporter, ArxmlParser, EcucDefinitionExporter
 
 ARXML_REFERENCE = """<?xml version="1.0" encoding="UTF-8"?>
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0">
@@ -195,3 +195,27 @@ def test_roundtrip_is_stable(xml_text):
         ArxmlParser().parse_string(exported_once).config
     )
     assert exported_once == exported_twice
+
+
+def test_empty_string_value_survives_roundtrip():
+    """A configured empty string must not be dropped as a missing VALUE."""
+    config = {"version": "1.0", "project": {"name": "t"},
+              "modules": {"Demo": {"name": "Demo", "enabled": True, "empty_text": ""}}}
+    exported = ArxmlExporter().export_string(config)
+    assert "<VALUE />" in exported
+    result = ArxmlParser().parse_string(exported)
+    assert result.warnings == []
+    assert result.config["modules"]["Demo"]["empty_text"] == ""
+
+
+def test_reference_has_matching_definition():
+    """Every reference value the exporter emits has an ECUC-REFERENCE-DEF."""
+    config = {"version": "1.0", "project": {"name": "t"},
+              "modules": {"Demo": {"name": "Demo", "enabled": True,
+                                   "general": {"hrh_ref": {"$ref": "/EcucValues/Can/Ho0"}}}}}
+    values = ArxmlParser().parse_string(ArxmlExporter().export_string(config))
+    assert values.config["modules"]["Demo"]["general"]["hrh_ref"] == {"$ref": "/EcucValues/Can/Ho0"}
+
+    definitions = EcucDefinitionExporter().export_string(config)
+    assert "ECUC-REFERENCE-DEF" in definitions
+    assert "DemoHrhRef" in definitions

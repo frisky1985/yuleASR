@@ -60,6 +60,13 @@ def main() -> int:
     modules = config.get("modules", {})
     schema_dir = TOOL / "schemas"
 
+    try:
+        import jsonschema  # noqa: F401
+    except ImportError:
+        print("ERROR: jsonschema is required for a meaningful self-check "
+              "(without it schema validation silently degrades to a warning)")
+        return 1
+
     registry = SchemaRegistry(schema_dir)
     validation = registry.validate_all(config)
     name_problems = check_schema_names(modules, schema_dir)

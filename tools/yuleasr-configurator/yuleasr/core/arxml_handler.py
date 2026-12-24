@@ -25,8 +25,10 @@ Container and parameter names follow the AUTOSAR naming convention:
 ``<Module><PascalCase(config key)>`` (e.g. ``general.dev_error_detect`` →
 ``Com/ComGeneral/ComDevErrorDetect``).  Definition references are emitted
 below ``/AUTOSAR/EcucDefs/`` with the ``DEST`` attribute required by the
-meta-model, so they resolve inside the ECUC definition tree instead of the
-former fabricated ``/{Module}/{Module}General/{PARAM}`` paths.
+meta-model instead of the former fabricated ``/{Module}/{Module}General/{PARAM}``
+paths, and :class:`EcucDefinitionExporter` emits the matching
+``ECUC-MODULE-DEF`` tree, so every definition reference resolves inside the
+exported ECUC parameter definition document.
 """
 
 from __future__ import annotations
@@ -225,10 +227,12 @@ class ArxmlParser:
         name = definition_elem.text.rstrip("/").rsplit("/", 1)[-1]
         key = snake_case(strip_module_prefix(name, module))
         dest = definition_elem.get("DEST")
-        text = self._child_text(param_elem, "VALUE")
-        if text is None:
+        value_elem = self._child(param_elem, "VALUE")
+        if value_elem is None:
             self.warnings.append(f"parameter value without VALUE: {name}")
             return None, None, None
+        # An empty <VALUE/> is a valid empty string, not a missing value.
+        text = value_elem.text or ""
         return key, self._child_index(param_elem), _convert_value(text.strip(), dest)
 
     def _parse_reference_value(
@@ -380,16 +384,18 @@ class ArxmlExporter:
             return module_elem
 
         containers = ET.SubElement(module_elem, _qualified("CONTAINERS"))
+        module_path = f"{ECUC_DEF_ROOT}/{module}"
         if root_params:
             containers.append(
-                self._build_container(module, MODULE_ROOT_CONTAINER, root_params, None)
+                self._build_container(module, MODULE_ROOT_CONTAINER, root_params, None, module_path)
             )
         for key, value in groups:
             instances = value if isinstance(value, list) else [value]
             for index, instance in enumerate(instances):
                 containers.append(
                     self._build_container(
-                        module, key, instance, index if isinstance(value, list) else None
+                        module, key, instance,
+                        index if isinstance(value, list) else None, module_path,
                     )
                 )
         return module_elem
@@ -400,20 +406,24 @@ class ArxmlExporter:
         key: str,
         values: Dict[str, Any],
         index: Optional[int],
+        parent_path: str,
     ) -> ET.Element:
         name = element_name(module, key)
+        container_path = f"{parent_path}/{name}"
         container = ET.Element(_qualified("ECUC-CONTAINER-VALUE"))
         ET.SubElement(container, _qualified("SHORT-NAME")).text = name
         if index is not None:
             ET.SubElement(container, _qualified("INDEX")).text = str(index)
-        _add_definition_ref(container, f"{ECUC_DEF_ROOT}/{module}/{name}", CONTAINER_DEF)
+        _add_definition_ref(container, container_path, CONTAINER_DEF)
 
         params: List[ET.Element] = []
         references: List[ET.Element] = []
         sub_containers: List[ET.Element] = []
         for child_key, child_value in values.items():
             if is_reference(child_value):
-                references.append(self._build_reference(module, name, child_key, child_value))
+                references.append(
+                    self._build_reference(module, container_path, child_key, child_value)
+                )
             elif _is_structured(child_value):
                 instances = child_value if isinstance(child_value, list) else [child_value]
                 for sub_index, instance in enumerate(instances):
@@ -423,15 +433,18 @@ class ArxmlExporter:
                             child_key,
                             instance,
                             sub_index if isinstance(child_value, list) else None,
+                            container_path,
                         )
                     )
             elif isinstance(child_value, list):
                 for item_index, item in enumerate(child_value):
                     params.append(
-                        self._build_param(module, name, child_key, item, item_index)
+                        self._build_param(module, container_path, child_key, item, item_index)
                     )
             else:
-                params.append(self._build_param(module, name, child_key, child_value, None))
+                params.append(
+                    self._build_param(module, container_path, child_key, child_value, None)
+                )
 
         if params:
             group = ET.SubElement(container, _qualified("PARAMETER-VALUES"))
@@ -447,13 +460,13 @@ class ArxmlExporter:
     def _build_param(
         self,
         module: str,
-        container: str,
+        container_path: str,
         key: str,
         value: Any,
         index: Optional[int],
     ) -> ET.Element:
         name = element_name(module, key)
-        definition = f"{ECUC_DEF_ROOT}/{module}/{container}/{name}"
+        definition = f"{container_path}/{name}"
         if isinstance(value, bool):
             param = ET.Element(_qualified("ECUC-NUMERICAL-PARAM-VALUE"))
             if index is not None:
@@ -486,21 +499,154 @@ class ArxmlExporter:
         return param
 
     def _build_reference(
-        self, module: str, container: str, key: str, value: Dict[str, Any]
+        self, module: str, container_path: str, key: str, value: Dict[str, Any]
     ) -> ET.Element:
         name = element_name(module, key)
         reference = ET.Element(_qualified("ECUC-REFERENCE-VALUE"))
-        _add_definition_ref(
-            reference, f"{ECUC_DEF_ROOT}/{module}/{container}/{name}", REFERENCE_DEF
-        )
+        _add_definition_ref(reference, f"{container_path}/{name}", REFERENCE_DEF)
         value_ref = ET.SubElement(reference, _qualified("VALUE-REF"))
         value_ref.set("DEST", CONTAINER_VALUE_DEST)
         value_ref.text = value[_REFERENCE_KEY]
         return reference
 
 
+def _param_def_kind(value: Any) -> str:
+    """ECUC parameter definition element for a configured value."""
+    if isinstance(value, bool):
+        return BOOLEAN_PARAM_DEF
+    if isinstance(value, int):
+        return INTEGER_PARAM_DEF
+    if isinstance(value, float):
+        return FLOAT_PARAM_DEF
+    return STRING_PARAM_DEF
+
+
+class EcucDefinitionExporter:
+    """Export the ECUC parameter definitions referenced by a configuration.
+
+    The document contains one ``ECUC-MODULE-DEF`` per module below the
+    ``/AUTOSAR/EcucDefs`` package path, mirroring exactly the containers and
+    parameters :class:`ArxmlExporter` writes on the value side, so every
+    ``DEFINITION-REF`` of the value document resolves here.
+    """
+
+    def export_file(self, config: Dict[str, Any], path: Path) -> None:
+        tree = ET.ElementTree(self._build_root(config))
+        ET.indent(tree, space="  ")
+        tree.write(path, encoding="utf-8", xml_declaration=True)
+
+    def export_string(self, config: Dict[str, Any]) -> str:
+        root = self._build_root(config)
+        ET.indent(root, space="  ")
+        return ET.tostring(root, encoding="unicode")
+
+    def _build_root(self, config: Dict[str, Any]) -> ET.Element:
+        root = ET.Element(_qualified("AUTOSAR"))
+        root.set(f"{{{XSI_NS}}}schemaLocation", f"{ARXML_NS} {CONFIG_SCHEMA_FILE}")
+        outer = ET.SubElement(root, _qualified("AR-PACKAGES"))
+        autosar_package = ET.SubElement(outer, _qualified("AR-PACKAGE"))
+        ET.SubElement(autosar_package, _qualified("SHORT-NAME")).text = "AUTOSAR"
+        inner = ET.SubElement(autosar_package, _qualified("AR-PACKAGES"))
+        ecuc_package = ET.SubElement(inner, _qualified("AR-PACKAGE"))
+        ET.SubElement(ecuc_package, _qualified("SHORT-NAME")).text = "EcucDefs"
+        elements = ET.SubElement(ecuc_package, _qualified("ELEMENTS"))
+
+        for module, module_config in config.get("modules", {}).items():
+            if not isinstance(module_config, dict) or not module_config.get("enabled", True):
+                continue
+            elements.append(self._build_module_def(module, module_config))
+        return root
+
+    def _build_module_def(self, module: str, module_config: Dict[str, Any]) -> ET.Element:
+        module_def = ET.Element(_qualified("ECUC-MODULE-DEF"))
+        ET.SubElement(module_def, _qualified("SHORT-NAME")).text = module
+        containers = ET.SubElement(module_def, _qualified("CONTAINERS"))
+
+        root_params = {
+            key: value
+            for key, value in module_config.items()
+            if key not in _MODULE_META_KEYS and not _is_structured(value)
+        }
+        if root_params:
+            containers.append(
+                self._build_container_def(module, MODULE_ROOT_CONTAINER, root_params, False)
+            )
+        for key, value in module_config.items():
+            if key in _MODULE_META_KEYS or not _is_structured(value):
+                continue
+            # Multi-instance groups are defined once, with REQUIRES-INDEX.
+            containers.append(
+                self._build_container_def(
+                    module, key, value[0] if isinstance(value, list) else value,
+                    isinstance(value, list),
+                )
+            )
+        return module_def
+
+    def _build_container_def(
+        self, module: str, key: str, values: Dict[str, Any], multiple: bool
+    ) -> ET.Element:
+        name = element_name(module, key)
+        container_def = ET.Element(_qualified("ECUC-PARAM-CONF-CONTAINER-DEF"))
+        ET.SubElement(container_def, _qualified("SHORT-NAME")).text = name
+        if multiple:
+            ET.SubElement(container_def, _qualified("REQUIRES-INDEX")).text = "true"
+        ET.SubElement(container_def, _qualified("MULTIPLE-CONFIGURATION-CONTAINER")).text = (
+            "true" if multiple else "false"
+        )
+
+        parameters: List[ET.Element] = []
+        references: List[ET.Element] = []
+        sub_containers: List[ET.Element] = []
+        for child_key, child_value in values.items():
+            if is_reference(child_value):
+                references.append(self._build_param_def(module, child_key, child_value, REFERENCE_DEF))
+            elif _is_structured(child_value):
+                instances = child_value if isinstance(child_value, list) else [child_value]
+                if instances:
+                    sub_containers.append(
+                        self._build_container_def(
+                            module, child_key, instances[0], isinstance(child_value, list)
+                        )
+                    )
+            elif isinstance(child_value, list):
+                if child_value:
+                    parameters.append(
+                        self._build_param_def(module, child_key, child_value[0],
+                                              _param_def_kind(child_value[0]), multiple=True)
+                    )
+                else:
+                    parameters.append(self._build_param_def(module, child_key, "", STRING_PARAM_DEF))
+            else:
+                parameters.append(self._build_param_def(module, child_key, child_value,
+                                                        _param_def_kind(child_value)))
+
+        if parameters:
+            group = ET.SubElement(container_def, _qualified("PARAMETERS"))
+            group.extend(parameters)
+        if references:
+            group = ET.SubElement(container_def, _qualified("REFERENCES"))
+            group.extend(references)
+        if sub_containers:
+            group = ET.SubElement(container_def, _qualified("SUB-CONTAINERS"))
+            group.extend(sub_containers)
+        return container_def
+
+    def _build_param_def(
+        self, module: str, key: str, value: Any, kind: str, multiple: bool = False
+    ) -> ET.Element:
+        param_def = ET.Element(_qualified(kind))
+        ET.SubElement(param_def, _qualified("SHORT-NAME")).text = element_name(module, key)
+        if multiple:
+            ET.SubElement(param_def, _qualified("UPPER-MULTIPLICITY-INFINITE")).text = "true"
+            ET.SubElement(param_def, _qualified("REQUIRES-INDEX")).text = "true"
+        return param_def
+
+
 def _is_structured(value: Any) -> bool:
     """True when *value* maps to ECUC containers rather than parameter values."""
+    if is_reference(value):
+        return False
     return isinstance(value, dict) or _is_container_list(value)
 
 
