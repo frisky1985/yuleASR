@@ -9,6 +9,7 @@
 #include <string.h>
 #include <assert.h>
 #include "../keym/keym_core.h"
+#include "../keym/keym_key_store.h"
 
 /* Test macros */
 #define TEST_ASSERT(cond) \
@@ -42,6 +43,7 @@ static int test_keym_sp800_108_derive_api(void);
 static int test_keym_hkdf_rfc5869_tc1(void);
 static int test_keym_crc32(void);
 static int test_keym_not_implemented(void);
+static int test_keym_api_no_plaintext_export(void);
 
 /* ============================================================================
  * Test Implementations
@@ -511,8 +513,13 @@ static int test_keym_sp800_108_derive_api(void)
     TEST_ASSERT_EQ(info.kdf_type, KEYM_KDF_NIST_SP800_108);
     TEST_ASSERT_EQ(info.key_type, KEYM_TYPE_AES_256);
     
-    /* 导入密钥 CRC 应为真实值 (IEEE 802.3) */
-    TEST_ASSERT_EQ(ctx->materials[parent_slot].crc32, keym_crc32(ki, sizeof(ki)));
+    /* 导入密钥 CRC 应为真实值 (IEEE 802.3), 经后端句柄读取 (T1.3) */
+    {
+        uint32_t crc = 0U;
+        TEST_ASSERT_EQ(keym_key_store_crc32(ctx->materials[parent_slot].handle, &crc),
+                       KEYM_OK);
+        TEST_ASSERT_EQ(crc, keym_crc32(ki, sizeof(ki)));
+    }
     
     keym_deinit(ctx);
     
@@ -594,6 +601,77 @@ static int test_keym_not_implemented(void)
     return 0;
 }
 
+/**
+ * @brief T1.3 验收: KeyM API 不导出明文
+ *
+ * 1. 默认 is_exportable=false -> keym_key_export 必须 PERMISSION_DENIED 且不写缓冲区;
+ * 2. 句柄 getter 只返回不透明句柄 keym_key_handle_t, 材料结构体只含该句柄;
+ * 3. 元数据 (长度/CRC) 可读, 内容不可读;
+ * 4. 仅显式置可导出后才复制明文, 且内容与导入一致。
+ */
+static int test_keym_api_no_plaintext_export(void)
+{
+    keym_context_t *ctx;
+    keym_status_t status;
+    uint8_t slot_id;
+    uint8_t key_data[16] = {0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0xA6, 0xA7,
+                            0xA8, 0xA9, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF};
+    uint8_t out[16];
+    uint32_t out_len;
+    keym_key_handle_t handle = KEYM_KEY_HANDLE_INVALID;
+    uint32_t material_len = 0U;
+    uint32_t crc = 0U;
+    
+    printf("  Testing KeyM API no plaintext export (T1.3)...\n");
+    
+    ctx = keym_init(NULL, NULL);
+    TEST_ASSERT(ctx != NULL);
+    
+    slot_id = KEYM_SLOT_ID_INVALID;
+    status = keym_slot_allocate(ctx, &slot_id, "secret_key", KEYM_TYPE_AES_128);
+    TEST_ASSERT_EQ(status, KEYM_OK);
+    status = keym_key_import(ctx, slot_id, key_data, sizeof(key_data), 1U);
+    TEST_ASSERT_EQ(status, KEYM_OK);
+    
+    /* 1. 默认不可导出: 明文导出被拒绝, 且不写调用方缓冲区 */
+    (void)memset(out, 0, sizeof(out));
+    out_len = (uint32_t)sizeof(out);
+    TEST_ASSERT_EQ(keym_key_export(ctx, slot_id, out, &out_len),
+                   KEYM_ERROR_PERMISSION_DENIED);
+    TEST_ASSERT_EQ(out_len, (uint32_t)sizeof(out));
+    TEST_ASSERT(out[0] == 0U);
+    
+    /* 2. 句柄 getter: 返回不透明句柄; 材料结构体只保存句柄, 无明文字段 */
+    TEST_ASSERT_EQ(keym_key_get_handle(ctx, slot_id, &handle), KEYM_OK);
+    TEST_ASSERT_NE(handle, KEYM_KEY_HANDLE_INVALID);
+    TEST_ASSERT_EQ(sizeof(ctx->materials[slot_id]), sizeof(keym_key_handle_t));
+    
+    /* 3. 元数据可读 (长度/CRC), 但明文不可读 */
+    TEST_ASSERT_EQ(keym_key_store_length(handle, &material_len), KEYM_OK);
+    TEST_ASSERT_EQ(material_len, (uint32_t)sizeof(key_data));
+    TEST_ASSERT_EQ(keym_key_store_crc32(handle, &crc), KEYM_OK);
+    TEST_ASSERT_EQ(crc, keym_crc32(key_data, sizeof(key_data)));
+    
+    /* 4. 显式置可导出后才允许复制明文 */
+    status = keym_slot_set_attributes(ctx, slot_id, KEYM_USAGE_STORAGE, false, true);
+    TEST_ASSERT_EQ(status, KEYM_OK);
+    out_len = (uint32_t)sizeof(out);
+    status = keym_key_export(ctx, slot_id, out, &out_len);
+    TEST_ASSERT_EQ(status, KEYM_OK);
+    TEST_ASSERT_EQ(out_len, (uint32_t)sizeof(key_data));
+    TEST_ASSERT(memcmp(out, key_data, sizeof(key_data)) == 0);
+    
+    /* 释放槽后句柄与元数据都不再可用 */
+    TEST_ASSERT_EQ(keym_slot_free(ctx, slot_id), KEYM_OK);
+    TEST_ASSERT_EQ(keym_key_get_handle(ctx, slot_id, &handle),
+                   KEYM_ERROR_SLOT_NOT_FOUND);
+    
+    keym_deinit(ctx);
+    
+    printf("  PASSED\n");
+    return 0;
+}
+
 static int test_keym_secoc_integration(void)
 {
     keym_context_t *ctx;
@@ -668,6 +746,7 @@ int main(void)
     run_test(test_keym_hkdf_rfc5869_tc1, "KeyM HKDF-SHA256 RFC 5869 TC1");
     run_test(test_keym_crc32, "KeyM CRC-32 IEEE 802.3");
     run_test(test_keym_not_implemented, "KeyM NOT_IMPLEMENTED fail-closed");
+    run_test(test_keym_api_no_plaintext_export, "KeyM API no plaintext export (T1.3)");
     
     printf("\n============================================\n");
     printf("Results: %d/%d tests passed\n", tests_passed, tests_run);

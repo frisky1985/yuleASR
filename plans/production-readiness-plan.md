@@ -647,3 +647,52 @@ bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
 **本轮门禁复验**：全量 ctest **249/249**；`check_contracts.py` 0 error / 1 warning；
 `verify_all.sh --fast` **12/12**；`self_check.py` errors=0 rendered=92。
 MISRA（G1）与覆盖率（G2）需 `cppcheck 2.13.0`，本轮环境重置后 `apt` 无该包，**未重跑**（不得据此声称通过）。
+
+### 7.15 P0-1 T1.3 密钥句柄化落地记录（2026-12-24，T1.3 完成，本节取代 §7.14 中"T1.3 未开始"的状态）
+
+> 口径：本节数字全部来自本轮实际命令输出；未覆盖项显式标注。
+
+**改动结构**
+
+| 位置 | 改动 |
+|:---|:---|
+| `src/crypto_stack/keym/keym_key_store.c/.h`（新增） | 后端密钥池：**全仓唯一**明文存储 `s_keym_key_storage`（64 槽 × 512B）；句柄 = 下标+1，`KEYM_KEY_HANDLE_INVALID`=0；提供 import / generate / length / crc32 / copy_out / derive_sp800_108 / derive_hkdf / release / reset；零化用 volatile 写 |
+| `keym_core.h` | `keym_key_material_t` 由 `{key_data, key_data_len, iv[16], crc32}` 收敛为 `{keym_key_handle_t handle}`；新增 `keym_key_handle_t` = `Crypto_Hsm_KeyHandleType`；新增 `keym_key_get_handle()`（只出句柄，不出明文） |
+| `keym_core.c` | 删除 `s_keym_key_storage`；`keym_key_import/generate` 改走后端；`keym_key_export` 先过 `is_exportable` 策略再 `keym_key_store_copy_out`；`keym_sp800_108_derive` / `keym_hkdf_derive` 在**后端内部**完成 KDF（父密钥明文不出后端）；`keym_slot_free` 释放句柄；`keym_deinit` 追加 `keym_key_store_reset()` 零化全池 |
+| `src/crypto_stack/CMakeLists.txt` | 新增 `keym/keym_key_store.c`；PUBLIC 增加 `src/bsw/mcal/crypto/include` + `include/autosar`（承载 `Crypto_Hsm_KeyHandleType`） |
+
+**验收实测（命令输出）**
+
+```text
+grep -rln "s_keym_key_storage" src/bsw/services/keym/src      -> 0 个文件（计划原路径，只有 KeyM.c 适配层）
+grep -rln "s_keym_key_storage" src/crypto_stack/keym          -> 1 个文件（src/crypto_stack/keym/keym_key_store.c）
+./build-native/bin/test_keym                                  -> Results: 16/16 tests passed
+ctest -R "keym|hsm"                                           -> 6/6 passed（crypto_hsm_unit_test / crypto_hsm_backend_test / test_boot_hsm / test_keym / keym_test / ethsm_test）
+ctest（全量）                                                  -> 249/249 passed
+python3 config/tools/check_contracts.py                       -> 0 error / 1 warning
+bash config/tools/verify_all.sh --fast                        -> 12/12 通过
+```
+
+**"API 无明文导出"断言**：新增用例 `test_keym_api_no_plaintext_export`（`src/crypto_stack/tests/test_keym.c`），
+四点断言：① 默认 `is_exportable=false` 时 `keym_key_export` 返回 `KEYM_ERROR_PERMISSION_DENIED` 且不写调用方缓冲区；
+② `keym_key_get_handle` 只返回不透明句柄，`sizeof(keym_key_material_t) == sizeof(keym_key_handle_t)`；
+③ 长度/CRC 元数据可读、内容不可读；④ 显式置可导出后才复制明文且与导入字节一致。
+
+**与计划/上节口径的三处纠正**
+
+1. **路径**：目标文件是 `src/crypto_stack/keym/keym_core.c`（计划写的 `src/bsw/services/keym/src` 只有 AUTOSAR 适配层 `KeyM.c`）。
+2. **受影响测试不是 4 套而是 1 套**：`tests/unit/keym`、`tests/bsw/services/keym`、`tests/unit/autosar/services/test_keym.c`
+   测的是 BSW 适配层 `KeyM.c`（`KeyM.h` 接口），不触碰 `keym_core` 内部结构；实际只需改 `src/crypto_stack/tests/test_keym.c`
+   （原第 515 行 `ctx->materials[].crc32` 改经 `keym_key_store_crc32(handle, &crc)` 读取），并新增上述用例。
+3. **KDF 未迁入后端文件**：`keym_sp800_108_counter` / `keym_hkdf_sha256` / `keym_crc32` 属无状态纯函数且已被
+   `keym_core.h` 公开声明、被单测直接调用，保留在 `keym_core.c`；真正承载明文的**存储与派生入口**已下沉到
+   `keym_key_store.c`，父密钥明文不再在 KeyM 层落地。
+
+**残余项（未做，不得声称完成）**
+
+- `keym_key_store_generate()` 仍是确定性伪随机（`(i*7 + slot*13)`，与改造前行为一致），host 参考实现；目标板需替换为
+  HSM RNG（`Crypto_Hsm_BackendType.Random`）。
+- `Crypto_Hsm_BackendType` 目前只有 AES-GCM / MAC / Random / KeyImport，**没有 KDF 与密钥导出原语**；
+  因此 `keym_key_store` 是 KeyM 自己的 host 后端，尚未与 `Crypto_Hsm` 后端共享密钥槽。目标板落地时需在
+  `Crypto_Hsm_BackendType` 增补 `KeyDerive`（并让 `keym_key_store` 直接映射到 HSM 句柄）。
+- MISRA（G1）/ 覆盖率（G2）本轮同样**未重跑**（环境无 `cppcheck 2.13.0`）。

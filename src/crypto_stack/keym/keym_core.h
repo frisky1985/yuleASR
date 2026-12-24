@@ -14,6 +14,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "cryif_core.h"
+#include "Crypto_Types.h"   /* Crypto_Hsm_KeyHandleType (T1.3 密钥句柄化) */
 
 #ifdef __cplusplus
 extern "C" {
@@ -166,11 +167,17 @@ typedef struct {
  * 密钥材料
  * ============================================================================ */
 
+/**
+ * @brief 密钥句柄 (T1.3): 与 HSM 信任根同一不透明句柄类型
+ *
+ * KeyM 只持有句柄, 明文密钥材料仅存在于 keym_key_store.c 的后端密钥池内。
+ * 句柄不是指针, 也不可被反解为明文地址。
+ */
+typedef Crypto_Hsm_KeyHandleType keym_key_handle_t;
+#define KEYM_KEY_HANDLE_INVALID     CRYPTO_HSM_KEY_HANDLE_INVALID
+
 typedef struct {
-    uint8_t *key_data;                  /* 密钥数据 (加密后) */
-    uint32_t key_data_len;              /* 数据长度 */
-    uint8_t iv[16];                     /* 加密IV */
-    uint32_t crc32;                     /* CRC校验和 */
+    keym_key_handle_t handle;           /* 后端密钥句柄 (明文不出后端) */
 } keym_key_material_t;
 
 /* ============================================================================
@@ -377,6 +384,20 @@ keym_status_t keym_key_import(keym_context_t *ctx, uint8_t slot_id,
  */
 keym_status_t keym_key_export(keym_context_t *ctx, uint8_t slot_id,
                               uint8_t *key_data, uint32_t *key_len);
+
+/**
+ * @brief 获取密钥槽对应的后端密钥句柄 (不透明, 非明文指针)
+ *
+ * 供 CryIf/Crypto 驱动直接以句柄访问密钥; 该 API 不返回明文,
+ * 明文导出只能走 is_exportable 策略校验后的 keym_key_export()。
+ *
+ * @param ctx KeyM上下文
+ * @param slot_id 槽ID
+ * @param handle 输出句柄
+ * @return KEYM_OK成功; KEYM_ERROR_KEY_NOT_FOUND表示槽内无密钥材料
+ */
+keym_status_t keym_key_get_handle(keym_context_t *ctx, uint8_t slot_id,
+                                  keym_key_handle_t *handle);
 
 /**
  * @brief 生成新密钥

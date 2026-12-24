@@ -19,6 +19,7 @@ add_library(crypto_stack STATIC
     
     # KeyM (Key Manager)
     keym/keym_core.c
+    keym/keym_key_store.c   # T1.3: 明文密钥材料唯一持有者 (后端)
     
     # SecOC (existing)
     secoc/secoc_core.c
@@ -35,6 +36,9 @@ target_include_directories(crypto_stack PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/../dds/security
     ${CMAKE_CURRENT_SOURCE_DIR}/../dds/core
     ${CMAKE_CURRENT_SOURCE_DIR}/../common/types
+    # T1.3: keym_core.h 使用 Crypto_Hsm_KeyHandleType (不透明句柄)
+    ${CMAKE_CURRENT_SOURCE_DIR}/../bsw/mcal/crypto/include
+    ${CMAKE_SOURCE_DIR}/include/autosar
 )
 
 # Link with DDS middleware (eth_dds_middleware provides dds_crypto/dds_security types)

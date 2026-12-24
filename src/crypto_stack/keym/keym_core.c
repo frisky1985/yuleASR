@@ -14,6 +14,7 @@
 #include <string.h>
 #include "Debug.h"
 #include "keym_core.h"
+#include "keym_key_store.h"
 #include <mbedtls/sha256.h>
 
 #define KEYM_VERSION "4.4.0-AUTOSAR"
@@ -25,8 +26,8 @@
 /* 单例上下文: 编译期静态分配, 替代 calloc */
 static keym_context_t s_keym_ctx;
 
-/* 密钥材料存储: slots x MAX_KEY_MATERIAL_SIZE */
-static uint8_t s_keym_key_storage[KEYM_MAX_KEY_SLOTS][KEYM_MAX_KEY_MATERIAL_SIZE];
+/* 密钥材料存储 (T1.3): 明文密钥池已下沉到 keym_key_store.c 后端,
+ * 本文件只持有 keym_key_handle_t 句柄, 不再声明任何明文缓冲。 */
 
 /* 证书存储: certificates x MAX_CERT_SIZE (固定上限, 越界检查) */
 #define KEYM_MAX_CERT_SIZE 4096U
@@ -315,9 +316,9 @@ keym_context_t* keym_init(void *cryif, void *csm)
     /* 静态上下文: 清零后重新初始化 (替代 calloc + 失败返回 NULL) */
     (void)memset(ctx, 0, sizeof(keym_context_t));
     
-    /* 将密钥/证书存储指针指向静态池 (固定大小, 编译期确定) */
+    /* 将密钥材料句柄置为无效 (明文池由 keym_key_store 后端持有) */
     for (int i = 0; (unsigned int)((unsigned int)(i)) < KEYM_MAX_KEY_SLOTS; i++) {
-        ctx->materials[i].key_data = s_keym_key_storage[i];
+        ctx->materials[i].handle = KEYM_KEY_HANDLE_INVALID;
     }
     for (int i = 0; (unsigned int)((unsigned int)(i)) < KEYM_MAX_CERTIFICATES; i++) {
         ctx->certificates[i].cert_data = s_keym_cert_storage[i];
@@ -382,6 +383,9 @@ void keym_deinit(keym_context_t *ctx)
         }
     }
     
+    /* 零化后端密钥池: 明文不残留在进程内存 */
+    keym_key_store_reset();
+
     ctx->initialized = false;
     /* 静态上下文: 不再 free(ctx) */
 }
@@ -447,8 +451,8 @@ keym_status_t keym_slot_free(keym_context_t *ctx, uint8_t slot_id)
         return status;
     }
     
-    /* Erase key material */
-    (void)memset(&ctx->materials[slot_id], 0, sizeof(keym_key_material_t));
+    /* Erase key material: 零化后端条目并归还句柄 */
+    keym_key_store_release(&ctx->materials[slot_id].handle);
     
     /* Free CryIf slot if allocated */
     if ((ctx->slots[slot_id].cryif_slot_id != CRYIF_KEY_SLOT_INVALID) &&
@@ -527,7 +531,6 @@ keym_status_t keym_key_import(keym_context_t *ctx, uint8_t slot_id,
                               uint32_t key_version)
 {
     keym_status_t status;
-    keym_key_material_t *material;
     
     status = keym_validate_slot(ctx, slot_id);
     if (status != KEYM_OK) {
@@ -548,15 +551,11 @@ keym_status_t keym_key_import(keym_context_t *ctx, uint8_t slot_id,
         keym_update_version_history(ctx, slot_id);
     }
     
-    /* Store key material — 静态池已预指向, 直接使用 */
-    material = &ctx->materials[slot_id];
-    if (material->key_data == NULL) {
-        material->key_data = s_keym_key_storage[slot_id];
+    /* 把明文交给后端, 本层只保留句柄 (T1.3) */
+    status = keym_key_store_import(&ctx->materials[slot_id].handle, key_data, key_len);
+    if (status != KEYM_OK) {
+        return status;
     }
-    
-    (void)memcpy(material->key_data, key_data, key_len);
-    material->key_data_len = key_len;
-    material->crc32 = keym_crc32(key_data, key_len);  /* IEEE 802.3 真实校验 */
     
     /* Update slot info */
     ctx->slots[slot_id].key_version = key_version;
@@ -573,7 +572,6 @@ keym_status_t keym_key_export(keym_context_t *ctx, uint8_t slot_id,
                               uint8_t *key_data, uint32_t *key_len)
 {
     keym_status_t status;
-    keym_key_material_t *material;
     
     status = keym_validate_slot(ctx, slot_id);
     if (status != KEYM_OK) {
@@ -589,19 +587,32 @@ keym_status_t keym_key_export(keym_context_t *ctx, uint8_t slot_id,
         return KEYM_ERROR_PERMISSION_DENIED;
     }
     
-    material = &ctx->materials[slot_id];
-    if ((material->key_data == NULL) || (material->key_data_len == 0U)) {
-        return KEYM_ERROR_KEY_NOT_FOUND;
+    /* 后端把材料复制进调用方缓冲区 (唯一的明文出口, 且受策略限制) */
+    return keym_key_store_copy_out(ctx->materials[slot_id].handle, key_data, key_len);
+}
+
+keym_status_t keym_key_get_handle(keym_context_t *ctx, uint8_t slot_id,
+                                  keym_key_handle_t *handle)
+{
+    keym_status_t status;
+    uint32_t key_len = 0U;
+    
+    status = keym_validate_slot(ctx, slot_id);
+    if (status != KEYM_OK) {
+        return status;
     }
     
-    /* Check buffer size */
-    if (*key_len < material->key_data_len) {
+    if (handle == NULL) {
         return KEYM_ERROR_INVALID_PARAM;
     }
     
-    (void)memcpy(key_data, material->key_data, material->key_data_len);
-    *key_len = material->key_data_len;
+    /* 槽内必须已有密钥材料 */
+    status = keym_key_store_length(ctx->materials[slot_id].handle, &key_len);
+    if (status != KEYM_OK) {
+        return KEYM_ERROR_KEY_NOT_FOUND;
+    }
     
+    *handle = ctx->materials[slot_id].handle;
     return KEYM_OK;
 }
 
@@ -621,22 +632,18 @@ keym_status_t keym_key_generate(keym_context_t *ctx, uint8_t slot_id,
         ctx->slots[slot_id].key_len = keym_get_key_type_size(key_type);
     }
     
-    /* Allocate key material buffer — 静态池已预指向 */
-    if (ctx->materials[slot_id].key_data == NULL) {
-        ctx->materials[slot_id].key_data = s_keym_key_storage[slot_id];
-    }
-    
     /* Generate random key */
     if (ctx->cryif != NULL) {
         /* Use CryIf for hardware random generation */
         /* cryif_random_generate(ctx->cryif, ...); */
     }
     
-    /* For now, fill with pseudo-random pattern */
-    for (uint32_t i = 0; i < ctx->slots[slot_id].key_len; i++) {
-        ctx->materials[slot_id].key_data[i] = (uint8_t)((i * 7U) + (slot_id * 13U));
+    /* 后端生成密钥材料 (host 参考实现为确定性伪随机, 目标板换 HSM RNG) */
+    status = keym_key_store_generate(&ctx->materials[slot_id].handle,
+                                     ctx->slots[slot_id].key_len, slot_id);
+    if (status != KEYM_OK) {
+        return status;
     }
-    ctx->materials[slot_id].key_data_len = ctx->slots[slot_id].key_len;
     
     /* Update slot info */
     ctx->slots[slot_id].key_version = 1;
@@ -777,21 +784,20 @@ keym_status_t keym_sp800_108_derive(keym_context_t *ctx,
 {
     keym_status_t status;
     uint8_t target_slot;
-    keym_key_material_t *parent_mat;
-    keym_key_material_t *target_mat;
+    uint32_t parent_len = 0U;
 
     if ((ctx == NULL) || !ctx->initialized || (params == NULL) ||
         (derived_slot_id == NULL)) {
         return KEYM_ERROR_INVALID_PARAM;
     }
 
-    /* Validate parent slot and key material */
+    /* Validate parent slot and key material (句柄有效且材料非空) */
     status = keym_validate_slot(ctx, params->parent_slot_id);
     if (status != KEYM_OK) {
         return status;
     }
-    parent_mat = &ctx->materials[params->parent_slot_id];
-    if ((parent_mat->key_data == NULL) || (parent_mat->key_data_len == 0U)) {
+    status = keym_key_store_length(ctx->materials[params->parent_slot_id].handle, &parent_len);
+    if ((status != KEYM_OK) || (parent_len == 0U)) {
         return KEYM_ERROR_KEY_NOT_FOUND;
     }
 
@@ -813,25 +819,15 @@ keym_status_t keym_sp800_108_derive(keym_context_t *ctx,
         *derived_slot_id = target_slot;
     }
 
-    /* Target key material -> 静态池 */
-    target_mat = &ctx->materials[target_slot];
-    if (target_mat->key_data == NULL) {
-        target_mat->key_data = s_keym_key_storage[target_slot];
-    }
-    if (target_mat->key_data == NULL) {
-        return KEYM_ERROR_NO_MEMORY;
-    }
-
-    /* NIST SP 800-108 counter mode */
-    status = keym_sp800_108_counter(parent_mat->key_data, parent_mat->key_data_len,
-                                    params->label, params->label_len,
-                                    params->context, params->context_len,
-                                    target_mat->key_data, params->derived_key_len);
+    /* NIST SP 800-108 counter mode — 明文仅在后端内部流转 (T1.3) */
+    status = keym_key_store_derive_sp800_108(ctx->materials[params->parent_slot_id].handle,
+                                             &ctx->materials[target_slot].handle,
+                                             params->label, params->label_len,
+                                             params->context, params->context_len,
+                                             params->derived_key_len);
     if (status != KEYM_OK) {
         return status;
     }
-    target_mat->key_data_len = params->derived_key_len;
-    target_mat->crc32 = keym_crc32(target_mat->key_data, target_mat->key_data_len);
 
     /* Update derived key info */
     ctx->slots[target_slot].parent_slot_id = params->parent_slot_id;
@@ -849,8 +845,7 @@ keym_status_t keym_hkdf_derive(keym_context_t *ctx, uint8_t parent_slot,
                                uint32_t key_len)
 {
     keym_status_t status;
-    keym_key_material_t *parent_mat;
-    keym_key_material_t *target_mat;
+    uint32_t parent_len = 0U;
 
     /* RFC 5869 HKDF-SHA256 真实实现 (替代原假实现) */
     status = keym_validate_slot(ctx, parent_slot);
@@ -865,30 +860,15 @@ keym_status_t keym_hkdf_derive(keym_context_t *ctx, uint8_t parent_slot,
         return KEYM_ERROR_INVALID_PARAM;
     }
 
-    parent_mat = &ctx->materials[parent_slot];
-    if ((parent_mat->key_data == NULL) || (parent_mat->key_data_len == 0U)) {
+    status = keym_key_store_length(ctx->materials[parent_slot].handle, &parent_len);
+    if ((status != KEYM_OK) || (parent_len == 0U)) {
         return KEYM_ERROR_KEY_NOT_FOUND;
     }
 
-    /* Allocate key material for derived key — 静态池已预指向 */
-    target_mat = &ctx->materials[target_slot];
-    if (target_mat->key_data == NULL) {
-        target_mat->key_data = s_keym_key_storage[target_slot];
-    }
-    if (target_mat->key_data == NULL) {
-        return KEYM_ERROR_NO_MEMORY;
-    }
-
-    status = keym_hkdf_sha256(parent_mat->key_data, parent_mat->key_data_len,
-                              salt, salt_len, info, info_len,
-                              target_mat->key_data, key_len);
-    if (status != KEYM_OK) {
-        return status;
-    }
-    target_mat->key_data_len = key_len;
-    target_mat->crc32 = keym_crc32(target_mat->key_data, key_len);
-
-    return KEYM_OK;
+    /* 明文仅在后端内部流转 (T1.3) */
+    return keym_key_store_derive_hkdf(ctx->materials[parent_slot].handle,
+                                      &ctx->materials[target_slot].handle,
+                                      salt, salt_len, info, info_len, key_len);
 }
 
 /* ============================================================================
