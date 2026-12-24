@@ -592,3 +592,58 @@ bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
 `DEFINITION-REF` 的"100% 可解析"是**结构自洽 + 标准路径形态**，**不等于**符合厂商 BSWMD
 （参数类型由值推断，改一个配置值会让定义类型跟着变）。语义合规依赖 `D-ECUC-BSWMD`，
 仍为 open-debt，与 P0-4 工具鉴定一并关闭。
+
+### 7.14 P0-1 落地记录（2026-12-24，T1.1 / T1.2 / T1.4 完成，T1.3 未开始）
+
+> 口径：本节数字全部来自本轮实际命令输出；未完成项显式标注，不折算成"已完成"。
+
+**T1.1 HSM 信任根后端注入 — 完成（commit `ae96ed2ee`）**
+
+| 项 | 落地内容 |
+|:---|:---------|
+| 后端契约 | 新增 `Crypto_Hsm_BackendType`（Init/DeInit/LoadKey/KeyImport/KeyRelease/AesGcmEncrypt/AesGcmDecrypt/MacVerify/Random/SelfTest）+ `Crypto_Hsm_InstallBackend/GetBackend` |
+| host 后端 | `Crypto_Hsm_MbedTLS.c`：AES-GCM、HMAC-SHA256（常量时间比较）、CTR_DRBG；密钥仅存后端槽位，释放/反初始化即零化；`SelfTest` 用 NIST GCM KAT |
+| target 后端 | `Crypto_Hsm_S32K3.c`：密钥落 HSM 密钥槽，`KeyExport` 到栈缓冲仅用于单次原语并立即零化；HMAC 基于 HSM SHA-256 引擎 |
+| fail-closed | 未注入后端 → `Crypto_Hsm_Init` 返回 `E_NOT_OK` + DET；所有服务拒绝；删除全部 "Not implemented" 与固定 `E_NOT_OK` 桩 |
+| Boot | `Boot_Hsm_InstallVerifyBackend()` 注入校验器；未注册返回 `BOOT_E_HSM_INIT`，不再伪造 `BOOT_E_HSM_VERIFY` |
+| 用例 | `crypto_hsm_unit_test`（8 例，假后端驱动状态机/DET）、`crypto_hsm_backend_test`（6 例：成功往返/fail-closed/密文篡改/MAC 篡改/句柄释放/随机源）、`test_boot_hsm` |
+
+复验：`grep -c "Not implemented"` 两文件 = `0 / 0`；`ctest -R crypto_hsm` 3/3；全量 ctest 249/249。
+
+**T1.2 SecOC 失败上报 Dem — 完成（commit `fedaa7658`）**
+
+- `SecOC.c` 以弱符号 `Dem_ReportErrorStatus` 上报鉴权失败（未链接 Dem 的构建自动跳过），
+  事件 ID 走契约新增参数 `SecOC.general.dem_event_id`（默认 1；契约/模板/生成头/默认头 4 处同步）。
+- 新增用例 `test_SecOC_VerifyFailure_ShouldReportDemEvent`：失败达重试阈值 → Dem 计数 +1 且事件 ID 正确（`secoc_test` 49/49）。
+- 删除 `src/crypto_stack/secoc/secoc_optimized.c`：**未被任何 CMake 目标编译、无调用方**，且用 CRC32 冒充 MAC（无密钥，伪验证）。
+
+**T1.4 FFI/MPU 决策落地 — 完成（commit `83067429d`）**
+
+- `tools/check_ffi_decision.py`：MPU=0 时必须存在有效偏差登记（编号/理由/审批人/到期日齐全、未过期、论证 ≥200 字且覆盖"任务""共享"），否则 exit 1。
+- `docs/safety/ffi-decision.md`（D-FFI-001）：登记现状证据（`FreeRTOSConfig.h:66,68` 为 0、9 个任务、静态分配、栈溢出检测关闭）与残余风险。
+- `verify_all.sh` 新增第 12 步（`--fast` 12/12）。
+
+**T1.4 论证前提纠正（反幻觉）**：计划原拟"单任务无共享写"论证**与事实不符** —— `Os_Cfg.c:61`
+登记 9 个任务且 `configUSE_PREEMPTION=1`。登记文档已改为"任务间无共享写 + 软件级 E2E/WdgM 保护"，
+并显式把"无法拦截野指针写"列为接受的风险。
+
+**T1.3 密钥句柄化 — 未开始（下轮首项）**
+
+现状：明文存储 `s_keym_key_storage` 在 `src/crypto_stack/keym/keym_core.c:29`（**不是**计划所写的
+`src/bsw/services/keym/src`，该目录只有 AUTOSAR `KeyM.c` 适配层，无明文数组）。实际改造需要把
+`keym_crc32` / `keym_sp800_108_counter` / `keym_hkdf_sha256` 及两个派生函数一并迁入后端文件，
+否则父密钥明文仍会出现在 KeyM 栈上；受影响的既有测试有 4 套
+（`src/crypto_stack/tests/test_keym.c`、`tests/unit/keym`、`tests/bsw/services/keym`、`tests/unit/autosar/services/test_keym.c`）。
+本轮未动，避免在无回归窗口时做半成品安全重构。计划验收命令中的路径需同步更正。
+
+**路径更正（避免下轮照抄失效命令）**
+
+| 计划原文 | 实际路径 |
+|:---|:---|
+| `src/bsw/services/keym/src/keym_core.c` | `src/crypto_stack/keym/keym_core.c` |
+| `src/bsw/services/secoc/src/secoc_optimized.c` | `src/crypto_stack/secoc/secoc_optimized.c`（已删除） |
+| `ctest -R secoc` 期望 "MAC 失败 → Dem 计数 +1" | 已落在 `secoc_test`（`tests/bsw/services/secoc/test_secoc.c`） |
+
+**本轮门禁复验**：全量 ctest **249/249**；`check_contracts.py` 0 error / 1 warning；
+`verify_all.sh --fast` **12/12**；`self_check.py` errors=0 rendered=92。
+MISRA（G1）与覆盖率（G2）需 `cppcheck 2.13.0`，本轮环境重置后 `apt` 无该包，**未重跑**（不得据此声称通过）。
