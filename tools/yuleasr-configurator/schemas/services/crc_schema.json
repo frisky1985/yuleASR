@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "crc",
+      "const": "Crc",
       "description": "Module name"
     },
     "enabled": {

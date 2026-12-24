@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "frif",
+      "const": "FrIf",
       "description": "Module name"
     },
     "enabled": {

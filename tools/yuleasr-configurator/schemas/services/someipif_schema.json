@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "someipif",
+      "const": "SomeIpIf",
       "description": "Module name"
     },
     "enabled": {

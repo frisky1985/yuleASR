@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "linif",
+      "const": "LinIf",
       "description": "Module name"
     },
     "enabled": {

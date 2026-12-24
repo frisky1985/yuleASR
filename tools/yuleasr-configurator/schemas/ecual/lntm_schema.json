@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "lntm",
+      "const": "LntM",
       "description": "Module name"
     },
     "enabled": {

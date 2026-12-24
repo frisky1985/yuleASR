@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "uart",
+      "const": "Uart",
       "description": "Module name"
     },
     "enabled": {

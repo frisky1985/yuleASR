@@ -1129,3 +1129,27 @@ jobs:
         env:
           P0_BUILD_DIR: build-p0
         run: bash scripts/p0_gate.sh
+
+  # ECUC 门禁（P0-2）：配置器导出的 ARXML 必须是标准 AUTOSAR ECUC，
+  # 且导出/导入往返无损、自带配置校验零错。
+  ecuc-gate:
+    name: ECUC gates (ARXML schema + roundtrip + configurator self-check)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-env
+        with:
+          pip-packages: lxml pyyaml jinja2 jsonschema fastapi httpx pytest
+
+      - name: "Configurator tests (reference / choice / multi-instance import)"
+        run: python3 -m pytest tools/yuleasr-configurator/tests -q
+
+      - name: ARXML validates against AUTOSAR 4.4.0 schema
+        run: python3 tools/yuleasr-configurator/scripts/validate_arxml.py
+
+      - name: ARXML export/import roundtrip is lossless
+        run: python3 tools/yuleasr-configurator/scripts/arxml_roundtrip.py --strict
+
+      - name: Configurator self-check (validation + template render)
+        run: python3 tools/yuleasr-configurator/scripts/self_check.py

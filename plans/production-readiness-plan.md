@@ -526,3 +526,37 @@ bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
 `TEST_ASSERT_*` 宏把 64 位操作数收敛成 `int` 的 `conversion` 告警（同属框架）。
 **我们自己的测试代码 0 条**。其余为 `tests/` 顶层（见债务 `T-DEBT-TESTS`）与
 `third_party/`（mbedtls / FreeRTOS 上游代码）。
+
+### 7.13 P0-2 落地记录（2026-12-24，T2.1→T2.4）
+
+**T2.1 标准 ECUC 导出**
+
+| 项 | 改动 | 证据（脚本实测） |
+|:--|:--|:--|
+| 文档结构 | `AUTOSAR/ECU-EXTRACTORS/ECUC-VALUE/{CONTAINER}` → `AR-PACKAGES/AR-PACKAGE/ELEMENTS/ECUC-MODULE-CONFIGURATION-VALUES/CONTAINERS/ECUC-CONTAINER-VALUE`（含 `PARAMETER-VALUES` / `REFERENCE-VALUES` / `SUB-CONTAINERS`） | `grep -c "ECU-EXTRACTORS" …/arxml_handler.py` = **0** |
+| 定义引用 | `DEFINITION-REF` 由 `/{Module}/{Module}General/{PARAM}` 改为 `/AUTOSAR/EcucDefs/<Module>[/<Container>[/<Param>]]`，并按元模型补 `DEST`（`ECUC-MODULE-DEF` / `ECUC-PARAM-CONF-CONTAINER-DEF` / `ECUC-{BOOLEAN,INTEGER,FLOAT,STRING}-PARAM-DEF` / `ECUC-REFERENCE-DEF`） | `validate_arxml.py`：92 模块 / 328 容器 / 871 参数 / 0 引用，**XSD PASS**，定义引用一致性 PASS |
+| 类型映射 | 布尔改为 `ECUC-NUMERICAL-PARAM-VALUE` + `VALUE 0/1`（AUTOSAR 4 无 `ECUC-BOOLEAN-PARAM-VALUE`）；列表 → `INDEX` 多实例容器/参数 | 同上 |
+| 元模型 XSD | vendor 官方 `AUTOSAR_00046.xsd`（AUTOSAR 4.4.0，7 178 542 B，sha256 `b20df183…1fd51`）与 `xml.xsd` 到 `tools/yuleasr-configurator/schemas/ecuc/` | `validate_arxml.py` exit 0 |
+| 校验真实性 | 3 个反例控制（未知元素 / 缺 `SHORT-NAME` / 子元素乱序）必须被 XSD 拒绝，否则判 FAIL | 3/3 **REJECTED** |
+
+**T2.2 导入扩展**：`ECUC-REFERENCE-VALUE` → `{"$ref": <target>}`、`ECUC-CHOICE-CONTAINER-DEF` 容器、`INDEX` 多实例（容器与参数均按索引还原顺序）。
+证据：`pytest tools/yuleasr-configurator/tests/test_arxml_import.py -q` → **7 passed**（引用/CHOICE/多实例各 1 用例 + 缺 `DEFINITION-REF` 告警 + 3 组导出稳定性）。
+
+**T2.3 往返无损**：`arxml_roundtrip.py --strict` → 92 模块、**结构差异 0**、二次导出稳定、整文档 XSD PASS。过程中发现并修掉唯一非无损项：`name` 字段（见 T2.4）。
+
+**T2.4 自带配置校验**：实测基线不是 198 而是 **24 错**（同一类：`name.const` 小写别名）+ 51 个模块 `name` 与模块键不一致。
+
+| 处置 | 数量 | 说明 |
+|:--|--:|:--|
+| schema `name.const` 改为规范短名 | 75 份 | 由 `config/bsw_config.yaml` 的模块键推导，非放宽 `const` |
+| `bsw_config.yaml` 模块 `name` 对齐模块键 | 51 处 | 消除"键大写、name 小写"的双真相；`check_contracts.py` 仍 0 error，`verify_all.sh --fast` 11/11 |
+| `generate_schemas.py` 从 YAML 取规范名 | 1 处 | 防止用陈旧 JSON 快照重生成时回退 |
+| 新增 `self_check.py` | 1 个 | 校验 0 错 + 92 模板渲染，并断言 `schema.name.const == 模块键` |
+
+证据：`self_check.py` → `ok=True errors=0 rendered=92`（`validation errors: 0`、`schema name checks: PASS`）。
+
+**门禁接入**：CI 新增 `ecuc-gate` job（pytest + `validate_arxml.py` + `arxml_roundtrip.py --strict` + `self_check.py`），避免"脚本无人执行"的空门禁。
+
+**登记债务**：
+- **D-ECUC-BSWMD**（open-debt）：仓库未携带厂商 ECUC 参数定义文件（BSWMD），`DEFINITION-REF` 只能按 AUTOSAR 命名约定生成并由 `validate_arxml.py` 做前缀/`DEST` 一致性校验，**未被厂商定义文件解析验证**；待 P0-4（工具鉴定）/ P0-3（变体元模型）一并补齐。
+- **D-ECUC-LEGACY-IMPORT**（closed）：旧的非标准布局（`ECUC-VALUES/ECUC-VALUE/CONTAINER`、`ECUC-BOOLEAN-PARAM-VALUE`）不再支持导入，API 冒烟夹具已改为标准 ECUC。

@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "soad",
+      "const": "SoAd",
       "description": "Module name"
     },
     "enabled": {

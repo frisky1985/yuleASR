@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "comM",
+      "const": "ComM",
       "description": "Module name"
     },
     "enabled": {

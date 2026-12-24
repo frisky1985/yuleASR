@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "ipdum",
+      "const": "IpduM",
       "description": "Module name"
     },
     "enabled": {

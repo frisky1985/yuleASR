@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "ethif",
+      "const": "EthIf",
       "description": "Module name"
     },
     "enabled": {

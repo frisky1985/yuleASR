@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "icu",
+      "const": "Icu",
       "description": "Module name"
     },
     "enabled": {

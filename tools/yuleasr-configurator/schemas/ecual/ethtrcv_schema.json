@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "ethtrcv",
+      "const": "EthTrcv",
       "description": "Module name"
     },
     "enabled": {

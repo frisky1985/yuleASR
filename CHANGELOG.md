@@ -11,12 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **P0 五项统一门禁** — `scripts/p0_gate.sh`（MISRA / 覆盖率 / `-Werror` / 配置一致性 / 门禁回归用例），接入 CI `p0-gate` job，任一项失败即阻断
 - **ddstrans 4 个用例注册进 ctest** — 此前只有 `add_executable` 没有 `add_test`，CI 无法执行，用例数 243 → 247
+- **标准 ECUC 导入导出** — Configurator 导出的 ARXML 改为 `AR-PACKAGES → ECUC-MODULE-CONFIGURATION-VALUES`，`DEFINITION-REF` 指向 `/AUTOSAR/EcucDefs` 定义树并带 `DEST`；内置 AUTOSAR 4.4.0 官方 XSD（`schemas/ecuc/AUTOSAR_00046.xsd`）
+- **ECUC 门禁脚本** — `validate_arxml.py`（XSD 校验 + 3 个反例控制）、`arxml_roundtrip.py`（92 模块往返无损）、`self_check.py`（配置校验 + 92 模板渲染），接入 CI `ecuc-gate` job
+- **ARXML 导入扩展** — 支持 `ECUC-REFERENCE-VALUE`（`$ref`）、CHOICE 容器、`INDEX` 多实例容器/参数（按索引还原顺序）
 
 ### Fixed
 
 - **Fee_Read 读出块头而非块数据** — `Fee_ProcessReadJob()` 对已含块头偏移的地址再减一次头长，读回首字节是 magic `FEEV` 的 `'V'`
 - **配置门禁回归** — `Os_Cfg.c` 模板与源不同源（8 条与 `Os.h` 重复的任务入口声明）、`UDPNM_MAIN_FUNCTION_PERIOD` 宏破坏契约默认值
 - **基准用例并行抖动** — 5 个性能基准加 `RUN_SERIAL`，避免 `ctest -j` 争抢 CPU 导致绝对时延断言偶发失败
+- **配置器自带校验 24 处误报** — 75 份 schema 的 `name.const` 为小写别名（`comM`/`doIP`/`linTp`），与配置的规范短名不一致；`bsw_config.yaml` 中 51 个模块的 `name` 同步对齐为模块键
 
 ### Changed
 

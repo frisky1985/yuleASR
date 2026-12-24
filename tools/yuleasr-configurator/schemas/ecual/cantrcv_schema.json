@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "cantrcv",
+      "const": "CanTrcv",
       "description": "Module name"
     },
     "enabled": {

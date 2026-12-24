@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "linTp",
+      "const": "LinTp",
       "description": "Module name"
     },
     "enabled": {

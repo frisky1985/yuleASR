@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "j1939nm",
+      "const": "J1939Nm",
       "description": "Module name"
     },
     "enabled": {

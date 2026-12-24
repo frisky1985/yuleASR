@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "canm",
+      "const": "CanM",
       "description": "Module name"
     },
     "enabled": {

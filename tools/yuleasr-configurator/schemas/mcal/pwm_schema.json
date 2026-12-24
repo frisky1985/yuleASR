@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "pwm",
+      "const": "Pwm",
       "description": "Module name"
     },
     "enabled": {

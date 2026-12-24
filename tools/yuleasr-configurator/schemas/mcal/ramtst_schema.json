@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "ramtst",
+      "const": "RamTst",
       "description": "Module name"
     },
     "enabled": {

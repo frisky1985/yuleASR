@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "srp",
+      "const": "Srp",
       "description": "Module name"
     },
     "enabled": {

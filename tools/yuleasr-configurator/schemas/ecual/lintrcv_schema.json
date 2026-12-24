@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "lintrcv",
+      "const": "LinTrcv",
       "description": "Module name"
     },
     "enabled": {

@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "i2c",
+      "const": "I2c",
       "description": "Module name"
     },
     "enabled": {

@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "memif",
+      "const": "MemIf",
       "description": "Module name"
     },
     "enabled": {

@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "fim",
+      "const": "FiM",
       "description": "Module name"
     },
     "enabled": {

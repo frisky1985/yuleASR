@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "someip",
+      "const": "SomeIp",
       "description": "Module name"
     },
     "enabled": {

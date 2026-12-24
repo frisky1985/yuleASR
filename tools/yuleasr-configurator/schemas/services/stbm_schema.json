@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "stbm",
+      "const": "StbM",
       "description": "Module name"
     },
     "enabled": {

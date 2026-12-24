@@ -7,7 +7,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "const": "tcpip",
+      "const": "TcpIp",
       "description": "Module name"
     },
     "enabled": {

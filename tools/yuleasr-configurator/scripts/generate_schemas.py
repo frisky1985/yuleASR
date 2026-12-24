@@ -87,6 +87,25 @@ def generate_module_schema(module_name: str, module_config: Dict[str, Any]) -> D
     return schema
 
 
+def canonical_module_names() -> Dict[str, str]:
+    """Map lower-case module keys to the canonical AUTOSAR short names.
+
+    ``config/bsw_config.yaml`` is the authoritative source of module keys; the
+    JSON snapshot the schemas are derived from still carries stale lower-case
+    aliases (``adc``, ``comM``), which must not leak into ``name.const``.
+    """
+    yaml_config = REPO / "config" / "bsw_config.yaml"
+    if not yaml_config.is_file():
+        return {}
+    try:
+        import yaml
+    except ImportError:
+        return {}
+    with open(yaml_config, encoding="utf-8") as handle:
+        data = yaml.safe_load(handle) or {}
+    return {name.lower(): name for name in data.get("modules", {})}
+
+
 def main():
     """Generate schemas for all modules."""
     print("Loading configuration...")
@@ -97,13 +116,14 @@ def main():
     print(f"Found {len(modules)} modules")
 
     # Deduplicate modules (case-insensitive)
+    canonical = canonical_module_names()
     seen = set()
     unique_modules = {}
     for name, cfg in modules.items():
         lower_name = name.lower()
         if lower_name not in seen:
             seen.add(lower_name)
-            unique_modules[name] = cfg
+            unique_modules[canonical.get(lower_name, name)] = cfg
 
     print(f"Unique modules (case-insensitive): {len(unique_modules)}")
 

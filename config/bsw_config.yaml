@@ -782,42 +782,42 @@ modules:
     - name: RAMSAFETY_ERROR
       event_id: 4
   Adc:
-    name: adc
+    name: Adc
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   CanNm:
-    name: canNm
+    name: CanNm
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   CanM:
-    name: canm
+    name: CanM
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   CanSM:
-    name: cansm
+    name: CanSM
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   CanTrcv:
-    name: cantrcv
+    name: CanTrcv
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   CanTSyn:
-    name: cantsyn
+    name: CanTSyn
     enabled: true
     version: 1.0.0
     general:
@@ -838,7 +838,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   CryIf:
-    name: cryif
+    name: CryIf
     enabled: true
     version: 1.0.0
     general:
@@ -852,7 +852,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   Csm:
-    name: csm
+    name: Csm
     enabled: true
     version: 1.0.0
     general:
@@ -866,14 +866,14 @@ modules:
       dev_error_detect: true
       version_info_api: true
   Dio:
-    name: dio
+    name: Dio
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   Dlt:
-    name: dlt
+    name: Dlt
     enabled: true
     version: 1.0.0
     general:
@@ -887,7 +887,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   DoCan:
-    name: docan
+    name: DoCan
     enabled: true
     version: 1.0.0
     general:
@@ -908,7 +908,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   EcuC:
-    name: ecuC
+    name: EcuC
     enabled: true
     version: 1.0.0
     general:
@@ -936,7 +936,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   EthSM:
-    name: ethSm
+    name: EthSM
     enabled: true
     version: 1.0.0
     general:
@@ -950,21 +950,21 @@ modules:
       dev_error_detect: true
       version_info_api: true
   EthSwt:
-    name: ethswt
+    name: EthSwt
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   EthTrcv:
-    name: ethtrcv
+    name: EthTrcv
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   EthTSyn:
-    name: ethtsyn
+    name: EthTSyn
     enabled: true
     version: 1.0.0
     general:
@@ -978,7 +978,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   FiM:
-    name: fim
+    name: FiM
     enabled: true
     version: 1.0.0
     general:
@@ -999,7 +999,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   FlStSt:
-    name: flstst
+    name: FlStSt
     enabled: true
     version: 1.0.0
     general:
@@ -1013,7 +1013,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   FrTp:
-    name: frtp
+    name: FrTp
     enabled: true
     version: 1.0.0
     general:
@@ -1034,35 +1034,35 @@ modules:
       dev_error_detect: true
       version_info_api: true
   IpduM:
-    name: ipdum
+    name: IpduM
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   J1939Nm:
-    name: j1939nm
+    name: J1939Nm
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   J1939Tp:
-    name: j1939tp
+    name: J1939Tp
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   KeyM:
-    name: keym
+    name: KeyM
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   LdCom:
-    name: ldcom
+    name: LdCom
     enabled: true
     version: 1.0.0
     general:
@@ -1076,21 +1076,21 @@ modules:
       dev_error_detect: true
       version_info_api: true
   LinNm:
-    name: linNm
+    name: LinNm
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   LinSM:
-    name: linSM
+    name: LinSM
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   LinTp:
-    name: linTp
+    name: LinTp
     enabled: true
     version: 1.0.0
     general:
@@ -1104,28 +1104,28 @@ modules:
       dev_error_detect: true
       version_info_api: true
   LinM:
-    name: linm
+    name: LinM
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   LinTrcv:
-    name: lintrcv
+    name: LinTrcv
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   LntM:
-    name: lntm
+    name: LntM
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   Mem:
-    name: mem
+    name: Mem
     enabled: true
     version: 1.0.0
     general:
@@ -1139,14 +1139,14 @@ modules:
       dev_error_detect: true
       version_info_api: true
   Mqtt:
-    name: mqtt
+    name: Mqtt
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   Nm:
-    name: nm
+    name: Nm
     enabled: true
     version: 1.0.0
     general:
@@ -1160,21 +1160,21 @@ modules:
       dev_error_detect: true
       version_info_api: true
   Pwm:
-    name: pwm
+    name: Pwm
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   RamSafety:
-    name: ramsafety
+    name: RamSafety
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   RamTst:
-    name: ramtst
+    name: RamTst
     enabled: true
     version: 1.0.0
     general:
@@ -1188,84 +1188,84 @@ modules:
       dev_error_detect: true
       version_info_api: true
   Sd:
-    name: sd
+    name: Sd
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   SoAd:
-    name: soad
+    name: SoAd
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   SomeIp:
-    name: someip
+    name: SomeIp
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   SomeIpIf:
-    name: someipif
+    name: SomeIpIf
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   SomeIpSd:
-    name: someipsd
+    name: SomeIpSd
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   SomeIpTp:
-    name: someiptp
+    name: SomeIpTp
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   SomeIpXf:
-    name: someipxf
+    name: SomeIpXf
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   Srp:
-    name: srp
+    name: Srp
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   StbM:
-    name: stbm
+    name: StbM
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   SwC:
-    name: swc
+    name: SwC
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   TcpIp:
-    name: tcpip
+    name: TcpIp
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   Tm:
-    name: tm
+    name: Tm
     enabled: true
     version: 1.0.0
     general:
@@ -1279,7 +1279,7 @@ modules:
       dev_error_detect: true
       version_info_api: true
   UdpNm:
-    name: udpNm
+    name: UdpNm
     enabled: true
     version: 1.0.0
     general:
@@ -1293,14 +1293,14 @@ modules:
       dev_error_detect: true
       version_info_api: true
   WdgIf:
-    name: wdgif
+    name: WdgIf
     enabled: true
     version: 1.0.0
     general:
       dev_error_detect: true
       version_info_api: true
   Xcp:
-    name: xcp
+    name: Xcp
     enabled: true
     version: 1.0.0
     general:
