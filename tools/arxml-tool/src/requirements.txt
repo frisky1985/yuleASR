@@ -2,7 +2,7 @@
 # Install with: pip install -r requirements.txt
 
 # XML processing with XPath support
-lxml>=4.9.0
+lxml>=6.1.0
 
 # Type hints support (Python 3.8+)
 typing-extensions>=4.0.0; python_version < "3.10"

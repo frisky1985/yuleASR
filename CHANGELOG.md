@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **P0 五项统一门禁** — `scripts/p0_gate.sh`（MISRA / 覆盖率 / `-Werror` / 配置一致性 / 门禁回归用例），接入 CI `p0-gate` job，任一项失败即阻断
 - **ddstrans 4 个用例注册进 ctest** — 此前只有 `add_executable` 没有 `add_test`，CI 无法执行，用例数 243 → 247
 - **标准 ECUC 导入导出** — Configurator 导出的 ARXML 改为 `AR-PACKAGES → ECUC-MODULE-CONFIGURATION-VALUES`，`DEFINITION-REF` 指向 `/AUTOSAR/EcucDefs` 定义树并带 `DEST`；内置 AUTOSAR 4.4.0 官方 XSD（`schemas/ecuc/AUTOSAR_00046.xsd`）
-- **ECUC 门禁脚本** — `validate_arxml.py`（XSD 校验 + 3 个反例控制）、`arxml_roundtrip.py`（92 模块往返无损）、`self_check.py`（配置校验 + 92 模板渲染），接入 CI `ecuc-gate` job
+- **ECUC 门禁脚本** — `validate_arxml.py`（值/定义双文档 XSD 校验 + 定义引用解析 + 4 个反例控制）、`arxml_roundtrip.py`（92 模块往返无损）、`self_check.py`（配置校验 + 92 模板渲染），接入 CI `ecuc-gate` job
+- **ECUC 参数定义文档导出** — `EcucDefinitionExporter` 生成 `/AUTOSAR/EcucDefs/**` 的 `ECUC-MODULE-DEF` 树（972 个定义），值文档的 `DEFINITION-REF` 全部可解析
 - **ARXML 导入扩展** — 支持 `ECUC-REFERENCE-VALUE`（`$ref`）、CHOICE 容器、`INDEX` 多实例容器/参数（按索引还原顺序）
 
 ### Fixed
@@ -21,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **配置门禁回归** — `Os_Cfg.c` 模板与源不同源（8 条与 `Os.h` 重复的任务入口声明）、`UDPNM_MAIN_FUNCTION_PERIOD` 宏破坏契约默认值
 - **基准用例并行抖动** — 5 个性能基准加 `RUN_SERIAL`，避免 `ctest -j` 争抢 CPU 导致绝对时延断言偶发失败
 - **配置器自带校验 24 处误报** — 75 份 schema 的 `name.const` 为小写别名（`comM`/`doIP`/`linTp`），与配置的规范短名不一致；`bsw_config.yaml` 中 51 个模块的 `name` 同步对齐为模块键
+- **ARXML 嵌套定义引用缺父路径 / 空字符串丢值 / 模块级 `$ref` 变容器** — 子容器改用完整路径；`<VALUE />` 按空串还原；`$ref` 统一走 `REFERENCE-VALUES`
+
+### Security
+
+- **前端依赖漏洞治理（npm 官方源审计）** — `docs/docs-site` 4→0（vite 8.4.5、react-router-dom 7.18.8）、`tools/yuleasr-configurator/web` 12→0（vite 8.4.5、axios 1.23.0、electron-builder 26.18.1 + overrides：tar 8.2.0 / cross-spawn 7.1.2 / minimatch / semver / postcss-selector-parser）、`website` 43→32
+- **website 残余 32 条为上游阻塞** — 同一根因：`cheerio@1.2.0` 仍声明 `domutils@^3.2.2`，而通告要求 ≥4.1.2；强制升级会使 `adapter.isTag` 缺失、Docusaurus 构建报错（已验证回退），cheerio/cheerio-select 尚无兼容 domutils 4 的版本
+- **Python 工具依赖** — `lxml>=6.1.0`、`black>=26.10.1`；`tools/web_gui/server` 修复并不存在的 `python-engineio==4.14.0`，并升级 Flask-SocketIO 5.7.3 / python-socketio 5.20.0 / PyYAML 6.0.5 / eventlet 0.41.4 / gunicorn 27.0.1（逐版本经 OSV 核验无告警）
 
 ### Changed
 
