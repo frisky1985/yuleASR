@@ -67,6 +67,9 @@ STATIC Std_ReturnType Hsm_S32K3_LoadKey(Crypto_KeyIdType keyId, Crypto_Hsm_KeyHa
 STATIC Std_ReturnType Hsm_S32K3_KeyImport(const uint8* keyMaterial, uint32 keyLength,
                                           Crypto_Hsm_KeyHandleType* handle);
 STATIC Std_ReturnType Hsm_S32K3_KeyRelease(Crypto_Hsm_KeyHandleType handle);
+STATIC Std_ReturnType Hsm_S32K3_KeyDerive(Crypto_Hsm_KeyHandleType parent,
+                                          const Crypto_Hsm_KeyDeriveParamsType* params,
+                                          Crypto_Hsm_KeyHandleType* derivedHandle);
 STATIC Std_ReturnType Hsm_S32K3_AesGcmEncrypt(Crypto_Hsm_KeyHandleType handle,
                                               const uint8* iv, uint32 ivLength,
                                               const uint8* aad, uint32 aadLength,
@@ -306,6 +309,20 @@ STATIC Std_ReturnType Hsm_S32K3_KeyRelease(Crypto_Hsm_KeyHandleType handle)
     return E_OK;
 }
 
+STATIC Std_ReturnType Hsm_S32K3_KeyDerive(Crypto_Hsm_KeyHandleType parent,
+                                          const Crypto_Hsm_KeyDeriveParamsType* params,
+                                          Crypto_Hsm_KeyHandleType* derivedHandle)
+{
+    (void)parent;
+    (void)params;
+    (void)derivedHandle;
+    /* S32K3 HSM 固件不提供 KDF 服务 (Crypto_S32K312_Hsm.h 无派生原语)。
+     * 若在驱动外自行派生, 必须先把父密钥导出到 CPU 内存, 违背"明文不出
+     * 信任根"的原则; 因此这里 fail-closed, 派生需求只能走 host 后端或
+     * 升级 HSM 固件。KeyM 侧表现: 派生返回 E_NOT_OK, 不产生派生句柄。 */
+    return E_NOT_OK;
+}
+
 STATIC Std_ReturnType Hsm_S32K3_AesGcmEncrypt(Crypto_Hsm_KeyHandleType handle,
                                               const uint8* iv, uint32 ivLength,
                                               const uint8* aad, uint32 aadLength,
@@ -442,6 +459,7 @@ STATIC const Crypto_Hsm_BackendType Hsm_S32K3Backend =
     Hsm_S32K3_LoadKey,
     Hsm_S32K3_KeyImport,
     Hsm_S32K3_KeyRelease,
+    Hsm_S32K3_KeyDerive,
     Hsm_S32K3_AesGcmEncrypt,
     Hsm_S32K3_AesGcmDecrypt,
     Hsm_S32K3_MacVerify,

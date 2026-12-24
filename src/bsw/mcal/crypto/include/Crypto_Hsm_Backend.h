@@ -41,6 +41,35 @@ extern "C" {
  *********************************************************************************************************************/
 
 /**
+ * @brief Key derivation functions a trust root may implement.
+ *
+ * Both KDFs use HMAC-SHA256 as PRF so that a backend needs one hash engine only.
+ */
+typedef enum
+{
+    CRYPTO_HSM_KDF_SP800_108_COUNTER = 0, /**< NIST SP 800-108 counter mode */
+    CRYPTO_HSM_KDF_HKDF_SHA256            /**< RFC 5869 extract + expand */
+} Crypto_Hsm_KdfType;
+
+/**
+ * @brief Key derivation request (field mapping is KDF specific).
+ *
+ *   - CRYPTO_HSM_KDF_SP800_108_COUNTER: Label/Context are used as is
+ *     (K(i) = HMAC-SHA256(KI, [i]_32 || Label || 0x00 || Context || [L]_32)).
+ *   - CRYPTO_HSM_KDF_HKDF_SHA256: Label = info, Context = salt
+ *     (ContextLength == 0 selects the RFC 5869 default of 32 zero bytes).
+ */
+typedef struct
+{
+    Crypto_Hsm_KdfType kdf;         /**< KDF algorithm */
+    const uint8* Label;             /**< SP 800-108 Label / HKDF info */
+    uint32 LabelLength;             /**< Label length in bytes */
+    const uint8* Context;           /**< SP 800-108 Context / HKDF salt */
+    uint32 ContextLength;           /**< Context length in bytes */
+    uint32 OutputLength;            /**< Derived key length in bytes */
+} Crypto_Hsm_KeyDeriveParamsType;
+
+/**
  * @brief Trust-root primitives implemented by an HSM backend.
  *
  * All operations receive an opaque handle returned by KeyImport(); plaintext
@@ -75,6 +104,23 @@ typedef struct
 
     /** @brief Wipes the key slot referenced by @p handle. */
     Std_ReturnType (*KeyRelease)(Crypto_Hsm_KeyHandleType handle);
+
+    /**
+     * @brief Derives a new key from the key behind @p parent.
+     *
+     * The derived material is created as a fresh backend-owned slot, so the
+     * parent plaintext never leaves the backend and the result is directly
+     * usable through the returned handle (e.g. by KeyM).
+     *
+     * @param parent        Handle of the derivation key.
+     * @param params        KDF selector and inputs (see Crypto_Hsm_KeyDeriveParamsType).
+     * @param derivedHandle Receives the handle of the derived key.
+     * @return E_NOT_OK when the KDF is unsupported, the parent is unknown or
+     *         OutputLength exceeds CRYPTO_HSM_MAX_KEY_MATERIAL (fail-closed).
+     */
+    Std_ReturnType (*KeyDerive)(Crypto_Hsm_KeyHandleType parent,
+                                const Crypto_Hsm_KeyDeriveParamsType* params,
+                                Crypto_Hsm_KeyHandleType* derivedHandle);
 
     /** @brief AES-GCM encryption; @p tag receives CRYPTO_HSM_GCM_TAG_LEN bytes. */
     Std_ReturnType (*AesGcmEncrypt)(Crypto_Hsm_KeyHandleType handle,

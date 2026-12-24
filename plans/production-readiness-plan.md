@@ -696,3 +696,54 @@ bash config/tools/verify_all.sh --fast                        -> 12/12 通过
   因此 `keym_key_store` 是 KeyM 自己的 host 后端，尚未与 `Crypto_Hsm` 后端共享密钥槽。目标板落地时需在
   `Crypto_Hsm_BackendType` 增补 `KeyDerive`（并让 `keym_key_store` 直接映射到 HSM 句柄）。
 - MISRA（G1）/ 覆盖率（G2）本轮同样**未重跑**（环境无 `cppcheck 2.13.0`）。
+
+### 7.16 P0-1 补充：HSM 后端 KeyDerive 原语（2026-12-24）
+
+> 动机：§7.15 残余项指出 `Crypto_Hsm_BackendType` 只有 AES-GCM / MAC / Random / KeyImport，
+> 没有 KDF 原语，目标板无法在"明文不出信任根"的前提下派生密钥。
+
+**契约扩展（`Crypto_Hsm_Backend.h`）**
+
+| 项 | 内容 |
+|:---|:-----|
+| `Crypto_Hsm_KdfType` | `CRYPTO_HSM_KDF_SP800_108_COUNTER`（NIST counter mode）、`CRYPTO_HSM_KDF_HKDF_SHA256`（RFC 5869），PRF 统一 HMAC-SHA256 |
+| `Crypto_Hsm_KeyDeriveParamsType` | `kdf` / `Label`+`LabelLength` / `Context`+`ContextLength` / `OutputLength`；字段映射显式写在头注释：SP 800-108 用 Label+Context 原义，HKDF 用 Label=info、Context=salt（ContextLength=0 → 32 字节零盐） |
+| vtable 成员 `KeyDerive(parent, params, derivedHandle)` | 派生结果由后端创建为新槽并回写句柄；父密钥明文不出后端；不支持即 `E_NOT_OK` |
+
+**服务层（`Crypto_Hsm.c` / `Crypto.h`）**
+
+- `Hsm_BackendComplete()` 增加 `KeyDerive != NULL` 校验（后端起手即强制实现，不允许半实现后端）。
+- 新增 `Crypto_Hsm_KeyDerive()`：状态检查（`E_UNINIT`）、指针检查（`E_PARAM_POINTER`）、
+  `OutputLength` 范围/label-context 空指针（`E_PARAM_HANDLE`）、KDF 白名单（`E_NOT_SUPPORTED`）；
+  后端返回失败时把 `*derivedHandle` 强制清成 `CRYPTO_HSM_KEY_HANDLE_INVALID` 并报 DET（不留脏句柄）。
+
+**后端实现**
+
+| 后端 | 实现 |
+|:---|:---|
+| `Crypto_Hsm_MbedTLS.c`（host 参考） | 新增 `Hsm_HmacSha256` / `Hsm_Sp800_108Counter`（多块 counter 拼接，`[i]_32‖Label‖0x00‖Context‖[L]_32`）/ `Hsm_HkdfSha256`（Extract+Expand，T(i-1) 串联）；OKM 直接 `Hsm_MbedTLS_KeyImport` 成新槽；okm/PRK/中间块/消息缓冲用后 `Hsm_Zeroize` |
+| `Crypto_Hsm_S32K3.c` | **fail-closed**：`Crypto_S32K312_Hsm.h` 无 KDF 原语，若在驱动外派生须先把父密钥 `KeyExport` 到 CPU 内存，违背"明文不出信任根"，故返回 `E_NOT_OK` 并注释原因 |
+
+**测试实测**
+
+```text
+crypto_hsm_backend_test (Crypto_Hsm_MbedTLS_UnitTest)  -> Total 8 / Passed 8（6→8）
+  新增 test_derive_sp800_108_matches_known_vector : 与 KeyM 单测同一 SP 800-108 向量逐字节一致，
+       派生槽 length=32，且父密钥槽内容未被改动
+  新增 test_derive_hkdf_matches_rfc5869_tc1       : RFC 5869 A.1 TC1（L=42）逐字节一致
+crypto_hsm_unit_test (Crypto_Hsm_UnitTest)             -> Total 9 / Passed 9（8→9）
+  新增 test_key_derive : 未初始化 DET=E_UNINIT；5 类参数非法全部 E_NOT_OK；
+       未知 KDF 报 E_NOT_SUPPORTED；后端拒绝时句柄清零；正常委派句柄透传且调用计数 +1
+ctest（全量）                                          -> 249/249 passed
+python3 config/tools/check_contracts.py                -> 0 error / 1 warning
+bash config/tools/verify_all.sh --fast                 -> 12/12 通过
+```
+
+**明确未做（不得声称完成）**
+
+1. `keym_key_store` **尚未**映射到 `Crypto_Hsm` 句柄：仍需 ① vtable 增加 `KeyExport`（`keym_key_export`
+   的可导出策略与 CRC-32 元数据都依赖读回明文，`keym_key_store_crc32` 目前只能在后端内部算）；
+   ② 决定 `crypto_stack` 与 `bsw/mcal/crypto` 的链接/注入方式（直接链接会让 bootloader 等同时链接
+   `Crypto_Hsm.c` 的目标出现重复符号，注入 `const Crypto_Hsm_BackendType*` 更稳）。两项都需单独立项。
+2. S32K3 目标板派生能力仍为 0，需 HSM 固件提供 KDF 服务后替换 `Hsm_S32K3_KeyDerive`。
+3. MISRA（G1）/ 覆盖率（G2）未重跑（环境无 `cppcheck 2.13.0`）。

@@ -314,6 +314,105 @@ static void test_random_is_not_constant(void)
 }
 
 /**********************************************************************************************************************
+ * KEY DERIVATION: KDF runs inside the backend, result is a new slot
+ *********************************************************************************************************************/
+static void test_derive_sp800_108_matches_known_vector(void)
+{
+    /* Same vector as KeyM unit test (Python hashlib/hmac cross-check):
+     * KI=0123..ef, label="SP800-108-test", context="counter-mode", L=256bit */
+    static const uint8 ki[16] = {0x01U, 0x23U, 0x45U, 0x67U, 0x89U, 0xABU, 0xCDU, 0xEFU,
+                                 0x01U, 0x23U, 0x45U, 0x67U, 0x89U, 0xABU, 0xCDU, 0xEFU};
+    static const uint8 label[] = "SP800-108-test";
+    static const uint8 context[] = "counter-mode";
+    static const uint8 expected[32] = {
+        0xCFU, 0xE0U, 0x12U, 0xFFU, 0xBEU, 0x94U, 0x44U, 0x3BU,
+        0x8CU, 0x81U, 0xEAU, 0x2CU, 0xA7U, 0x77U, 0x1EU, 0xA9U,
+        0x8CU, 0xE6U, 0x3EU, 0xB8U, 0x23U, 0x6AU, 0xEEU, 0xC8U,
+        0x50U, 0xECU, 0x19U, 0x9DU, 0x15U, 0x6CU, 0x81U, 0x40U
+    };
+    Crypto_Hsm_KeyDeriveParamsType params;
+    Crypto_Hsm_KeyHandleType parent = CRYPTO_HSM_KEY_HANDLE_INVALID;
+    Crypto_Hsm_KeyHandleType derived = CRYPTO_HSM_KEY_HANDLE_INVALID;
+    Hsm_KeySlotType* derivedSlot;
+
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Crypto_Hsm_InstallBackend(Crypto_Hsm_GetMbedTLSBackend()));
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Crypto_Hsm_Init(&g_config));
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Crypto_Hsm_KeyImport(ki, (uint32)sizeof(ki), &parent));
+
+    (void)memset(&params, 0, sizeof(params));
+    params.kdf = CRYPTO_HSM_KDF_SP800_108_COUNTER;
+    params.Label = label;
+    params.LabelLength = (uint32)(sizeof(label) - 1U);
+    params.Context = context;
+    params.ContextLength = (uint32)(sizeof(context) - 1U);
+    params.OutputLength = (uint32)sizeof(expected);
+
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Crypto_Hsm_KeyDerive(parent, &params, &derived));
+    TEST_ASSERT_TRUE(derived != parent);
+
+    /* 派生材料是后端新条目, 内容与已知向量一致; 父密钥未被改动 */
+    derivedSlot = Hsm_GetSlot(derived);
+    TEST_ASSERT_NOT_NULL(derivedSlot);
+    TEST_ASSERT_EQUAL_UINT32((uint32)sizeof(expected), derivedSlot->length);
+    TEST_ASSERT_EQUAL_MEMORY(expected, derivedSlot->material, sizeof(expected));
+    TEST_ASSERT_EQUAL_MEMORY(ki, Hsm_KeySlots[parent - 1U].material, sizeof(ki));
+
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Crypto_Hsm_KeyRelease(derived));
+}
+
+static void test_derive_hkdf_matches_rfc5869_tc1(void)
+{
+    /* RFC 5869 Appendix A.1 test case 1 */
+    uint8 ikm[22];
+    uint8 salt[13];
+    uint8 info[10];
+    static const uint8 expected[42] = {
+        0x3CU, 0xB2U, 0x5FU, 0x25U, 0xFAU, 0xACU, 0xD5U, 0x7AU,
+        0x90U, 0x43U, 0x4FU, 0x64U, 0xD0U, 0x36U, 0x2FU, 0x2AU,
+        0x2DU, 0x2DU, 0x0AU, 0x90U, 0xCFU, 0x1AU, 0x5AU, 0x4CU,
+        0x5DU, 0xB0U, 0x2DU, 0x56U, 0xECU, 0xC4U, 0xC5U, 0xBFU,
+        0x34U, 0x00U, 0x72U, 0x08U, 0xD5U, 0xB8U, 0x87U, 0x18U,
+        0x58U, 0x65U
+    };
+    Crypto_Hsm_KeyDeriveParamsType params;
+    Crypto_Hsm_KeyHandleType parent = CRYPTO_HSM_KEY_HANDLE_INVALID;
+    Crypto_Hsm_KeyHandleType derived = CRYPTO_HSM_KEY_HANDLE_INVALID;
+    Hsm_KeySlotType* derivedSlot;
+    uint32 index;
+
+    (void)memset(ikm, 0x0B, sizeof(ikm));
+    for (index = 0U; index < (uint32)sizeof(salt); index++)
+    {
+        salt[index] = (uint8)index;
+    }
+    for (index = 0U; index < (uint32)sizeof(info); index++)
+    {
+        info[index] = (uint8)(0xF0U + index);
+    }
+
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Crypto_Hsm_InstallBackend(Crypto_Hsm_GetMbedTLSBackend()));
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Crypto_Hsm_Init(&g_config));
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Crypto_Hsm_KeyImport(ikm, (uint32)sizeof(ikm), &parent));
+
+    (void)memset(&params, 0, sizeof(params));
+    params.kdf = CRYPTO_HSM_KDF_HKDF_SHA256;
+    params.Label = info;                     /* HKDF: info */
+    params.LabelLength = (uint32)sizeof(info);
+    params.Context = salt;                   /* HKDF: salt */
+    params.ContextLength = (uint32)sizeof(salt);
+    params.OutputLength = (uint32)sizeof(expected);
+
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Crypto_Hsm_KeyDerive(parent, &params, &derived));
+
+    derivedSlot = Hsm_GetSlot(derived);
+    TEST_ASSERT_NOT_NULL(derivedSlot);
+    TEST_ASSERT_EQUAL_UINT32((uint32)sizeof(expected), derivedSlot->length);
+    TEST_ASSERT_EQUAL_MEMORY(expected, derivedSlot->material, sizeof(expected));
+
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Crypto_Hsm_KeyRelease(derived));
+}
+
+/**********************************************************************************************************************
  * MAIN
  *********************************************************************************************************************/
 int main(void)
@@ -326,6 +425,8 @@ int main(void)
     RUN_TEST(test_tampered_mac_rejected);
     RUN_TEST(test_released_key_is_unusable);
     RUN_TEST(test_random_is_not_constant);
+    RUN_TEST(test_derive_sp800_108_matches_known_vector);
+    RUN_TEST(test_derive_hkdf_matches_rfc5869_tc1);
 
     return UnityEnd();
 }

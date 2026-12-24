@@ -46,6 +46,8 @@
 #define HSM_SLOT_COUNT            (8U)
 #define HSM_AES_KEY_BITS(len)     ((unsigned int)((len) * 8U))
 #define HSM_TAG_LENGTH            (CRYPTO_HSM_GCM_TAG_LEN)
+#define HSM_SHA256_LEN            (32U)
+#define HSM_KDF_MESSAGE_MAX       (256U)
 #define HSM_DRBG_PERSONALIZATION  "yuleasr-hsm-trust-root"
 
 /**********************************************************************************************************************
@@ -83,6 +85,18 @@ STATIC Std_ReturnType Hsm_MbedTLS_LoadKey(Crypto_KeyIdType keyId, Crypto_Hsm_Key
 STATIC Std_ReturnType Hsm_MbedTLS_KeyImport(const uint8* keyMaterial, uint32 keyLength,
                                            Crypto_Hsm_KeyHandleType* handle);
 STATIC Std_ReturnType Hsm_MbedTLS_KeyRelease(Crypto_Hsm_KeyHandleType handle);
+STATIC Std_ReturnType Hsm_MbedTLS_KeyDerive(Crypto_Hsm_KeyHandleType parent,
+                                           const Crypto_Hsm_KeyDeriveParamsType* params,
+                                           Crypto_Hsm_KeyHandleType* derivedHandle);
+STATIC Std_ReturnType Hsm_HmacSha256(const uint8* key, uint32 keyLength,
+                                     const uint8* message, uint32 messageLength,
+                                     uint8* mac);
+STATIC Std_ReturnType Hsm_Sp800_108Counter(const uint8* ki, uint32 kiLength,
+                                           const Crypto_Hsm_KeyDeriveParamsType* params,
+                                           uint8* okm);
+STATIC Std_ReturnType Hsm_HkdfSha256(const uint8* ikm, uint32 ikmLength,
+                                     const Crypto_Hsm_KeyDeriveParamsType* params,
+                                     uint8* okm);
 STATIC Std_ReturnType Hsm_MbedTLS_AesGcmEncrypt(Crypto_Hsm_KeyHandleType handle,
                                                 const uint8* iv, uint32 ivLength,
                                                 const uint8* aad, uint32 aadLength,
@@ -251,6 +265,207 @@ STATIC Std_ReturnType Hsm_MbedTLS_KeyRelease(Crypto_Hsm_KeyHandleType handle)
     slot->length = 0U;
     slot->used = FALSE;
     return E_OK;
+}
+
+/**********************************************************************************************************************
+ * * Hsm_HmacSha256 - RFC 2104 HMAC over the backend hash engine
+ *********************************************************************************************************************/
+STATIC Std_ReturnType Hsm_HmacSha256(const uint8* key, uint32 keyLength,
+                                     const uint8* message, uint32 messageLength,
+                                     uint8* mac)
+{
+    const mbedtls_md_info_t* mdInfo = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
+
+    if ((mdInfo == NULL_PTR) || (mac == NULL_PTR))
+    {
+        return E_NOT_OK;
+    }
+    return (mbedtls_md_hmac(mdInfo, key, (size_t)keyLength, message, (size_t)messageLength,
+                            mac) == 0) ? E_OK : E_NOT_OK;
+}
+
+/**********************************************************************************************************************
+ * * Hsm_Sp800_108Counter - NIST SP 800-108 KDF in counter mode (PRF = HMAC-SHA256)
+ *********************************************************************************************************************/
+STATIC Std_ReturnType Hsm_Sp800_108Counter(const uint8* ki, uint32 kiLength,
+                                           const Crypto_Hsm_KeyDeriveParamsType* params,
+                                           uint8* okm)
+{
+    uint8 message[HSM_KDF_MESSAGE_MAX];
+    uint8 block[HSM_SHA256_LEN];
+    uint32 produced = 0U;
+    uint32 counter = 1U;
+    uint32 lengthBits;
+    Std_ReturnType result = E_OK;
+
+    if ((4U + params->LabelLength + 1U + params->ContextLength + 4U) > HSM_KDF_MESSAGE_MAX)
+    {
+        return E_NOT_OK;
+    }
+
+    lengthBits = params->OutputLength * 8U;   /* bit length, L in the spec */
+
+    while ((produced < params->OutputLength) && (result == E_OK))
+    {
+        uint32 offset = 0U;
+        uint32 copyLength;
+
+        /* [i]_32 (big endian) */
+        message[offset]      = (uint8)(counter >> 24U);
+        message[offset + 1U] = (uint8)(counter >> 16U);
+        message[offset + 2U] = (uint8)(counter >> 8U);
+        message[offset + 3U] = (uint8)counter;
+        offset += 4U;
+
+        if (params->LabelLength > 0U)
+        {
+            (void)memcpy(&message[offset], params->Label, (size_t)params->LabelLength);
+            offset += params->LabelLength;
+        }
+        message[offset] = 0U;   /* fixed separator */
+        offset += 1U;
+        if (params->ContextLength > 0U)
+        {
+            (void)memcpy(&message[offset], params->Context, (size_t)params->ContextLength);
+            offset += params->ContextLength;
+        }
+        /* [L]_32 (big endian, in bits) */
+        message[offset]      = (uint8)(lengthBits >> 24U);
+        message[offset + 1U] = (uint8)(lengthBits >> 16U);
+        message[offset + 2U] = (uint8)(lengthBits >> 8U);
+        message[offset + 3U] = (uint8)lengthBits;
+        offset += 4U;
+
+        result = Hsm_HmacSha256(ki, kiLength, message, offset, block);
+        if (result == E_OK)
+        {
+            copyLength = params->OutputLength - produced;
+            if (copyLength > HSM_SHA256_LEN)
+            {
+                copyLength = HSM_SHA256_LEN;
+            }
+            (void)memcpy(&okm[produced], block, (size_t)copyLength);
+            produced += copyLength;
+            counter++;
+        }
+    }
+
+    Hsm_Zeroize(message, HSM_KDF_MESSAGE_MAX);
+    Hsm_Zeroize(block, HSM_SHA256_LEN);
+    return result;
+}
+
+/**********************************************************************************************************************
+ * * Hsm_HkdfSha256 - RFC 5869 extract + expand (PRF = HMAC-SHA256)
+ *********************************************************************************************************************/
+STATIC Std_ReturnType Hsm_HkdfSha256(const uint8* ikm, uint32 ikmLength,
+                                     const Crypto_Hsm_KeyDeriveParamsType* params,
+                                     uint8* okm)
+{
+    static const uint8 defaultSalt[HSM_SHA256_LEN] = {0U};
+    uint8 prk[HSM_SHA256_LEN];
+    uint8 previous[HSM_SHA256_LEN];
+    uint8 block[HSM_SHA256_LEN];
+    uint8 message[HSM_KDF_MESSAGE_MAX];
+    const uint8* salt = defaultSalt;
+    uint32 saltLength = HSM_SHA256_LEN;
+    uint32 produced = 0U;
+    uint8 counter = 1U;
+    Std_ReturnType result;
+
+    if (params->ContextLength > 0U)
+    {
+        salt = params->Context;
+        saltLength = params->ContextLength;
+    }
+    if ((HSM_SHA256_LEN + params->LabelLength + 1U) > HSM_KDF_MESSAGE_MAX)
+    {
+        return E_NOT_OK;
+    }
+
+    /* Extract: PRK = HMAC-SHA256(salt, IKM) */
+    result = Hsm_HmacSha256(salt, saltLength, ikm, ikmLength, prk);
+
+    while ((result == E_OK) && (produced < params->OutputLength))
+    {
+        uint32 offset = 0U;
+        uint32 copyLength;
+
+        if (produced > 0U)
+        {
+            (void)memcpy(&message[offset], previous, (size_t)HSM_SHA256_LEN);
+            offset += HSM_SHA256_LEN;
+        }
+        if (params->LabelLength > 0U)
+        {
+            (void)memcpy(&message[offset], params->Label, (size_t)params->LabelLength);
+            offset += params->LabelLength;
+        }
+        message[offset] = counter;   /* single byte counter */
+        offset += 1U;
+
+        result = Hsm_HmacSha256(prk, HSM_SHA256_LEN, message, offset, block);
+        if (result == E_OK)
+        {
+            copyLength = params->OutputLength - produced;
+            if (copyLength > HSM_SHA256_LEN)
+            {
+                copyLength = HSM_SHA256_LEN;
+            }
+            (void)memcpy(&okm[produced], block, (size_t)copyLength);
+            (void)memcpy(previous, block, (size_t)HSM_SHA256_LEN);
+            produced += copyLength;
+            counter++;
+        }
+    }
+
+    Hsm_Zeroize(prk, HSM_SHA256_LEN);
+    Hsm_Zeroize(previous, HSM_SHA256_LEN);
+    Hsm_Zeroize(block, HSM_SHA256_LEN);
+    Hsm_Zeroize(message, HSM_KDF_MESSAGE_MAX);
+    return result;
+}
+
+/**********************************************************************************************************************
+ * * Hsm_MbedTLS_KeyDerive - KDF inside the backend, result becomes a new slot
+ *********************************************************************************************************************/
+STATIC Std_ReturnType Hsm_MbedTLS_KeyDerive(Crypto_Hsm_KeyHandleType parent,
+                                            const Crypto_Hsm_KeyDeriveParamsType* params,
+                                            Crypto_Hsm_KeyHandleType* derivedHandle)
+{
+    Hsm_KeySlotType* slot = Hsm_GetSlot(parent);
+    uint8 okm[CRYPTO_HSM_MAX_KEY_MATERIAL];
+    Std_ReturnType result;
+
+    if ((slot == NULL_PTR) || (params == NULL_PTR) || (derivedHandle == NULL_PTR))
+    {
+        return E_NOT_OK;
+    }
+    if ((params->OutputLength == 0U) || (params->OutputLength > CRYPTO_HSM_MAX_KEY_MATERIAL))
+    {
+        return E_NOT_OK;
+    }
+
+    (void)memset(okm, 0, sizeof(okm));
+    if (params->kdf == CRYPTO_HSM_KDF_SP800_108_COUNTER)
+    {
+        result = Hsm_Sp800_108Counter(slot->material, slot->length, params, okm);
+    }
+    else if (params->kdf == CRYPTO_HSM_KDF_HKDF_SHA256)
+    {
+        result = Hsm_HkdfSha256(slot->material, slot->length, params, okm);
+    }
+    else
+    {
+        result = E_NOT_OK;
+    }
+
+    if (result == E_OK)
+    {
+        result = Hsm_MbedTLS_KeyImport(okm, params->OutputLength, derivedHandle);
+    }
+    Hsm_Zeroize(okm, CRYPTO_HSM_MAX_KEY_MATERIAL);
+    return result;
 }
 
 /**********************************************************************************************************************
@@ -459,6 +674,7 @@ STATIC const Crypto_Hsm_BackendType Hsm_MbedTLSBackend =
     Hsm_MbedTLS_LoadKey,
     Hsm_MbedTLS_KeyImport,
     Hsm_MbedTLS_KeyRelease,
+    Hsm_MbedTLS_KeyDerive,
     Hsm_MbedTLS_AesGcmEncrypt,
     Hsm_MbedTLS_AesGcmDecrypt,
     Hsm_MbedTLS_MacVerify,

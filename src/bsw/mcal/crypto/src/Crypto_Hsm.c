@@ -84,6 +84,7 @@ STATIC boolean Hsm_BackendComplete(const Crypto_Hsm_BackendType* backend)
             (backend->LoadKey != NULL_PTR) &&
             (backend->KeyImport != NULL_PTR) &&
             (backend->KeyRelease != NULL_PTR) &&
+            (backend->KeyDerive != NULL_PTR) &&
             (backend->AesGcmEncrypt != NULL_PTR) &&
             (backend->AesGcmDecrypt != NULL_PTR) &&
             (backend->MacVerify != NULL_PTR) &&
@@ -554,6 +555,58 @@ Std_ReturnType Crypto_Hsm_SelfTest(void)
         return E_NOT_OK;
     }
     return Hsm_BackendPtr->SelfTest();
+}
+
+/**********************************************************************************************************************
+ * * Crypto_Hsm_KeyDerive
+ *********************************************************************************************************************/
+/**
+ * @brief Derives a key inside the backend; returns a new opaque handle.
+ *
+ * The parent plaintext never leaves the trust root: the backend performs the
+ * KDF over its own key slot and stores the result as a new slot. The derived
+ * handle is owned by the caller and must be released with Crypto_Hsm_KeyRelease().
+ */
+/** @req SWS_Crypto_00019 */
+Std_ReturnType Crypto_Hsm_KeyDerive(Crypto_Hsm_KeyHandleType parentHandle,
+                                    const Crypto_Hsm_KeyDeriveParamsType* params,
+                                    Crypto_Hsm_KeyHandleType* derivedHandle)
+{
+    if (Hsm_State != HSM_STATE_READY)
+    {
+        CRYPTO_HSM_DET(CRYPTO_SID_HSM_PROCESS, CRYPTO_E_UNINIT);
+        return E_NOT_OK;
+    }
+    if ((params == NULL_PTR) || (derivedHandle == NULL_PTR) ||
+        (parentHandle == CRYPTO_HSM_KEY_HANDLE_INVALID))
+    {
+        CRYPTO_HSM_DET(CRYPTO_SID_HSM_PROCESS, CRYPTO_E_PARAM_POINTER);
+        return E_NOT_OK;
+    }
+    if ((params->OutputLength == 0U) ||
+        (params->OutputLength > CRYPTO_HSM_MAX_KEY_MATERIAL) ||
+        ((params->Label == NULL_PTR) && (params->LabelLength != 0U)) ||
+        ((params->Context == NULL_PTR) && (params->ContextLength != 0U)))
+    {
+        CRYPTO_HSM_DET(CRYPTO_SID_HSM_PROCESS, CRYPTO_E_PARAM_HANDLE);
+        return E_NOT_OK;
+    }
+    if ((params->kdf != CRYPTO_HSM_KDF_SP800_108_COUNTER) &&
+        (params->kdf != CRYPTO_HSM_KDF_HKDF_SHA256))
+    {
+        CRYPTO_HSM_DET(CRYPTO_SID_HSM_PROCESS, CRYPTO_E_NOT_SUPPORTED);
+        return E_NOT_OK;
+    }
+
+    *derivedHandle = CRYPTO_HSM_KEY_HANDLE_INVALID;
+    if (Hsm_BackendPtr->KeyDerive(parentHandle, params, derivedHandle) != E_OK)
+    {
+        /* Fail-closed: unsupported KDF or unknown parent leaves no handle */
+        *derivedHandle = CRYPTO_HSM_KEY_HANDLE_INVALID;
+        CRYPTO_HSM_DET(CRYPTO_SID_HSM_PROCESS, CRYPTO_E_NOT_SUPPORTED);
+        return E_NOT_OK;
+    }
+    return E_OK;
 }
 
 /**********************************************************************************************************************

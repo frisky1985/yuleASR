@@ -672,6 +672,9 @@ Std_ReturnType Crypto_Hsm_KeyImport(const uint8* keyMaterial, uint32 keyLength,
                                     Crypto_Hsm_KeyHandleType* handle);
 Std_ReturnType Crypto_Hsm_BindKeyHandle(Crypto_KeyIdType keyId, Crypto_Hsm_KeyHandleType handle);
 Std_ReturnType Crypto_Hsm_KeyRelease(Crypto_Hsm_KeyHandleType handle);
+Std_ReturnType Crypto_Hsm_KeyDerive(Crypto_Hsm_KeyHandleType parentHandle,
+                                    const Crypto_Hsm_KeyDeriveParamsType* params,
+                                    Crypto_Hsm_KeyHandleType* derivedHandle);
 Std_ReturnType Crypto_Hsm_GenerateRandom(uint8* output, uint32 length);
 Std_ReturnType Crypto_Hsm_SecureBootVerify(Crypto_Hsm_KeyHandleType keyHandle,
                                            const uint8* imageHash, uint32 imageHashLen,

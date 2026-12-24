@@ -47,6 +47,8 @@ static uint32         g_backend_decrypt_calls = 0U;
 static Std_ReturnType g_backend_init_result = E_OK;
 static Std_ReturnType g_backend_load_result = E_OK;
 static Std_ReturnType g_backend_mac_result = E_OK;
+static Std_ReturnType g_backend_derive_result = E_OK;
+static uint32         g_backend_derive_calls = 0U;
 
 static Std_ReturnType Fake_Init(void)
 {
@@ -83,6 +85,24 @@ static Std_ReturnType Fake_KeyImport(const uint8* keyMaterial, uint32 keyLength,
 static Std_ReturnType Fake_KeyRelease(Crypto_Hsm_KeyHandleType handle)
 {
     return (handle == CRYPTO_HSM_KEY_HANDLE_INVALID) ? E_NOT_OK : E_OK;
+}
+
+static Std_ReturnType Fake_KeyDerive(Crypto_Hsm_KeyHandleType parent,
+                                     const Crypto_Hsm_KeyDeriveParamsType* params,
+                                     Crypto_Hsm_KeyHandleType* derivedHandle)
+{
+    if ((parent == CRYPTO_HSM_KEY_HANDLE_INVALID) || (params == NULL_PTR) ||
+        (derivedHandle == NULL_PTR))
+    {
+        return E_NOT_OK;
+    }
+    g_backend_derive_calls++;
+    if (g_backend_derive_result != E_OK)
+    {
+        return E_NOT_OK;
+    }
+    *derivedHandle = parent + 1U;
+    return E_OK;
 }
 
 static Std_ReturnType Fake_AesGcmEncrypt(Crypto_Hsm_KeyHandleType handle,
@@ -167,6 +187,7 @@ static const Crypto_Hsm_BackendType FakeBackend =
     Fake_LoadKey,
     Fake_KeyImport,
     Fake_KeyRelease,
+    Fake_KeyDerive,
     Fake_AesGcmEncrypt,
     Fake_AesGcmDecrypt,
     Fake_MacVerify,
@@ -183,6 +204,7 @@ static const Crypto_Hsm_BackendType IncompleteBackend =
     NULL_PTR, /* LoadKey missing */
     Fake_KeyImport,
     Fake_KeyRelease,
+    Fake_KeyDerive,
     Fake_AesGcmEncrypt,
     Fake_AesGcmDecrypt,
     Fake_MacVerify,
@@ -537,6 +559,68 @@ static void test_random_and_self_test(void)
 }
 
 /**********************************************************************************************************************
+ * KEY DERIVATION (T1.3 follow-up: backend KDF primitive)
+ *********************************************************************************************************************/
+static void test_key_derive(void)
+{
+    Crypto_Hsm_KeyHandleType derived = CRYPTO_HSM_KEY_HANDLE_INVALID;
+    Crypto_Hsm_KeyDeriveParamsType params;
+    static const uint8 label[] = "key-derive";
+    static const uint8 context[] = "ctx";
+
+    (void)memset(&params, 0, sizeof(params));
+    params.kdf = CRYPTO_HSM_KDF_SP800_108_COUNTER;
+    params.Label = label;
+    params.LabelLength = (uint32)(sizeof(label) - 1U);
+    params.Context = context;
+    params.ContextLength = (uint32)(sizeof(context) - 1U);
+    params.OutputLength = 16U;
+
+    /* Uninitialised module refuses derivation and reports DET */
+    Crypto_Hsm_DeInit();
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Crypto_Hsm_KeyDerive(1U, &params, &derived));
+    TEST_ASSERT_EQUAL_UINT8(CRYPTO_E_UNINIT, g_det_last_error);
+
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Crypto_Hsm_InstallBackend(&FakeBackend));
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Crypto_Hsm_Init(&g_config));
+
+    /* Argument validation is fail-closed */
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Crypto_Hsm_KeyDerive(1U, NULL_PTR, &derived));
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Crypto_Hsm_KeyDerive(1U, &params, NULL_PTR));
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK,
+        Crypto_Hsm_KeyDerive(CRYPTO_HSM_KEY_HANDLE_INVALID, &params, &derived));
+    params.OutputLength = 0U;
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Crypto_Hsm_KeyDerive(1U, &params, &derived));
+    params.OutputLength = CRYPTO_HSM_MAX_KEY_MATERIAL + 1U;
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Crypto_Hsm_KeyDerive(1U, &params, &derived));
+    params.OutputLength = 16U;
+    params.Label = NULL_PTR;
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Crypto_Hsm_KeyDerive(1U, &params, &derived));
+    params.Label = label;
+    params.kdf = (Crypto_Hsm_KdfType)0x7FU;   /* unknown KDF */
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Crypto_Hsm_KeyDerive(1U, &params, &derived));
+    TEST_ASSERT_EQUAL_UINT8(CRYPTO_E_NOT_SUPPORTED, g_det_last_error);
+    params.kdf = CRYPTO_HSM_KDF_HKDF_SHA256;
+
+    /* Backend refusal (e.g. S32K3 HSM has no KDF) leaves no stale handle */
+    g_backend_derive_result = E_NOT_OK;
+    derived = 0xDEADBEEFU;
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Crypto_Hsm_KeyDerive(1U, &params, &derived));
+    TEST_ASSERT_EQUAL_UINT32(CRYPTO_HSM_KEY_HANDLE_INVALID, derived);
+    g_backend_derive_result = E_OK;
+
+    /* Happy path: backend handle is propagated and no plaintext is returned */
+    derived = CRYPTO_HSM_KEY_HANDLE_INVALID;
+    {
+        uint32 callsBefore = g_backend_derive_calls;
+
+        TEST_ASSERT_EQUAL_UINT8(E_OK, Crypto_Hsm_KeyDerive(3U, &params, &derived));
+        TEST_ASSERT_EQUAL_UINT32(4U, derived);
+        TEST_ASSERT_EQUAL_UINT32(callsBefore + 1U, g_backend_derive_calls);
+    }
+}
+
+/**********************************************************************************************************************
  * MAIN
  *********************************************************************************************************************/
 int main(void)
@@ -551,6 +635,7 @@ int main(void)
     RUN_TEST(test_process_job_dispatch);
     RUN_TEST(test_secure_boot_verify);
     RUN_TEST(test_random_and_self_test);
+    RUN_TEST(test_key_derive);
 
     return UnityEnd();
 }
