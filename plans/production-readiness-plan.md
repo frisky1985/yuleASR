@@ -578,3 +578,17 @@ bash scripts/p0_gate.sh        # 退出码 0，矩阵 5/5 PASS
 `python3 tools/yuleasr-configurator/scripts/validate_arxml.py`（值/定义双文档 XSD PASS + 4 个反例全拒绝）、
 `python3 tools/yuleasr-configurator/scripts/arxml_roundtrip.py --strict`（92 模块差异 0）、
 `python3 tools/yuleasr-configurator/scripts/self_check.py`（errors=0 rendered=92）。
+
+**第三方对抗验收（第 2 轮复验）**
+
+结论：上一轮 6 条攻击点 **6/6 PASS**（独立脚本自建路径索引复核：1291 条 `DEFINITION-REF` / 972 个定义，未解析 0、`DEST` 不符 0）。新增 2 项残余缺陷，本轮已修：
+
+| 验收发现 | 严重度 | 处置 | 复验 |
+|:--|:--|:--|:--|
+| 参数级 `INDEX` 既不校验、剥掉后静默丢数据（`CanSupportedBaudrates` 4 值变 1 值） | medium | `check_definition_refs` 把 `INDEX` 与 `REQUIRES-INDEX` 的一致性校验从容器扩展到参数值 | 注入删除 4 个参数 `INDEX` → 4 条 `INDEX present=False but definition requires=True` |
+| 同级实例 `INDEX` 重复不校验（导入产生 `null` 条目） | low | 新增 `check_index_uniqueness()` | 把 `BswMModes` 两实例 `INDEX` 都改成 0 → `duplicated INDEX 0` |
+
+**T2.1 判级口径（避免误读）**：定义文档与值文档由同一份配置同源生成，因此
+`DEFINITION-REF` 的"100% 可解析"是**结构自洽 + 标准路径形态**，**不等于**符合厂商 BSWMD
+（参数类型由值推断，改一个配置值会让定义类型跟着变）。语义合规依赖 `D-ECUC-BSWMD`，
+仍为 open-debt，与 P0-4 工具鉴定一并关闭。

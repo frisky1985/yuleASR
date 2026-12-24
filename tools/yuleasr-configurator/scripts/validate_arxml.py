@@ -134,13 +134,32 @@ def check_definition_refs(value_doc, definitions: dict[str, etree._Element]) -> 
                     problems.append(f"{path}: float value {value!r} does not parse")
                 elif kind == "ECUC-STRING-PARAM-DEF" and tag != "ECUC-TEXTUAL-PARAM-VALUE":
                     problems.append(f"{path}: string parameter uses {tag}")
-            if tag == "ECUC-CONTAINER-VALUE":
+            if tag in _PARAM_VALUE_TAGS or tag == "ECUC-CONTAINER-VALUE":
                 requires_index = definition.findtext(q("REQUIRES-INDEX"), "").lower() == "true"
                 has_index = parent.find(q("INDEX")) is not None
                 if requires_index != has_index:
                     problems.append(
                         f"{path}: INDEX present={has_index} but definition requires={requires_index}"
                     )
+    return problems
+
+
+def check_index_uniqueness(value_doc) -> list[str]:
+    """Sibling instances of the same definition must not repeat an INDEX."""
+    problems: list[str] = []
+    indexed = ("ECUC-CONTAINER-VALUE",) + _PARAM_VALUE_TAGS
+    for parent in value_doc.iter():
+        seen: dict[tuple[str, str], int] = {}
+        for child in parent:
+            if local(child) not in indexed:
+                continue
+            index = child.findtext(q("INDEX"))
+            if index is None:
+                continue
+            key = (child.findtext(q("DEFINITION-REF"), ""), index.strip())
+            seen[key] = seen.get(key, 0) + 1
+            if seen[key] > 1:
+                problems.append(f"{key[0]}: duplicated INDEX {key[1]}")
     return problems
 
 
@@ -230,6 +249,7 @@ def main() -> int:
 
     definitions = collect_definitions(etree.fromstring(definitions_text.encode("utf-8")))
     problems = check_definition_refs(doc, definitions)
+    problems.extend(check_index_uniqueness(doc))
     print(f"definition refs: {'PASS' if not problems else 'FAIL'} "
           f"({len(definitions)} definitions, {len(problems)} problem(s))")
     for problem in problems[:10]:
