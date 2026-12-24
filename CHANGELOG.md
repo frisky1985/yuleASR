@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **配置门禁回归** — `Os_Cfg.c` 模板与源不同源（8 条与 `Os.h` 重复的任务入口声明）、`UDPNM_MAIN_FUNCTION_PERIOD` 宏破坏契约默认值
 - **基准用例并行抖动** — 5 个性能基准加 `RUN_SERIAL`，避免 `ctest -j` 争抢 CPU 导致绝对时延断言偶发失败
 
+### Security
+
+- **前端依赖漏洞治理（npm 官方源审计）** — `docs/docs-site` 4→0（vite 8.4.5、react-router-dom 7.18.8）、`tools/yuleasr-configurator/web` 12→0（vite 8.4.5、axios 1.23.0、electron-builder 26.18.1 + overrides：tar 8.2.0 / cross-spawn 7.1.2 / minimatch / semver / postcss-selector-parser）、`website` 43→32
+- **website 残余 32 条为上游阻塞** — 同一根因：`cheerio@1.2.0` 仍声明 `domutils@^3.2.2`，而通告要求 ≥4.1.2；强制升级会使 `adapter.isTag` 缺失、Docusaurus 构建报错（已验证回退），cheerio/cheerio-select 尚无兼容 domutils 4 的版本
+- **Python 工具依赖** — `lxml>=6.1.0`、`black>=26.10.1`；`tools/web_gui/server` 修复并不存在的 `python-engineio==4.14.0`，并升级 Flask-SocketIO 5.7.3 / python-socketio 5.20.0 / PyYAML 6.0.5 / eventlet 0.41.4 / gunicorn 27.0.1（逐版本经 OSV 核验无告警）
+
 ### Changed
 
 - **`-Werror` 全量接入** — `src/` 下 49 个 `CMakeLists.txt`（29 个生产目录严格；20 个单测目录保留 3 类外部原因窄豁免），生产代码 0 告警
