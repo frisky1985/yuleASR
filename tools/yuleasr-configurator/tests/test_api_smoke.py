@@ -15,29 +15,41 @@ import json
 
 import pytest
 
-# ARXML fixture: one ECUC-VALUE container with a numeric, a boolean and a
-# string parameter, using the AUTOSAR r4.0 namespace the parser expects.
+# ARXML fixture: a standard AUTOSAR 4.4.0 ECUC module configuration with one
+# container holding a numeric, a boolean and a string parameter.
 ARXML_ADC = """<?xml version="1.0" encoding="UTF-8"?>
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0">
-  <ECUC-VALUES>
-    <ECUC-VALUE>
-      <CONTAINER>
-        <SHORT-NAME>Adc</SHORT-NAME>
-        <ECUC-NUMERICAL-PARAM-VALUE>
-          <DEFINITION-REF DEST="ECUC-INTEGER-PARAM-DEF">/AUTOSAR/EcucDefs/Adc/AdcClockFrequency</DEFINITION-REF>
-          <VALUE>80000000</VALUE>
-        </ECUC-NUMERICAL-PARAM-VALUE>
-        <ECUC-BOOLEAN-PARAM-VALUE>
-          <DEFINITION-REF DEST="ECUC-BOOLEAN-PARAM-DEF">/AUTOSAR/EcucDefs/Adc/AdcEnable</DEFINITION-REF>
-          <VALUE>TRUE</VALUE>
-        </ECUC-BOOLEAN-PARAM-VALUE>
-        <ECUC-STRING-PARAM-VALUE>
-          <DEFINITION-REF DEST="ECUC-TEXTUAL-PARAM-DEF">/AUTOSAR/EcucDefs/Adc/AdcHwUnit</DEFINITION-REF>
-          <VALUE>ADC0</VALUE>
-        </ECUC-STRING-PARAM-VALUE>
-      </CONTAINER>
-    </ECUC-VALUE>
-  </ECUC-VALUES>
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>EcucValues</SHORT-NAME>
+      <ELEMENTS>
+        <ECUC-MODULE-CONFIGURATION-VALUES>
+          <SHORT-NAME>Adc</SHORT-NAME>
+          <DEFINITION-REF DEST="ECUC-MODULE-DEF">/AUTOSAR/EcucDefs/Adc</DEFINITION-REF>
+          <CONTAINERS>
+            <ECUC-CONTAINER-VALUE>
+              <SHORT-NAME>AdcConfig</SHORT-NAME>
+              <DEFINITION-REF DEST="ECUC-PARAM-CONF-CONTAINER-DEF">/AUTOSAR/EcucDefs/Adc/AdcConfig</DEFINITION-REF>
+              <PARAMETER-VALUES>
+                <ECUC-NUMERICAL-PARAM-VALUE>
+                  <DEFINITION-REF DEST="ECUC-INTEGER-PARAM-DEF">/AUTOSAR/EcucDefs/Adc/AdcConfig/AdcClockFrequency</DEFINITION-REF>
+                  <VALUE>80000000</VALUE>
+                </ECUC-NUMERICAL-PARAM-VALUE>
+                <ECUC-NUMERICAL-PARAM-VALUE>
+                  <DEFINITION-REF DEST="ECUC-BOOLEAN-PARAM-DEF">/AUTOSAR/EcucDefs/Adc/AdcConfig/AdcEnable</DEFINITION-REF>
+                  <VALUE>1</VALUE>
+                </ECUC-NUMERICAL-PARAM-VALUE>
+                <ECUC-TEXTUAL-PARAM-VALUE>
+                  <DEFINITION-REF DEST="ECUC-STRING-PARAM-DEF">/AUTOSAR/EcucDefs/Adc/AdcConfig/AdcHwUnit</DEFINITION-REF>
+                  <VALUE>ADC0</VALUE>
+                </ECUC-TEXTUAL-PARAM-VALUE>
+              </PARAMETER-VALUES>
+            </ECUC-CONTAINER-VALUE>
+          </CONTAINERS>
+        </ECUC-MODULE-CONFIGURATION-VALUES>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
 </AUTOSAR>
 """
 
@@ -217,9 +229,9 @@ def test_import_arxml_extracts_module_parameters(client):
     assert body["success"] is True
     assert body["modules"] == ["Adc"]
     adc = body["config"]["modules"]["Adc"]
-    assert adc["adcclockfrequency"] == 80000000
-    assert adc["adcenable"] is True
-    assert adc["adchwunit"] == "ADC0"
+    assert adc["clock_frequency"] == 80000000
+    assert adc["enable"] is True
+    assert adc["hw_unit"] == "ADC0"
 
 
 def test_import_arxml_rejects_malformed_content(client):
@@ -240,4 +252,6 @@ def test_export_arxml_roundtrips_imported_config(client):
     reparsed = client.post("/api/arxml/import", json={"content": arxml_text})
     assert reparsed.status_code == 200, reparsed.text
     assert reparsed.json()["modules"] == ["Adc"]
-    assert reparsed.json()["config"]["modules"]["Adc"]["adcclockfrequency"] == 80000000
+    assert reparsed.json()["config"]["modules"]["Adc"]["clock_frequency"] == 80000000
+    assert "<AR-PACKAGES>" in arxml_text
+    assert "ECUC-MODULE-CONFIGURATION-VALUES" in arxml_text
