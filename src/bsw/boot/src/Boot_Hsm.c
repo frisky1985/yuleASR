@@ -5,11 +5,13 @@
 
 /*
  * PORTING:
- *   - S32K312 production: replace stubs with S32K312_Hsm_Init() / Crypto_HwTrng_Generate()
- *     from Crypto_S32K312_Hsm.h / Crypto_HwTrng.h (the S32K312 crypto headers have type
- *     conflicts in the project — use forward declarations as shown below).
- *   - Other HSM/CSEc targets: map CSEc_Init(), CSEc_VerifySignature(), CSEc_GenerateRandom()
- *     to the target HAL.
+ *   - S32K312 production: S32K312_Hsm_Init() / Crypto_HwTrng_Generate() are used
+ *     via forward declarations below (the S32K312 crypto headers have type
+ *     conflicts in the project).  Register the trust-root signature verifier
+ *     with Boot_Hsm_InstallVerifyBackend(); until then verification fails
+ *     closed with BOOT_E_HSM_INIT (never a fabricated BOOT_E_HSM_VERIFY).
+ *   - Other HSM/CSEc targets: map CSEc_Init(), CSEc_VerifySignature(),
+ *     CSEc_GenerateRandom() to the target HAL and register the verifier.
  *
  * This implementation compiles on any host and initializes HSM on the first call.
  */
@@ -43,6 +45,13 @@ static const S32K312_HsmConfigType Boot_Hsm_HwConfig = {
 };
 
 static boolean g_hsm_available = FALSE;
+/* Trust-root verification backend; NULL means "not provisioned" (fail-closed) */
+static Boot_Hsm_VerifyBackendType g_verify_backend = NULL_PTR;
+
+void Boot_Hsm_InstallVerifyBackend(Boot_Hsm_VerifyBackendType backend)
+{
+    g_verify_backend = backend;
+}
 
 Boot_Result Boot_Hsm_Init(void)
 {
@@ -74,14 +83,15 @@ Boot_Result Boot_Hsm_VerifySignature(const uint8_t *hash,
     if ((hash == NULL_PTR) || (signature == NULL_PTR)) {
         return BOOT_E_PARAM;
     }
+    if (g_verify_backend == NULL_PTR) {
+        /* Fail-closed: no trust root registered, so no verification is claimed.
+         * Integrators register the backend with Boot_Hsm_InstallVerifyBackend()
+         * (see Crypto_Hsm_GetS32K3Backend() for the on-target reference). */
+        return BOOT_E_HSM_INIT;
+    }
 
-    /*
-     * PORTING: Call target HSM ECDSA verify here, e.g.:
-     *   S32K312_Hsm_EccVerify(ctx, hash, 32, signature, 64, &verifyResult);
-     *   return (verifyResult == CRYPTO_E_VER_OK) ? BOOT_OK : BOOT_E_HSM_VERIFY;
-     */
-    (void)key_slot;
-    return BOOT_E_HSM_VERIFY;
+    return g_verify_backend(hash, BOOT_HSM_HASH_LEN, signature, BOOT_HSM_SIGNATURE_LEN,
+                            key_slot);
 }
 
 Boot_Result Boot_Hsm_Random(uint8_t *buf, uint32_t len)

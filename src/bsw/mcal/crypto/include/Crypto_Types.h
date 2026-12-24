@@ -499,4 +499,17 @@ typedef struct {
     void (*callback)(void);
 } Crypto_HsmJobContextType;
 
+/*
+ * HSM key handle.
+ * An opaque token owned by the HSM backend; it is never a plaintext pointer.
+ * KeyM stores handles only, plaintext key material stays inside the backend.
+ */
+typedef uint32 Crypto_Hsm_KeyHandleType;
+
+#define CRYPTO_HSM_KEY_HANDLE_INVALID   ((Crypto_Hsm_KeyHandleType)0U)
+#define CRYPTO_HSM_MAX_KEY_SLOTS        (8U)   /* keyId -> handle mapping table size */
+#define CRYPTO_HSM_MAX_KEY_MATERIAL     (64U)  /* largest symmetric key accepted by a backend */
+#define CRYPTO_HSM_GCM_TAG_LEN          (16U)
+#define CRYPTO_HSM_MAC_LEN              (32U)  /* HMAC-SHA256 */
+
 #endif /* CRYPTO_TYPES_H */

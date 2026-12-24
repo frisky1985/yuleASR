@@ -83,7 +83,28 @@ set_target_properties(Crypto_Hsm_UnitTest PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests
 )
 
-add_test(NAME Crypto_Hsm_UnitTest COMMAND Crypto_Hsm_UnitTest)
+add_test(NAME crypto_hsm_unit_test COMMAND Crypto_Hsm_UnitTest)
+
+# ---------------------------------------------------------------------------
+# HSM trust-root backend (real Crypto_Hsm.c + mbedTLS reference backend)
+# ---------------------------------------------------------------------------
+add_executable(Crypto_Hsm_MbedTLS_UnitTest
+    ${CMAKE_CURRENT_SOURCE_DIR}/test_crypto_hsm_backend.c
+    ${CRYPTO_UNITY_DIR}/unity.c
+)
+
+target_include_directories(Crypto_Hsm_MbedTLS_UnitTest BEFORE PRIVATE ${CRYPTO_MCAL_INCLUDE})
+target_include_directories(Crypto_Hsm_MbedTLS_UnitTest PRIVATE ${CRYPTO_COMMON_INCLUDES})
+target_compile_definitions(Crypto_Hsm_MbedTLS_UnitTest PRIVATE MBEDTLS_ALLOW_PRIVATE_ACCESS)
+target_compile_options(Crypto_Hsm_MbedTLS_UnitTest PRIVATE ${CRYPTO_TEST_WARNINGS})
+target_link_libraries(Crypto_Hsm_MbedTLS_UnitTest PRIVATE mbedcrypto)
+set_target_properties(Crypto_Hsm_MbedTLS_UnitTest PROPERTIES
+    C_STANDARD 99
+    C_STANDARD_REQUIRED ON
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests
+)
+
+add_test(NAME crypto_hsm_backend_test COMMAND Crypto_Hsm_MbedTLS_UnitTest)
 
 # ---------------------------------------------------------------------------
 # Backend dispatch (vtable) — real Crypto_Backend.c + mbedTLS software backend

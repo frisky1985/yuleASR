@@ -20,6 +20,7 @@
  *********************************************************************************************************************/
 #include "Crypto_Types.h"
 #include "Crypto_Cfg.h"
+#include "Crypto_Hsm_Backend.h"
 #include "blake2.h"
 
 /* STATIC keyword fallback (some translation units do not include Compiler.h) */
@@ -666,6 +667,16 @@ boolean Crypto_Hsm_IsAvailable(void);
 Crypto_HsmStateType Crypto_Hsm_GetState(void);
 Std_ReturnType Crypto_Hsm_ProcessJob(const Crypto_JobType* job);
 Std_ReturnType Crypto_Hsm_LoadKey(Crypto_KeyIdType keyId);
+Std_ReturnType Crypto_Hsm_UnloadKey(Crypto_KeyIdType keyId);
+Std_ReturnType Crypto_Hsm_KeyImport(const uint8* keyMaterial, uint32 keyLength,
+                                    Crypto_Hsm_KeyHandleType* handle);
+Std_ReturnType Crypto_Hsm_BindKeyHandle(Crypto_KeyIdType keyId, Crypto_Hsm_KeyHandleType handle);
+Std_ReturnType Crypto_Hsm_KeyRelease(Crypto_Hsm_KeyHandleType handle);
+Std_ReturnType Crypto_Hsm_GenerateRandom(uint8* output, uint32 length);
+Std_ReturnType Crypto_Hsm_SecureBootVerify(Crypto_Hsm_KeyHandleType keyHandle,
+                                           const uint8* imageHash, uint32 imageHashLen,
+                                           const uint8* signature, uint32 signatureLen,
+                                           Crypto_VerifyResultType* verifyResult);
 Std_ReturnType Crypto_Hsm_SelfTest(void);
 Std_ReturnType Crypto_MbedTLS_Init(void);
 void Crypto_MbedTLS_DeInit(void);
