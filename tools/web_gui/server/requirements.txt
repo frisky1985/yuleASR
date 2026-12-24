@@ -2,25 +2,25 @@
 
 # Web Framework
 Flask==3.1.3
-Flask-CORS==6.0.0
-Flask-SocketIO==5.3.6
+Flask-CORS==6.0.1
+Flask-SocketIO==5.7.3
 
 # WebSocket Support
-python-socketio==5.16.2
+python-socketio==5.20.0
 # 4.8.0 was below python-socketio's own engineio>=4.13.2 floor and carried
 # multiple high-severity advisories (GHSA-cgwc-pv48-fhj5, GHSA-m9gh-vj53-gvh9).
-python-engineio==4.14.0
+python-engineio==4.15.3
 
 # Authentication
 # 2.8.0 carried 14 advisories, incl. critical GHSA-ffc3-869f-jxw9.
 PyJWT==2.15.1
 
 # YAML Processing
-PyYAML==6.0.1
+PyYAML==6.0.5
 
 # WSGI Server
-eventlet==0.40.3
-gunicorn==22.0.0
+eventlet==0.41.4
+gunicorn==27.0.1
 
 # Optional: Production WSGI
 # uwsgi==2.0.23
