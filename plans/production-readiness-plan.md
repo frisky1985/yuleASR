@@ -927,3 +927,53 @@ bash config/tools/verify_all.sh --fast                      -> 13/13 通过，�
   替换会改变驱动行为，需单独立项并补状态迁移/回归证据。
 - `Ecuc_*` 类型与驱动类型（`Pwm_ChannelConfigType` 等）的一致性校验属 T4.2 golden 套件，本轮未覆盖。
 - MISRA（G1）/ 覆盖率（G2）未重跑：`cppcheck` 在本环境不可用（`command -v cppcheck` 为空）。
+
+### 7.21 P0-4 工具鉴定（2026-12-26，T4.1 / T4.2 / T4.3 完成）
+
+> 口径：数字均来自本轮命令输出。
+
+**T4.1 工具清单 + TCL/TQL 定级**
+
+- 真源 `tools/tool-qualification.json`（10 个工具）。**旧 §1.2 工具表未收录配置代码生成器**——而它恰是 P0-2/P0-3
+  建起来、生成物直接进入交付编译的安全相关工具，本轮补录并定级 TCL2 / TQL-2。
+- **TCL 不靠人填**：清单登记 TI（工具影响）与 TD（错误检测能力），校验器按 ISO 26262-8 §12.4.3 重算
+  `TI1→TCL1 / TI2+TD1→TCL1 / TI2+TD2→TCL2 / TI2+TD3→TCL3` 并与所填值比对，定级漂移会被直接拦下。
+- TQL 为本项目内部鉴定工作量等级（TQL-1 登记 / TQL-2 验证套件 / TQL-3 完整鉴定），由 TCL 映射，同样机器校验。
+- 鉴定方法仅允许 §12.4.4 的 1a/1b/1c/1d；五字段（purpose/version/tcl/tql/qualification_methods）缺失或 TBD 即失败。
+
+**T4.3 鉴定报告与交叉引用**
+
+- `--report` 产出五章节报告（定级规则 / 定级表 / 鉴定方法与证据 / 交叉引用 / 未决项）。
+- `tool-limitations.md` §1.2 补 TQL 列并对齐工具名（`gcc (macOS)`→`gcc (host)`、`yuleOSH`→`yuleOSH CI`）；
+  校验器对 §1.2 与清单做**双向**名称与 TQL 比对。
+- §6.2 原先只覆盖 4 个工具且与清单双写，改为按 TQL 分组的要求说明并指回真源，消除漂移面。
+
+**T4.2 生成器验证套件（golden + 变异）**
+
+- `scripts/golden_baseline.py`：复用真实渲染实现，逐产物计算 sha256（不是整目录一个哈希，失败可归因到具体文件）。
+  基线 `tests/golden/baseline.json`：88 个模块 / 99 个产物。
+- `tests/test_golden.py`：**每份契约一个用例**，共 92 例（91 契约 + 1 个覆盖自检）。
+  无模板契约（Boot/Cdd/UartSx）不做静默 skip，登记进 `KNOWN_NO_TEMPLATE` 形成棘轮：补了模板就必须登记基线，缺口只能减少。
+- `scripts/mutation_check.py`：10 种受控变异在临时目录副本上施加，逐一跑对应门禁并要求报出预期错误码——
+  默认值漂移、宏缺失、参数变体比模块宽、未知变体枚举、key 重复、约束引用缺失、容器引用缺失、
+  PB 参数漏进 Lcfg、PB 参数被丢弃、模板改动致 golden 漂移。
+- 变异实现要点：契约变异只复制元模型与目标契约（校验范围可归因）；golden 变异通过 `--templates-dir` 注入。
+
+**验收实测**
+
+```text
+python3 tools/check_tool_qualification.py                     -> 10 个工具 0 error / 0 warning（T4.1 达成）
+python3 tools/check_tool_qualification.py --report            -> 五章节齐全，交叉引用一致（T4.3 达成）
+pytest tools/yuleasr-configurator/tests/test_golden.py -q     -> 92 passed（≥91 用例，T4.2 前半达成）
+python3 tools/yuleasr-configurator/scripts/mutation_check.py  -> 10/10 变异被检出（T4.2 后半达成）
+python3 -m pytest tools/yuleasr-configurator/tests -q         -> 126 passed（34 + 92）
+python3 tools/yuleasr-configurator/scripts/self_check.py      -> ok=True errors=0 rendered=92
+ctest --test-dir build-native                                 -> 249/249 passed
+bash config/tools/verify_all.sh --fast                        -> 16/16 通过（新增工具鉴定 / golden / 变异检出三步）
+```
+
+**仍未做（不得声称完成）**
+
+- 变体实例仍未接入驱动（`Pwm_Lcfg.c` 占位、`Dem_Cfg.c` STATIC 表），属行为变更，需单独立项。
+- golden 基线保证的是"输出未变"，不是"输出正确"；`Ecuc_*` 类型与驱动类型的逐字段一致性仍未校验。
+- MISRA（G1）/ 覆盖率（G2）未重跑：`cppcheck` 本环境不可用。

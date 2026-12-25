@@ -16,17 +16,21 @@
 
 ### 1.2 工具链总览
 
-| 工具类别 | 工具名称 | 版本 | 用途 | TCL | 安全相关 |
-|---------|---------|:----:|------|:---:|:--------:|
-| 编译器 | arm-none-eabi-gcc | 13.2 | S32K312 交叉编译 | TCL2 | ✅ |
-| 编译器 | gcc (macOS) | 14.x | x86 本地编译 (开发) | TCL1 | ❌ |
-| 静态分析 | cppcheck | 2.13 | MISRA 检查 | TCL2 | ✅ |
-| 覆盖率 | lcov / geninfo | 2.0 | C 覆盖率测量 | TCL2 | ✅ |
-| 构建系统 | CMake | 3.28 | 构建配置管理 | TCL1 | ❌ |
-| MISRA 配置 | misra-rules.yaml | — | MISRA 规则配置 | TCL2 | ✅ |
-| 单元测试 | Unity / CMocka | 2.6 | 单元测试框架 | TCL1 | ❌ |
-| CI/CD | yuleOSH | v1.x | Pipeline 自动化 | TCL2 | ✅ |
-| 链接器 | arm-none-eabi-ld | 2.42 | 链接脚本 + 内存布局 | TCL2 | ✅ |
+| 工具类别 | 工具名称 | 版本 | 用途 | TCL | TQL | 安全相关 |
+|---------|---------|:----:|------|:---:|:---:|:--------:|
+| 编译器 | arm-none-eabi-gcc | 13.2 | S32K312 交叉编译 | TCL2 | TQL-2 | ✅ |
+| 编译器 | gcc (host) | 14.x | x86 宿主编译 (开发/单测) | TCL1 | TQL-1 | ❌ |
+| 静态分析 | cppcheck | 2.13 | MISRA 检查 | TCL2 | TQL-2 | ✅ |
+| 覆盖率 | lcov / geninfo | 2.0 | C 覆盖率测量 | TCL2 | TQL-2 | ✅ |
+| 构建系统 | CMake | 3.28 | 构建配置管理 | TCL1 | TQL-1 | ❌ |
+| MISRA 配置 | misra-rules.yaml | 2026-11-09 | MISRA 规则配置 | TCL2 | TQL-2 | ✅ |
+| 单元测试 | Unity / CMocka | 2.6 | 单元测试框架 | TCL1 | TQL-1 | ❌ |
+| CI/CD | yuleOSH CI | v1.x | Pipeline 自动化 | TCL2 | TQL-2 | ✅ |
+| 链接器 | arm-none-eabi-ld | 2.42 | 链接脚本 + 内存布局 | TCL2 | TQL-2 | ✅ |
+| 代码生成 | yuleASR Configurator（配置代码生成器） | 0.1 | 生成 *_Cfg.h 宏头与 Ecuc_* 配置实例 | TCL2 | TQL-2 | ✅ |
+
+> TCL 由 TI（工具影响）/TD（错误检测能力）按 ISO 26262-8 §12.4.3 推导，TQL 为本项目内部鉴定工作量等级。
+> 权威清单位于 `tools/tool-qualification.json`，本表由 `tools/check_tool_qualification.py` 双向校验，不得手工单边改动。
 
 ---
 
@@ -128,12 +132,21 @@
 
 ### 6.2 工具鉴定总结 (ISO 26262-8 §12)
 
-| 工具 | 鉴定等级 | 使用方式 | 证据 |
-|------|---------|---------|------|
-| arm-gcc | TCL2 | 参数配置化, 不依赖编译器特定行为 | CI 回归测试 |
-| cppcheck | TCL2 | 规则配置化 + 偏差管理 | MISRA 合规报告 |
-| lcov | TCL2 | 参数配置 + 基线验证 | 覆盖率报告 |
-| yuleOSH | TCL2 | Pipeline 结果人工确认 | Pipeline 日志 |
+鉴定等级不再单独维护一张表——§1.2 的 TCL/TQL 与 `tools/tool-qualification.json` 同源，
+由 `tools/check_tool_qualification.py` 校验（含 TI/TD→TCL 推导复核），避免两处双写漂移。
+
+| 鉴定等级 | 覆盖工具 | 鉴定要求 |
+|---------|---------|---------|
+| TQL-1（TCL1） | gcc (host)、CMake、Unity / CMocka | 登记即可，无需额外鉴定活动；故障会被构建/测试结果直接暴露 |
+| TQL-2（TCL2） | arm-none-eabi-gcc、cppcheck、lcov / geninfo、misra-rules.yaml、yuleOSH CI、arm-none-eabi-ld、yuleASR Configurator（配置代码生成器） | 需验证套件 + 使用记录 |
+| TQL-3（TCL3） | 无 | 需完整鉴定（开发流程评估 + 独立验证） |
+
+各工具的鉴定方法（1a 使用中积累信心 / 1b 开发流程评估 / 1c 工具验证 / 1d 按安全标准开发）
+与逐条证据见清单的 `qualification_methods`、`evidence` 字段；完整报告由
+`python3 tools/check_tool_qualification.py --report` 生成。
+
+配置代码生成器的鉴定证据由 T4.2 提供：golden sha256 基线（每份契约一项）+ 变异检出套件；
+变体归属由 `check_variant_exclusivity.py` 保证。
 
 ---
 

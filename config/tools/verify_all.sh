@@ -44,6 +44,9 @@ run "位表分配唯一性（EcuM 唤醒源 / Os 事件）" python3 config/tools
 run "容器实例唯一性 / 多重性" python3 config/tools/check_config_instances.py
 run "变体互斥性（T3.3：PB 参数仅入 PBcfg）" \
   python3 tools/yuleasr-configurator/scripts/check_variant_exclusivity.py --generated-dir "$OUT"
+run "工具鉴定（T4.1/T4.3：TCL/TQL 定级与交叉引用）" python3 tools/check_tool_qualification.py
+run "生成器 golden 基线（T4.2：逐产物 sha256）" python3 tools/yuleasr-configurator/scripts/golden_baseline.py
+run "门禁变异检出（T4.2：10/10 变异须被检出）" python3 tools/yuleasr-configurator/scripts/mutation_check.py
 run "FFI/MPU 决策（启用隔离或有效偏差登记）" python3 tools/check_ffi_decision.py
 
 if [ "$FAST" -eq 0 ]; then

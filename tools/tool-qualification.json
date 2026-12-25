@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "0.1",
+  "title": "yuleASR 工具鉴定清单（ISO 26262-8 §12）",
+  "description": "T4.1 真源。TCL 不由人填写，而由 TI（工具影响）与 TD（错误检测能力）按 ISO 26262-8 §12.4.3 推导；TQL 是本项目内部的鉴定工作量等级，由 TCL 映射。check_tool_qualification.py 会重算并比对，防止定级漂移。",
+  "definitions": {
+    "TI": {
+      "TI1": "工具故障不可能导致安全需求被违反",
+      "TI2": "工具故障可能导致安全需求被违反"
+    },
+    "TD": {
+      "TD1": "后续措施能高置信度检出工具引入的错误",
+      "TD2": "后续措施只能中等置信度检出",
+      "TD3": "后续措施基本无法检出"
+    },
+    "TCL": {
+      "rule": "TI1→TCL1；TI2+TD1→TCL1；TI2+TD2→TCL2；TI2+TD3→TCL3",
+      "source": "ISO 26262-8 §12.4.3"
+    },
+    "TQL": {
+      "TQL-1": "TCL1：登记即可，无需额外鉴定活动",
+      "TQL-2": "TCL2：需验证套件 + 使用记录（本项目的 golden/变异套件即属此类证据）",
+      "TQL-3": "TCL3：需完整鉴定，含开发流程评估与独立验证"
+    },
+    "qualification_methods": {
+      "1a": "increased-confidence-from-use（使用中积累信心）",
+      "1b": "evaluation-of-development-process（工具开发流程评估）",
+      "1c": "validation-of-software-tool（工具验证）",
+      "1d": "development-per-safety-standard（按安全标准开发）"
+    }
+  },
+  "tools": [
+    {
+      "id": "arm-none-eabi-gcc",
+      "name": "arm-none-eabi-gcc",
+      "purpose": "S32K312 目标交叉编译",
+      "version": "13.2",
+      "ti": "TI2",
+      "td": "TD2",
+      "tcl": "TCL2",
+      "tql": "TQL-2",
+      "qualification_methods": ["1a", "1c"],
+      "evidence": "CI 交叉编译回归 + 二进制产物检查；交叉编译产物不可在宿主运行，故 TD 仅 TD2",
+      "limitation_ref": "docs/compliance/tool-limitations.md#2.1"
+    },
+    {
+      "id": "gcc-host",
+      "name": "gcc (host)",
+      "purpose": "x86 宿主编译，供单元测试与本地开发",
+      "version": "14.x",
+      "ti": "TI1",
+      "td": "TD1",
+      "tcl": "TCL1",
+      "tql": "TQL-1",
+      "qualification_methods": ["1a"],
+      "evidence": "仅用于宿主测试，目标码由 arm-none-eabi-gcc 重新生成，故障不进入交付物",
+      "limitation_ref": "docs/compliance/tool-limitations.md#2.2"
+    },
+    {
+      "id": "cppcheck",
+      "name": "cppcheck",
+      "purpose": "MISRA C:2012 静态分析",
+      "version": "2.13",
+      "ti": "TI2",
+      "td": "TD2",
+      "tcl": "TCL2",
+      "tql": "TQL-2",
+      "qualification_methods": ["1a", "1c"],
+      "evidence": "misra-rules.yaml 规则映射 + 偏差逐条登记；规则覆盖不全由人工审查兜底",
+      "limitation_ref": "docs/compliance/tool-limitations.md#3.1"
+    },
+    {
+      "id": "lcov",
+      "name": "lcov / geninfo",
+      "purpose": "行/分支覆盖率测量",
+      "version": "2.0",
+      "ti": "TI2",
+      "td": "TD2",
+      "tcl": "TCL2",
+      "tql": "TQL-2",
+      "qualification_methods": ["1a", "1c"],
+      "evidence": "覆盖率基线可复现性校验；MC/DC 不支持，改用软件路径枚举（见 §6.1）",
+      "limitation_ref": "docs/compliance/tool-limitations.md#4.1"
+    },
+    {
+      "id": "cmake",
+      "name": "CMake",
+      "purpose": "构建配置与目标管理",
+      "version": "3.28",
+      "ti": "TI1",
+      "td": "TD1",
+      "tcl": "TCL1",
+      "tql": "TQL-1",
+      "qualification_methods": ["1a"],
+      "evidence": "构建失败即中断，源文件遗漏会表现为链接错误，错误可检出",
+      "limitation_ref": "docs/compliance/tool-limitations.md#5.1"
+    },
+    {
+      "id": "misra-rules-yaml",
+      "name": "misra-rules.yaml",
+      "purpose": "MISRA 规则启用与偏差配置",
+      "version": "2026-11-09",
+      "ti": "TI2",
+      "td": "TD2",
+      "tcl": "TCL2",
+      "tql": "TQL-2",
+      "qualification_methods": ["1c"],
+      "evidence": "规则映射表 + 通配偏差逐条批准；配置错误会改变检查口径，故列 TI2",
+      "limitation_ref": "docs/compliance/tool-limitations.md#3.2"
+    },
+    {
+      "id": "unity-cmocka",
+      "name": "Unity / CMocka",
+      "purpose": "单元测试框架与断言",
+      "version": "2.6",
+      "ti": "TI2",
+      "td": "TD1",
+      "tcl": "TCL1",
+      "tql": "TQL-1",
+      "qualification_methods": ["1a"],
+      "evidence": "框架故障会表现为测试崩溃或断言失效，ctest 汇总直接暴露",
+      "limitation_ref": "docs/compliance/tool-limitations.md#1.2"
+    },
+    {
+      "id": "yuleosh",
+      "name": "yuleOSH CI",
+      "purpose": "Pipeline 自动化与门禁执行",
+      "version": "v1.x",
+      "ti": "TI2",
+      "td": "TD2",
+      "tcl": "TCL2",
+      "tql": "TQL-2",
+      "qualification_methods": ["1a", "1c"],
+      "evidence": "Pipeline 结果人工确认 + verify_all.sh 本地可复现同一组门禁",
+      "limitation_ref": "docs/compliance/tool-limitations.md#5.2"
+    },
+    {
+      "id": "arm-none-eabi-ld",
+      "name": "arm-none-eabi-ld",
+      "purpose": "链接脚本与内存布局",
+      "version": "2.42",
+      "ti": "TI2",
+      "td": "TD2",
+      "tcl": "TCL2",
+      "tql": "TQL-2",
+      "qualification_methods": ["1a", "1c"],
+      "evidence": "链接 map 文件审查 + 段布局与内存表比对",
+      "limitation_ref": "docs/compliance/tool-limitations.md#1.2"
+    },
+    {
+      "id": "yuleasr-configurator",
+      "name": "yuleASR Configurator（配置代码生成器）",
+      "purpose": "由契约与配置生成 *_Cfg.h 宏头与 Ecuc_* 配置实例 .c",
+      "version": "0.1",
+      "ti": "TI2",
+      "td": "TD2",
+      "tcl": "TCL2",
+      "tql": "TQL-2",
+      "qualification_methods": ["1c"],
+      "evidence": "T4.2 golden sha256 基线 + 变异套件；变体互斥由 check_variant_exclusivity.py 保证。生成物直接进入交付编译，故 TI2；有 golden/变异与同源比对作为检测手段，故 TD2 而非 TD3",
+      "limitation_ref": "docs/compliance/tool-limitations.md#6.2",
+      "notes": "本工具是 P0-2/P0-3 的新增产物，§1.2 旧工具表原先未收录；鉴定依赖的验证套件由 T4.2 提供"
+    }
+  ]
+}
