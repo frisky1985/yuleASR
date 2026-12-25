@@ -977,3 +977,56 @@ bash config/tools/verify_all.sh --fast                        -> 16/16 通过（
 - 变体实例仍未接入驱动（`Pwm_Lcfg.c` 占位、`Dem_Cfg.c` STATIC 表），属行为变更，需单独立项。
 - golden 基线保证的是"输出未变"，不是"输出正确"；`Ecuc_*` 类型与驱动类型的逐字段一致性仍未校验。
 - MISRA（G1）/ 覆盖率（G2）未重跑：`cppcheck` 本环境不可用。
+
+### 7.22 P0-5 T5.2 覆盖率证据重建（2026-12-26，G2 由 EVIDENCE FAIL 转 PASS）
+
+> 口径：数字均来自本轮命令输出。
+
+**阻塞解除方式**
+
+原 `tools/rebuild_coverage.sh` 依赖本环境缺失的 `lcov`/`genhtml`，且产出的 gcovr JSON 不带 provenance，
+`check_coverage_gate.py` 会以 `missing provenance block` 直接拒绝。本轮改为只依赖 gcc/gcov/gcovr
+（`pip install gcovr`，8.6）即可完成收集，**不需要 cppcheck，也不需要 lcov**。
+
+**改动**
+
+- 新增 `tools/collect_coverage.sh`：配置 `--coverage -O0` 构建 → 全量编译 → ctest → gcovr → 注入
+  provenance/totals/total_files → 末尾直接调用 `check_coverage_gate.py` 透出结果。
+- provenance 在**收集开始时**固化（`git_sha` 绑定 HEAD、`git_dirty` 取 `git status --porcelain` 真实结果、
+  记录 gcovr 版本）。构建目录与报告均已被 `.gitignore` 覆盖（`/build*/`、`reports/*.json`），
+  因此"跑收集"不会反过来污染 dirty 判定；开始时树脏则如实记 `git_dirty=true` 并被门禁拒绝。
+- `totals` 与 `total_files` 由逐文件数据求和，不写死数字，满足门禁的内外一致性交叉校验
+  （该校验正是为防止"只改 totals 就让覆盖率失真"而设）。
+- gcovr 过滤口径与 `.github/workflows/ci.yml` 的 coverage job 一致。
+- 未改动 `rebuild_coverage.sh`（历史脚本，仍保留给有 lcov 的环境）。
+
+**实测（HEAD 45d2e46cc，git_dirty=false）**
+
+```text
+bash tools/collect_coverage.sh
+  -> 311 个源文件（min_files 250 ✓），lines.found=65132（min_lines 60000 ✓），无绝对路径
+  -> 行覆盖率 73.8%（48070/65132）>= 73.5%；分支覆盖率 63.8% >= 63.5%；c_fail_under 73 ✓
+  -> 13 个模块行阈值 + 6 个分支阈值全部通过
+  -> Gate PASSED
+python3 tools/check_coverage_gate.py .yuleosh/reports/c-coverage.json   # §7.5 T5.2 验收命令 PASS
+```
+
+**未调整任何阈值**。实测值与 `ci-config.yaml` 现有阈值兼容（行 73.8 vs 73.5、分支 63.8 vs 63.5），
+因此 §7.5 中"阈值取实测向下取整留余量"这一预案**未启用**——只有在实测低于阈值时才需要，
+而本次不需要。当前余量仅 0.3pt 左右，后续代码变更若拉低覆盖率会立即触发门禁。
+
+**P0 统一门禁现状（`bash scripts/p0_gate.sh` 实测）**
+
+| 门禁 | 结果 | 说明 |
+|:---|:---|:---|
+| G1 MISRA | **FAIL** | `cppcheck` 不可用，T5.1 全量重扫无法执行 |
+| G2 覆盖率 | **PASS** | 本轮由 EVIDENCE FAIL 转为 PASS |
+| G3 -Werror | PASS | 49/49 CMakeLists，构建 error=0 |
+| G4 配置门禁 | PASS | `verify_all --fast` 16/16 |
+| G5 回归用例 | PASS | 21 passed, 2 skipped |
+
+**仍未做**
+
+- T5.1 MISRA 基线重扫与通配豁免清零：需要 `cppcheck`，本环境不可用，且其整改（偏差拆到文件级、
+  阈值重设、失效日登记）应作为独立任务推进，不在本轮仓促开始。
+- 变体实例接入驱动、`Ecuc_*` 与驱动类型逐字段一致性校验：同 §7.21。
