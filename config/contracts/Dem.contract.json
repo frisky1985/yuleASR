@@ -13,6 +13,11 @@
     {
       "kind": "manual-header",
       "path": "src/bsw/services/dem/include/Dem_Pbcfg.h"
+    },
+    {
+      "kind": "source",
+      "path": "config/generated/Ecuc_Dem_Lcfg.c",
+      "implementation": "src/bsw/services/dem/src/Ecuc_Dem_Lcfg.c"
     }
   ],
   "dependencies": [

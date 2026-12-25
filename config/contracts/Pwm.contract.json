@@ -9,6 +9,11 @@
     {
       "kind": "header",
       "path": "config/generated/Pwm_Cfg.h"
+    },
+    {
+      "kind": "source",
+      "path": "config/generated/Ecuc_Pwm_PBcfg.c",
+      "implementation": "src/bsw/mcal/pwm/src/Ecuc_Pwm_PBcfg.c"
     }
   ],
   "dependencies": [

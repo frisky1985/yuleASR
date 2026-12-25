@@ -824,3 +824,49 @@ bash config/tools/verify_all.sh --fast                    -> 12/12 通过
 ```
 
 **结论**：数据源已统一到 YAML，生成器现在可整批重跑且结果幂等；§7.17 中"切换数据源前不得整批重跑"的限制**已解除**。
+
+### 7.19 P0-3 T3.2 `.c` 配置实例生成（2026-12-25，Dem + Pwm 首批）
+
+> 口径：数字均来自本轮命令输出。
+
+**改动**
+
+| 位置 | 改动 |
+|:---|:---|
+| `config/templates/Ecuc_Dem_Lcfg.c.j2`（新增） | Dem link-time 配置实例：事件/DTC/冻结帧/指示器/操作循环容器实例 + 聚合结构；变量位参数（`post_build.*`）不进入本文件 |
+| `config/templates/Ecuc_Pwm_PBcfg.c.j2`（新增） | Pwm PB 配置实例：`pwm_channel` 通道表 + 模块级 PB 开关（Pwm 模块变体即 `post-build`，故全部落在 PBcfg） |
+| `config/tools/generate_bsw_config.py` | `module_name_from_template()` 支持 `Ecuc_<Module>_<Variant>.c.j2` → `<Module>`；模块 EcuC 自身模板 `Ecuc_Cfg.h.j2`（仅一个下划线）不受影响 |
+| `config/tools/audit_alignment.py` | 同一命名解析；模板扫描纳入 `_PBcfg`（原只扫 `_Cfg`/`_Lcfg`，PB 实例的读取点会漏审） |
+| `config/contracts/Dem.contract.json` / `Pwm.contract.json` | 各新增 `kind: source` 产物（`config/generated/Ecuc_*`）并绑定 `implementation`（`src/bsw/**/src/Ecuc_*`），沿用 BswM/Com 等 6 个先例的"生成物 ↔ 编译输入"同源机制 |
+| `src/bsw/services/dem/src/Ecuc_Dem_Lcfg.c`、`src/bsw/mcal/pwm/src/Ecuc_Pwm_PBcfg.c`（新增） | 生成物的编译输入副本（由模板产出后原样落盘，`check_header_sync --strict` 逐字节比对） |
+
+**设计取舍（与 §7.3 描述的差异）**
+
+- §7.3 的验收命令 `gcc -std=c99 -Wall -Wextra -Werror -c /tmp/gen/Ecuc_Pwm_PBcfg.c` **不带任何 `-I`**，因此生成的
+  `.c` 刻意只依赖 `<stdint.h>`：结构体成员用 `uintN_t/int8_t` 定宽类型，不引用 `Std_Types.h`/`Pwm.h` 的别名。
+  这样配置实例可脱离目标 include 路径独立编译，作为"实例自洽性"门禁；字段顺序与契约 `parameters` 一致。
+- 首批不加"类型镜像"校验：`Ecuc_*` 类型与驱动类型（`Pwm_ChannelConfigType` / `Dem_ConfigType`）的一致性属 T4.2
+  golden 套件范围，本轮不宣称已覆盖。
+- 产物尚未接入驱动：`Pwm_Lcfg.c` 仍定义占位 `Pwm_Config`，`Dem_Cfg.c` 仍自带 STATIC 表；替换属行为变更，需单独立项。
+
+**验收实测**
+
+```text
+ls /tmp/gen/Ecuc_Dem_Lcfg.c /tmp/gen/Ecuc_Pwm_PBcfg.c            -> 均存在
+gcc -std=c99 -Wall -Wextra -Werror -c /tmp/gen/Ecuc_Pwm_PBcfg.c  -> exit 0（0 error）
+gcc -std=c99 -Wall -Wextra -Werror -c /tmp/gen/Ecuc_Dem_Lcfg.c   -> exit 0（0 error）
+grep -c "postBuild" /tmp/gen/Ecuc_Dem_Lcfg.c                     -> 0
+python3 config/tools/check_contracts.py                          -> 检查 91 份契约：0 error / 1 warning
+python3 config/tools/check_header_sync.py --strict               -> 96 同源 / 0 分歧
+python3 config/tools/audit_alignment.py --check-baseline         -> 八维差距 0，模板 96 / 契约 91
+python3 tools/yuleasr-configurator/scripts/self_check.py         -> ok=True errors=0 rendered=92（模板目录未变）
+python3 -m pytest tools/yuleasr-configurator/tests -q            -> 28 passed
+ctest --test-dir build-native                                    -> 249/249 passed
+bash config/tools/verify_all.sh --fast                           -> 12/12 通过
+```
+
+**未做（不得声称完成）**
+
+- 其余模块的 `.c` 实例（91 份契约中仅 Dem/Pwm 有 `source` 新产物）与 §7.3 T3.3 的
+  `check_variant_exclusivity.py`（PB 参数仅出现在 PBcfg 的自动校验）尚未落地。
+- MISRA（G1）/ 覆盖率（G2）未重跑（环境无 `cppcheck` 2.13.0）。

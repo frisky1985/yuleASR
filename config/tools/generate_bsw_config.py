@@ -129,9 +129,16 @@ def discover_templates(templates_dir: Path) -> List[Path]:
 
 
 def module_name_from_template(tpl_path: Path) -> str:
-    """BswM_Cfg.h.j2 -> BswM ; Os_Cfg.c.j2 -> Os ; BswM_Lcfg.c.j2 -> BswM."""
+    """BswM_Cfg.h.j2 -> BswM ; Os_Cfg.c.j2 -> Os ; BswM_Lcfg.c.j2 -> BswM.
+
+    ECUC 配置实例按 AUTOSAR 文件命名约定写成 Ecuc_<Module>_<Variant>.c.j2
+    （如 Ecuc_Dem_Lcfg.c.j2 -> Dem）。模块 EcuC 自身的模板 Ecuc_Cfg.h.j2 只有
+    一个下划线，不满足 Ecuc_<Module>_<Variant> 形状，仍走下面的后缀分支。
+    """
     stem = tpl_path.name.split(".")[0]
-    for suffix in ("_Lcfg", "_Cfg"):
+    if stem.startswith("Ecuc_") and stem.count("_") >= 2:
+        return stem.split("_")[1]
+    for suffix in ("_Lcfg", "_PBcfg", "_Cfg"):
         if stem.endswith(suffix):
             return stem[: -len(suffix)]
     return stem

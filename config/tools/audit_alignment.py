@@ -41,8 +41,15 @@ def load_json(path: Path) -> Any:
 
 
 def module_name_from_template(path: Path) -> str:
+    """BswM_Cfg.h.j2 -> BswM ; Ecuc_Dem_Lcfg.c.j2 -> Dem。
+
+    ECUC 配置实例按 AUTOSAR 文件命名约定写成 Ecuc_<Module>_<Variant>.c.j2，
+    模块名取第二段；模块 EcuC 自身模板 Ecuc_Cfg.h.j2 只有一个下划线，不受影响。
+    """
     stem = path.name.split(".")[0]
-    for suffix in ("_Lcfg", "_Cfg"):
+    if stem.startswith("Ecuc_") and stem.count("_") >= 2:
+        return stem.split("_")[1]
+    for suffix in ("_Lcfg", "_PBcfg", "_Cfg"):
         if stem.endswith(suffix):
             return stem[: -len(suffix)]
     return stem
@@ -204,7 +211,7 @@ def audit() -> Dict[str, Any]:
     templates = [
         p
         for p in sorted(TEMPLATES.glob("*.j2"))
-        if "_Cfg" in p.name or "_Lcfg" in p.name
+        if "_Cfg" in p.name or "_Lcfg" in p.name or "_PBcfg" in p.name
     ]
     tpl_modules = sorted({module_name_from_template(p) for p in templates})
     no_contract = [m for m in tpl_modules if m not in contracts]

@@ -1,0 +1,111 @@
+/*==================================================================================================
+* Project              : YuleTech AutoSAR BSW
+* Platform             : NXP i.MX8M Mini
+* Dependencies         : ...
+*
+* Copyright (c) 2026 Shanghai Yule Electronics Technology Co., Ltd.
+* All rights reserved.
+*
+* SPDX-License-Identifier: MIT
+*
+*================================================================================================*/
+/* @req SWS_Pwm_00001 @req SWS_Pwm_00002 @req SWS_Pwm_00003 */
+
+/**
+ * @file Ecuc_Pwm_PBcfg.c
+ * @brief Pwm 配置实例（PB 变体）
+ *
+ * 由 yuleASR Configurator 依据 config/contracts/Pwm.contract.json 生成，请勿手改。
+ *
+ * 变体边界（T3.1 元模型）：Pwm 模块变体为 post-build，故通道表与 API 开关全部
+ * 落在本文件；pre-compile 宏仍由 Pwm_Cfg.h 承载，两者互不重复。
+ *
+ * 独立性：刻意只依赖 <stdint.h>，不使用 Std_Types.h/Pwm.h 的类型别名，使生成物
+ * 可脱离目标 include 路径独立编译（配置实例本身的自洽性门禁）。
+ */
+{%- set channels = module.pwm_channel | default([]) %}
+
+/*==================================================================================================
+*                                             INCLUDES
+==================================================================================================*/
+#include <stdint.h>
+
+/*==================================================================================================
+*                                    CONFIGURATION TYPES
+==================================================================================================*/
+/** 通道配置（字段顺序 = 契约 pwm_channel.parameters） */
+typedef struct
+{
+    uint8_t  ChannelId;
+    uint32_t BaseAddress;
+    uint8_t  ChannelClass;
+    uint32_t DefaultPeriod;
+    uint16_t DefaultDutyCycle;
+    uint8_t  IdleState;
+    uint8_t  Polarity;
+    uint8_t  ClockSource;
+    uint32_t ClockPrescaler;
+    uint8_t  NotificationSupported;
+} Ecuc_Pwm_ChannelConfigType;
+
+/** PB 配置聚合：通道表入口、通道数与模块级 PB 开关 */
+typedef struct
+{
+    const Ecuc_Pwm_ChannelConfigType *Channels;
+    uint8_t  NumChannels;
+    uint32_t ClockFrequencyHz;
+    uint8_t  DevErrorDetect;
+    uint8_t  VersionInfoApi;
+    uint8_t  DeInitApi;
+    uint8_t  SetDutyCycleApi;
+    uint8_t  SetPeriodAndDutyApi;
+    uint8_t  SetOutputToIdleApi;
+    uint8_t  GetOutputStateApi;
+    uint8_t  NotificationSupported;
+    uint8_t  PowerStateSupported;
+} Ecuc_Pwm_PBcfgType;
+
+/*==================================================================================================
+*                                    CONFIGURATION INSTANCES
+==================================================================================================*/
+/** 通道实例（配置实例数 {{ channels | length }}，上限见 PWM_NUM_CHANNELS） */
+const Ecuc_Pwm_ChannelConfigType Ecuc_Pwm_PBcfg_Channels[{{ channels | length if channels else 1 }}] =
+{
+{%- for channel in channels %}
+    {
+        .ChannelId           = {{ channel.channel_id | default(0) }}U,
+        .BaseAddress         = {{ "0x%08X" | format(channel.base_address | default(0)) }}U,
+        .ChannelClass        = {{ channel.channel_class | default(0) }}U,
+        .DefaultPeriod       = {{ channel.default_period | default(0) }}U,
+        .DefaultDutyCycle    = {{ channel.default_duty_cycle | default(0) }}U,
+        .IdleState           = {{ channel.idle_state | default(0) }}U,
+        .Polarity            = {{ channel.polarity | default(0) }}U,
+        .ClockSource         = {{ channel.clock_source | default(0) }}U,
+        .ClockPrescaler      = {{ channel.clock_prescaler | default(0) }}U,
+        .NotificationSupported = {{ 1 if channel.notification_supported | default(false) else 0 }}U
+    }{{ "," if not loop.last }}
+{%- else %}
+    {
+        .ChannelId = 0U
+    }  /* 无实例：占位元素，有效数量见 NumChannels */
+{%- endfor %}
+};
+
+/** PB 配置聚合实例 */
+const Ecuc_Pwm_PBcfgType Ecuc_Pwm_PBcfg =
+{
+    .Channels              = Ecuc_Pwm_PBcfg_Channels,
+    .NumChannels           = {{ channels | length }}U,
+    .ClockFrequencyHz      = {{ module.clock_frequency_hz | default(24000000) }}U,
+    .DevErrorDetect        = {{ 1 if module.general.dev_error_detect | default(true) else 0 }}U,
+    .VersionInfoApi        = {{ 1 if module.general.version_info_api | default(true) else 0 }}U,
+    .DeInitApi             = {{ 1 if module.general.de_init_api | default(true) else 0 }}U,
+    .SetDutyCycleApi       = {{ 1 if module.general.set_duty_cycle_api | default(true) else 0 }}U,
+    .SetPeriodAndDutyApi   = {{ 1 if module.general.set_period_and_duty_api | default(true) else 0 }}U,
+    .SetOutputToIdleApi    = {{ 1 if module.general.set_output_to_idle_api | default(true) else 0 }}U,
+    .GetOutputStateApi     = {{ 1 if module.general.get_output_state_api | default(true) else 0 }}U,
+    .NotificationSupported = {{ 1 if module.general.notification_supported | default(true) else 0 }}U,
+    .PowerStateSupported   = {{ 1 if module.general.power_state_supported | default(false) else 0 }}U
+};
+
+/*==================[end of file]===========================================*/
