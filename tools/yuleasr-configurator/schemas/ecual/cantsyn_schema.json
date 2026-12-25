@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/cantsyn.json",
-  "title": "cantsyn Configuration Schema",
-  "description": "Configuration schema for AUTOSAR cantsyn module",
+  "title": "CanTSyn Configuration Schema",
+  "description": "Configuration schema for AUTOSAR CanTSyn module",
   "type": "object",
   "properties": {
     "variant": {

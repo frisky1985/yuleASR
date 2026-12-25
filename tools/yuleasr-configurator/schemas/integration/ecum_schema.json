@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/ecum.json",
-  "title": "ecum Configuration Schema",
-  "description": "Configuration schema for AUTOSAR ecum module",
+  "title": "EcuM Configuration Schema",
+  "description": "Configuration schema for AUTOSAR EcuM module",
   "type": "object",
   "properties": {
     "variant": {

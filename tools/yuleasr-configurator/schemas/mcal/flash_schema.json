@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/flash.json",
-  "title": "flash Configuration Schema",
-  "description": "Configuration schema for AUTOSAR flash module",
+  "title": "Flash Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Flash module",
   "type": "object",
   "properties": {
     "variant": {

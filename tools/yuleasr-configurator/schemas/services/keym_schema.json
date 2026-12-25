@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/keym.json",
-  "title": "keym Configuration Schema",
-  "description": "Configuration schema for AUTOSAR keym module",
+  "title": "KeyM Configuration Schema",
+  "description": "Configuration schema for AUTOSAR KeyM module",
   "type": "object",
   "properties": {
     "variant": {

@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/someiptp.json",
-  "title": "someiptp Configuration Schema",
-  "description": "Configuration schema for AUTOSAR someiptp module",
+  "title": "SomeIpTp Configuration Schema",
+  "description": "Configuration schema for AUTOSAR SomeIpTp module",
   "type": "object",
   "properties": {
     "variant": {

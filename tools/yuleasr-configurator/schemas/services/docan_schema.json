@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/docan.json",
-  "title": "docan Configuration Schema",
-  "description": "Configuration schema for AUTOSAR docan module",
+  "title": "DoCan Configuration Schema",
+  "description": "Configuration schema for AUTOSAR DoCan module",
   "type": "object",
   "properties": {
     "variant": {

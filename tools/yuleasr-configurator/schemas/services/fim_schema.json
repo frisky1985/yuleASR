@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/fim.json",
-  "title": "fim Configuration Schema",
-  "description": "Configuration schema for AUTOSAR fim module",
+  "title": "FiM Configuration Schema",
+  "description": "Configuration schema for AUTOSAR FiM module",
   "type": "object",
   "properties": {
     "variant": {

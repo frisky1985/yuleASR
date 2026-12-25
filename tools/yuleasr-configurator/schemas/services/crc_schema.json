@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/crc.json",
-  "title": "crc Configuration Schema",
-  "description": "Configuration schema for AUTOSAR crc module",
+  "title": "Crc Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Crc module",
   "type": "object",
   "properties": {
     "variant": {

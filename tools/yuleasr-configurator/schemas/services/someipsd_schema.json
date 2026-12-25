@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/someipsd.json",
-  "title": "someipsd Configuration Schema",
-  "description": "Configuration schema for AUTOSAR someipsd module",
+  "title": "SomeIpSd Configuration Schema",
+  "description": "Configuration schema for AUTOSAR SomeIpSd module",
   "type": "object",
   "properties": {
     "variant": {

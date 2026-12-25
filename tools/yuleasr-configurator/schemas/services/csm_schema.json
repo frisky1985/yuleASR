@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/csm.json",
-  "title": "csm Configuration Schema",
-  "description": "Configuration schema for AUTOSAR csm module",
+  "title": "Csm Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Csm module",
   "type": "object",
   "properties": {
     "variant": {

@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/xcp.json",
-  "title": "xcp Configuration Schema",
-  "description": "Configuration schema for AUTOSAR xcp module",
+  "title": "Xcp Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Xcp module",
   "type": "object",
   "properties": {
     "variant": {

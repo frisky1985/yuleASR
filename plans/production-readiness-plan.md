@@ -792,3 +792,35 @@ grep -rl '"variant"' tools/yuleasr-configurator/schemas | wc -l  -> 92
   需随数据源切换一并纳入生成。
 - 参数级 variant 目前仅 10 处（Dem/NvM）；其余模块参数默认继承模块级，逐参数分类待 T3.2 生成 `.c` 时按实际产物核对。
 - MISRA（G1）/ 覆盖率（G2）未重跑（环境无 `cppcheck 2.13.0`）。
+
+### 7.18 P0-3 生成器数据源修复（2026-12-24，取代 §7.17 "不得整批重跑"的结论）
+
+**根因**
+
+`tools/yuleasr-configurator/scripts/generate_schemas.py` 读的是 `config/bsw_config.json`（**88** 个模块的旧快照），
+而权威源 `config/bsw_config.yaml` 有 **92** 个模块、且 26 个同名模块内容不同。于是：整批重跑会把
+`BswM` 等模块回退成旧形状（`self_check.py` 报 BswM `expressions` 缺字段），4 个模块（CanM/LdCom/LntM/Tm）则永远无法再生成。
+
+**改动**
+
+| 位置 | 改动 |
+|:---|:---|
+| `generate_schemas.py` | `CONFIG_FILE` 指向 `config/bsw_config.yaml`；新增 `load_modules()`（PyYAML 读取，缺失即 `SystemExit`，不回退 JSON） |
+| 同上 | 写文件补尾换行（原先 `json.dump` 无换行，导致每次生成都产生全量 `\ No newline at end of file` 噪声 diff） |
+| 同上 | 生成后清理本次未产出的 `*_schema.json`（模块删除/改名时不再留孤儿），使生成结果可重复 |
+
+**复现与实测**
+
+```text
+python3 tools/yuleasr-configurator/scripts/generate_schemas.py
+  -> Generated 92 schema files；git status 无 untracked，孤儿 canm/lntm/ldcom/tm 已由生成覆盖
+  连续两次生成 -> 差异不再增加（幂等）
+  与已提交内容相比：75 份 schema 各 2 行差异，全部是 title/description 的大小写规范化
+     （canm -> CanM，即 canonical 名；name.const 未被改动），无结构性漂移
+python3 tools/yuleasr-configurator/scripts/self_check.py  -> ok=True errors=0 rendered=92（PASS）
+python3 config/tools/check_contracts.py                   -> 0 error / 1 warning
+python3 -m pytest tools/yuleasr-configurator/tests -q     -> 28 passed
+bash config/tools/verify_all.sh --fast                    -> 12/12 通过
+```
+
+**结论**：数据源已统一到 YAML，生成器现在可整批重跑且结果幂等；§7.17 中"切换数据源前不得整批重跑"的限制**已解除**。

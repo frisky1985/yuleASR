@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/det.json",
-  "title": "det Configuration Schema",
-  "description": "Configuration schema for AUTOSAR det module",
+  "title": "Det Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Det module",
   "type": "object",
   "properties": {
     "variant": {

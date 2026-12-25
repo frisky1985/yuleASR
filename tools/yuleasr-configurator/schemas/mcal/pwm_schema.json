@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/pwm.json",
-  "title": "pwm Configuration Schema",
-  "description": "Configuration schema for AUTOSAR pwm module",
+  "title": "Pwm Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Pwm module",
   "type": "object",
   "properties": {
     "variant": {

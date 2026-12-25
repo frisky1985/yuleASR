@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/fee.json",
-  "title": "fee Configuration Schema",
-  "description": "Configuration schema for AUTOSAR fee module",
+  "title": "Fee Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Fee module",
   "type": "object",
   "properties": {
     "variant": {

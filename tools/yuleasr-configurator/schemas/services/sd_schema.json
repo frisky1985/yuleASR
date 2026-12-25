@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/sd.json",
-  "title": "sd Configuration Schema",
-  "description": "Configuration schema for AUTOSAR sd module",
+  "title": "Sd Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Sd module",
   "type": "object",
   "properties": {
     "variant": {

@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/ethtsyn.json",
-  "title": "ethtsyn Configuration Schema",
-  "description": "Configuration schema for AUTOSAR ethtsyn module",
+  "title": "EthTSyn Configuration Schema",
+  "description": "Configuration schema for AUTOSAR EthTSyn module",
   "type": "object",
   "properties": {
     "variant": {

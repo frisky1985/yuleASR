@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/nm.json",
-  "title": "nm Configuration Schema",
-  "description": "Configuration schema for AUTOSAR nm module",
+  "title": "Nm Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Nm module",
   "type": "object",
   "properties": {
     "variant": {

@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/srp.json",
-  "title": "srp Configuration Schema",
-  "description": "Configuration schema for AUTOSAR srp module",
+  "title": "Srp Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Srp module",
   "type": "object",
   "properties": {
     "variant": {

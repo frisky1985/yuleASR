@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/schm.json",
-  "title": "schm Configuration Schema",
-  "description": "Configuration schema for AUTOSAR schm module",
+  "title": "SchM Configuration Schema",
+  "description": "Configuration schema for AUTOSAR SchM module",
   "type": "object",
   "properties": {
     "variant": {

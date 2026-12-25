@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/swc.json",
-  "title": "swc Configuration Schema",
-  "description": "Configuration schema for AUTOSAR swc module",
+  "title": "SwC Configuration Schema",
+  "description": "Configuration schema for AUTOSAR SwC module",
   "type": "object",
   "properties": {
     "variant": {

@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/eth.json",
-  "title": "eth Configuration Schema",
-  "description": "Configuration schema for AUTOSAR eth module",
+  "title": "Eth Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Eth module",
   "type": "object",
   "properties": {
     "variant": {

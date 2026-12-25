@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/ldcom.json",
-  "title": "ldcom Configuration Schema",
-  "description": "Configuration schema for AUTOSAR ldcom module",
+  "title": "LdCom Configuration Schema",
+  "description": "Configuration schema for AUTOSAR LdCom module",
   "type": "object",
   "properties": {
     "variant": {

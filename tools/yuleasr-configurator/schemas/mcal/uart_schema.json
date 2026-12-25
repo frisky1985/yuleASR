@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/uart.json",
-  "title": "uart Configuration Schema",
-  "description": "Configuration schema for AUTOSAR uart module",
+  "title": "Uart Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Uart module",
   "type": "object",
   "properties": {
     "variant": {

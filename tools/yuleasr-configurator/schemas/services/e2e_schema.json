@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/e2e.json",
-  "title": "e2e Configuration Schema",
-  "description": "Configuration schema for AUTOSAR e2e module",
+  "title": "E2E Configuration Schema",
+  "description": "Configuration schema for AUTOSAR E2E module",
   "type": "object",
   "properties": {
     "variant": {

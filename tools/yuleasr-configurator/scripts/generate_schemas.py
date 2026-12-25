@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, Dict
 
 REPO = Path(__file__).resolve().parents[3]
-CONFIG_FILE = REPO / "config" / "bsw_config.json"
+CONFIG_FILE = REPO / "config" / "bsw_config.yaml"
 SCHEMA_DIR = REPO / "tools" / "yuleasr-configurator" / "schemas"
 
 
@@ -141,13 +141,28 @@ def canonical_module_names() -> Dict[str, str]:
     return {name.lower(): name for name in data.get("modules", {})}
 
 
+def load_modules() -> Dict[str, Any]:
+    """Load module definitions from the authoritative YAML source.
+
+    ``config/bsw_config.yaml`` is the single source of truth. The JSON snapshot
+    (``config/bsw_config.json``) drifted badly (88 vs 92 modules, 26 modules
+    with different content), so deriving schemas from it silently reverts
+    modules such as BswM to an older shape and breaks ``self_check.py``.
+    """
+    try:
+        import yaml
+    except ImportError as exc:  # pragma: no cover - PyYAML ships with the tool
+        raise SystemExit("PyYAML is required to read config/bsw_config.yaml") from exc
+
+    with open(CONFIG_FILE, encoding="utf-8") as handle:
+        config = yaml.safe_load(handle) or {}
+    return config.get("modules", {})
+
+
 def main():
     """Generate schemas for all modules."""
-    print("Loading configuration...")
-    with open(CONFIG_FILE) as f:
-        config = json.load(f)
-
-    modules = config.get("modules", {})
+    print(f"Loading configuration ({CONFIG_FILE.relative_to(REPO)})...")
+    modules = load_modules()
     print(f"Found {len(modules)} modules")
 
     # Deduplicate modules (case-insensitive)
@@ -165,6 +180,7 @@ def main():
     # Generate schemas
     variants = contract_variants()
     generated = 0
+    written = set()
     for module_name, module_config in sorted(unique_modules.items()):
         if not isinstance(module_config, dict):
             continue
@@ -178,11 +194,19 @@ def main():
         layer_dir.mkdir(parents=True, exist_ok=True)
 
         schema_file = layer_dir / f"{module_name.lower()}_schema.json"
-        with open(schema_file, "w") as f:
+        with open(schema_file, "w", encoding="utf-8") as f:
             json.dump(schema, f, indent=2)
+            f.write("\n")
 
         generated += 1
+        written.add(schema_file)
         print(f"  ✓ {module_name:12s} -> {layer}/{module_name.lower()}_schema.json")
+
+    # 清理本次未生成的历史 schema（模块被删除或改名），保证重复生成结果一致
+    for stale in sorted(SCHEMA_DIR.rglob("*_schema.json")):
+        if stale not in written:
+            stale.unlink()
+            print(f"  - removed stale schema {stale.relative_to(SCHEMA_DIR)}")
 
     print(f"\nGenerated {generated} schema files")
 

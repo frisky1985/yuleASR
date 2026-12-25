@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/linm.json",
-  "title": "linm Configuration Schema",
-  "description": "Configuration schema for AUTOSAR linm module",
+  "title": "LinM Configuration Schema",
+  "description": "Configuration schema for AUTOSAR LinM module",
   "type": "object",
   "properties": {
     "variant": {

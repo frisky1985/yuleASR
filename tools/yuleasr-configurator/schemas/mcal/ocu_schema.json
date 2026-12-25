@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/ocu.json",
-  "title": "ocu Configuration Schema",
-  "description": "Configuration schema for AUTOSAR ocu module",
+  "title": "Ocu Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Ocu module",
   "type": "object",
   "properties": {
     "variant": {

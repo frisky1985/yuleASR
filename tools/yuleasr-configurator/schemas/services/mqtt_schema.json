@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/mqtt.json",
-  "title": "mqtt Configuration Schema",
-  "description": "Configuration schema for AUTOSAR mqtt module",
+  "title": "Mqtt Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Mqtt module",
   "type": "object",
   "properties": {
     "variant": {

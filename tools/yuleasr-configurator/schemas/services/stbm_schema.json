@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/stbm.json",
-  "title": "stbm Configuration Schema",
-  "description": "Configuration schema for AUTOSAR stbm module",
+  "title": "StbM Configuration Schema",
+  "description": "Configuration schema for AUTOSAR StbM module",
   "type": "object",
   "properties": {
     "variant": {

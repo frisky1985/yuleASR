@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/cannm.json",
-  "title": "canNm Configuration Schema",
-  "description": "Configuration schema for AUTOSAR canNm module",
+  "title": "CanNm Configuration Schema",
+  "description": "Configuration schema for AUTOSAR CanNm module",
   "type": "object",
   "properties": {
     "variant": {

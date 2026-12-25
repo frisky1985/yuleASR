@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/fls.json",
-  "title": "fls Configuration Schema",
-  "description": "Configuration schema for AUTOSAR fls module",
+  "title": "Fls Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Fls module",
   "type": "object",
   "properties": {
     "variant": {

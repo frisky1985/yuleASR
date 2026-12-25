@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/frtp.json",
-  "title": "frtp Configuration Schema",
-  "description": "Configuration schema for AUTOSAR frtp module",
+  "title": "FrTp Configuration Schema",
+  "description": "Configuration schema for AUTOSAR FrTp module",
   "type": "object",
   "properties": {
     "variant": {

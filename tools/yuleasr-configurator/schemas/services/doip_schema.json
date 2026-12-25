@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/doip.json",
-  "title": "doIP Configuration Schema",
-  "description": "Configuration schema for AUTOSAR doIP module",
+  "title": "DoIP Configuration Schema",
+  "description": "Configuration schema for AUTOSAR DoIP module",
   "type": "object",
   "properties": {
     "variant": {

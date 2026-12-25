@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/j1939nm.json",
-  "title": "j1939nm Configuration Schema",
-  "description": "Configuration schema for AUTOSAR j1939nm module",
+  "title": "J1939Nm Configuration Schema",
+  "description": "Configuration schema for AUTOSAR J1939Nm module",
   "type": "object",
   "properties": {
     "variant": {

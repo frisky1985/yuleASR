@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/flstst.json",
-  "title": "flstst Configuration Schema",
-  "description": "Configuration schema for AUTOSAR flstst module",
+  "title": "FlStSt Configuration Schema",
+  "description": "Configuration schema for AUTOSAR FlStSt module",
   "type": "object",
   "properties": {
     "variant": {

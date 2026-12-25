@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/ea.json",
-  "title": "ea Configuration Schema",
-  "description": "Configuration schema for AUTOSAR ea module",
+  "title": "Ea Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Ea module",
   "type": "object",
   "properties": {
     "variant": {

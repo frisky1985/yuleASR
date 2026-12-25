@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/j1939tp.json",
-  "title": "j1939tp Configuration Schema",
-  "description": "Configuration schema for AUTOSAR j1939tp module",
+  "title": "J1939Tp Configuration Schema",
+  "description": "Configuration schema for AUTOSAR J1939Tp module",
   "type": "object",
   "properties": {
     "variant": {

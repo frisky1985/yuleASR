@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/someipif.json",
-  "title": "someipif Configuration Schema",
-  "description": "Configuration schema for AUTOSAR someipif module",
+  "title": "SomeIpIf Configuration Schema",
+  "description": "Configuration schema for AUTOSAR SomeIpIf module",
   "type": "object",
   "properties": {
     "variant": {

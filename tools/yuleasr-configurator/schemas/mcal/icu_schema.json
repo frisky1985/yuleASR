@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/icu.json",
-  "title": "icu Configuration Schema",
-  "description": "Configuration schema for AUTOSAR icu module",
+  "title": "Icu Configuration Schema",
+  "description": "Configuration schema for AUTOSAR Icu module",
   "type": "object",
   "properties": {
     "variant": {

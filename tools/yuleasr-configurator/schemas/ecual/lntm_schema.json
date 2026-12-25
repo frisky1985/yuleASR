@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://yuletech.com/schemas/lntm.json",
-  "title": "lntm Configuration Schema",
-  "description": "Configuration schema for AUTOSAR lntm module",
+  "title": "LntM Configuration Schema",
+  "description": "Configuration schema for AUTOSAR LntM module",
   "type": "object",
   "properties": {
     "variant": {
