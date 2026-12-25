@@ -1,0 +1,169 @@
+/*==================================================================================================
+* Project              : YuleTech AutoSAR BSW
+* Platform             : NXP i.MX8M Mini
+* Dependencies         : ...
+*
+* Copyright (c) 2026 Shanghai Yule Electronics Technology Co., Ltd.
+* All rights reserved.
+*
+* SPDX-License-Identifier: MIT
+*
+*================================================================================================*/
+/* @req SWS_PduR_00001 @req SWS_PduR_00002 @req SWS_PduR_00003 */
+
+/**
+ * @file Ecuc_PduR_Lcfg.c
+ * @brief PduR 配置实例（link-time 变体）
+ *
+ * 由 yuleASR Configurator 依据 config/contracts/PduR.contract.json 生成，请勿手改。
+ *
+ * 结构说明：契约里 PduRDestPdu 是 PduRRoutingPath 的嵌套容器、路径组通过
+ * routing_paths 引用路径实例。生成 C 表时统一扁平化——目的 PDU 与组内路径引用
+ * 各自铺成一张顺序表，父记录用 FirstXxxIndex/NumXxx 指向自己的切片；引用取值
+ * （如 "PduRRoutingPath.0"）只保留末段实例索引。
+ *
+ * 独立性：刻意只依赖 <stdint.h>，使生成物可脱离目标 include 路径独立编译。
+ */
+{%- set paths = module.pdur_routing_path | default([]) -%}
+{%- set groups = module.pdur_routing_path_group | default([]) -%}
+{%- set dest_total = namespace(n=0) -%}
+{%- for path in paths -%}
+{%- set dest_total.n = dest_total.n + (path.pdur_dest_pdu | default([]) | length) -%}
+{%- endfor -%}
+{%- set ref_total = namespace(n=0) -%}
+{%- for group in groups -%}
+{%- set ref_total.n = ref_total.n + (group.routing_paths | default([]) | length) -%}
+{%- endfor %}
+
+/*==================================================================================================
+*                                             INCLUDES
+==================================================================================================*/
+#include <stdint.h>
+
+/*==================================================================================================
+*                                    CONFIGURATION TYPES
+==================================================================================================*/
+/** 目的 PDU（字段顺序 = 契约 pdur_dest_pdu.parameters） */
+typedef struct
+{
+    uint16_t DestPduId;
+    uint8_t  DestModule;
+    uint8_t  TransmitMode;
+    uint8_t  TpGateway;
+} Ecuc_PduR_DestPduType;
+
+/** 路由路径（字段顺序 = 契约 pdur_routing_path.parameters，后接扁平化索引） */
+typedef struct
+{
+    uint16_t PathId;
+    uint16_t SourcePduId;
+    uint8_t  SourceModule;
+    uint16_t FirstDestIndex;
+    uint8_t  NumDestinations;
+} Ecuc_PduR_RoutingPathType;
+
+/** 路由路径组 */
+typedef struct
+{
+    uint8_t  GroupId;
+    uint8_t  Enabled;
+    uint16_t FirstPathRefIndex;
+    uint8_t  NumPathRefs;
+} Ecuc_PduR_RoutingPathGroupType;
+
+/** link-time 配置聚合 */
+typedef struct
+{
+    const Ecuc_PduR_RoutingPathType      *RoutingPaths;
+    uint16_t                              NumRoutingPaths;
+    const Ecuc_PduR_DestPduType          *DestPdus;
+    uint16_t                              NumDestPdus;
+    const Ecuc_PduR_RoutingPathGroupType *RoutingPathGroups;
+    uint16_t                              NumRoutingPathGroups;
+    const uint16_t                       *GroupPathRefs;
+    uint16_t                              NumGroupPathRefs;
+} Ecuc_PduR_LcfgType;
+
+/*==================================================================================================
+*                                    CONFIGURATION INSTANCES
+==================================================================================================*/
+/** 目的 PDU 扁平表（全部路径的目的 PDU 顺序铺开，共 {{ dest_total.n }} 项） */
+const Ecuc_PduR_DestPduType Ecuc_PduR_Lcfg_DestPdus[{{ dest_total.n if dest_total.n else 1 }}] =
+{
+{%- for path in paths %}{% for dest in path.pdur_dest_pdu | default([]) %}
+    {
+        .DestPduId    = {{ dest.dest_pdu_id | default(0) }}U,
+        .DestModule   = {{ dest.dest_module | default(0) }}U,
+        .TransmitMode = {{ dest.transmit_mode | default(0) }}U,
+        .TpGateway    = {{ 1 if dest.tp_gateway | default(false) else 0 }}U
+    },
+{%- endfor %}{% else %}
+    {
+        .DestPduId = 0U
+    }  /* 无实例：占位元素，有效数量见 NumDestPdus */
+{%- endfor %}
+};
+
+/** 路由路径表（共 {{ paths | length }} 项） */
+{%- set dest_off = namespace(n=0) %}
+const Ecuc_PduR_RoutingPathType Ecuc_PduR_Lcfg_RoutingPaths[{{ paths | length if paths else 1 }}] =
+{
+{%- for path in paths %}
+    {
+        .PathId          = {{ path.path_id | default(0) }}U,
+        .SourcePduId     = {{ path.source_pdu_id | default(0) }}U,
+        .SourceModule    = {{ path.source_module | default(0) }}U,
+        .FirstDestIndex  = {{ dest_off.n }}U,
+        .NumDestinations = {{ path.pdur_dest_pdu | default([]) | length }}U
+    },
+{%- set dest_off.n = dest_off.n + (path.pdur_dest_pdu | default([]) | length) %}
+{%- else %}
+    {
+        .PathId = 0U
+    }  /* 无实例：占位元素，有效数量见 NumRoutingPaths */
+{%- endfor %}
+};
+
+/** 组内路径引用扁平表（引用取末段实例索引，共 {{ ref_total.n }} 项） */
+const uint16_t Ecuc_PduR_Lcfg_GroupPathRefs[{{ ref_total.n if ref_total.n else 1 }}] =
+{
+{%- for group in groups %}{% for ref in group.routing_paths | default([]) %}
+    {{ ref | ecuc_index }}U,
+{%- endfor %}{% else %}
+    0U  /* 无实例：占位元素，有效数量见 NumGroupPathRefs */
+{%- endfor %}
+};
+
+/** 路由路径组表（共 {{ groups | length }} 项） */
+{%- set ref_off = namespace(n=0) %}
+const Ecuc_PduR_RoutingPathGroupType Ecuc_PduR_Lcfg_RoutingPathGroups[{{ groups | length if groups else 1 }}] =
+{
+{%- for group in groups %}
+    {
+        .GroupId          = {{ group.group_id | default(0) }}U,
+        .Enabled          = {{ 1 if group.enabled | default(true) else 0 }}U,
+        .FirstPathRefIndex = {{ ref_off.n }}U,
+        .NumPathRefs      = {{ group.routing_paths | default([]) | length }}U
+    },
+{%- set ref_off.n = ref_off.n + (group.routing_paths | default([]) | length) %}
+{%- else %}
+    {
+        .GroupId = 0U
+    }  /* 无实例：占位元素，有效数量见 NumRoutingPathGroups */
+{%- endfor %}
+};
+
+/** link-time 配置聚合实例 */
+const Ecuc_PduR_LcfgType Ecuc_PduR_Lcfg =
+{
+    .RoutingPaths        = Ecuc_PduR_Lcfg_RoutingPaths,
+    .NumRoutingPaths     = {{ paths | length }}U,
+    .DestPdus            = Ecuc_PduR_Lcfg_DestPdus,
+    .NumDestPdus         = {{ dest_total.n }}U,
+    .RoutingPathGroups   = Ecuc_PduR_Lcfg_RoutingPathGroups,
+    .NumRoutingPathGroups = {{ groups | length }}U,
+    .GroupPathRefs       = Ecuc_PduR_Lcfg_GroupPathRefs,
+    .NumGroupPathRefs    = {{ ref_total.n }}U
+};
+
+/*==================[end of file]===========================================*/

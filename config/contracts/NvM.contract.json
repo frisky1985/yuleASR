@@ -13,6 +13,11 @@
     {
       "kind": "header",
       "path": "config/generated/NvM_Cfg.h"
+    },
+    {
+      "kind": "source",
+      "path": "config/generated/Ecuc_NvM_Lcfg.c",
+      "implementation": "src/bsw/services/nvm/src/Ecuc_NvM_Lcfg.c"
     }
   ],
   "dependencies": [

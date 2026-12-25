@@ -870,3 +870,60 @@ bash config/tools/verify_all.sh --fast                           -> 12/12 通过
 - 其余模块的 `.c` 实例（91 份契约中仅 Dem/Pwm 有 `source` 新产物）与 §7.3 T3.3 的
   `check_variant_exclusivity.py`（PB 参数仅出现在 PBcfg 的自动校验）尚未落地。
 - MISRA（G1）/ 覆盖率（G2）未重跑（环境无 `cppcheck` 2.13.0）。
+
+### 7.20 P0-3 T3.3 变体互斥门禁 + 变体实例补齐（2026-12-26）
+
+> 口径：数字均来自本轮命令输出。
+
+**范围裁定（先查实，再动手）**
+
+91 份契约的模块级 variant 实测为 `pre-compile 86 / link-time 3（Com/NvM/PduR）/ post-build 2（Dem/Pwm）`。
+`.c` 配置实例只对有 ECUC 配置对象的模块有意义，故补齐范围就是这 5 个模块，**86 个 pre-compile 模块不产 `.c`**。
+其中 Com 已有 `Com_Lcfg.c` source 产物（历史命名，非 Ecuc_ 前缀），Pwm 已有 `Ecuc_Pwm_PBcfg.c`，本轮不重复造。
+
+**改动**
+
+| 位置 | 改动 |
+|:---|:---|
+| `config/templates/Ecuc_Dem_PBcfg.c.j2`（新增） | Dem PB 实例：6 个 `post_build.*` 参数的归宿（NvM 块号 + 存储策略）。T3.2 只给了 Lcfg，这 6 个参数此前无产物承接 |
+| `config/templates/Ecuc_NvM_Lcfg.c.j2`（新增） | NvM 块描述表：`nvm_block` 实例展开，含 4 个显式标注 variant=link-time 的参数 |
+| `config/templates/Ecuc_PduR_Lcfg.c.j2`（新增） | PduR 路由表：**嵌套容器与引用统一扁平化**——目的 PDU、组内路径引用各铺一张顺序表，父记录用 `FirstXxxIndex/NumXxx` 指向自己的切片；`"PduRRoutingPath.0"` 这类引用只保留末段实例索引 |
+| 三份契约 | 各补 `kind: source` 产物 + `implementation`，沿用既有逐字节同源机制 |
+| `tools/yuleasr-configurator/scripts/check_variant_exclusivity.py`（新增） | T3.3 校验器，四条规则见下 |
+| `tools/yuleasr-configurator/tests/test_variant_exclusivity.py`（新增） | 6 例：真实仓库全绿 + R1/R2/R3/R4 各一个必然违规的变异场景 + 容器参数属性模式识别 |
+| `config/tools/verify_all.sh` | 新增第 11 步"变体互斥性"，带 `--generated-dir` 覆盖生成物级检查；闭环 12 → 13 步 |
+
+**T3.3 校验器规则**
+
+- **R1 命名匹配**：PBcfg 产物只能属于 post-build 模块，Lcfg 只能属于 link-time/post-build 模块。
+  仅约束 `Ecuc_` 前缀的 ECUC 实例族，不追溯历史遗留的 `<Module>_Lcfg.c`（否则 T3.3 会变成既有债务整改）。
+- **R2 归宿齐备**：含 post-build 参数的模块必须有 PBcfg 产物，含 link-time 参数的必须有 Lcfg 产物。
+- **R3 互斥**：post-build 参数不得出现在 `*_Cfg.h.j2` / `*_Lcfg.c.j2`；link-time 参数不得出现在 `*_Cfg.h.j2`。
+- **R4 防丢**：显式标注的参数必须被对应变体模板引用。
+- **关键口径**：R2–R4 只针对**显式**标注 variant 的参数。继承模块级 variant 的参数不参与——Dem 标 post-build 时，
+  `general.dev_error_detect` 这类带 macro 的参数事实归宿仍是 pre-compile 宏头，继承语义会把它们误判成 post-build。
+- **匹配口径**：顶层参数按完整 key（`post_build.nvm_block_id_event_status`）；容器参数按 `.` + 末段
+  （`.block_size`，模板里写作 `block.block_size`）。容器参数 pattern 以 `.` 开头时**不得加左边界**，
+  否则 `.` 前紧跟的循环变量字母会让匹配永远落空（首轮实现的实际缺陷，已由变异测试暴露并修复）。
+
+**验收实测**
+
+```text
+python3 tools/yuleasr-configurator/scripts/check_variant_exclusivity.py --generated-dir /tmp/gen
+  -> 执行 40 项检查，0 处违规，exit 0（§7.3 T3.3 验收达成）
+五个 Ecuc_*.c 逐个 gcc -std=c99 -Wall -Wextra -Werror -c   -> 全部 0 error
+PduR 扁平化核对：path0/1/2 -> FirstDestIndex 0/1/2、NumDestinations 1/1/1，
+  dest 表 (3,60)/(0,100)/(6,61,tp=1)，组引用表 0,1,2，与 bsw_config.json 逐项一致
+python3 config/tools/check_contracts.py                     -> 91 份契约 0 error / 1 warning
+python3 tools/yuleasr-configurator/scripts/self_check.py    -> ok=True errors=0 rendered=92（该模板目录未改）
+python3 -m pytest tools/yuleasr-configurator/tests -q       -> 34 passed（28 + 新增 6）
+ctest --test-dir build-native                               -> 249/249 passed
+bash config/tools/verify_all.sh --fast                      -> 13/13 通过，审计八维差距全 0（source artifact 11 个 = 6 历史 + 5 新）
+```
+
+**仍未做（不得声称完成）**
+
+- 变体实例**未接入驱动**：`Pwm_Lcfg.c` 仍是占位 `Pwm_Config = {0U}`，`Dem_Cfg.c` 仍自带 STATIC 表。
+  替换会改变驱动行为，需单独立项并补状态迁移/回归证据。
+- `Ecuc_*` 类型与驱动类型（`Pwm_ChannelConfigType` 等）的一致性校验属 T4.2 golden 套件，本轮未覆盖。
+- MISRA（G1）/ 覆盖率（G2）未重跑：`cppcheck` 在本环境不可用（`command -v cppcheck` 为空）。

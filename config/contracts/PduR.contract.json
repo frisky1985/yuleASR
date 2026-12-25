@@ -9,6 +9,11 @@
     {
       "kind": "header",
       "path": "config/generated/PduR_Cfg.h"
+    },
+    {
+      "kind": "source",
+      "path": "config/generated/Ecuc_PduR_Lcfg.c",
+      "implementation": "src/bsw/services/pdur/src/Ecuc_PduR_Lcfg.c"
     }
   ],
   "dependencies": ["Com", "CanIf", "Dcm"],

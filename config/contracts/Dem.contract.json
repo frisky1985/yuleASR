@@ -18,6 +18,11 @@
       "kind": "source",
       "path": "config/generated/Ecuc_Dem_Lcfg.c",
       "implementation": "src/bsw/services/dem/src/Ecuc_Dem_Lcfg.c"
+    },
+    {
+      "kind": "source",
+      "path": "config/generated/Ecuc_Dem_PBcfg.c",
+      "implementation": "src/bsw/services/dem/src/Ecuc_Dem_PBcfg.c"
     }
   ],
   "dependencies": [
