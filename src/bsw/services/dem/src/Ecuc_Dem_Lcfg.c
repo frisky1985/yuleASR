@@ -105,6 +105,19 @@ typedef struct
 } Ecuc_Dem_LcfgType;
 
 /*==================================================================================================
+*                                    EXTERN DECLARATIONS
+==================================================================================================*/
+/* MISRA C:2012 Rule 8.4：外部链接对象必须先声明后定义，否则视为"定义了但无声明"。
+   数组用不完整类型声明，避免与下方定义里的实例数表达式重复维护。 */
+extern const Ecuc_Dem_EventType Ecuc_Dem_Lcfg_Events[];
+extern const Ecuc_Dem_DtcType Ecuc_Dem_Lcfg_Dtcs[];
+extern const Ecuc_Dem_FreezeFrameType Ecuc_Dem_Lcfg_FreezeFrames[];
+extern const Ecuc_Dem_IndicatorType Ecuc_Dem_Lcfg_Indicators[];
+extern const Ecuc_Dem_OperationCycleIdType Ecuc_Dem_Lcfg_OperationCycles[];
+extern const Ecuc_Dem_OperationCycleType Ecuc_Dem_Lcfg_CycleDefinitions[];
+extern const Ecuc_Dem_LcfgType Ecuc_Dem_Lcfg;
+
+/*==================================================================================================
 *                                    CONFIGURATION INSTANCES
 ==================================================================================================*/
 /** 事件实例（配置实例数 2，上限见 DEM_NUM_EVENTS） */

@@ -85,6 +85,16 @@ typedef struct
 } Ecuc_PduR_LcfgType;
 
 /*==================================================================================================
+*                                    EXTERN DECLARATIONS
+==================================================================================================*/
+/* MISRA C:2012 Rule 8.4：外部链接对象必须先声明后定义。 */
+extern const Ecuc_PduR_DestPduType Ecuc_PduR_Lcfg_DestPdus[];
+extern const Ecuc_PduR_RoutingPathType Ecuc_PduR_Lcfg_RoutingPaths[];
+extern const uint16_t Ecuc_PduR_Lcfg_GroupPathRefs[];
+extern const Ecuc_PduR_RoutingPathGroupType Ecuc_PduR_Lcfg_RoutingPathGroups[];
+extern const Ecuc_PduR_LcfgType Ecuc_PduR_Lcfg;
+
+/*==================================================================================================
 *                                    CONFIGURATION INSTANCES
 ==================================================================================================*/
 /** 目的 PDU 扁平表（全部路径的目的 PDU 顺序铺开，共 {{ dest_total.n }} 项） */
