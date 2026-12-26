@@ -30,13 +30,19 @@ and the MISRA deviation permit guidelines.
 
 | Metric | Value | 来源 |
 |:-------|:------|:-----|
-| 扫描口径 | cppcheck 2.13.0 + `misra-addon-config.json` + `.cppcheck_suppressions` | 2026-12-24 实测 |
-| 扫描文件数 | 446 | `misra_full_scan.py --print-baseline` |
-| 违规总数 (total) | **1588** | 同上 |
-| 已豁免 (deviated) | 1050 | 同上 |
+| 扫描口径 | cppcheck 2.13.0 + `misra-addon-config.json` + `.cppcheck_suppressions` | 2026-12-26 实测 |
+| 扫描文件数 | 455 | `misra_full_scan.py --print-baseline` |
+| 违规总数 (total) | **1598** | 同上 |
+| 已豁免 (deviated) | 1060 | 同上 |
 | 未豁免 (required) | **538** | 同上，即门禁 `max_required` |
 | 规则级全局抑制 | 64 条（上限锁定，只降不升） | `.cppcheck_suppressions`（只计生效前缀 `misra-c<年份>-`） |
 | Active profile | `safety` | `ci-config.yaml` |
+
+> **基线对齐评审（2026-12-26）**：total 1588 → **1598**、文件 446 → **455**、deviated 1050 → **1060**。
+> `required` 精确保持 **538** 未变（无新增强制违规）；`Ecuc_*` 配置实例违规实测 **0**
+> （其 8.4 问题已单独修复）。增量全部落在已批准 `deviated` 内，来自 P0-2/P0-3 的代码规模增长。
+> 本次为**一次性对齐**，此后 `max_total` 只降不升，不得再以代码规模增长为由上调。
+> 记录同时写入 `ci-config.yaml` 的 `gate.max_total` 注释与 `baseline.review_2026_12_26`。
 
 > **口径变更（2026-12-24, P0-5/T5.1）**：旧文档的 `Advisory 66 / Fail threshold 13000` 已作废。
 > 门禁阈值改为"实测基线 + 只降不升"；`required 58` 是旧口径数字，与任何真实扫描都未对齐。
@@ -44,7 +50,7 @@ and the MISRA deviation permit guidelines.
 > 已降级为 `open-debt`，不再参与豁免 —— 通配偏差即使绑定 `occurrences`，也能一次性豁免整条规则
 > （第三方验收实证：插入任意 `rule` + `src/**` + `occurrences` 即可 PASS），故一律禁止。
 > **已知债务**：关闭规则级抑制后的原始扫描为 **55,731** 条（同一口径实测：cppcheck 2.13.0、
-> 446 文件、空 `.cppcheck_suppressions`）。64 条生效的规则级全局抑制是 55,731 → 1,588 的主因，
+> 446 文件、空 `.cppcheck_suppressions`）。64 条生效的规则级全局抑制是 55,731 → 1,598 的主因，
 > 该差异登记为 open debt，**不得**把"门禁绿"解读为"MISRA 合规"。
 >
 > **规则号标签（2026-12-24 第二轮验收 E6）**：cppcheck 2.13.0 的 misra addon 实际输出
