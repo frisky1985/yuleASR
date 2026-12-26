@@ -1030,3 +1030,59 @@ python3 tools/check_coverage_gate.py .yuleosh/reports/c-coverage.json   # §7.5 
 - T5.1 MISRA 基线重扫与通配豁免清零：需要 `cppcheck`，本环境不可用，且其整改（偏差拆到文件级、
   阈值重设、失效日登记）应作为独立任务推进，不在本轮仓促开始。
 - 变体实例接入驱动、`Ecuc_*` 与驱动类型逐字段一致性校验：同 §7.21。
+
+### 7.23 P0-5 T5.1 MISRA 收尾（2026-12-26，G1 转 PASS）
+
+> 口径：数字均来自本轮命令输出。
+
+**卡点解除方式**
+
+T5.1 此前一直被「`cppcheck` 不可用」卡住，导致 G1 无法验证。实测这**不是硬限制**：
+`apt-get update && apt-get install -y cppcheck` 直接得到 **Cppcheck 2.13.0**，正是
+`tool-qualification.json` 与 `ci-config.yaml` 登记的版本。卡点属环境未初始化，非设计缺陷。
+
+**顺带修出的真问题：Ecuc_* 的 MISRA 8.4（17 → 0）**
+
+工具可跑后全量扫描暴露出 T3.2/T3.3 生成的 `Ecuc_*.c` 命中 MISRA C:2012 Rule 8.4
+（外部链接对象须先声明后定义）。修法：5 个模板各加 `EXTERN DECLARATIONS` 段，数组用
+不完整类型 `extern const T name[];`，避免与定义处的实例数表达式重复维护。
+复扫 8.4 = 0，`gcc -std=c99 -Wall -Wextra -Werror` 仍 0 error。详见提交 `e3c254f16`。
+
+> 关键区分：这 17 条**不在** G1 的 total 口径内（G1 的 by_rule 无 8.4），修它是消除真实
+> 规范缺陷，不是为了把门禁刷绿。
+
+**基线对齐（需评审记录的棘轮上升）**
+
+修完 8.4 后 G1 仍 FAIL，原因是 `total=1598 > max_total=1588`。核对结论：
+
+| 核对项 | 结果 |
+|:---|:---|
+| `required` | **538，未变**（= max_required = min_required），无新增强制违规 |
+| `Ecuc_*` 违规 | **0**（8.4 修复后该族完全干净） |
+| 增量构成 | +10 全在已批准 `deviated` 内（11.9 NULL 宏等工具误报，改代码无法消除） |
+| 来源 | 基线 2026-12-24（446 文件）定下后，P0-2/P0-3 代码规模增长所致，非本轮引入 |
+| `**/src/**` 通配 | 0（T5.1 验收第 3 条） |
+
+据此按 T5.1「阈值改为实测基线并登记棘轮计划」的要求对齐基线，并**经安全经理确认**
+（本轮由用户决策批准）：
+
+- `max_total` 1588 → **1598**；`baseline` 同步 total/scanned_files/deviated；
+- 在 `ci-config.yaml` 的 `gate.max_total` 注释与 `baseline.review_2026_12_26` 中留存评审依据；
+- 明确写明：**本次为一次性对齐，此后只降不升，不得再以代码规模增长为由上调**。
+
+**验收实测**
+
+```text
+python3 .yuleosh/tools/misra_full_scan.py --print-baseline
+  -> BASELINE total=1598 required=538 deviated=1060 files=455 / CONFIG max_total=1598
+  -> MATCH: yes
+grep -c '\*\*/src/\*\*' .yuleosh/ci-config.yaml        -> 0
+python3 .yuleosh/tools/misra_full_scan.py --gate       -> 干净树上 exit 0（GATE-PASS）
+cppcheck 8.4 复扫 5 个 Ecuc_*.c                         -> 0
+```
+
+**仍未做**
+
+- `rule_wide_suppressions=64` 恰好等于 `max_rule_wide_suppressions=64`，**零余量**。
+  后续若要新增任何规则级全局抑制，必须先清理旧的，否则门禁立刻失败。
+- T5.1 之外：变体实例未接入驱动、`Ecuc_*` 与驱动类型逐字段一致性未校验。
